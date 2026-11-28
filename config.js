@@ -5,6 +5,7 @@ window.JUSTDRY = {
   supabaseUrl: "https://kcbhtmhgbdbjtfhyfogb.supabase.co",
   supabaseAnonKey: "sb_publishable_vXGCextcplNLrGtkz6p0Mw_KZU9eye0", // "Publishable key" (sikker at vise offentligt)
   paymentsEnabled: false, // sæt til true, når Stripe og Edge Functions er sat op (se README)
-  addressSuggest: false,  // sæt til true, når address-suggest og ADDRESS_API_KEY er sat op (se README)
+  addressSuggest: true,   // adresseforslag + adressetjek (DanskAdresseAPI via Supabase Edge Function)
+  addressFn: "swift-api", // navnet på Edge Function i Supabase (koden ligger i supabase/functions/address-suggest)
   googleReviews: false    // sæt til true, når google-reviews, GOOGLE_PLACES_KEY og GOOGLE_PLACE_ID er sat op (se README)
 };
