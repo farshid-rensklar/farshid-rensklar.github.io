@@ -63,7 +63,7 @@ document.documentElement.classList.add('js');
  animation:jdUp .8s cubic-bezier(.77,0,.18,1) 1.75s forwards}
 .jd-intro body{overflow:hidden}
 .ibox{display:flex;flex-direction:column;align-items:center;gap:14px;animation:jdIn .7s cubic-bezier(.2,.7,.2,1) .1s both}
-.ibox svg{width:110px;height:auto}
+.ibox svg{width:96px;height:auto}
 .iwm{font:italic 700 clamp(56px,12vw,88px)/1 "Cormorant Garamond",Georgia,serif;color:#fff;letter-spacing:-.01em}
 .iline{width:0;height:2px;background:#C9A45A;animation:jdLine .6s ease-out .55s forwards}
 .iyr{font:500 clamp(14px,3.6vw,17px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.24em;padding-left:.24em;text-transform:uppercase;color:#E9CC88;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1;opacity:0;animation:jdFade .6s ease-out .85s forwards}
@@ -88,7 +88,9 @@ document.documentElement.classList.add('js');
 .gperks li:before{content:"";position:absolute;left:4px;top:4px;width:12px;height:7px;border-left:2px solid #C9A45A;border-bottom:2px solid #C9A45A;transform:rotate(-45deg)}
 .welcome{background:#071D32;color:#fff;text-align:center;overflow:hidden}
 .wwrap{max-width:720px;margin:0 auto;padding:clamp(28px,5vw,56px) 22px 34px}
-.crest{width:clamp(140px,22vw,180px);height:auto;display:block;margin:0 auto}
+.crest{width:clamp(84px,12vw,104px);height:auto;display:block;margin:0 auto}
+.cland{margin:12px 0 0;text-align:center;font:600 12px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.42em;text-transform:uppercase;color:#E9CC88}
+.cland+.eyeline{margin-top:10px}
 .wm{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(58px,10vw,84px);line-height:1;margin:18px 0 6px;color:#E6EAF0;letter-spacing:-.01em}
 .crest+.eyeline{margin-top:14px}
 .eyeline{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(14px,2.4vw,16px);letter-spacing:.2em;padding-left:.2em;text-align:center;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1;text-transform:uppercase;color:#E9CC88;margin:0}
@@ -325,7 +327,7 @@ details.q p{color:var(--soft);margin-top:10px;max-width:70ch}
 <main id="main">
 
 <div class="intro" aria-hidden="true"><div class="ibox">
-  <svg viewBox="0 0 200 186"><use href="#crestMark"/></svg>
+  <svg viewBox="0 0 128 128"><use href="#jdmark"/></svg>
   <span class="iwm">JustDry</span><span class="iline"></span><span class="iyr">10+ års erfaring</span>
 </div></div>
 <section class="lhero" id="top" aria-label="Hænder glatter en navy jakke på en bøjle med JustDry-logo">
@@ -345,22 +347,8 @@ details.q p{color:var(--soft);margin-top:10px;max-width:70ch}
 
 <section class="welcome" aria-labelledby="welTitle">
   <div class="wwrap">
-    <svg class="crest" viewBox="0 0 200 186" role="img" aria-label="JustDry – Danmark"><g id="crestMark">
-      <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9CC88"/><stop offset="1" stop-color="#B48A3E"/></linearGradient></defs>
-      <g fill="url(#cg)">
-        <path d="M100 150 C58 150 30 118 30 78" fill="none" stroke="url(#cg)" stroke-width="3"/>
-        <path d="M100 150 C142 150 170 118 170 78" fill="none" stroke="url(#cg)" stroke-width="3"/>
-        <g id="lv"><ellipse cx="33" cy="72" rx="6" ry="13" transform="rotate(-12 33 72)"/><ellipse cx="34" cy="98" rx="6" ry="13" transform="rotate(12 34 98)"/><ellipse cx="44" cy="121" rx="6" ry="13" transform="rotate(38 44 121)"/><ellipse cx="62" cy="139" rx="6" ry="13" transform="rotate(60 62 139)"/><ellipse cx="22" cy="88" rx="5" ry="11" transform="rotate(-40 22 88)"/><ellipse cx="27" cy="113" rx="5" ry="11" transform="rotate(-15 27 113)"/><ellipse cx="41" cy="135" rx="5" ry="11" transform="rotate(15 41 135)"/></g>
-        <use href="#lv" transform="translate(200 0) scale(-1 1)"/>
-      </g>
-      <circle cx="100" cy="86" r="52" fill="#0C2A45"/>
-      <circle cx="100" cy="86" r="46" fill="none" stroke="url(#cg)" stroke-width="2"/>
-      <path d="M92 62a8 8 0 1 1 8 8v7" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M100 78 L72 99 h56 z" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/>
-      <text x="100" y="122" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="600" font-size="15" fill="#E9CC88" letter-spacing="3">JD</text>
-      <path d="M52 160 h96 l-6 9 6 9 h-96 l6 -9z" fill="#071D32" stroke="url(#cg)" stroke-width="2"/>
-      <text x="100" y="174" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="12" fill="#E9CC88" letter-spacing="2.5">DANMARK</text>
-    </g></svg>
+    <svg class="crest" viewBox="0 0 128 128" role="img" aria-label="JustDry – Danmark"><use href="#jdmark"/></svg>
+    <p class="cland">Danmark</p>
     <p class="eyeline">10+ års erfaring</p>
     <span class="grule" aria-hidden="true"></span>
     <h2 id="welTitle">Velkommen til JustDry</h2>
