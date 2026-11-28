@@ -228,7 +228,7 @@ td:last-child{text-align:right;white-space:nowrap;font-weight:600;font-variant-n
       document.addEventListener('click',e=>{if(!lm.hidden&&!e.target.closest('.lpick'))set(false)});
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lm.hidden){set(false);lb.focus()}});
       lm.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const L=[...lm.querySelectorAll('a')],i=L.indexOf(document.activeElement);L[(i+(e.key==='ArrowDown'?1:L.length-1))%L.length].focus()});
-      lm.addEventListener('focusout',e=>{if(!e.relatedTarget||!e.relatedTarget.closest('.lpick'))set(false)});}}
+      lm.addEventListener('focusout',e=>{if(e.relatedTarget&&!e.relatedTarget.closest('.lpick'))set(false)}); /* iPhone/Safari: et tryk på et link flytter ikke fokus (relatedTarget=null), så menuen må ikke lukke før klikket. Klik udenfor lukkes af click-lytteren. */}}
   /* Logget ind? Supabase gemmer sessionen i browseren (sb-…-auth-token). Så bliver ikonet udfyldt. */
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k)||'null');if(v&&(v.refresh_token||(v.currentSession&&v.currentSession.refresh_token))){document.documentElement.classList.add('jd-in');break}}}}catch(e){}
   document.querySelectorAll('.langs a').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('jd_lang',a.dataset.lang)}catch(e){}}));
