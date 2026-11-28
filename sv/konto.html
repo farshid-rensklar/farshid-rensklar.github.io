@@ -263,13 +263,14 @@ const STEPS=['ny','bekræftet','hentet','i rens','klar','leveret'];
 const cfg=window.JUSTDRY||{};
 const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
 let email='';
+const why=e=>{const c=e&&(e.code||e.error_code||e.status||e.name);return c?' ('+String(c).slice(0,40)+')':''};/* kort fejlkode så Farshid kan se årsagen på et skærmbillede */
 const msg=(id,t,cls)=>{const e=$(id);e.textContent=t||'';e.className='msg'+(cls?' '+cls:'')};
 
 async function show(){
   const {data}=await db.auth.getSession();
   if(!data||!data.session){$('login').hidden=false;$('acct').hidden=true;return}
   const r=await db.rpc('my_account');
-  if(r.error||!r.data){$('login').hidden=false;$('acct').hidden=true;msg('m1',T.err,'err');return}
+  if(r.error||!r.data){$('login').hidden=false;$('acct').hidden=true;msg('m1',T.err+why(r.error),'err');return}
   const p=r.data.profile||{},o=r.data.orders||[];
   $('login').hidden=true;$('acct').hidden=false;
   $('hello').textContent=p.name?fill(T.hello,{name:p.name.split(' ')[0]}):T.hello_anon;
@@ -290,7 +291,7 @@ else{
     $('em').removeAttribute('aria-invalid');$('b1').disabled=true;$('b1').textContent=T.sending;msg('m1','');
     const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
     $('b1').disabled=false;$('b1').textContent=T.send;
-    if(error){msg('m1',T.err,'err');return}
+    if(error){msg('m1',T.err+why(error),'err');return}
     $('f1').hidden=true;$('f2').hidden=false;$('sent').textContent=fill(T.sent,{email});$('otp').value='';$('otp').focus()});
   $('again').addEventListener('click',()=>{$('f2').hidden=true;$('f1').hidden=false;msg('m2','');$('em').focus()});
   $('f2').addEventListener('submit',async e=>{e.preventDefault();const token=$('otp').value.replace(/\D/g,'');
@@ -301,7 +302,7 @@ else{
   $('f3').addEventListener('submit',async e=>{e.preventDefault();const pc=$('pp').value.trim();
     if(pc&&!/^\d{4}$/.test(pc)){msg('m3',T.postcode+'?','err');$('pp').focus();return}
     $('b3').disabled=true;const {error}=await db.rpc('my_profile_save',{p:{name:$('pn').value,phone:$('pt').value,address:$('pa').value,postcode:pc,offers:$('po').checked}});$('b3').disabled=false;
-    if(error){msg('m3',T.err,'err');return}
+    if(error){msg('m3',T.err+why(error),'err');return}
     msg('m3',T.saved,'ok');await show()});
   $('out').addEventListener('click',async()=>{await db.auth.signOut();try{localStorage.removeItem('jd_account')}catch(e){}$('sub').textContent=T.lead;$('f2').hidden=true;$('f1').hidden=false;await show()});
   show();
