@@ -26,21 +26,25 @@ button:disabled{opacity:.6}
 .ok{color:#E9CC88}
 .hint{font-size:14px;color:#AFBCC9}
 a{color:#E9CC88}
+.langs{display:flex;gap:6px;justify-content:center}.langs button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #5E83A4;background:transparent;color:#EEF1F4;font:600 14px Inter,system-ui,sans-serif}
+.langs button[aria-pressed=true]{background:#C9A45A;color:#071D32;border-color:#C9A45A}
+[dir=rtl] body{font-family:Vazirmatn,Tahoma,system-ui,sans-serif}
 </style>
 </head>
 <body>
 <main>
+  <div class="langs" role="group" aria-label="Sprog"><button type="button" data-l="da">Dansk</button><button type="button" data-l="en">English</button><button type="button" data-l="fa">فارسی</button></div>
   <div class="logo"><svg width="44" height="44" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#0C2A45"/><circle cx="64" cy="64" r="56" fill="none" stroke="#C9A45A" stroke-width="5"/><path d="M56 39a8 8 0 1 1 8 8v8" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/><path d="M64 55 L34 78 h60 z" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/></svg>JustDry</div>
-  <div id="wait"><p>Et øjeblik …</p></div>
-  <div id="bad" hidden><h1>Linket virker ikke</h1><p style="margin-top:8px">Linket er udløbet eller allerede brugt. Bed JustDry om at sende en ny invitation.</p><p class="hint" style="margin-top:12px">Har du allerede valgt adgangskode? <a href="driver.html">Chauffør</a> · <a href="regnskab.html">Regnskab</a></p></div>
+  <div id="wait"><p data-t="wait">Et øjeblik …</p></div>
+  <div id="bad" hidden><h1 data-t="bad_h">Linket virker ikke</h1><p style="margin-top:8px" data-t="bad_p">Linket er udløbet eller allerede brugt. Bed JustDry om at sende en ny invitation.</p><p class="hint" style="margin-top:12px"><span data-t="bad_have">Har du allerede valgt adgangskode?</span> <a href="driver.html" data-t="drv">Chauffør</a> · <a href="regnskab.html">Regnskab</a></p></div>
   <form id="f" hidden novalidate>
     <h1 id="hi">Velkommen</h1>
-    <p>Vælg din egen adgangskode. Du bruger den sammen med din e-mail, når du logger ind.</p>
-    <label for="p1">Ny adgangskode<input id="p1" type="password" autocomplete="new-password" minlength="8" required></label>
-    <label for="p2">Gentag adgangskoden<input id="p2" type="password" autocomplete="new-password" minlength="8" required></label>
-    <p class="hint">Mindst 8 tegn. Brug ikke den samme som til din e-mail.</p>
+    <p data-t="lead">Vælg din egen adgangskode. Du bruger den sammen med din e-mail, når du logger ind.</p>
+    <label for="p1"><span data-t="p1">Ny adgangskode</span><input id="p1" dir="ltr" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label for="p2"><span data-t="p2">Gentag adgangskoden</span><input id="p2" dir="ltr" type="password" autocomplete="new-password" minlength="8" required></label>
+    <p class="hint" data-t="hint">Mindst 8 tegn. Brug ikke den samme som til din e-mail.</p>
     <p class="msg" id="m" role="alert"></p>
-    <button type="submit" id="go">Gem og fortsæt</button>
+    <button type="submit" id="go" data-t="go">Gem og fortsæt</button>
   </form>
 </main>
 <script src="config.js"></script>
@@ -50,6 +54,17 @@ a{color:#E9CC88}
 (async()=>{
 const $=id=>document.getElementById(id),cfg=window.JUSTDRY||{};
 const show=id=>{['wait','bad','f'].forEach(x=>$(x).hidden=x!==id)};
+const I={da:{wait:'Et øjeblik …',bad_h:'Linket virker ikke',bad_p:'Linket er udløbet eller allerede brugt. Bed JustDry om at sende en ny invitation.',bad_have:'Har du allerede valgt adgangskode?',drv:'Chauffør',hi:'Velkommen',hi_n:'Velkommen, {n}',lead:'Vælg din egen adgangskode. Du bruger den sammen med din e-mail, når du logger ind.',p1:'Ny adgangskode',p2:'Gentag adgangskoden',hint:'Mindst 8 tegn. Brug ikke den samme som til din e-mail.',go:'Gem og fortsæt',short:'Adgangskoden skal være mindst 8 tegn.',diff:'De to adgangskoder er ikke ens.',weak:'Adgangskoden er for svag. Vælg en længere.',same:'Vælg en anden adgangskode end den gamle.',fail:'Kunne ikke gemme. Prøv igen.',ok:'✓ Gemt'},
+ en:{wait:'One moment …',bad_h:'The link does not work',bad_p:'The link has expired or has already been used. Ask JustDry to send a new invitation.',bad_have:'Already chose a password?',drv:'Driver',hi:'Welcome',hi_n:'Welcome, {n}',lead:'Choose your own password. You use it with your email when you log in.',p1:'New password',p2:'Repeat the password',hint:'At least 8 characters. Do not use the same as for your email.',go:'Save and continue',short:'The password must be at least 8 characters.',diff:'The two passwords are not the same.',weak:'The password is too weak. Choose a longer one.',same:'Choose a different password than the old one.',fail:'Could not save. Try again.',ok:'✓ Saved'},
+ fa:{wait:'لحظه‌ای صبر کنید …',bad_h:'لینک کار نمی‌کند',bad_p:'لینک منقضی شده یا قبلاً استفاده شده است. از JustDry بخواهید دعوت جدیدی بفرستد.',bad_have:'قبلاً رمز انتخاب کرده‌اید؟',drv:'راننده',hi:'خوش آمدید',hi_n:'{n}، خوش آمدید',lead:'رمز عبور خودتان را انتخاب کنید. هنگام ورود، آن را همراه با ایمیلتان وارد می‌کنید.',p1:'رمز عبور جدید',p2:'تکرار رمز عبور',hint:'حداقل ۸ حرف. همان رمز ایمیلتان را استفاده نکنید.',go:'ذخیره و ادامه',short:'رمز عبور باید حداقل ۸ حرف باشد.',diff:'دو رمز عبور یکسان نیستند.',weak:'رمز عبور ضعیف است. رمز طولانی‌تری انتخاب کنید.',same:'رمزی متفاوت از رمز قبلی انتخاب کنید.',fail:'ذخیره نشد. دوباره امتحان کنید.',ok:'✓ ذخیره شد'}};
+let L=(()=>{try{const s=localStorage.getItem('jd_drv_lang');if(I[s])return s}catch(e){}return 'da'})(),NAME='';
+const t=k=>I[L][k]||I.da[k];
+function lang(l){L=I[l]?l:'da';try{localStorage.setItem('jd_drv_lang',L)}catch(e){}document.documentElement.lang=L;document.documentElement.dir=L==='fa'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===L)));
+  $('hi').textContent=NAME?t('hi_n').replace('{n}',NAME):t('hi')}
+document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>lang(b.dataset.l)));
+lang(L);
+
 if(!cfg.supabaseUrl||!window.supabase){show('bad');return}
 const hash=new URLSearchParams(location.hash.slice(1));
 if(hash.get('error')||hash.get('error_code')){show('bad');return}
@@ -57,16 +72,16 @@ const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
 const {data:{session}}=await db.auth.getSession();
 if(!session){show('bad');return}
 const name=(session.user&&session.user.user_metadata&&session.user.user_metadata.name)||'';
-if(name)$('hi').textContent='Velkommen, '+name.split(' ')[0];
+NAME=name.split(' ')[0];lang(L);
 history.replaceState(null,'',location.pathname); // fjern nøglerne fra adresselinjen
 show('f');$('p1').focus();
 $('f').addEventListener('submit',async e=>{e.preventDefault();const a=$('p1').value,b=$('p2').value,m=$('m');
-  if(a.length<8){m.textContent='Adgangskoden skal være mindst 8 tegn.';$('p1').focus();return}
-  if(a!==b){m.textContent='De to adgangskoder er ikke ens.';$('p2').focus();return}
+  if(a.length<8){m.textContent=t('short');$('p1').focus();return}
+  if(a!==b){m.textContent=t('diff');$('p2').focus();return}
   $('go').disabled=true;m.textContent='';
   const {error}=await db.auth.updateUser({password:a});
-  if(error){$('go').disabled=false;m.textContent=/weak|short|leaked|pwned/i.test(error.message)?'Adgangskoden er for svag. Vælg en længere.':/same/i.test(error.message)?'Vælg en anden adgangskode end den gamle.':'Kunne ikke gemme. Prøv igen.';return}
-  m.className='msg ok';m.textContent='✓ Gemt';
+  if(error){$('go').disabled=false;m.textContent=/weak|short|leaked|pwned/i.test(error.message)?t('weak'):/same/i.test(error.message)?t('same'):t('fail');return}
+  m.className='msg ok';m.textContent=t('ok');
   const {data:st}=await db.from('staff').select('role,active').eq('user_id',session.user.id);
   const r=(st||[]).find(x=>x.active);
   location.replace(!r?'min-konto.html':r.role==='revisor'?'regnskab.html':r.role==='driver'?'driver.html':'admin.html');

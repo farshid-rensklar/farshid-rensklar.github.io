@@ -74,7 +74,7 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
 .jds-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jds-row button,.jds-stop{min-height:50px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;color:var(--ink)}
 .jds-ok{background:var(--tealBtn)!important;color:#fff!important;border:0!important}.jds-video video{width:100%;border-radius:10px;background:#000}
 .dres{color:var(--err);font-weight:600;margin-top:6px}
-.toast{position:fixed;left:14px;right:14px;bottom:14px;background:var(--navy);color:#fff;padding:14px;border-radius:12px;text-align:center}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;background:var(--navy);color:#fff;padding:14px;border-radius:12px;text-align:center}
 .toast.err{background:#7A1F18}
 /* Arbejdstid og kørebog */
 .work{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:grid;gap:10px}
@@ -86,179 +86,73 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
 .work .km button{min-height:48px;border-radius:10px;border:0;background:var(--tealBtn);color:#fff;font-weight:700;padding:0 16px}
 .work .kmok{color:var(--soft);font-size:15px;border-top:1px solid var(--line);padding-top:10px}
 .box .btn{min-height:54px;border-radius:12px;border:0;background:var(--tealBtn);color:#fff;font-weight:700}.box .btn.line{background:transparent;border:1px solid var(--line);color:var(--ink)}
+/* v12.3: næste stop, på vej, kvittering, levering, position, offline */
+[dir=rtl] body{font-family:Vazirmatn,Tahoma,system-ui,sans-serif}
+.langs{display:flex;gap:6px;justify-content:center}.langs button{min-height:40px!important;padding:0 12px;border-radius:999px!important;border:1px solid var(--line)!important;background:transparent!important;color:var(--ink)!important;font-weight:600}
+.langs button[aria-pressed=true]{background:var(--tealBtn)!important;color:#fff!important;border-color:var(--tealBtn)!important}
+.bar select{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;min-height:40px;padding:0 6px}
+.bar select option{color:#000}
+.net{background:#7A4A12;color:#fff;padding:8px 14px;font-size:15px;text-align:center}
+.gps{font-size:13px;color:var(--soft);margin:0 2px 10px}
+.next{background:var(--navy);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px;display:grid;gap:8px;box-shadow:0 12px 30px -18px rgba(0,0,0,.6)}
+.next .k{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#E9CC88}
+.next h2{font-size:22px}.next p{color:#C9D4DF}
+.next .go2{display:flex;align-items:center;justify-content:center;min-height:62px;border-radius:14px;background:#C9A45A;color:#071D32;font-weight:800;font-size:20px;text-decoration:none;border:0;width:100%}
+.next .sm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.next .sm a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font-weight:700}
+.next .ow{font-size:14px;color:#E9CC88;text-align:center}
+.done-all{background:light-dark(#E7F4E7,#1F3D2A);border-radius:12px;padding:10px;text-align:center;font-weight:700}
+.kbtn{position:fixed;inset-inline-end:14px;bottom:14px;z-index:6;min-height:52px;padding:0 18px;border-radius:999px;border:0;background:var(--navy);color:#fff;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--card);color:var(--ink);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:18px 16px 24px;display:grid;gap:12px;max-height:92vh;overflow:auto}
+.sheet h2{font-size:20px}.sheet label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.sheet input,.sheet select,.sheet textarea{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:100%;font-size:17px}
+.sheet textarea{min-height:70px;padding:10px 12px}
+.pick3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pick3 label{display:grid;place-items:center;gap:4px;min-height:92px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:30px;color:var(--ink);cursor:pointer}
+.pick3 label span{font-size:14px;font-weight:700}
+.kprev{max-height:180px;max-width:100%;border-radius:12px;object-fit:contain;background:#fff}
+.seg{display:grid;gap:8px}.seg label{display:flex!important;align-items:center;gap:10px;min-height:50px;border:1px solid var(--line);border-radius:12px;padding:0 12px;color:var(--ink)!important;font-size:16px!important}
+.seg input{width:22px!important;min-height:22px!important;accent-color:var(--tealBtn)}
+.big{min-height:58px;border-radius:14px;border:0;background:var(--tealBtn);color:#fff;font-weight:800;font-size:18px;width:100%}
+.big.line{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:700}
+.big2{display:grid;gap:10px}
 </style>
 </head>
 <body>
 <div class="box" id="noCfg" hidden><h1>Ikke forbundet</h1><p>Udfyld config.js med Supabase-oplysningerne.</p></div>
 <div class="box" id="mfaGate" hidden></div>
 <form class="box" id="login" hidden>
-  <h1 style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#0C2A45"/><circle cx="64" cy="64" r="56" fill="none" stroke="#C9A45A" stroke-width="5"/><path d="M56 39a8 8 0 1 1 8 8v8" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/><path d="M64 55 L34 78 h60 z" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/></svg>JustDry Chauffør</h1>
-  <input id="em" type="email" autocomplete="username" placeholder="E-mail" required aria-label="E-mail">
-  <input id="pw" type="password" autocomplete="current-password" placeholder="Adgangskode" required aria-label="Adgangskode">
+  <h1 style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#0C2A45"/><circle cx="64" cy="64" r="56" fill="none" stroke="#C9A45A" stroke-width="5"/><path d="M56 39a8 8 0 1 1 8 8v8" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/><path d="M64 55 L34 78 h60 z" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/></svg><span data-i="title">JustDry Chauffør</span></h1>
+  <div class="langs" role="group" aria-label="Sprog"><button type="button" data-lang="da">Dansk</button><button type="button" data-lang="en">English</button><button type="button" data-lang="fa">فارسی</button></div>
+  <input id="em" type="email" autocomplete="username" placeholder="E-mail" required aria-label="E-mail" dir="ltr">
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Adgangskode" required aria-label="Adgangskode" dir="ltr">
   <p class="msg" id="lmsg" role="alert"></p>
-  <button type="submit">Log ind</button>
+  <button type="submit" data-i="login">Log ind</button>
 </form>
 <div id="app" hidden>
-  <div class="bar"><b id="who">JustDry</b><button type="button" id="reload">↻</button><button type="button" id="out">Log ud</button></div>
+  <div class="bar"><b id="who">JustDry</b><select id="lang" aria-label="Sprog"><option value="da">DA</option><option value="en">EN</option><option value="fa">فا</option></select><button type="button" id="reload" aria-label="Opdater">↻</button><button type="button" id="out" data-i="logout">Log ud</button></div>
+  <div class="net" id="net" role="status" hidden></div>
   <main>
+    <p class="gps" id="gps" hidden></p>
+    <section class="next" id="next" aria-live="polite" hidden></section>
     <section class="work" id="work" aria-live="polite" hidden></section>
     <div class="day"><input type="date" id="day" aria-label="Dag"></div>
-    <div class="tabs" role="group"><button type="button" data-t="pickup" aria-pressed="true">Hent</button><button type="button" data-t="delivery" aria-pressed="false">Levér</button><button type="button" data-t="report" aria-pressed="false">Mine tal</button></div>
+    <div class="tabs" role="group"><button type="button" data-t="pickup" aria-pressed="true" data-i="tab_pickup">Hent</button><button type="button" data-t="delivery" aria-pressed="false" data-i="tab_delivery">Levér</button><button type="button" data-t="report" aria-pressed="false" data-i="tab_report">Mine tal</button></div>
     <div id="list" aria-live="polite"></div>
   </main>
+  <button type="button" class="kbtn" id="kbtn" data-i="k_btn">🧾 Kvittering</button>
 </div>
+<div class="sheet" id="sheet" hidden><div class="in" id="sheetIn" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="kCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="kImg" accept="image/*" hidden>
+<input type="file" id="kFile" accept="image/*,application/pdf" hidden>
+<input type="file" id="dPhoto" accept="image/*" capture="environment" hidden>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
+<script src="assets/js/driver-i18n.js"></script>
 <script src="assets/js/scanner.js"></script>
 <script src="assets/js/items.js"></script>
 <script src="assets/js/mfa.js"></script>
-<script>
-(()=>{
-const $=id=>document.getElementById(id),cfg=window.JUSTDRY||{};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const SLOTS=['10.00–12.00','12.00–14.00','14.00–16.00','16.00–18.00'];
-if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
-const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-let me=null,orders=[],locs=[],tab='pickup';
-$('day').value=iso(new Date());
-function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' err':'');t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3000)}
-async function start(){
-  const {data:{session}}=await db.auth.getSession();
-  if(!session){$('login').hidden=false;$('app').hidden=true;return}
-  if(!(await JDMFA.gate(db,$('mfaGate')))){$('login').hidden=false;return}
-  const {data:st}=await db.from('staff').select('user_id,name,role,active').eq('user_id',session.user.id);
-  me=(st||[]).find(s=>s.active);
-  if(me&&me.role==='revisor'){location.replace('regnskab.html');return}
-  if(!me){$('lmsg').textContent='Din bruger er ikke tilføjet som chauffør.';await db.auth.signOut();$('login').hidden=false;return}
-  $('login').hidden=true;$('app').hidden=false;$('who').textContent=me.name;
-  await Promise.all([load(),work()]);
-}
-async function load(){
-  // RLS: a driver only receives orders where driver_id = their own user id
-  let q=db.from('orders').select('id,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,expert,donate,want_bag,items,total,coupon_code,paid,payment_status,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by').neq('status','annulleret').limit(1000);
-  if(me.role!=='driver')q=q.eq('driver_id',me.user_id);
-  const [o,l,sv]=await Promise.all([q,db.from('locations').select('postcode,town,zone'),db.from('services').select('id,name,price,category,sort').eq('active',true).order('sort')]);
-  services=sv.data||[];
-  if(o.error){toast('Kunne ikke hente stop: '+o.error.message,true);return}
-  orders=o.data||[];locs=l.data||[];
-  const ids=orders.filter(x=>['ny','bekræftet','hentet','klar'].includes(x.status)).map(x=>x.id);
-  garments=[];
-  if(ids.length){const g=await db.from('garments').select('id,order_id,garment_code,category,color,intake_condition,status').in('order_id',ids);
-    const gp=g.data&&g.data.length?await db.from('garment_photos').select('garment_id').in('garment_id',g.data.map(x=>x.id)):{data:[]};
-    garments=(g.data||[]).map(x=>({...x,photos:(gp.data||[]).filter(p=>p.garment_id===x.id).length}))}
-  draw();
-}
-let garments=[],services=[];
-const CAT={coat:'Frakke',suit:'Jakkesæt / blazer',shirt:'Skjorte',trousers:'Bukser',dress:'Kjole',knitwear:'Strik / cashmere',bag:'Pose – vask & fold',home:'Dyne / boligtekstil',other:'Andet'};
-const docsOf=id=>garments.filter(g=>g.order_id===id&&g.photos>0);
-const allOf=id=>garments.filter(g=>g.order_id===id);
-function deliverPanel(o){const all=allOf(o.id);if(!all.length)return '';const done=all.filter(g=>g.status==='delivered').length;
-  return `<section class="docs" data-deliver="${Number(o.id)}"><h3>Scan tøjet ved døren (${done}/${all.length})</h3><p class="hint">Scan QR-mærket på hvert stykke, før du afleverer. Så ved vi, at kunden får det rigtige tøj.</p>
-  <ul>${all.map(g=>`<li>${g.status==='delivered'?'✓':'○'} <b>${esc(g.garment_code)}</b> · ${esc(CAT[g.category]||g.category)}${g.color?' · '+esc(g.color):''}</li>`).join('')}</ul><div class="dscan"></div><p class="dres" role="alert"></p></section>`}
-function docsPanel(o){const list=docsOf(o.id);
-  return `<section class="docs" data-docs="${Number(o.id)}"><h3>Registrér tøjet (${list.length} stk.)</h3><p class="hint">Tag mindst ét foto af hvert stykke – eller af posen ved vask & fold. Det beskytter både kunden og jer ved klager.</p>
-  ${list.length?`<ul>${list.map(g=>`<li><b>${esc(g.garment_code)}</b> · ${esc(CAT[g.category]||g.category)}${g.color?' · '+esc(g.color):''} · ${g.photos} foto${g.intake_condition?`<br><small>${esc(g.intake_condition)}</small>`:''}</li>`).join('')}</ul>`:''}
-  <div class="r2"><label>Type<select class="g-cat">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label><label>Farve<input class="g-color" maxlength="60"></label></div>
-  <label>Mærke (valgfri)<input class="g-brand" maxlength="80"></label>
-  <label>Stand, pletter og skader<textarea class="g-cond" maxlength="1000" placeholder="Fx plet på venstre ærme, mangler knap"></textarea></label>
-  <label>Foto (1–5)<input class="g-photos" type="file" accept="image/*" capture="environment" multiple></label><div class="prev"></div>
-  <button class="save" type="button" data-savegarment="${Number(o.id)}">＋ Gem dette stykke</button></section>`}
-/* Photos are shrunk on the phone before upload (max 1600 px, JPEG) – faster on mobile data */
-function shrink(file){return new Promise(res=>{if(!/^image\/(jpeg|png|webp)$/.test(file.type)){res(file);return}
-  const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b&&b.size<file.size?new File([b],'p.jpg',{type:'image/jpeg'}):file),'image/jpeg',.82)};img.onerror=()=>res(file);img.src=u})}
-const pending=new Map(); // panel -> {uuid, uploaded:[paths]} so a retry never duplicates
-async function saveGarment(orderId,btn){
-  const panel=btn.closest('[data-docs]'),files=[...panel.querySelector('.g-photos').files].slice(0,5);
-  if(!files.length){toast('Tag mindst ét foto.',true);return}
-  if(files.some(f=>f.size>12*1024*1024)){toast('Et foto er over 12 MB.',true);return}
-  let st=pending.get(panel);if(!st){st={uuid:crypto.randomUUID(),uploaded:[]};pending.set(panel,st)}
-  btn.disabled=true;btn.textContent='Uploader …';
-  try{
-    for(let i=st.uploaded.length;i<files.length;i++){
-      const f=await shrink(files[i]),ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':f.type==='image/heic'?'heic':'jpg';
-      const path=`${orderId}/${st.uuid}/${crypto.randomUUID()}.${ext}`;
-      const up=await db.storage.from('garment-intake').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});
-      if(up.error)throw up.error;st.uploaded.push(path)}
-    const {error}=await db.rpc('register_garment',{p_order_id:orderId,p_uuid:st.uuid,p_category:panel.querySelector('.g-cat').value,p_color:panel.querySelector('.g-color').value,p_brand:panel.querySelector('.g-brand').value,p_condition:panel.querySelector('.g-cond').value,p_photos:st.uploaded});
-    if(error)throw error;
-    pending.delete(panel);toast('Gemt ✓');await load();
-  }catch(err){btn.disabled=false;btn.textContent='Prøv igen';toast('Kunne ikke gemme: '+(err.message||'fejl'),true)}
-}
-const loc=o=>locs.find(l=>l.postcode===o.postcode)||{zone:'Øvrige',town:''};
-const addr=o=>`${o.address}, ${o.postcode||''} ${loc(o).town}`.trim();
-function draw(){
-  const d=$('day').value,L=$('list');
-  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tab)));
-  if(tab==='report'){
-    const m=d.slice(0,7),mine=f=>orders.filter(o=>o[f+'_by']===me.user_id&&(o[f+'_at']||'').slice(0,7)===m);
-    const p=mine('picked_up'),v=mine('delivered'),today=orders.filter(o=>(o.delivered_at||'').slice(0,10)===d&&o.delivered_by===me.user_id).length+orders.filter(o=>(o.picked_up_at||'').slice(0,10)===d&&o.picked_up_by===me.user_id).length;
-    L.innerHTML=`<div class="stop"><h2>Mine tal – ${esc(new Date(d+'T12:00').toLocaleDateString('da-DK',{month:'long',year:'numeric'}))}</h2><table><tr><td>Afhentet</td><td>${p.length}</td></tr><tr><td>Leveret</td><td>${v.length}</td></tr><tr><td>Stop den valgte dag</td><td>${today}</td></tr></table></div>`;return}
-  const isP=tab==='pickup';
-  const list=orders.filter(o=>isP?o.pickup_date===d&&['ny','bekræftet','hentet'].includes(o.status):o.delivery_date===d&&['klar','leveret'].includes(o.status))
-    .sort((a,b)=>loc(a).zone.localeCompare(loc(b).zone)||SLOTS.indexOf(isP?a.pickup_slot:a.delivery_slot)-SLOTS.indexOf(isP?b.pickup_slot:b.delivery_slot)||String(a.postcode).localeCompare(String(b.postcode)));
-  if(!list.length){L.innerHTML='<p class="empty">Ingen stop denne dag. 🎉</p>';return}
-  const todo=list.filter(o=>isP?o.status!=='hentet':o.status!=='leveret');
-  const route=todo.length?'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(addr(todo[todo.length-1]))+(todo.length>1?'&waypoints='+encodeURIComponent(todo.slice(0,-1).slice(0,9).map(addr).join('|')):''):'';
-  let z='';
-  L.innerHTML=(route?`<a class="route" href="${esc(route)}" target="_blank" rel="noopener">🧭 Åbn dagens rute (${todo.length} stop)</a>`:'')+list.map(o=>{
-    const done=isP?o.status==='hentet':o.status==='leveret';
-    const zh=loc(o).zone!==z?(z=loc(o).zone,`<p class="zone">${esc(z)}</p>`):'';
-    const when=isP?o.pickup_slot:o.delivery_slot;
-    const at=isP?o.picked_up_at:o.delivered_at;
-    return zh+`<article class="stop ${done?'done':''}" data-id="${Number(o.id)}">
-      <span class="t">${esc(when||'')}</span> · #${Number(o.id)}
-      <h2>${esc(o.name)}</h2><p>${esc(addr(o))}</p>
-      ${o.note?`<p class="note">${esc(o.note)}</p>`:''}${o.expert?'<p class="note">Ekspert-ordre</p>':''}${o.donate?'<p class="note">Har donationspose med</p>':''}${o.want_bag&&!o.picked_up_at?'<p class="note"><b>Medbring en JustDry-pose til kunden</b></p>':''}
-      <div class="acts"><a href="tel:${esc(o.phone)}">📞 Ring</a><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr(o))}" target="_blank" rel="noopener">📍 Kort</a>
-      ${done?`<p style="grid-column:1/-1;text-align:center;color:var(--soft)">✓ ${isP?'Hentet':'Leveret'} ${at?esc(new Date(at).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})):''}${isP?' · '+docsOf(o.id).length+' stk. registreret':''}</p>`:`<button class="go" type="button" data-a="${isP?'picked_up':'delivered'}" ${isP&&!docsOf(o.id).length?'disabled title="Registrér tøjet først"':''}${!isP&&allOf(o.id).some(g=>g.status!=='delivered')?'disabled title="Scan alt tøjet først"':''}>${isP?'✓ Marker som hentet':'✓ Marker som leveret'}</button>`}</div>
-      ${isP&&['ny','bekræftet','hentet'].includes(o.status)&&!o.paid?JDItems.html(o,services):''}
-      ${isP&&!done?docsPanel(o):''}${!isP&&!done?deliverPanel(o):''}</article>`}).join('');
-  JDItems.attach(L,db,async id=>{JDItems.reset(id);await load()},toast);
-  if(!isP)document.querySelectorAll('[data-deliver]').forEach(sec=>{const id=+sec.dataset.deliver;
-    JDScan.attach(sec.querySelector('.dscan'),async code=>{const r=sec.querySelector('.dres');
-      const {data,error}=await db.rpc('scan_garment',{p_code:code,p_event:'delivered',p_order_id:id});
-      if(error){r.textContent='Fejl: '+error.message;return}
-      if(!data.ok){if(navigator.vibrate)navigator.vibrate([200,100,200]);r.textContent=data.reason==='wrong_order'?`✋ ${data.code} hører til en anden ordre (${data.tracking}). Aflever det IKKE her.`:data.reason==='not_packed'?`${data.code} er ikke pakket på renseriet endnu.`:data.reason==='unknown'?`Ukendt kode ${data.code}.`:'Ikke tilladt.';return}
-      toast('✓ '+data.code+' ('+data.order_done+'/'+data.order_total+')');await load()},{label:'Scan eller skriv koden',autofocus:false})})
-}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;draw()}});
-$('day').addEventListener('change',draw);
-$('reload').addEventListener('click',()=>{load();work()});
-/* Arbejdstid (stempel ind/ud) og kørebog – gemmes i databasen, revisor ser timer og km pr. måned */
-let wst=null;
-const hmin=m=>Math.floor(m/60)+' t '+String(m%60).padStart(2,'0')+' min';
-async function work(){const {data,error}=await db.rpc('time_status');const w=$('work');if(error){w.hidden=true;return}wst=data;w.hidden=false;
-  const t=data.started_at?new Date(data.started_at).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):'',k=data.km;
-  w.innerHTML=`<div class="st"><b>⏱ ${data.open?(data.paused?'På pause':'Arbejdsdag i gang'):'Arbejdstid'}</b><span>${data.open?'Startet kl. '+t+' · ':''}i dag ${hmin(data.today_min||0)}</span></div>
-  <div class="wb">${!data.open?'<button type="button" class="go" data-w="start">▶ Start arbejdsdag</button>':data.paused?'<button type="button" class="go" data-w="resume">▶ Fortsæt</button><button type="button" class="stop2" data-w="stop" style="grid-column:1/-1">■ Slut arbejdsdag</button>':'<button type="button" data-w="pause">⏸ Pause</button><button type="button" class="stop2" data-w="stop">■ Slut arbejdsdag</button>'}</div>
-  ${!k?'<form class="km" data-km="start"><label for="kmIn">🚗 Kilometertæller ved start<input id="kmIn" inputmode="numeric" placeholder="fx 45 210" required></label><button type="submit">Gem</button></form>':
-    k.km_end==null?`<form class="km" data-km="end" data-id="${k.id}"><label for="kmIn">🚗 Start: ${k.km_start.toLocaleString('da-DK')} km · tæller ved slut<input id="kmIn" inputmode="numeric" required></label><button type="submit">Gem</button></form>`:
-    `<p class="kmok">🚗 Kørt i dag: <b>${(k.km_end-k.km_start).toLocaleString('da-DK')} km</b></p>`}`}
-$('work').addEventListener('click',async e=>{const b=e.target.closest('[data-w]');if(!b)return;const a=b.dataset.w;
-  if(a==='stop'&&!confirm('Slut arbejdsdagen nu?'))return;b.disabled=true;
-  const {error}=await db.rpc('time_punch',{p_action:a});if(error){toast('Kunne ikke gemme. Prøv igen.',true);b.disabled=false;return}
-  toast({start:'God arbejdsdag ✓',pause:'Pause startet',resume:'Velkommen tilbage',stop:'Arbejdsdagen er slut ✓'}[a]);await work()});
-$('work').addEventListener('submit',async e=>{const f=e.target.closest('form[data-km]');if(!f)return;e.preventDefault();const v=parseInt(String(f.querySelector('input').value).replace(/\D/g,''),10);
-  if(!(v>=0)){toast('Skriv kilometertallet.',true);return}
-  if(f.dataset.km==='end'&&wst&&wst.km&&v<wst.km.km_start){toast('Slut-km kan ikke være mindre end start ('+wst.km.km_start+').',true);return}
-  const r=f.dataset.km==='start'?await db.from('mileage').insert({user_id:me.user_id,km_start:v}):await db.from('mileage').update({km_end:v}).eq('id',+f.dataset.id);
-  if(r.error){toast(/check/.test(r.error.message)?'Tallet ser forkert ud (højst 2.000 km på en dag).':'Kunne ikke gemme.',true);return}toast('Km gemt ✓');await work()});
-
-$('out').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
-$('login').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lmsg').textContent='Forkert e-mail eller adgangskode.';return}$('login').hidden=true;start()});
-$('list').addEventListener('change',e=>{const f=e.target.closest('.g-photos');if(!f)return;const p=f.closest('[data-docs]');pending.delete(p);
-  p.querySelector('.prev').replaceChildren(...[...f.files].slice(0,5).map(x=>{const i=document.createElement('img');i.alt='Foto af tøj';i.src=URL.createObjectURL(x);return i}))});
-$('list').addEventListener('click',async e=>{const sg=e.target.closest('button[data-savegarment]');if(sg){await saveGarment(+sg.dataset.savegarment,sg);return}
-  const b=e.target.closest('button[data-a]');if(!b)return;const id=+b.closest('[data-id]').dataset.id;
-  b.disabled=true;b.textContent='Gemmer …';
-  const {error}=await db.rpc('driver_update',{p_id:id,p_action:b.dataset.a});
-  if(error){b.disabled=false;b.textContent='Prøv igen';toast(/JD:notscanned/.test(error.message)?'Scan alle stykker ved døren først.':/JD:nodocs/.test(error.message)?'Registrér tøjet med foto, før du markerer som hentet.':/JD:state/.test(error.message)?'Ordren har ændret status – opdater listen.':/JD:forbidden/.test(error.message)?'Stoppet er ikke dit.':'Fejl: '+error.message,true);return}
-  toast(b.dataset.a==='picked_up'?'Hentet ✓':'Leveret ✓');await load()});
-start();
-})();
-</script>
+<script src="assets/js/driver.js"></script>
 </body>
 </html>

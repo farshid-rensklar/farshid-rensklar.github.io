@@ -186,18 +186,21 @@ const STATUS=['ny','bekræftet','hentet','i rens','klar','leveret','annulleret']
 const SLOTS=['10.00–12.00','12.00–14.00','14.00–16.00','16.00–18.00'];
 const PAY=[['','– vælg –'],['mobilepay','MobilePay'],['kort','Kort'],['kontant','Kontant'],['faktura','Faktura']];
 const PSTAT={unpaid:'ikke betalt',pending:'link sendt',paid:'betalt',refunded:'refunderet',partially_refunded:'delvist refunderet',failed:'fejlet'};
-const ROLES={admin:'Admin',staff:'Kontor',driver:'Chauffør',revisor:'Revisor'};
+const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revisor'};
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
-const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['ordrer','Ordrer'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','Marketing',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
+const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['ordrer','Ordrer'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','Marketing',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['kundeservice','🎧 Kundeservice',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
 
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-const D={slist:[],custs:[],spend:[],closed:[],settings:[],orders:[],staff:[],services:[],coupons:[],reviews:[],locations:[],payments:[],complaints:[],audit:[],garments:[],gphotos:[]};
+const D={today:[],slist:[],custs:[],spend:[],closed:[],settings:[],orders:[],staff:[],services:[],coupons:[],reviews:[],locations:[],payments:[],complaints:[],audit:[],garments:[],gphotos:[]};
 let me=null,sec=(location.hash||'#dashboard').slice(1);
 const ui={mk:today().slice(0,7),view:'today',q:'',month:today().slice(0,7),day:today(),routeDay:today(),routeType:'pickup',zone:'',rep:today().slice(0,7),open:null};
 if(!SECTIONS.some(s=>s[0]===sec))sec='dashboard';
 const isAdmin=()=>me&&me.role==='admin';
+/* Kundeservice (rolle staff): kun ordrer, ruter, kunder, klager og anmeldelser – ingen omsætning, betalinger, priser, koder eller medarbejdere */
+const STAFF_SEC=['ordrer','rute','kunder','klager','anmeldelser','sikkerhed'];
+const canSec=k=>isAdmin()||STAFF_SEC.includes(k);
 const isOffice=()=>me&&['admin','staff'].includes(me.role);
 
 async function start(){
@@ -230,6 +233,7 @@ async function loadAll(){
     db.from('ad_spend').select('*'),
     db.from('customers').select('email,phone,name,address,postcode,offers_ok,offers_at,created_at')]);
   if(isAdmin()){const sl=await db.rpc('staff_list');D.slist=sl.data||[]}
+  {const dt0=await db.rpc('drivers_today');D.today=dt0.data||[]}
   const err=q.find(r=>r.error);
   ['orders','staff','services','coupons','reviews','locations','payments','complaints','audit','garments','gphotos','settings','closed','spend','custs'].forEach((k,i)=>D[k]=q[i].data||[]);
   render(err?('Noget kunne ikke hentes: '+err.error.message):'');
@@ -263,22 +267,26 @@ function custMap(){const m={};
 function invites(role){
   const all=(D.slist||[]).filter(s=>s.role===role),L=all.filter(s=>s.active),F=all.filter(s=>!s.active);
   const st=s=>s.has_password?'<span class="pill ok">Aktiv</span>':'<span class="pill new">Inviteret – venter</span>';
-  const t=role==='driver'?{h:'Chauffører',sub:'Inviter en chauffør. Personen får en e-mail, vælger sin egen adgangskode og ser kun sine egne stop: adresse, telefon, tøj, rute og arbejdstid.',page:'driver.html'}:{h:'Revisor',sub:'Inviter din revisor. Revisoren ser kun Regnskab: salg uden kundedata, bilag, timer og kørsel – kan markere bilag som bogført og lukke måneder.',page:'regnskab.html'};
+  const t={driver:{h:'Chauffører',sub:'Inviter en chauffør. Personen får en e-mail, vælger sin egen adgangskode og ser kun sine egne stop: adresse, telefon, tøj, rute og arbejdstid. Chaufføren kan sende kvitteringer til Regnskab, men ikke se dem.',page:'driver.html',old:'chauffører'},
+    revisor:{h:'Revisor',sub:'Inviter din revisor. Revisoren ser kun Regnskab: salg uden kundedata, bilag, timer og kørsel – kan markere bilag som bogført og lukke måneder.',page:'regnskab.html',old:'revisorer'},
+    staff:{h:'Kundeservice',sub:'Inviter en kundeservice-medarbejder. Personen ser kun: Ordrer (seneste 60 dage og kommende), Ruter & chauffører (hvor chaufføren er i dag), Kunder, Klager og Anmeldelser. Ingen omsætning, betalinger, priser, rabatkoder, medarbejdere eller regnskab.',page:'admin.html',old:'kundeservice-medarbejdere'}}[role];
+  const ph=s=>(D.staff.find(x=>x.user_id===s.user_id)||{}).phone||'';
+  const tel=role!=='revisor';
   const row=s=>`<tr data-uid="${esc(s.user_id)}" data-name="${esc(s.name)}" data-email="${esc(s.email)}" data-role="${role}">`;
-  return head(t.h,t.sub)+`<form class="card form" data-form="invite" data-role="${role}"><label>Navn<input name="name" required maxlength="80" autocomplete="off"></label><label>E-mail<input name="email" type="email" required autocomplete="off"></label><button class="btn" type="submit">✉ Send invitation</button></form>
+  return head(t.h,t.sub)+`<form class="card form" data-form="invite" data-role="${role}"><label>Navn<input name="name" required maxlength="80" autocomplete="off"></label><label>E-mail<input name="email" type="email" required autocomplete="off"></label>${tel?'<label>Mobil<input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="fx 12 34 56 78"></label>':''}<button class="btn" type="submit">✉ Send invitation</button></form>
   <p class="hint">Linket i e-mailen virker i 24 timer. Bagefter logger personen ind på <b>justdry.dk/${t.page}</b> – tip: læg siden på telefonens hjemmeskærm.</p>
-  <div class="card scroll" style="margin-top:12px"><table class="stackt"><thead><tr><th>Navn</th><th>E-mail</th><th>Status</th><th>Sidst logget ind</th><th></th></tr></thead><tbody>${L.map(s=>`${row(s)}<td data-l="Navn"><b>${esc(s.name)}</b></td><td data-l="E-mail">${esc(s.email)}</td><td data-l="Status">${st(s)}</td><td data-l="Sidst logget ind">${s.last_sign_in?dt(s.last_sign_in):'–'}</td><td class="n">${s.has_password?'':'<button class="btn line sm" type="button" data-act="reinv">Send igen</button> '}<button class="btn del sm" type="button" data-act="fjern">🗑 Fjern</button></td></tr>`).join('')||'<tr><td colspan="5">Ingen endnu.</td></tr>'}</tbody></table></div>
-  ${F.length?`<div class="card scroll" style="margin-top:12px"><h2>Tidligere ${role==='driver'?'chauffører':'revisorer'}</h2><p class="hint" style="margin:0 0 6px">Har ikke længere adgang. Navn, timer og kørsel gemmes i 5 år (bogføringsloven).</p><table class="stackt"><tbody>${F.map(s=>`${row(s)}<td data-l="Navn"><b>${esc(s.name)}</b></td><td data-l="E-mail">${esc(s.email)}</td><td data-l="Status"><span class="pill off">Ingen adgang</span></td><td class="n"><button class="btn line sm" type="button" data-act="react">Giv adgang igen</button></td></tr>`).join('')}</tbody></table></div>`:''}`;
+  <div class="card scroll" style="margin-top:12px"><table class="stackt"><thead><tr><th>Navn</th><th>E-mail</th><th>Status</th><th>Sidst logget ind</th><th></th></tr></thead><tbody>${L.map(s=>`${row(s)}<td data-l="Navn"><b>${esc(s.name)}</b>${tel&&ph(s)?`<br><a href="tel:${esc(ph(s))}">📞 ${esc(ph(s))}</a>`:''}</td><td data-l="E-mail">${esc(s.email)}</td><td data-l="Status">${st(s)}</td><td data-l="Sidst logget ind">${s.last_sign_in?dt(s.last_sign_in):'–'}</td><td class="n">${s.has_password?'':'<button class="btn line sm" type="button" data-act="reinv">Send igen</button> '}<button class="btn del sm" type="button" data-act="fjern">🗑 Fjern</button></td></tr>`).join('')||'<tr><td colspan="5">Ingen endnu.</td></tr>'}</tbody></table></div>
+  ${F.length?`<div class="card scroll" style="margin-top:12px"><h2>Tidligere ${t.old}</h2><p class="hint" style="margin:0 0 6px">Har ikke længere adgang. Navn, timer og kørsel gemmes i 5 år (bogføringsloven).</p><table class="stackt"><tbody>${F.map(s=>`${row(s)}<td data-l="Navn"><b>${esc(s.name)}</b></td><td data-l="E-mail">${esc(s.email)}</td><td data-l="Status"><span class="pill off">Ingen adgang</span></td><td class="n"><button class="btn line sm" type="button" data-act="react">Giv adgang igen</button></td></tr>`).join('')}</tbody></table></div>`:''}`;
 }
 async function callInvite(body){
   const {data:{session}}=await db.auth.getSession();
   try{const res=await fetch(cfg.supabaseUrl+'/functions/v1/invite-staff',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(session&&session.access_token),apikey:cfg.supabaseAnonKey},body:JSON.stringify(body)});return await res.json().catch(()=>({error:'server'}))}catch(e){return {error:'network'}}
 }
 async function reloadStaff(){const [sl,st]=await Promise.all([db.rpc('staff_list'),db.from('staff').select('user_id,name,role,active,phone')]);D.slist=sl.data||[];D.staff=st.data||D.staff}
-async function invite(name,email,role){
-  const r=await callInvite({name,email,role});
+async function invite(name,email,role,phone){
+  const r=await callInvite(phone?{name,email,role,phone}:{name,email,role});
   if(r&&r.ok){justSent='invite';toast((r.status==='invited'?'✉ Invitation sendt til ':'✉ E-mail med link sendt til ')+email);await reloadStaff();render();return true}
-  toast(({email:'E-mailen ser forkert ud.',name:'Skriv et navn.',is_admin:'Personen er admin og kan ikke inviteres her.',forbidden:'Kun admin kan sende invitationer.',network:'Ingen forbindelse – prøv igen.',role:'Ukendt rolle.'})[r&&r.error]||('Kunne ikke sende: '+((r&&r.message)||(r&&r.error)||'ukendt fejl')),true);return false;
+  toast(({email:'E-mailen ser forkert ud.',name:'Skriv et navn.',phone:'Mobilnummeret ser forkert ud.',is_admin:'Personen er admin og kan ikke inviteres her.',forbidden:'Kun admin kan sende invitationer.',network:'Ingen forbindelse – prøv igen.',role:'Ukendt rolle.'})[r&&r.error]||('Kunne ikke sende: '+((r&&r.message)||(r&&r.error)||'ukendt fejl')),true);return false;
 }
 function giftCard(c){const ok=offersOk(c),k=ui.giftDone&&ui.giftDone.k===c.key?ui.giftDone.c:null;
   if(k){const mm=giftMsg(c,k),ph=String(c.phone||'').replace(/\s/g,'');
@@ -291,18 +299,18 @@ function giftCard(c){const ok=offersOk(c),k=ui.giftDone&&ui.giftDone.k===c.key?u
 
 function navHtml(){
   const nNew=D.orders.filter(F_NEW).length,nRev=D.reviews.filter(r=>!r.visible).length,nC=D.complaints.filter(c=>c.status!=='resolved').length;
-  return '<button type="button" data-href="scan.html">📷 Scan tøj</button>'+(isAdmin()?'<button type="button" data-href="regnskab.html">📒 Regnskab</button>':'')+SECTIONS.filter(s=>!(s[2]&&!isAdmin())).map(([k,n])=>k.startsWith('~')?`<small>${esc(k.slice(1))}</small>`:`<button type="button" data-sec="${k}" ${k===sec?'aria-current="page"':''}>${n}${k==='ordrer'&&nNew?`<span class="badge">${nNew}</span>`:''}${k==='anmeldelser'&&nRev?`<span class="badge">${nRev}</span>`:''}${k==='klager'&&nC?`<span class="badge">${nC}</span>`:''}</button>`).join('');
+  return (isAdmin()?'<button type="button" data-href="scan.html">📷 Scan tøj</button><button type="button" data-href="regnskab.html">📒 Regnskab</button>':'')+SECTIONS.filter(s=>isAdmin()||(!s[0].startsWith('~')&&canSec(s[0]))).map(([k,n])=>k.startsWith('~')?`<small>${esc(k.slice(1))}</small>`:`<button type="button" data-sec="${k}" ${k===sec?'aria-current="page"':''}>${n}${k==='ordrer'&&nNew?`<span class="badge">${nNew}</span>`:''}${k==='anmeldelser'&&nRev?`<span class="badge">${nRev}</span>`:''}${k==='klager'&&nC?`<span class="badge">${nC}</span>`:''}</button>`).join('');
 }
 function lbUpdate(){const o=$('lbOut');if(!o)return;const s=$('lbSrc').value,c=($('lbCmp').value||'').trim().toLowerCase().replace(/[^a-z0-9æøå-]+/g,'-').replace(/^-|-$/g,'');
   const med={facebook:'paid',instagram:'paid',google:'cpc',tiktok:'paid',qr:'print',newsletter:'email'}[s]||'referral';
   o.textContent='https://justdry.dk/?utm_source='+s+'&utm_medium='+med+(c?'&utm_campaign='+encodeURIComponent(c):'')}
 let justSent=null,submitting=null; /* formularen der lige er gemt nulstilles; andre beholder det man har skrevet */
 function render(msg=''){
-  if(SECTIONS.find(s=>s[0]===sec)?.[2]&&!isAdmin())sec='dashboard';
+  if(!canSec(sec))sec='ordrer';
   /* Bevar det, man er ved at skrive i en formular, hvis siden tegnes igen (fx når "Opdater" bliver færdig i baggrunden) */
   const keep=[...$('main').querySelectorAll('form[data-form]')].filter(f=>f.dataset.form!==justSent).map(f=>({k:f.dataset.form,v:[...f.elements].filter(x=>x.name).map(x=>[x.name,x.type==='checkbox'?x.checked:x.value,x.defaultValue,x.defaultChecked])})),act=document.activeElement,focusName=act&&act.closest&&act.closest('#main form[data-form]')&&act.name?[act.closest('form').dataset.form,act.name]:null;
   $('nav').innerHTML=navHtml();
-  $('main').innerHTML=(msg?`<p class="msg" style="margin-bottom:10px">${esc(msg)}</p>`:'')+(V[sec]||V.dashboard)();
+  $('main').innerHTML=(msg?`<p class="msg" style="margin-bottom:10px">${esc(msg)}</p>`:'')+(V[sec]||(isAdmin()?V.dashboard:V.ordrer))();
   for(const {k,v} of keep){const f=$('main').querySelector(`form[data-form="${k}"]`);if(!f)continue;for(const [n,val,dv,dc] of v){const x=f.elements[n];if(!x||x.length)continue;if(x.type==='checkbox'){if(val!==dc)x.checked=val}else if(val!==dv)x.value=val}}
   justSent=null;
   if(sec==='sikkerhed'&&$('mfaPanel'))JDMFA.panel(db,$('mfaPanel'));
@@ -310,6 +318,15 @@ function render(msg=''){
   lbUpdate();
   JDItems.attach($('main'),db,async id=>{JDItems.reset(id);const r=await db.from('orders').select('*').eq('id',id).single();if(r.data){const k=D.orders.findIndex(x=>x.id===id);if(k>=0)D.orders[k]=r.data}render()},toast);
 }
+/* "I dag": hvornår hver chauffør startede, sidst var aktiv, sluttede – og hvor de er */
+const hm=v=>v?new Date(v).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):'–';
+function todayHtml(){
+  const L=D.today||[];if(!L.length)return '';const now=Date.now(),h=new Date().getHours();
+  return `<div class="card" id="iDag" style="margin-bottom:12px"><h2>I dag – chauffører</h2><div class="scroll"><table class="stackt"><thead><tr><th>Chauffør</th><th>Startet</th><th>Sidst aktiv</th><th>Slut</th><th>Stop</th><th></th></tr></thead><tbody>${L.map(d=>{
+    const st=d.open?(d.paused?'<span class="pill">Pause</span>':'<span class="pill ok">På arbejde</span>'):d.ended?'<span class="pill off">Fri</span>':'';
+    const warn=[];if(d.open&&d.open_since&&now-new Date(d.open_since)>10*36e5)warn.push('⚠ Har ikke trykket Slut (over 10 timer)');if(!d.started&&d.stops>0&&h>=9)warn.push('⚠ Ikke startet endnu');
+    const pos=d.pos?`<a class="btn line sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.pos.lat+','+d.pos.lng)}" target="_blank" rel="noopener">📍 Åbn i kort</a> <small class="hint" style="margin:0">kl. ${hm(d.pos.at)}</small>`:'<small class="hint" style="margin:0">Ingen position i dag</small>';
+    return `<tr data-drv="${esc(d.user_id)}"><td data-l="Chauffør"><b>${esc(d.name)}</b> ${st}${warn.map(w=>`<br><span class="pill new">${esc(w)}</span>`).join('')}</td><td data-l="Startet">${hm(d.started)}</td><td data-l="Sidst aktiv">${hm(d.last)}</td><td data-l="Slut">${d.open?'–':hm(d.ended)}</td><td data-l="Stop">${Number(d.done)||0} / ${Number(d.stops)||0}</td><td class="n">${pos}${d.phone?` <a class="btn sm" href="tel:${esc(d.phone)}">📞 Ring til ${esc(String(d.name).split(' ')[0])}</a>`:''}</td></tr>`}).join('')}</tbody></table></div><p class="hint">Positionen gemmes kun, mens chaufføren er på arbejde (ikke i pauser), og slettes efter 60 dage. <button class="btn line sm" type="button" data-act="todayReload">↻ Opdater</button></p></div>`}
 function head(t,sub,extra=''){return `<div class="head"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div>${extra}</div>`}
 const tabs=(items,cur,act)=>`<div class="tabs" role="group">${items.map(([k,n])=>`<button type="button" data-act="${act}" data-v="${k}" aria-pressed="${k===cur}">${n}</button>`).join('')}</div>`;
 const pills=o=>`<span class="pill ${o.status==='ny'?'new':''}">${esc(o.status)}</span>${o.paid?'<span class="pill ok">betalt</span>':o.payment_status==='pending'?'<span class="pill">link sendt</span>':''}${['refunded','partially_refunded'].includes(o.payment_status)?`<span class="pill off">${esc(PSTAT[o.payment_status])}</span>`:''}`;
@@ -328,6 +345,8 @@ function orderCard(o){
         <span>Afhentning: <b>${esc(dk(o.pickup_date))}</b> · ${esc(o.pickup_slot)}${o.picked_up_at?` · hentet ${esc(dt(o.picked_up_at))}${o.picked_up_by?' af '+esc(staffName(o.picked_up_by)):''}`:''}</span>
         <span>Levering: <b>${o.delivery_date?esc(dk(o.delivery_date))+' · '+esc(o.delivery_slot||''):'ikke planlagt'}</b>${o.delivered_at?` · leveret ${esc(dt(o.delivered_at))}${o.delivered_by?' af '+esc(staffName(o.delivered_by)):''}`:''}</span>
         <span>Tlf.: <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>${o.email?' · '+esc(o.email):''}</span>
+        ${o.driver_id?(()=>{const d=D.staff.find(x=>x.user_id===o.driver_id)||{};return `<span>Chauffør: <b>${esc(d.name||'')}</b>${d.phone?` · <a href="tel:${esc(d.phone)}">📞 Ring til ${esc(String(d.name||'').split(' ')[0])}</a>`:''}${o.on_way_at&&isOpen(o)?` · <span class="pill ok">på vej kl. ${hm(o.on_way_at)}</span>`:''}</span>`})():''}
+        ${o.delivery_note||o.delivery_photo?`<span>Leveret andet sted: <b>${esc(o.delivery_note||'')}</b>${o.delivery_photo?` · <button class="btn line sm" type="button" data-act="dphoto" data-p="${esc(o.delivery_photo)}">📷 Se foto</button>`:''}</span>`:''}
         <span>Adresse: <a href="${esc(maps)}" target="_blank" rel="noopener">${esc(o.address)}${o.postcode?', '+esc(o.postcode)+' '+esc(townOf(o)):''}</a> · zone ${esc(zoneOf(o))}</span>
         ${o.referred_by?`<span>Anbefalet af: ${esc(o.referred_by)}</span>`:''}
       </div>
@@ -445,10 +464,10 @@ rute(){
   const fmtD=d=>new Date(d+'T12:00:00').toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   const upc=D.closed.filter(c=>c.day>=t0);
   const closedHtml=`<div class="card" style="margin-bottom:12px"><h2>Lukkedage</h2><p class="hint">Kunderne kan ikke bestille på lukkedage. Weekender og helligdage er altid lukket. Her kan du lukke ekstra dage – fx ferie eller sygdom.</p>
-    ${isOffice()?`<form class="form" data-form="closed" style="margin-top:10px"><div class="r2"><label>Dato<input name="day" type="date" min="${t0}" required></label><label>Note (kun synlig her)<input name="note" maxlength="200" placeholder="Fx sommerferie"></label></div><button class="btn" type="submit">Luk dagen</button></form>`:''}
-    ${upc.length?`<table class="stackt" style="margin-top:12px"><tbody>${upc.map(c=>`<tr><td>${esc(fmtD(c.day))}</td><td>${esc(c.note||'')}</td><td class="n">${isOffice()?`<button class="btn line sm" type="button" data-act="delClosed" data-day="${esc(c.day)}">Åbn igen</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="hint" style="margin-top:10px">Ingen ekstra lukkedage.</p>'}
+    ${isAdmin()?`<form class="form" data-form="closed" style="margin-top:10px"><div class="r2"><label>Dato<input name="day" type="date" min="${t0}" required></label><label>Note (kun synlig her)<input name="note" maxlength="200" placeholder="Fx sommerferie"></label></div><button class="btn" type="submit">Luk dagen</button></form>`:''}
+    ${upc.length?`<table class="stackt" style="margin-top:12px"><tbody>${upc.map(c=>`<tr><td>${esc(fmtD(c.day))}</td><td>${esc(c.note||'')}</td><td class="n">${isAdmin()?`<button class="btn line sm" type="button" data-act="delClosed" data-day="${esc(c.day)}">Åbn igen</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="hint" style="margin-top:10px">Ingen ekstra lukkedage.</p>'}
     <details style="margin-top:10px"><summary>Kommende helligdage (altid lukket)</summary><ul style="margin:8px 0 0;padding-left:18px">${hol.map(([d,n])=>`<li>${esc(fmtD(d))} – ${esc(n)}</li>`).join('')}</ul></details></div>`;
-  return head('Ruter & chauffører','Dagens stop pr. chauffør, sorteret efter zone og tidsrum')+capHtml+closedHtml+
+  return head('Ruter & chauffører','Dagens stop pr. chauffør, sorteret efter zone og tidsrum')+todayHtml()+(isAdmin()?capHtml:'')+closedHtml+
   `<div class="card"><div class="form">
     <label>Dag<input type="date" data-act="routeDay" value="${esc(ui.routeDay)}"></label>
     <label>Type<select data-act="routeType"><option value="pickup" ${isP?'selected':''}>Afhentninger</option><option value="delivery" ${isP?'':'selected'}>Leveringer</option></select></label>
@@ -489,7 +508,7 @@ rapporter(){
   </div>`;
 },
 kunder(){
-  const m=custMap(),all=Object.values(m),q=ui.cq||'',seg=ui.cseg||'all',srt=ui.csort||'sum';const nAcc=all.filter(c=>c.acc).length;
+  const m=custMap(),all=Object.values(m),q=ui.cq||'',seg=ui.cseg||'all',srt=ui.csort||(isAdmin()?'sum':'recent');const nAcc=all.filter(c=>c.acc).length;
   const d=n=>new Date(Date.now()-n*864e5).toISOString(),d30=d(30),d90=d(90);
   /* Segmenter: stamkunder ≥3 ordrer · nye = første ordre/konto inden for 30 dage · inaktive = ingen ordre i 90 dage · kun konto */
   const SEG={all:()=>true,stam:c=>c.n>=3,nye:c=>(c.first||'')>=d30,inaktive:c=>c.n>0&&(c.at||'')<d90,konto:c=>c.acc&&!c.n};
@@ -498,8 +517,8 @@ kunder(){
   let list=all.filter(SEG[seg]||SEG.all).sort(SORT[srt]||SORT.sum);
   if(q)list=list.filter(c=>[c.name,c.phone,c.email,c.address].join(' ').toLowerCase().includes(q.toLowerCase()));
   const g=ui.gift&&m[ui.gift];
-  return head('Kunder',list.length+' kunder · '+nAcc+' med konto')+(g?giftCard(g):'')+`<div class="tools">${tabs(segs,seg,'cseg')}<input type="search" data-act="cq" value="${esc(q)}" placeholder="Søg kunde" aria-label="Søg kunde" style="max-width:320px"><label>Sortér<select data-act="csort">${[['sum','Mest købt'],['n','Flest ordrer'],['new','Nyeste kunder'],['old','Ældste kunder'],['recent','Senest aktiv']].map(([k,n])=>`<option value="${k}" ${k===srt?'selected':''}>${n}</option>`).join('')}</select></label></div>
-  <div class="card scroll"><table class="stackt"><thead><tr><th>Navn</th><th>Kontakt</th><th>Adresse</th><th class="n">Ordrer</th><th class="n">Omsætning</th><th>Seneste</th><th>Tilbud</th><th></th></tr></thead><tbody>${list.map(c=>`<tr${c.n?` class="click" data-search="${esc(c.phone)}"`:''}><td data-l="Navn"><b>${esc(c.name||c.email)}</b>${c.acc?' <span class="pill">Konto</span>':''}${!c.n&&c.created?`<br><small class="hint" style="margin:0">Konto siden ${esc(dk(String(c.created).slice(0,10)))}</small>`:''}</td><td data-l="Kontakt">${c.phone?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:''}${c.email?'<br>'+esc(c.email):''}</td><td data-l="Adresse">${esc(c.address)}</td><td data-l="Ordrer" class="n">${c.n}</td><td data-l="Omsætning" class="n">${kr(c.sum)}</td><td data-l="Seneste">${c.last?esc(dk(c.last)):'–'}</td><td data-l="Tilbud">${offersOk(c)?'<span class="pill">Ja tak</span>':'<span class="hint" style="margin:0">–</span>'}</td><td>${isAdmin()?`<button class="btn line sm" type="button" data-act="gift" data-k="${esc(c.key)}">Giv rabat</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8">Ingen kunder endnu.</td></tr>'}</tbody></table></div><p class="hint">Tryk på en kunde for at se alle kundens ordrer. "Konto" betyder, at kunden har oprettet en konto på Min konto. "Ja tak" betyder, at kunden har sagt ja til personlige tilbud på mail/SMS.</p>`;
+  return head('Kunder',list.length+' kunder · '+nAcc+' med konto')+(g?giftCard(g):'')+`<div class="tools">${tabs(segs,seg,'cseg')}<input type="search" data-act="cq" value="${esc(q)}" placeholder="Søg kunde" aria-label="Søg kunde" style="max-width:320px"><label>Sortér<select data-act="csort">${(isAdmin()?[['sum','Mest købt']]:[]).concat([['n','Flest ordrer']]).concat([,['new','Nyeste kunder'],['old','Ældste kunder'],['recent','Senest aktiv']]).map(([k,n])=>`<option value="${k}" ${k===srt?'selected':''}>${n}</option>`).join('')}</select></label></div>
+  <div class="card scroll"><table class="stackt"><thead><tr><th>Navn</th><th>Kontakt</th><th>Adresse</th><th class="n">Ordrer</th>${isAdmin()?'<th class="n">Omsætning</th>':''}<th>Seneste</th><th>Tilbud</th><th></th></tr></thead><tbody>${list.map(c=>`<tr${c.n?` class="click" data-search="${esc(c.phone)}"`:''}><td data-l="Navn"><b>${esc(c.name||c.email)}</b>${c.acc?' <span class="pill">Konto</span>':''}${!c.n&&c.created?`<br><small class="hint" style="margin:0">Konto siden ${esc(dk(String(c.created).slice(0,10)))}</small>`:''}</td><td data-l="Kontakt">${c.phone?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:''}${c.email?'<br>'+esc(c.email):''}</td><td data-l="Adresse">${esc(c.address)}</td><td data-l="Ordrer" class="n">${c.n}</td>${isAdmin()?`<td data-l="Omsætning" class="n">${kr(c.sum)}</td>`:''}<td data-l="Seneste">${c.last?esc(dk(c.last)):'–'}</td><td data-l="Tilbud">${offersOk(c)?'<span class="pill">Ja tak</span>':'<span class="hint" style="margin:0">–</span>'}</td><td>${isAdmin()?`<button class="btn line sm" type="button" data-act="gift" data-k="${esc(c.key)}">Giv rabat</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8">Ingen kunder endnu.</td></tr>'}</tbody></table></div><p class="hint">Tryk på en kunde for at se alle kundens ordrer. "Konto" betyder, at kunden har oprettet en konto på Min konto. "Ja tak" betyder, at kunden har sagt ja til personlige tilbud på mail/SMS.</p>`;
 },
 kuponer(){
   return head('Rabatkoder','Koder til kampagner – send dem som link: '+esc(new URL('bestil.html?kode=KODE',location.href).href)+' · Personlige koder laves under Kunder'+(isAdmin()?'':' · kun admin kan oprette og ændre'))+
@@ -571,13 +590,14 @@ log(){
   return head('Revisionslog','Hvem ændrede hvad – de seneste 500 handlinger. Loggen kan ikke ændres eller slettes.',`<select data-act="logf" style="width:auto"><option value="">Alt</option>${Object.entries(T).map(([k,n])=>`<option value="${k}" ${k===f?'selected':''}>${n}</option>`).join('')}</select>`)+
   `<div class="card scroll"><table class="stackt"><thead><tr><th>Tid</th><th>Hvem</th><th>Hvad</th><th>Ændring</th></tr></thead><tbody>${list.map(a=>`<tr><td data-l="Tid">${esc(dt(a.at))}</td><td data-l="Hvem">${esc(a.actor_name||'system')}</td><td data-l="Hvad">${esc(T[a.table_name]||a.table_name)} ${esc(a.row_id||'')} · ${esc({insert:'oprettet',update:'ændret',delete:'slettet'}[a.action]||a.action)}</td><td data-l="Ændring" style="font-size:13px">${a.action==='update'?Object.entries(a.changes||{}).map(([k,v])=>`<b>${esc(k)}</b>: ${show(v[0])} → ${show(v[1])}`).join('<br>'):''}</td></tr>`).join('')||'<tr><td colspan="4">Intet endnu.</td></tr>'}</tbody></table></div>`;
 },
-chauffoerer(){return invites('driver')},
+chauffoerer(){return invites('driver')+`<div class="card" style="margin-top:12px"><h2>📍 Besked til chaufførerne om position</h2><p class="hint">Giv chaufførerne denne tekst skriftligt (fx på SMS eller mail), før de begynder. Det kræver persondataloven. Appen viser også selv en kort forklaring første gang.</p><pre class="note" id="gpsTxt" style="white-space:pre-wrap">Når du er på arbejde i JustDry-appen, gemmer appen din position: når du trykker På vej, Hent eller Aflever, og ca. hvert 2. minut, mens din arbejdsdag er startet. Når du holder pause eller trykker Slut for i dag, gemmes din position ikke. Formålet er at planlægge ruten, svare kunder på hvor langt chaufføren er, og dokumentere afhentning og levering. Kun JustDry (ejer og kundeservice) kan se positionen. Den slettes automatisk efter 60 dage. Du kan altid spørge, hvad vi har gemt om dig.</pre><button class="btn line sm" type="button" data-act="gpsCopy">Kopiér tekst</button></div>`},
+kundeservice(){return invites('staff')},
 revisor(){return invites('revisor')},
 sikkerhed(){return head('To-trins-login','Ekstra sikkerhed for dit login')+'<div class="card" id="mfaPanel"></div>'},
 medarbejdere(){
   return head('Medarbejdere','Hvem kan logge ind, og hvad de må')+
-  `<form class="card form" data-form="staff"><label>E-mail<input name="email" type="email" required></label><label>Navn<input name="name" required></label><label>Rolle<select name="role"><option value="staff">Kontor</option><option value="driver">Chauffør</option><option value="admin">Admin</option><option value="revisor">Revisor (kun regnskab)</option></select></label><button class="btn" type="submit">Tilføj medarbejder</button></form>
-  <p class="hint">Chauffører og revisor inviteres nemmest under <b>👷 Chauffører</b> og <b>📒 Revisor</b> (de får en e-mail og vælger selv adgangskode). Her kan du ændre roller for alle. <b>Admin</b>: alt. <b>Kontor</b>: ordrer, kunder, betalinger, anmeldelser – ikke priser, koder eller medarbejdere. <b>Chauffør</b>: kun egne stop i driver.html. <b>Revisor</b>: kun Regnskab (salg uden kundedata, bilag, timer, kørsel) – kan kun markere bilag som bogført og lukke måneder. Rettighederne håndhæves i databasen.</p>
+  `<form class="card form" data-form="staff"><label>E-mail<input name="email" type="email" required></label><label>Navn<input name="name" required></label><label>Rolle<select name="role"><option value="staff">Kundeservice</option><option value="driver">Chauffør</option><option value="admin">Admin</option><option value="revisor">Revisor (kun regnskab)</option></select></label><button class="btn" type="submit">Tilføj medarbejder</button></form>
+  <p class="hint">Chauffører, kundeservice og revisor inviteres nemmest under <b>👷 Chauffører</b>, <b>🎧 Kundeservice</b> og <b>📒 Revisor</b> (de får en e-mail og vælger selv adgangskode). Her kan du ændre roller for alle. <b>Admin</b>: alt. <b>Kundeservice</b>: ordrer (seneste 60 dage og kommende), ruter, kunder, klager og anmeldelser – ingen omsætning, betalinger, priser, koder, medarbejdere eller regnskab. <b>Chauffør</b>: kun egne stop i driver.html. <b>Revisor</b>: kun Regnskab (salg uden kundedata, bilag, timer, kørsel) – kan kun markere bilag som bogført og lukke måneder. Rettighederne håndhæves i databasen.</p>
   <div class="card scroll" style="margin-top:12px"><table class="stackt"><thead><tr><th>Navn</th><th>Rolle</th><th>Aktiv</th><th class="n">Aktive ordrer</th><th></th></tr></thead><tbody>${D.staff.map(s=>{const self=s.user_id===me.user_id;return `<tr data-uid="${esc(s.user_id)}"><td data-l="Navn"><b>${esc(s.name)}</b>${self?' (dig)':''}</td><td data-l="Rolle">${self?esc(ROLES[s.role]):sel('role',Object.entries(ROLES),s.role)}</td><td data-l="Aktiv">${self?'ja':`<input type="checkbox" data-f="active" ${s.active?'checked':''} style="width:20px;min-height:20px" aria-label="Aktiv">`}</td><td data-l="Aktive ordrer" class="n">${D.orders.filter(o=>o.driver_id===s.user_id&&isOpen(o)).length}</td><td class="n">${self?'':'<button class="btn sm" type="button" data-act="staffSave">Gem</button> <button class="btn del sm" type="button" data-act="staffDel">Fjern</button>'}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 };
@@ -661,6 +681,9 @@ main.addEventListener('click',async e=>{if(!e.target.closest('form'))submitting=
   if(a==='revToggle'){const id=+b.closest('[data-rid]').dataset.rid,r=D.reviews.find(x=>x.id===id);if(await act(()=>db.from('reviews').update({visible:!r.visible}).eq('id',id))){r.visible=!r.visible;render()}}
   if(a==='revDel'){const id=+b.closest('[data-rid]').dataset.rid;if(!confirm('Slet anmeldelsen?'))return;if(await act(()=>db.from('reviews').delete().eq('id',id))){D.reviews=D.reviews.filter(x=>x.id!==id);render()}}
   if(a==='staffSave'){const tr=b.closest('tr'),uid=tr.dataset.uid;const role=tr.querySelector('[data-f=role]').value,active=tr.querySelector('[data-f=active]').checked;if(await act(()=>db.rpc('set_staff',{p_uid:uid,p_role:role,p_active:active}))){Object.assign(D.staff.find(s=>s.user_id===uid),{role,active});toast('Gemt');render()}}
+  if(a==='gpsCopy'){try{await navigator.clipboard.writeText($('gpsTxt').textContent);toast('Kopieret')}catch(e){toast('Markér teksten og kopiér',true)}return}
+  if(a==='todayReload'){const r=await db.rpc('drivers_today');D.today=r.data||[];render();return}
+  if(a==='dphoto'){const {data,error}=await db.storage.from('garment-intake').createSignedUrl(b.dataset.p,300);if(error||!data){toast('Kunne ikke åbne foto',true);return}window.open(data.signedUrl,'_blank','noopener');return}
   if(a==='reinv'){const tr=b.closest('tr');if(!confirm('Send en ny e-mail til '+tr.dataset.email+'?'))return;b.disabled=true;await invite(tr.dataset.name,tr.dataset.email,tr.dataset.role);b.disabled=false;return}
   if(a==='fjern'){const tr=b.closest('tr'),uid=tr.dataset.uid,n=D.orders.filter(o=>o.driver_id===uid&&isOpen(o)).length;
     if(!confirm('Fjern '+tr.dataset.name+'? '+tr.dataset.name+' kan ikke længere logge ind.'+(n?'\n\n'+n+' åbne stop bliver gjort fri, så du kan give dem til en anden chauffør.':'')))return;
@@ -677,7 +700,7 @@ main.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f
   if(!f.checkValidity()){f.reportValidity();return}
   btn.disabled=true;
   try{
-  if(k==='invite'){if(await invite(v('name'),v('email').toLowerCase(),f.dataset.role))f.reset();return}
+  if(k==='invite'){if(await invite(v('name'),v('email').toLowerCase(),f.dataset.role,f.elements.phone?v('phone'):''))f.reset();return}
   if(k==='gift'){const c=custMap()[ui.gift];if(!c)return;
     const kind=v('kind'),value=parseInt(v('value'),10);if(!(value>0)){toast('Skriv en værdi',true);return}if(kind==='percent'&&value>100){toast('Procent kan højst være 100',true);return}
     const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rnd=crypto.getRandomValues(new Uint8Array(6)),code='JD-'+[...rnd].map(x=>A[x%A.length]).join('');

@@ -15,12 +15,13 @@
       s.onerror = function () { rej(new Error('jsQR')); }; document.head.appendChild(s);
     });
   }
+  var L = function (k, d) { return (window.JD_I18N && window.JD_I18N[k]) || d; };
   function attach(root, onCode, opts) {
     opts = opts || {};
     root.innerHTML = '<form class="jds" novalidate><label class="jds-l">' + (opts.label || 'Scan eller skriv koden på mærket') +
       '<input class="jds-in" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="JD-00012-A1B2C3"></label>' +
-      '<div class="jds-row"><button class="jds-ok" type="submit">OK</button><button class="jds-cam" type="button">📷 Kamera</button></div>' +
-      '<div class="jds-video" hidden><video playsinline muted></video><button type="button" class="jds-stop">Luk kamera</button></div></form>';
+      '<div class="jds-row"><button class="jds-ok" type="submit">OK</button><button class="jds-cam" type="button">📷 ' + L('sc_cam', 'Kamera') + '</button></div>' +
+      '<div class="jds-video" hidden><video playsinline muted></video><button type="button" class="jds-stop">' + L('sc_close', 'Luk kamera') + '</button></div></form>';
     var f = root.querySelector('form'), inp = root.querySelector('.jds-in'), box = root.querySelector('.jds-video'),
         video = root.querySelector('video'), stream = null, timer = 0, last = '', lastAt = 0, busy = false;
     function fire(v, fromCamera) {
@@ -33,7 +34,7 @@
     function stop() { clearInterval(timer); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; box.hidden = true; }
     root.querySelector('.jds-stop').addEventListener('click', stop);
     root.querySelector('.jds-cam').addEventListener('click', async function () {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { alertMsg('Kameraet er ikke tilgængeligt i denne browser. Skriv koden i stedet.'); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { alertMsg(L('sc_nocam', 'Kameraet er ikke tilgængeligt i denne browser. Skriv koden i stedet.')); return; }
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
         video.srcObject = stream; await video.play(); box.hidden = false;
@@ -51,7 +52,7 @@
             }
           } catch (_) { /* keep trying */ }
         }, 250);
-      } catch (e) { stop(); alertMsg('Kameraet kunne ikke startes. Giv adgang til kameraet, eller skriv koden.'); }
+      } catch (e) { stop(); alertMsg(L('sc_fail', 'Kameraet kunne ikke startes. Giv adgang til kameraet, eller skriv koden.')); }
     });
     function alertMsg(m) { var p = root.querySelector('.jds-msg') || document.createElement('p'); p.className = 'jds-msg'; p.setAttribute('role', 'alert'); p.textContent = m; f.appendChild(p); }
     if (opts.autofocus !== false) setTimeout(function () { inp.focus(); }, 50);

@@ -4,6 +4,8 @@
 (function () {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const kr = v => new Intl.NumberFormat('da-DK', { maximumFractionDigits: 0 }).format(v || 0) + '\u00a0kr.';
+  // valgfri oversættelse: siden kan sætte window.JD_I18N = { it_h: '…', … } (chaufførappen på dansk, engelsk eller persisk)
+  const L = (k, d) => (window.JD_I18N && window.JD_I18N[k]) || d;
   const state = new Map(); // order id -> { lines: Map(serviceId -> qty), services, dirty }
 
   function linesOf(o) {
@@ -15,34 +17,34 @@
   function body(id) {
     const st = state.get(id), sv = st.services;
     const rows = [...st.lines].map(([sid, q]) => {
-      const s = sv.find(x => Number(x.id) === sid) || { name: 'Ukendt', price: 0 };
+      const s = sv.find(x => Number(x.id) === sid) || { name: L('it_unknown','Ukendt'), price: 0 };
       return `<li data-sid="${sid}"><span class="n">${esc(s.name)}<small> · ${kr(s.price)}</small></span>
-        <span class="qty"><button type="button" data-d="-1" aria-label="Færre ${esc(s.name)}">−</button><b>${q}</b><button type="button" data-d="1" aria-label="Flere ${esc(s.name)}">＋</button></span></li>`;
+        <span class="qty"><button type="button" data-d="-1" aria-label="${L('it_less','Færre')} ${esc(s.name)}">−</button><b>${q}</b><button type="button" data-d="1" aria-label="${L('it_more','Flere')} ${esc(s.name)}">＋</button></span></li>`;
     }).join('');
     const cats = [...new Set(sv.map(s => s.category))];
     const opts = cats.map(c => `<optgroup label="${esc(c)}">${sv.filter(s => s.category === c).map(s => `<option value="${Number(s.id)}" ${Number(s.id) === st.pick ? 'selected' : ''}>${esc(s.name)} – ${kr(s.price)}</option>`).join('')}</optgroup>`).join('');
-    return `<ul class="it-list">${rows || '<li class="empty">Ingen stykker endnu</li>'}</ul>
-      <div class="it-add"><select aria-label="Vælg stykke">${opts}</select><button type="button" class="it-plus">＋ Tilføj</button></div>
+    return `<ul class="it-list">${rows || `<li class="empty">${L('it_none','Ingen stykker endnu')}</li>`}</ul>
+      <div class="it-add"><select aria-label="${L('it_pick','Vælg stykke')}">${opts}</select><button type="button" class="it-plus">＋ ${L('it_add','Tilføj')}</button></div>
       <p class="it-sum" aria-live="polite"></p>
-      <button type="button" class="it-save" ${st.dirty ? '' : 'disabled'}>Gem ændringer</button>`;
+      <button type="button" class="it-save" ${st.dirty ? '' : 'disabled'}>${L('it_save','Gem ændringer')}</button>`;
   }
 
   function html(o, services) {
     const id = Number(o.id);
     const prev = state.get(id);
     state.set(id, { lines: prev && prev.dirty ? prev.lines : linesOf(o), services: services || [], dirty: prev ? prev.dirty : false, pick: prev ? prev.pick : null });
-    return `<section class="items-ed" data-items="${id}"><h3>Stykker & pris</h3>
-      <p class="hint">Lægger kunden mere i posen, så tilføj det her. Prisen regnes automatisk efter prislisten, og kunden kan se den nye liste på sin ordreside.</p>
+    return `<section class="items-ed" data-items="${id}"><h3>${L('it_h','Stykker & pris')}</h3>
+      <p class="hint">${L('it_hint','Lægger kunden mere i posen, så tilføj det her. Prisen regnes automatisk efter prislisten, og kunden kan se den nye liste på sin ordreside.')}</p>
       <div class="it-body">${body(id)}</div></section>`;
   }
 
   async function quote(db, sec, id) {
     const st = state.get(id), p = sec.querySelector('.it-sum');
     const items = [...st.lines].map(([sid, qty]) => ({ id: sid, qty }));
-    if (!items.length) { p.textContent = 'Tilføj mindst ét stykke.'; return; }
+    if (!items.length) { p.textContent = L('it_min','Tilføj mindst ét stykke.'); return; }
     const { data, error } = await db.rpc('price_quote', { p_items: items, p_code: null });
     if (error || !data) { p.textContent = ''; return; }
-    p.innerHTML = `${data.count} stk. · ${kr(data.subtotal)}${data.delivery_fee ? ` + levering ${kr(data.delivery_fee)}` : ''} = <b>${kr(data.total)}</b>${st.dirty ? ' <small>(ikke gemt)</small>' : ''}<br><small>En eventuel rabatkode trækkes fra, når der gemmes.</small>`;
+    p.innerHTML = `${data.count} ${L('it_pcs','stk.')} · ${kr(data.subtotal)}${data.delivery_fee ? ` + ${L('it_fee','levering')} ${kr(data.delivery_fee)}` : ''} = <b>${kr(data.total)}</b>${st.dirty ? ` <small>(${L('it_unsaved','ikke gemt')})</small>` : ''}<br><small>${L('it_code','En eventuel rabatkode trækkes fra, når der gemmes.')}</small>`;
   }
 
   function redraw(db, sec, id) { sec.querySelector('.it-body').innerHTML = body(id); quote(db, sec, id); }
@@ -67,16 +69,16 @@
       const save = e.target.closest('.it-save');
       if (save) {
         const items = [...st.lines].map(([sid, qty]) => ({ id: sid, qty }));
-        if (!items.length) { toast && toast('Der skal være mindst ét stykke.', true); return; }
-        save.disabled = true; save.textContent = 'Gemmer …';
+        if (!items.length) { toast && toast(L('it_min1','Der skal være mindst ét stykke.'), true); return; }
+        save.disabled = true; save.textContent = L('it_saving','Gemmer …');
         const { data, error } = await db.rpc('staff_set_items', { p_id: id, p_items: items });
         if (error) {
-          save.disabled = false; save.textContent = 'Gem ændringer';
+          save.disabled = false; save.textContent = L('it_save','Gem ændringer');
           const m = /JD:(\w+)/.exec(error.message || '') || [];
-          toast && toast(m[1] === 'paid' ? 'Ordren er betalt – kan ikke ændres.' : m[1] === 'state' ? 'Ordren kan ikke ændres i denne status.' : m[1] === 'forbidden' ? 'Du har ikke adgang til denne ordre.' : 'Kunne ikke gemme: ' + (error.message || 'fejl'), true);
+          toast && toast(m[1] === 'paid' ? L('it_paid','Ordren er betalt – kan ikke ændres.') : m[1] === 'state' ? L('it_state','Ordren kan ikke ændres i denne status.') : m[1] === 'forbidden' ? L('it_forbidden','Du har ikke adgang til denne ordre.') : L('it_err','Kunne ikke gemme:') + ' ' + (error.message || ''), true);
           return;
         }
-        st.dirty = false; toast && toast(`Gemt ✓ Ny pris: ${kr(data.total)}`);
+        st.dirty = false; toast && toast(`${L('it_saved','Gemt ✓ Ny pris:')} ${kr(data.total)}`);
         onSaved && onSaved(id, data);
       }
     });

@@ -1,0 +1,303 @@
+/* JustDry – chaufførappen (driver.html).
+   Enkelt for chaufføren: ét stort "næste stop"-kort med én knap ad gangen (På vej → Hent/Aflever).
+   "På vej" sender en færdig SMS til kunden, starter arbejdsdagen automatisk og gemmer positionen.
+   Uden net gemmes handlinger på telefonen og sendes automatisk, når der er forbindelse igen.
+   Sprog: dansk, engelsk og persisk (assets/js/driver-i18n.js). RLS i databasen afgør, hvad chaufføren må se. */
+(()=>{
+const $=id=>document.getElementById(id),cfg=window.JUSTDRY||{};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const SLOTS=['10.00–12.00','12.00–14.00','14.00–16.00','16.00–18.00'];
+const ALL=window.JD_DRV_I18N;
+let LANG=(()=>{try{const s=localStorage.getItem('jd_drv_lang');if(ALL[s])return s}catch(e){}return 'da'})();
+const LOC={da:'da-DK',en:'en-GB',fa:'fa-IR-u-ca-gregory-nu-latn'};
+const T=(k,v)=>{let s=(ALL[LANG]&&ALL[LANG][k]);if(s==null)s=ALL.da[k];if(s==null)return k;if(v)for(const x in v)s=String(s).split('{'+x+'}').join(v[x]);return s};
+let me=null,orders=[],locs=[],tab='pickup',garments=[],services=[],wst=null;
+const tm=d=>new Date(d).toLocaleTimeString(LOC[LANG],{hour:'2-digit',minute:'2-digit'});
+function setLang(l){LANG=ALL[l]?l:'da';try{localStorage.setItem('jd_drv_lang',LANG)}catch(e){}
+  document.documentElement.lang=LANG;document.documentElement.dir=LANG==='fa'?'rtl':'ltr';
+  window.JD_I18N=LANG==='da'?null:ALL[LANG]; // items.js og scanner.js bruger dansk som standard
+  document.title=T('title');
+  document.querySelectorAll('[data-i]').forEach(el=>el.textContent=T(el.dataset.i));
+  $('em').placeholder=T('email');$('em').setAttribute('aria-label',T('email'));$('pw').placeholder=T('pw');$('pw').setAttribute('aria-label',T('pw'));
+  $('lang').value=LANG;$('lang').setAttribute('aria-label',T('lang'));$('reload').setAttribute('aria-label',T('reload'));$('day').setAttribute('aria-label',T('day'));
+  document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LANG)));
+  if(me){drawWork();draw();drawNext();netBar()}}
+setLang(LANG);
+if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
+const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+const today=()=>iso(new Date());
+$('day').value=today();
+function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' err':'');t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)}
+
+/* ---------- uden net: kø på telefonen ---------- */
+const QK=()=>'jd_q_'+(me?me.user_id:'x');
+const qGet=()=>{try{return JSON.parse(localStorage.getItem(QK())||'[]')}catch(e){return []}};
+const qSet=q=>{try{localStorage.setItem(QK(),JSON.stringify(q))}catch(e){}netBar()};
+const isNet=e=>!navigator.onLine||/fetch|network|load failed|timeout|offline/i.test(String(e&&e.message||e||''));
+async function rpc(fn,args,{queue=false}={}){let r;try{r=await db.rpc(fn,args)}catch(e){r={error:{message:String(e)}}}
+  if(r.error&&queue&&isNet(r.error)){const q=qGet();q.push({fn,args,at:new Date().toISOString()});qSet(q);return {queued:true}}return r}
+let flushing=false;
+async function flush(){if(flushing||!me||!navigator.onLine)return;const q=qGet();if(!q.length)return;flushing=true;let sent=0;
+  while(q.length){const x=q[0];let r;
+    try{if(x.photo){const blob=await (await fetch(x.photo)).blob();const up=await db.storage.from('garment-intake').upload(x.path,blob,{contentType:'image/jpeg',upsert:false});if(up.error&&!/exists|duplicate/i.test(up.error.message||''))throw up.error;delete x.photo}
+      r=await db.rpc(x.fn,x.args)}catch(e){r={error:{message:String(e&&e.message||e)}}}
+    if(r.error&&isNet(r.error))break;
+    if(r.error)toast(T('e_generic'),true);
+    q.shift();qSet(q);sent++}
+  flushing=false;if(sent){toast(T('net_sent'));load()}}
+function netBar(){const n=qGet().length,b=$('net');b.hidden=!n;if(n)b.textContent=T('net',{n})}
+window.addEventListener('online',flush);setInterval(flush,20000);
+
+/* ---------- position (kun i arbejdstiden) ---------- */
+function pos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);
+  navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||0)}),()=>res(null),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})})}
+async function ping(kind='ping',order=null){const p=await pos();if(!p)return;
+  await rpc('driver_ping',{p_lat:p.lat,p_lng:p.lng,p_acc:p.acc,p_kind:kind,p_order:order,p_at:new Date().toISOString()},{queue:true})}
+setInterval(()=>{if(wst&&wst.open&&!wst.paused&&document.visibilityState==='visible')ping()},120000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me){flush();if(wst&&wst.open&&!wst.paused)ping()}});
+function gpsInfo(){return new Promise(res=>{const k='jd_gps_ok_'+me.user_id;try{if(localStorage.getItem(k))return res()}catch(e){return res()}
+  sheet(`<h2>📍 ${esc(T('gps_h'))}</h2><p>${esc(T('gps_text'))}</p><button class="big" type="button" id="gpsOk">${esc(T('gps_ok'))}</button>`);
+  $('gpsOk').onclick=()=>{try{localStorage.setItem(k,'1')}catch(e){}closeSheet();res()}})}
+
+/* ---------- login ---------- */
+async function start(){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){$('login').hidden=false;$('app').hidden=true;return}
+  if(!(await JDMFA.gate(db,$('mfaGate')))){$('login').hidden=false;return}
+  const {data:st}=await db.from('staff').select('user_id,name,role,active').eq('user_id',session.user.id);
+  me=(st||[]).find(s=>s.active);
+  if(me&&me.role==='revisor'){location.replace('regnskab.html');return}
+  if(!me){$('lmsg').textContent=T('not_driver');await db.auth.signOut();$('login').hidden=false;return}
+  $('login').hidden=true;$('app').hidden=false;$('who').textContent=me.name;netBar();
+  await Promise.all([load(),work()]);flush();
+}
+async function load(){
+  // RLS: en chauffør får kun ordrer, hvor driver_id = sit eget id
+  let q=db.from('orders').select('id,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,expert,donate,want_bag,items,total,coupon_code,paid,payment_status,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at').neq('status','annulleret').limit(1000);
+  if(me.role!=='driver')q=q.eq('driver_id',me.user_id);
+  const [o,l,sv]=await Promise.all([q,db.from('locations').select('postcode,town,zone'),db.from('services').select('id,name,price,category,sort').eq('active',true).order('sort')]);
+  services=sv.data||[];
+  if(o.error){toast(T('e_generic'),true);return}
+  orders=o.data||[];locs=l.data||[];
+  // handlinger, der venter i køen, vises allerede som udført
+  for(const x of qGet()){const ord=orders.find(y=>y.id===(x.args&&(x.args.p_id)));if(!ord)continue;
+    if(x.fn==='driver_update')ord.status=x.args.p_action==='picked_up'?'hentet':'leveret';if(x.fn==='driver_on_way')ord.on_way_at=x.at}
+  const ids=orders.filter(x=>['ny','bekræftet','hentet','klar'].includes(x.status)).map(x=>x.id);
+  garments=[];
+  if(ids.length){const g=await db.from('garments').select('id,order_id,garment_code,category,color,intake_condition,status').in('order_id',ids);
+    const gp=g.data&&g.data.length?await db.from('garment_photos').select('garment_id').in('garment_id',g.data.map(x=>x.id)):{data:[]};
+    garments=(g.data||[]).map(x=>({...x,photos:(gp.data||[]).filter(p=>p.garment_id===x.id).length}))}
+  draw();drawNext();drawWork();
+}
+const CATS=()=>T('cat');
+const docsOf=id=>garments.filter(g=>g.order_id===id&&g.photos>0);
+const allOf=id=>garments.filter(g=>g.order_id===id);
+const loc=o=>locs.find(l=>l.postcode===o.postcode)||{zone:'Øvrige',town:''};
+const addr=o=>`${o.address}, ${o.postcode||''} ${loc(o).town}`.trim();
+const mapUrl=o=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(addr(o));
+const first=n=>String(n||'').trim().split(/\s+/)[0];
+
+/* ---------- næste stop ---------- */
+function todays(){const d=today();
+  return orders.filter(o=>(o.pickup_date===d&&['ny','bekræftet'].includes(o.status))||(o.delivery_date===d&&o.status==='klar'))
+    .map(o=>({o,pick:o.status!=='klar'}))
+    .sort((a,b)=>SLOTS.indexOf(a.pick?a.o.pickup_slot:a.o.delivery_slot)-SLOTS.indexOf(b.pick?b.o.pickup_slot:b.o.delivery_slot)||loc(a.o).zone.localeCompare(loc(b.o).zone)||String(a.o.postcode).localeCompare(String(b.o.postcode)))}
+const SMS={da:'Hej {n}! Din JustDry-chauffør {d} er på vej til dig nu. Vi ses om lidt 🙂',en:'Hi {n}! Your JustDry driver {d} is on the way to you now. See you soon 🙂',
+  de:'Hallo {n}! Ihr JustDry-Fahrer {d} ist jetzt auf dem Weg zu Ihnen. Bis gleich 🙂',sv:'Hej {n}! Din JustDry-chaufför {d} är på väg till dig nu. Vi ses snart 🙂'};
+const smsUrl=o=>'sms:'+String(o.phone||'').replace(/\s/g,'')+'?&body='+encodeURIComponent((SMS[o.lang]||SMS.da).replace('{n}',first(o.name)).replace('{d}',first(me.name)));
+const onWayToday=o=>o.on_way_at&&iso(new Date(o.on_way_at))===today();
+function drawNext(){const el=$('next'),n=todays()[0];if(!n){el.hidden=true;return}el.hidden=false;const o=n.o,ow=onWayToday(o);
+  el.innerHTML=`<span class="k">${esc(T(n.pick?'n_pick':'n_del'))} · <bdi dir="ltr">${esc((n.pick?o.pickup_slot:o.delivery_slot)||'')}</bdi></span>
+  <h2>${esc(o.name)}</h2><p>${esc(addr(o))}</p>${o.note?`<p class="note" style="color:inherit;background:rgba(255,255,255,.08)">${esc(o.note)}</p>`:''}
+  ${ow?`<button type="button" class="go2" data-n="go" data-id="${Number(o.id)}" data-pick="${n.pick?1:0}">${esc(T(n.pick?'n_go_pick':'n_go_del'))}</button><p class="ow">${esc(T('n_onway_at',{t:tm(o.on_way_at)}))}</p>`
+       :`<a class="go2" data-n="onway" data-id="${Number(o.id)}" href="${esc(smsUrl(o))}">${esc(T('n_onway'))}</a>`}
+  <div class="sm"><a href="tel:${esc(o.phone)}">${esc(T('ring'))}</a><a href="${esc(mapUrl(o))}" target="_blank" rel="noopener">${esc(T('map'))}</a></div>`}
+$('next').addEventListener('click',async e=>{const b=e.target.closest('[data-n]');if(!b)return;const id=+b.dataset.id,o=orders.find(x=>x.id===id);if(!o)return;
+  if(b.dataset.n==='onway'){ // linket åbner SMS-appen med teksten klar; her gemmer vi "på vej" + position
+    if(!(wst&&wst.open))gpsInfo();
+    o.on_way_at=new Date().toISOString();drawNext();
+    const p=await pos();const r=await rpc('driver_on_way',{p_id:id,p_lat:p&&p.lat,p_lng:p&&p.lng,p_acc:p&&p.acc,p_at:new Date().toISOString()},{queue:true});
+    if(r.error){toast(T('e_generic'),true);o.on_way_at=null;drawNext();return}
+    if(r.data&&r.data.started)toast(T('t_start'));work();return}
+  // "Registrér og hent" / "Aflever": vis stoppet i listen
+  tab=b.dataset.pick==='1'?'pickup':'delivery';$('day').value=today();draw();
+  const card=document.querySelector(`#list [data-id="${id}"]`);if(card){card.scrollIntoView({behavior:'smooth',block:'start'});
+    if(tab==='delivery'){const go=card.querySelector('button.go');if(go&&!go.disabled)go.focus()}}});
+
+/* ---------- registrering af tøj ---------- */
+function deliverPanel(o){const all=allOf(o.id);if(!all.length)return '';const done=all.filter(g=>g.status==='delivered').length;
+  return `<section class="docs" data-deliver="${Number(o.id)}"><h3>${esc(T('deliver_h',{d:done,n:all.length}))}</h3><p class="hint">${esc(T('deliver_hint'))}</p>
+  <ul>${all.map(g=>`<li>${g.status==='delivered'?'✓':'○'} <b dir="ltr">${esc(g.garment_code)}</b> · ${esc(CATS()[g.category]||g.category)}${g.color?' · '+esc(g.color):''}</li>`).join('')}</ul><div class="dscan"></div><p class="dres" role="alert"></p></section>`}
+function docsPanel(o){const list=docsOf(o.id);
+  return `<section class="docs" data-docs="${Number(o.id)}"><h3>${esc(T('docs_h',{n:list.length}))}</h3><p class="hint">${esc(T('docs_hint'))}</p>
+  ${list.length?`<ul>${list.map(g=>`<li><b dir="ltr">${esc(g.garment_code)}</b> · ${esc(CATS()[g.category]||g.category)}${g.color?' · '+esc(g.color):''} · ${g.photos} ${esc(T('photo_n'))}${g.intake_condition?`<br><small>${esc(g.intake_condition)}</small>`:''}</li>`).join('')}</ul>`:''}
+  <div class="r2"><label>${esc(T('g_type'))}<select class="g-cat">${Object.entries(CATS()).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label><label>${esc(T('g_color'))}<input class="g-color" maxlength="60"></label></div>
+  <label>${esc(T('g_brand'))}<input class="g-brand" maxlength="80"></label>
+  <label>${esc(T('g_cond'))}<textarea class="g-cond" maxlength="1000" placeholder="${esc(T('g_cond_ph'))}"></textarea></label>
+  <label>${esc(T('g_photos'))}<input class="g-photos" type="file" accept="image/*" capture="environment" multiple></label><div class="prev"></div>
+  <button class="save" type="button" data-savegarment="${Number(o.id)}">${esc(T('g_save'))}</button></section>`}
+/* Fotos gøres mindre på telefonen før upload (maks 1600 px, JPEG) */
+function shrink(file,max=1600){return new Promise(res=>{if(!/^image\/(jpeg|png|webp)$/.test(file.type)){res(file);return}
+  const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b&&b.size<file.size?new File([b],'p.jpg',{type:'image/jpeg'}):file),'image/jpeg',.82)};img.onerror=()=>res(file);img.src=u})}
+const pending=new Map();
+async function saveGarment(orderId,btn){
+  const panel=btn.closest('[data-docs]'),files=[...panel.querySelector('.g-photos').files].slice(0,5);
+  if(!files.length){toast(T('min_photo'),true);return}
+  if(files.some(f=>f.size>12*1024*1024)){toast(T('photo_big'),true);return}
+  let st=pending.get(panel);if(!st){st={uuid:crypto.randomUUID(),uploaded:[]};pending.set(panel,st)}
+  btn.disabled=true;btn.textContent=T('uploading');
+  try{
+    for(let i=st.uploaded.length;i<files.length;i++){
+      const f=await shrink(files[i]),ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':f.type==='image/heic'?'heic':'jpg';
+      const path=`${orderId}/${st.uuid}/${crypto.randomUUID()}.${ext}`;
+      const up=await db.storage.from('garment-intake').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});
+      if(up.error)throw up.error;st.uploaded.push(path)}
+    const {error}=await db.rpc('register_garment',{p_order_id:orderId,p_uuid:st.uuid,p_category:panel.querySelector('.g-cat').value,p_color:panel.querySelector('.g-color').value,p_brand:panel.querySelector('.g-brand').value,p_condition:panel.querySelector('.g-cond').value,p_photos:st.uploaded});
+    if(error)throw error;
+    pending.delete(panel);toast(T('saved'));await load();
+  }catch(err){btn.disabled=false;btn.textContent=T('retry');toast(T('save_err')+' '+(err.message||''),true)}
+}
+
+/* ---------- listen ---------- */
+function draw(){
+  const d=$('day').value,L=$('list');
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tab)));
+  if(tab==='report'){
+    const m=d.slice(0,7),mine=f=>orders.filter(o=>o[f+'_by']===me.user_id&&(o[f+'_at']||'').slice(0,7)===m);
+    const p=mine('picked_up'),v=mine('delivered'),day=orders.filter(o=>(o.delivered_at||'').slice(0,10)===d&&o.delivered_by===me.user_id).length+orders.filter(o=>(o.picked_up_at||'').slice(0,10)===d&&o.picked_up_by===me.user_id).length;
+    L.innerHTML=`<div class="stop"><h2>${esc(T('report_h',{m:new Date(d+'T12:00').toLocaleDateString(LOC[LANG],{month:'long',year:'numeric'})}))}</h2><table><tr><td>${esc(T('r_picked'))}</td><td>${p.length}</td></tr><tr><td>${esc(T('r_deliv'))}</td><td>${v.length}</td></tr><tr><td>${esc(T('r_day'))}</td><td>${day}</td></tr></table></div>`;return}
+  const isP=tab==='pickup';
+  const list=orders.filter(o=>isP?o.pickup_date===d&&['ny','bekræftet','hentet'].includes(o.status):o.delivery_date===d&&['klar','leveret'].includes(o.status))
+    .sort((a,b)=>loc(a).zone.localeCompare(loc(b).zone)||SLOTS.indexOf(isP?a.pickup_slot:a.delivery_slot)-SLOTS.indexOf(isP?b.pickup_slot:b.delivery_slot)||String(a.postcode).localeCompare(String(b.postcode)));
+  if(!list.length){L.innerHTML=`<p class="empty">${esc(T('no_stops'))}</p>`;return}
+  const todo=list.filter(o=>isP?o.status!=='hentet':o.status!=='leveret');
+  const route=todo.length?'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(addr(todo[todo.length-1]))+(todo.length>1?'&waypoints='+encodeURIComponent(todo.slice(0,-1).slice(0,9).map(addr).join('|')):''):'';
+  let z='';
+  L.innerHTML=(route?`<a class="route" href="${esc(route)}" target="_blank" rel="noopener">${esc(T('route',{n:todo.length}))}</a>`:'')+list.map(o=>{
+    const done=isP?o.status==='hentet':o.status==='leveret';
+    const zh=loc(o).zone!==z?(z=loc(o).zone,`<p class="zone">${esc(z)}</p>`):'';
+    const when=isP?o.pickup_slot:o.delivery_slot,at=isP?o.picked_up_at:o.delivered_at;
+    return zh+`<article class="stop ${done?'done':''}" data-id="${Number(o.id)}">
+      <span class="t"><bdi dir="ltr">${esc(when||'')}</bdi></span> · #${Number(o.id)}
+      <h2>${esc(o.name)}</h2><p>${esc(addr(o))}</p>
+      ${o.note?`<p class="note">${esc(o.note)}</p>`:''}${o.expert?`<p class="note">${esc(T('expert'))}</p>`:''}${o.donate?`<p class="note">${esc(T('donate'))}</p>`:''}${o.want_bag&&!o.picked_up_at?`<p class="note"><b>${esc(T('bring_bag'))}</b></p>`:''}
+      <div class="acts"><a href="tel:${esc(o.phone)}">${esc(T('ring'))}</a><a href="${esc(mapUrl(o))}" target="_blank" rel="noopener">${esc(T('map'))}</a>
+      ${done?`<p style="grid-column:1/-1;text-align:center;color:var(--soft)">✓ ${esc(T(isP?'picked':'delivered'))} ${at?esc(tm(at)):''}${isP?' · '+docsOf(o.id).length+' '+esc(T('reg_count')):''}</p>`:`<button class="go" type="button" data-a="${isP?'picked_up':'delivered'}" ${isP&&!docsOf(o.id).length?`disabled title="${esc(T('reg_first'))}"`:''}${!isP&&allOf(o.id).some(g=>g.status!=='delivered')?`disabled title="${esc(T('scan_first'))}"`:''}>${esc(T(isP?'mark_pick':'mark_del'))}</button>`}</div>
+      ${isP&&['ny','bekræftet','hentet'].includes(o.status)&&!o.paid?JDItems.html(o,services):''}
+      ${isP&&!done?docsPanel(o):''}${!isP&&!done?deliverPanel(o):''}</article>`}).join('');
+  JDItems.attach(L,db,async id=>{JDItems.reset(id);await load()},toast);
+  if(!isP)document.querySelectorAll('[data-deliver]').forEach(sec=>{const id=+sec.dataset.deliver;
+    JDScan.attach(sec.querySelector('.dscan'),async code=>{const r=sec.querySelector('.dres');
+      const {data,error}=await db.rpc('scan_garment',{p_code:code,p_event:'delivered',p_order_id:id});
+      if(error){r.textContent=T('err')+' '+error.message;return}
+      if(!data.ok){if(navigator.vibrate)navigator.vibrate([200,100,200]);r.textContent=data.reason==='wrong_order'?T('wrong_order',{c:data.code,t:data.tracking}):data.reason==='not_packed'?T('not_packed',{c:data.code}):data.reason==='unknown'?T('unknown',{c:data.code}):T('not_allowed');return}
+      toast('✓ '+data.code+' ('+data.order_done+'/'+data.order_total+')');await load()},{label:T('scan_label'),autofocus:false})})
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;draw()}});
+$('day').addEventListener('change',draw);
+$('reload').addEventListener('click',()=>{load();work();flush()});
+$('lang').addEventListener('change',e=>setLang(e.target.value));
+document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+
+/* ---------- hent / aflever ---------- */
+async function mark(id,action){
+  const r=await rpc('driver_update',{p_id:id,p_action:action},{queue:true});
+  if(r.error){toast(/JD:notscanned/.test(r.error.message)?T('e_notscanned'):/JD:nodocs/.test(r.error.message)?T('e_nodocs'):/JD:state/.test(r.error.message)?T('e_state'):T('e_generic'),true);return false}
+  const o=orders.find(x=>x.id===id);if(o){o.status=action==='picked_up'?'hentet':'leveret';o[action==='picked_up'?'picked_up_at':'delivered_at']=new Date().toISOString()}
+  toast(T(action==='picked_up'?'t_picked':'t_deliv'));ping(action==='picked_up'?'pickup':'delivery',id);
+  if(!r.queued)await load();else{draw();drawNext();drawWork()}return true}
+let dPhotoFile=null;
+function deliverSheet(id){dPhotoFile=null;
+  sheet(`<h2>${esc(T('d_h'))}</h2><div class="big2"><button class="big" type="button" id="dlvSelf">${esc(T('d_self'))}</button><button class="big line" type="button" id="dlvOther">${esc(T('d_other'))}</button></div>
+  <div id="dlvMore" hidden class="big2"><label>${esc(T('d_where'))}<textarea id="dlvWhere" maxlength="300"></textarea></label>
+  <label for="dPhoto" class="big line" style="display:flex;align-items:center;justify-content:center" id="dlvPh">${esc(T('d_photo'))}</label><img class="kprev" id="dlvPrev" alt="" hidden>
+  <button class="big" type="button" id="dlvSave">${esc(T('d_ok'))}</button></div>
+  <button class="big line" type="button" id="dlvX">${esc(T('d_cancel'))}</button>`);
+  $('dlvX').onclick=closeSheet;
+  $('dlvSelf').onclick=async e=>{e.target.disabled=true;closeSheet();await mark(id,'delivered')};
+  $('dlvOther').onclick=()=>{$('dlvMore').hidden=false;$('dlvOther').hidden=true;$('dlvSelf').hidden=true;$('dlvWhere').focus()};
+  $('dlvSave').onclick=async e=>{const note=$('dlvWhere').value.trim();if(!note){toast(T('d_where_need'),true);return}e.target.disabled=true;e.target.textContent=T('saving');
+    let path=null,dataUrl=null;
+    if(dPhotoFile){const f=await shrink(dPhotoFile,1400);path=`${id}/levering/${crypto.randomUUID()}.jpg`;
+      try{const up=await db.storage.from('garment-intake').upload(path,f,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error}
+      catch(err){if(isNet(err))dataUrl=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});else path=null}}
+    closeSheet();
+    if(!(await mark(id,'delivered')))return;
+    if(dataUrl){const q=qGet();q.push({fn:'driver_delivery_proof',args:{p_id:id,p_note:note,p_photo:path},photo:dataUrl,path,at:new Date().toISOString()});qSet(q)}
+    else await rpc('driver_delivery_proof',{p_id:id,p_note:note,p_photo:path},{queue:true})}}
+$('dPhoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;dPhotoFile=f;const im=$('dlvPrev');if(im){im.src=URL.createObjectURL(f);im.hidden=false;$('dlvPh').textContent=T('d_photo_ok')}});
+$('list').addEventListener('change',e=>{const f=e.target.closest('.g-photos');if(!f)return;const p=f.closest('[data-docs]');pending.delete(p);
+  p.querySelector('.prev').replaceChildren(...[...f.files].slice(0,5).map(x=>{const i=document.createElement('img');i.alt='';i.src=URL.createObjectURL(x);return i}))});
+$('list').addEventListener('click',async e=>{const sg=e.target.closest('button[data-savegarment]');if(sg){await saveGarment(+sg.dataset.savegarment,sg);return}
+  const b=e.target.closest('button[data-a]');if(!b)return;const id=+b.closest('[data-id]').dataset.id;
+  if(b.dataset.a==='delivered'){deliverSheet(id);return}
+  b.disabled=true;b.textContent=T('saving');if(!(await mark(id,b.dataset.a))){b.disabled=false;b.textContent=T('retry')}});
+
+/* ---------- arbejdstid og kørebog ---------- */
+const hmin=m=>Math.floor(m/60)+' '+T('h')+' '+String(m%60).padStart(2,'0')+' '+T('min');
+async function work(){const {data,error}=await db.rpc('time_status');if(error){$('work').hidden=true;return}wst=data;drawWork();
+  if(wst.open&&!wst.paused)ping()}
+function drawWork(){const w=$('work');if(!wst){w.hidden=true;return}w.hidden=false;const data=wst,k=data.km;
+  $('gps').hidden=!(data.open&&!data.paused);$('gps').textContent=T('gps');
+  const left=todays().length,doneToday=orders.some(o=>(o.picked_up_by===me.user_id&&iso(new Date(o.picked_up_at||0))===today())||(o.delivered_by===me.user_id&&iso(new Date(o.delivered_at||0))===today()));
+  w.innerHTML=`<div class="st"><b>⏱ ${esc(T(data.open?(data.paused?'w_paused':'w_on'):'w_title'))}</b><span>${data.open?esc(T('w_started',{t:tm(data.started_at)}))+' · ':''}${esc(T('w_today',{h:hmin(data.today_min||0)}))}</span></div>
+  ${data.open&&!data.paused&&!left&&doneToday?`<p class="done-all">${esc(T('all_done'))}</p>`:''}
+  <div class="wb">${!data.open?`<button type="button" class="go" data-w="start">${esc(T('start'))}</button>`:data.paused?`<button type="button" class="go" data-w="resume">${esc(T('resume'))}</button><button type="button" class="stop2" data-w="stop" style="grid-column:1/-1">${esc(T('stop'))}</button>`:`<button type="button" data-w="pause">${esc(T('pause'))}</button><button type="button" class="stop2" data-w="stop">${esc(T('stop'))}</button>`}</div>
+  ${!k?`<form class="km" data-km="start"><label for="kmIn">${esc(T('km_start'))}<input id="kmIn" inputmode="numeric" placeholder="${esc(T('km_ph'))}" required dir="ltr"></label><button type="submit">${esc(T('km_save'))}</button></form>`:
+    k.km_end==null?`<form class="km" data-km="end" data-id="${k.id}"><label for="kmIn">${esc(T('km_end',{s:k.km_start.toLocaleString(LOC[LANG])}))}<input id="kmIn" inputmode="numeric" required dir="ltr"></label><button type="submit">${esc(T('km_save'))}</button></form>`:
+    `<p class="kmok">${T('km_done',{n:(k.km_end-k.km_start).toLocaleString(LOC[LANG])})}</p>`}`}
+$('work').addEventListener('click',async e=>{const b=e.target.closest('[data-w]');if(!b)return;const a=b.dataset.w;
+  if(a==='stop'&&!confirm(T('stop_q')))return;
+  if(a==='start')await gpsInfo();
+  b.disabled=true;
+  if(a==='stop')await ping('stop');
+  const {error}=await db.rpc('time_punch',{p_action:a});if(error){toast(T('e_generic'),true);b.disabled=false;return}
+  toast(T({start:'t_start',pause:'t_pause',resume:'t_resume',stop:'t_stop'}[a]));await work();if(a==='start')ping('start')});
+$('work').addEventListener('submit',async e=>{const f=e.target.closest('form[data-km]');if(!f)return;e.preventDefault();const v=parseInt(String(f.querySelector('input').value).replace(/\D/g,''),10);
+  if(!(v>=0)){toast(T('km_enter'),true);return}
+  if(f.dataset.km==='end'&&wst&&wst.km&&v<wst.km.km_start){toast(T('km_low',{s:wst.km.km_start}),true);return}
+  const r=f.dataset.km==='start'?await db.from('mileage').insert({user_id:me.user_id,km_start:v}):await db.from('mileage').update({km_end:v}).eq('id',+f.dataset.id);
+  if(r.error){toast(/check/.test(r.error.message)?T('km_bad'):T('e_generic'),true);return}toast(T('km_saved'));await work()});
+
+/* ---------- kvittering (chaufføren kan kun sende – aldrig se bilag) ---------- */
+let kFile=null;
+function sheet(html){$('sheetIn').innerHTML=html;$('sheet').hidden=false}
+function closeSheet(){$('sheet').hidden=true;$('sheetIn').innerHTML=''}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+function kSheet(){kFile=null;const c=T('k_cat');
+  sheet(`<h2>${esc(T('k_h'))}</h2>
+  <div class="pick3"><label for="kCam">📷<span>${esc(T('cam'))}</span></label><label for="kImg">🖼<span>${esc(T('img'))}</span></label><label for="kFile">📄<span>${esc(T('file'))}</span></label></div>
+  <div id="kPrev"></div>
+  <label>${esc(T('k_type'))}<select id="kCat">${Object.entries(c).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
+  <label>${esc(T('k_amount'))}<input id="kAmt" inputmode="decimal" dir="ltr"></label>
+  <label>${esc(T('k_date'))}<input id="kDate" type="date" value="${today()}" dir="ltr"></label>
+  <div class="seg" role="radiogroup" aria-label="${esc(T('k_paid'))}"><span style="font-size:14px;color:var(--soft)">${esc(T('k_paid'))}</span>
+    <label><input type="radio" name="kPaid" value="firma" checked> ${esc(T('k_firma'))}</label><label><input type="radio" name="kPaid" value="egne"> ${esc(T('k_egne'))}</label></div>
+  <label>${esc(T('k_note'))}<input id="kNote" maxlength="200"></label>
+  <button class="big" type="button" id="kSend">${esc(T('k_send'))}</button><button class="big line" type="button" id="kX">${esc(T('k_close'))}</button>`);
+  $('kX').onclick=closeSheet;$('kSend').onclick=kSend}
+$('kbtn').addEventListener('click',kSheet);
+['kCam','kImg','kFile'].forEach(id=>$(id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;kFile=f;
+  const p=$('kPrev');if(p)p.innerHTML=f.type.startsWith('image/')?`<img class="kprev" src="${URL.createObjectURL(f)}" alt="">`:`<p>📄 ${esc(f.name)}</p>`;const a=$('kAmt');if(a)a.focus()}));
+async function kSend(){const btn=$('kSend');if(!kFile){toast(T('k_pick'),true);return}
+  const am=Number(String($('kAmt').value).replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));if(!(am>0)){toast(T('k_amt'),true);$('kAmt').focus();return}
+  if(!navigator.onLine){toast(T('k_offline'),true);return}
+  btn.disabled=true;btn.textContent=T('saving');
+  const date=$('kDate').value||today(),f=kFile.type.startsWith('image/')?await shrink(kFile,2000):kFile;
+  const ext=f.type==='application/pdf'?'pdf':f.type==='image/png'?'png':f.type==='image/webp'?'webp':f.type==='image/heic'?'heic':'jpg';
+  const path=date.slice(0,7)+'/d-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+  const up=await db.storage.from('bilag').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});
+  if(up.error){btn.disabled=false;btn.textContent=T('k_send');toast(isNet(up.error)?T('k_offline'):T('e_generic'),true);return}
+  // kun insert – chaufføren har ikke lov at læse bilag, derfor ingen .select()
+  const {error}=await db.from('bilag').insert({bilag_date:date,category:$('kCat').value,amount:Math.round(am*100)/100,vat:$('kCat').value==='andet'?null:Math.round(am*20)/100,
+    paid_by:document.querySelector('input[name=kPaid]:checked').value,note:$('kNote').value.trim()||null,file_path:path,file_name:String(kFile.name||'').slice(0,200),file_type:f.type||'image/jpeg',created_by:me.user_id});
+  if(error){btn.disabled=false;btn.textContent=T('k_send');toast(T('e_generic'),true);return}
+  closeSheet();toast(T('k_sent'))}
+
+$('out').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
+$('login').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lmsg').textContent=T('bad_login');return}$('login').hidden=true;start()});
+start();
+})();
