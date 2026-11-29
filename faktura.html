@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#071D32">
+<title>Faktura – JustDry</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+/* Kundens faktura. Åbnes med det hemmelige link fra mailen. Kan printes eller gemmes som PDF. */
+*{box-sizing:border-box}
+body{margin:0;background:#F3F0EA;color:#1D2B3A;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:20px 12px}
+.page{max-width:760px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 2px 18px rgba(7,29,50,.08);overflow:hidden}
+.top{background:#071D32;color:#fff;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font:italic 600 30px Georgia,"Cormorant Garamond",serif;color:#E9CC88}
+.top h1{margin:0;font:600 20px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.in{padding:24px 28px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.grid h2{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8A97A5}
+.grid p{margin:0}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:2px 14px}
+.meta span:nth-child(odd){color:#5B6B7C}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{padding:9px 6px;border-bottom:1px solid #EEE9DD;text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8A97A5;font-weight:600}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tfoot td{border:0;padding:5px 6px}
+tfoot tr.tot td{font-size:18px;font-weight:700;color:#071D32;border-top:2px solid #071D32;padding-top:10px}
+.paid{display:inline-block;margin-top:14px;padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px}
+.paid.ok{background:#E3F1EA;color:#16603F}.paid.no{background:#FFF3DA;color:#7A5410}
+.foot{padding:16px 28px;border-top:1px solid #EEE9DD;font-size:12px;color:#8A97A5;line-height:1.6}
+.acts{max-width:760px;margin:14px auto 0;display:flex;gap:10px;justify-content:flex-end}
+.acts button,.acts a{min-height:46px;padding:0 18px;border-radius:10px;border:0;background:#C9A45A;color:#071D32;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.acts a{background:transparent;border:1px solid #C9A45A}
+.msg{max-width:520px;margin:60px auto;text-align:center;color:#5B6B7C}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.in,.top,.foot{padding-left:18px;padding-right:18px}}
+@media print{body{background:#fff;padding:0}.page{box-shadow:none;border-radius:0}.acts{display:none}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div id="out"><p class="msg" id="wait">…</p></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
+<script>
+(async()=>{
+const I={
+ da:{inv:'Faktura',no:'Fakturanr.',date:'Fakturadato',order:'Ordre',to:'Kunde',from:'Fra',item:'Beskrivelse',qty:'Antal',price:'Pris',amount:'Beløb',sub:'Tøj i alt',disc:'Rabat',fee:'Afhentning og levering',free:'Gratis',adj:'Regulering efter optælling',total:'I alt (DKK)',vat:'Heraf moms 25 %',paid:'Betalt',unpaid:'Ikke betalt endnu',counted:'Tøj (talt ved afhentning)',print:'Print / gem som PDF',back:'Se ordren',bad:'Fakturaen findes ikke endnu, eller linket er forkert.',pick:'Afhentet',deliv:'Leveret'},
+ en:{inv:'Invoice',no:'Invoice no.',date:'Invoice date',order:'Order',to:'Customer',from:'From',item:'Description',qty:'Qty',price:'Price',amount:'Amount',sub:'Clothes total',disc:'Discount',fee:'Pickup and delivery',free:'Free',adj:'Adjustment after counting',total:'Total (DKK)',vat:'Incl. VAT 25 %',paid:'Paid',unpaid:'Not paid yet',counted:'Clothes (counted at pickup)',print:'Print / save as PDF',back:'See the order',bad:'The invoice does not exist yet, or the link is wrong.',pick:'Picked up',deliv:'Delivered'},
+ de:{inv:'Rechnung',no:'Rechnungsnr.',date:'Rechnungsdatum',order:'Bestellung',to:'Kunde',from:'Von',item:'Beschreibung',qty:'Menge',price:'Preis',amount:'Betrag',sub:'Kleidung gesamt',disc:'Rabatt',fee:'Abholung und Lieferung',free:'Kostenlos',adj:'Anpassung nach Zählung',total:'Gesamt (DKK)',vat:'Darin 25 % MwSt.',paid:'Bezahlt',unpaid:'Noch nicht bezahlt',counted:'Kleidung (bei Abholung gezählt)',print:'Drucken / als PDF speichern',back:'Bestellung ansehen',bad:'Die Rechnung gibt es noch nicht, oder der Link ist falsch.',pick:'Abgeholt',deliv:'Geliefert'},
+ sv:{inv:'Faktura',no:'Fakturanr.',date:'Fakturadatum',order:'Order',to:'Kund',from:'Från',item:'Beskrivning',qty:'Antal',price:'Pris',amount:'Belopp',sub:'Kläder totalt',disc:'Rabatt',fee:'Hämtning och leverans',free:'Gratis',adj:'Justering efter räkning',total:'Totalt (DKK)',vat:'Varav moms 25 %',paid:'Betald',unpaid:'Inte betald ännu',counted:'Kläder (räknade vid hämtning)',print:'Skriv ut / spara som PDF',back:'Se ordern',bad:'Fakturan finns inte ännu, eller länken är fel.',pick:'Hämtad',deliv:'Levererad'}};
+const LOC={da:'da-DK',en:'en-GB',de:'de-DE',sv:'sv-SE'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const out=document.getElementById('out'),cfg=window.JUSTDRY||{};
+const tok=new URLSearchParams(location.search).get('t')||'';
+let L=(navigator.language||'da').slice(0,2);if(!I[L])L='da';
+const bad=()=>{out.innerHTML=`<p class="msg">${esc(I[L].bad)}</p>`};
+if(!/^[0-9a-f-]{36}$/i.test(tok)||!window.supabase||!cfg.supabaseUrl){bad();return}
+const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+const {data:f,error}=await db.rpc('get_invoice_public',{p_token:tok});
+if(error||!f){bad();return}
+L=I[f.lang]?f.lang:'da';const T=I[L];document.documentElement.lang=L;document.title=`${T.inv} ${f.no} – JustDry`;
+const kr=v=>(Number(v)||0).toLocaleString(LOC[L],{minimumFractionDigits:2,maximumFractionDigits:2});
+const d=v=>v?new Date(v+'T12:00:00').toLocaleDateString(LOC[L],{day:'numeric',month:'long',year:'numeric'}):'';
+const items=Array.isArray(f.items)?f.items:[];
+const sub=items.reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0);
+const fee=Number(f.fee)||0,disc=Number(f.discount)||0,total=Number(f.total)||0;
+const adj=items.length?Math.round((total-(sub-disc+fee))*100)/100:0;
+const rows=items.length?items.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${Number(x.qty)||0}</td><td class="n">${kr(x.price)}</td><td class="n">${kr((Number(x.qty)||0)*(Number(x.price)||0))}</td></tr>`).join('')
+  :`<tr><td>${esc(T.counted)}</td><td class="n">1</td><td class="n">${kr(total-fee)}</td><td class="n">${kr(total-fee)}</td></tr>`;
+const ret=(f.lang&&f.lang!=='da'?f.lang+'/':'')+'ordre.html?t='+encodeURIComponent(tok);
+out.innerHTML=`<div class="page">
+ <div class="top"><span class="logo">JustDry</span><h1>${esc(T.inv)} ${esc(f.no)}</h1></div>
+ <div class="in">
+  <div class="grid">
+   <div><h2>${esc(T.from)}</h2><p><b>JustDry</b><br>Stjerne Skrædderi<br>Stjernegade 16F<br>3000 Helsingør<br>CVR 46637771<br>info@justdry.dk · 53 25 67 70</p></div>
+   <div><h2>${esc(T.to)}</h2><p><b>${esc(f.name)}</b><br>${esc(f.address)}<br>${esc(f.postcode)} ${esc(f.town||'')}${f.email?'<br>'+esc(f.email):''}</p></div>
+  </div>
+  <div class="meta"><span>${esc(T.no)}</span><b>${esc(f.no)}</b><span>${esc(T.date)}</span><span>${esc(d(f.date))}</span><span>${esc(T.order)}</span><span>${esc(f.tracking||'')}</span>${f.pickup_date?`<span>${esc(T.pick)}</span><span>${esc(d(f.pickup_date))}</span>`:''}${f.delivered?`<span>${esc(T.deliv)}</span><span>${esc(d(f.delivered))}</span>`:''}</div>
+  <table><thead><tr><th>${esc(T.item)}</th><th class="n">${esc(T.qty)}</th><th class="n">${esc(T.price)}</th><th class="n">${esc(T.amount)}</th></tr></thead><tbody>${rows}</tbody>
+  <tfoot>${items.length?`<tr><td colspan="3">${esc(T.sub)}</td><td class="n">${kr(sub)}</td></tr>`:''}
+   ${disc?`<tr><td colspan="3">${esc(T.disc)}${f.coupon?' ('+esc(f.coupon)+')':''}</td><td class="n">−${kr(disc)}</td></tr>`:''}
+   <tr><td colspan="3">${esc(T.fee)}</td><td class="n">${fee?kr(fee):esc(T.free)}</td></tr>
+   ${Math.abs(adj)>=0.01?`<tr><td colspan="3">${esc(T.adj)}</td><td class="n">${adj<0?'−':''}${kr(Math.abs(adj))}</td></tr>`:''}
+   <tr class="tot"><td colspan="3">${esc(T.total)}</td><td class="n">${kr(total)}</td></tr>
+   <tr><td colspan="3">${esc(T.vat)}</td><td class="n">${kr(f.vat)}</td></tr></tfoot></table>
+  <span class="paid ${f.paid?'ok':'no'}">${esc(f.paid?T.paid:T.unpaid)}</span>
+ </div>
+ <div class="foot">JustDry · Stjerne Skrædderi · CVR 46637771 · Stjernegade 16F, 3000 Helsingør · info@justdry.dk · justdry.dk</div>
+</div>
+<div class="acts"><a href="${esc(ret)}">${esc(T.back)}</a><button type="button" id="pr">${esc(T.print)}</button></div>`;
+document.getElementById('pr').onclick=()=>window.print();
+})();
+</script>
+</body>
+</html>

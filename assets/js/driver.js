@@ -251,10 +251,7 @@ function drawWork(){const w=$('work');if(!wst){w.hidden=true;return}w.hidden=fal
   const left=todays().length,doneToday=orders.some(o=>(o.picked_up_by===me.user_id&&iso(new Date(o.picked_up_at||0))===today())||(o.delivered_by===me.user_id&&iso(new Date(o.delivered_at||0))===today()));
   w.innerHTML=`<div class="st"><b>⏱ ${esc(T(data.open?(data.paused?'w_paused':'w_on'):'w_title'))}</b><span>${data.open?esc(T('w_started',{t:tm(data.started_at)}))+' · ':''}${esc(T('w_today',{h:hmin(data.today_min||0)}))}</span></div>
   ${data.open&&!data.paused&&!left&&doneToday?`<p class="done-all">${esc(T('all_done'))}</p>`:''}
-  <div class="wb">${!data.open?`<button type="button" class="go" data-w="start">${esc(T('start'))}</button>`:data.paused?`<button type="button" class="go" data-w="resume">${esc(T('resume'))}</button><button type="button" class="stop2" data-w="stop" style="grid-column:1/-1">${esc(T('stop'))}</button>`:`<button type="button" data-w="pause">${esc(T('pause'))}</button><button type="button" class="stop2" data-w="stop">${esc(T('stop'))}</button>`}</div>
-  ${!k?`<form class="km" data-km="start"><label for="kmIn">${esc(T('km_start'))}<input id="kmIn" inputmode="numeric" placeholder="${esc(T('km_ph'))}" required dir="ltr"></label><button type="submit">${esc(T('km_save'))}</button></form>`:
-    k.km_end==null?`<form class="km" data-km="end" data-id="${k.id}"><label for="kmIn">${esc(T('km_end',{s:k.km_start.toLocaleString(LOC[LANG])}))}<input id="kmIn" inputmode="numeric" required dir="ltr"></label><button type="submit">${esc(T('km_save'))}</button></form>`:
-    `<p class="kmok">${T('km_done',{n:(k.km_end-k.km_start).toLocaleString(LOC[LANG])})}</p>`}`}
+  <div class="wb">${!data.open?`<button type="button" class="go" data-w="start">${esc(T('start'))}</button>`:data.paused?`<button type="button" class="go" data-w="resume">${esc(T('resume'))}</button><button type="button" class="stop2" data-w="stop" style="grid-column:1/-1">${esc(T('stop'))}</button>`:`<button type="button" data-w="pause">${esc(T('pause'))}</button><button type="button" class="stop2" data-w="stop">${esc(T('stop'))}</button>`}</div>`}
 $('work').addEventListener('click',async e=>{const b=e.target.closest('[data-w]');if(!b)return;const a=b.dataset.w;
   if(a==='stop'&&!confirm(T('stop_q')))return;
   if(a==='start')await gpsInfo();

@@ -360,7 +360,7 @@ const pills=o=>`<span class="pill ${o.status==='ny'?'new':''}">${esc(o.status)}<
 const sel=(f,opts,v)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${esc(k)}" ${String(k)===String(v??'')?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
 
 /* Automatiske e-mails til kunden for denne ordre */
-const MAILK={confirm:'Bekræftelse',ready:'Tøjet er klar',remind_pickup:'Påmindelse (afhentning)',remind_delivery:'Påmindelse (levering)'};
+const MAILK={invoice:'Faktura',confirm:'Bekræftelse',ready:'Tøjet er klar',remind_pickup:'Påmindelse (afhentning)',remind_delivery:'Påmindelse (levering)'};
 function mailsHtml(o){const m=(D.mails||[]).filter(x=>x.order_id===o.id&&!x.kind.startsWith('owner_')).reverse();if(!o.email)return '<p class="hint" style="margin:6px 0">✉ Ingen e-mail på ordren – kunden får ingen automatiske mails.</p>';if(!m.length)return '';
   return `<p class="hint" style="margin:6px 0">✉ ${m.map(x=>{const k=MAILK[x.kind.split(':')[0]]||x.kind;return x.sent_at?(x.error==='skipped'?`${esc(k)}: sprunget over`:`${esc(k)} ✓ ${esc(dt(x.sent_at))}`):x.attempts?`<span style="color:#B3261E">${esc(k)}: fejlede (${Number(x.attempts)}×) – prøver igen</span>`:`${esc(k)}: venter`}).join(' · ')}</p>`}
 function orderCard(o){
@@ -389,6 +389,7 @@ function orderCard(o){
       </div>
       ${o.note?`<p class="note">${esc(o.note)}</p>`:''}
       ${mailsHtml(o)}
+      ${o.invoice_no?`<p class="hint" style="margin:6px 0">🧾 <a href="faktura.html?t=${esc(o.public_token)}" target="_blank" rel="noopener">Faktura nr. ${Number(o.invoice_no)}</a> · ${esc(dt(o.invoice_at))}</p>`:''}
       ${pays.length?`<div class="lines">${pays.map(p=>`<div><span>Betaling ${esc(p.method||'')} · ${esc(p.status)}${p.refunded_amount?' · refunderet '+kr(p.refunded_amount/100):''}</span><span>${kr(p.amount/100)}</span></div>`).join('')}</div>`:''}
       ${!['leveret','annulleret'].includes(o.status)&&!o.paid&&o.payment_status==='unpaid'?JDItems.html(o,D.services.filter(s=>s.active!==false)):''}
       ${garmentsHtml(o)}

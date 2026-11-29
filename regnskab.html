@@ -174,6 +174,7 @@ tfoot th{color:var(--ink)}
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <script src="assets/js/mfa.js"></script>
 <script src="assets/js/zip.js"></script>
+<script src="assets/js/route.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),cfg=window.JUSTDRY||{};
@@ -227,12 +228,12 @@ async function load(){
   if(t==='overblik'){const r=await db.rpc('books_sales',{p_from:mFirst(mAdd(m,-5)),p_to:mLast(m)});D.sales=r.data||[]}
   if(t==='salg'){const r=await db.rpc('books_sales',{p_from:mFirst(m),p_to:mLast(m)});D.sales=r.data||[]}
   if(t==='timer'){const r=await db.rpc('books_hours',{p_from:mFirst(m),p_to:mLast(m)});D.hours=r.data||[]}
-  if(t==='km'){const r=await db.rpc('books_km',{p_from:mFirst(m),p_to:mLast(m)});D.km=r.data||[]}
+  if(t==='km'){await loadKm();if(isAdmin()&&!ui.kbDone){ui.kbDone=1;render();ui.kbMsg='Beregner kørsel …';render();ui.kbMsg=await kbCompute();await loadKm()}}
   render();
 }
 function render(){
   $('tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" data-act="tab" data-v="${k}" aria-pressed="${k===ui.tab}">${n}</button>`).join('');
-  $('monthbar').hidden=NOMONTH.includes(ui.tab)||(ui.tab==='bilag'&&!ui.open);$('mlabel').textContent=mName(ui.month);
+  $('monthbar').hidden=NOMONTH.includes(ui.tab)||((ui.tab==='bilag'||ui.tab==='km')&&!ui.open);$('mlabel').textContent=mName(ui.month);
   const v=$('view');
   if(ui.tab==='sikkerhed'){v.innerHTML='<div class="card" id="mfaPanel"></div>';JDMFA.panel(db,$('mfaPanel'));return}
   v.innerHTML=({overblik,salg,bilag:bilagView,faste,timer,km,backup}[ui.tab])();
@@ -261,9 +262,9 @@ function overblik(){
 function salg(){
   const s=D.sales,tot=k=>s.reduce((a,x)=>a+num(x[k]),0);
   return `<div class="head"><div><h1>Salg</h1><p>${mName(ui.month)} · ${s.length} ordrer · ingen kundeoplysninger</p></div><button class="btn line" type="button" data-act="csv" data-v="salg">⬇ Download CSV</button></div>
-  ${s.length?'':'<p class="empty">Ingen salg i denne måned.</p>'}${s.length?`<div class="card scroll"><table class="stackt"><thead><tr><th>Ordre</th><th>Afhentet</th><th>Leveret</th><th class="n">Beløb</th><th class="n">Heraf moms</th><th class="n">Rabat</th><th class="n">Levering</th><th>Betaling</th></tr></thead><tbody>
-  ${s.map(x=>`<tr><td data-l="Ordre">#${x.id}</td><td data-l="Afhentet">${dkd(x.date)}</td><td data-l="Leveret">${x.delivered?dkd(x.delivered):'–'}</td><td data-l="Beløb" class="n">${kr(x.amount)}</td><td data-l="Moms" class="n">${kr(x.vat)}</td><td data-l="Rabat" class="n">${kr(x.discount)}</td><td data-l="Levering" class="n">${kr(x.fee)}</td><td data-l="Betaling">${x.paid?'<span class="pill ok">Betalt</span>':'<span class="pill off">Ikke betalt</span>'} ${esc(x.method||'')}</td></tr>`).join('')||'<tr><td colspan="8">Ingen salg i denne måned.</td></tr>'}
-  </tbody><tfoot><tr><th>I alt</th><th></th><th></th><th class="n" data-l="Beløb">${kr(tot('amount'))}</th><th class="n" data-l="Heraf moms">${kr(tot('vat'))}</th><th class="n" data-l="Rabat">${kr(tot('discount'))}</th><th class="n" data-l="Levering">${kr(tot('fee'))}</th><th></th></tr></tfoot></table></div>`:''}`;
+  ${s.length?'':'<p class="empty">Ingen salg i denne måned.</p>'}${s.length?`<div class="card scroll"><table class="stackt"><thead><tr><th>Ordre</th><th>Faktura</th><th>Afhentet</th><th>Leveret</th><th class="n">Beløb</th><th class="n">Heraf moms</th><th class="n">Rabat</th><th class="n">Levering</th><th>Betaling</th></tr></thead><tbody>
+  ${s.map(x=>`<tr><td data-l="Ordre">#${x.id}</td><td data-l="Faktura">${x.invoice?'nr. '+x.invoice:'–'}</td><td data-l="Afhentet">${dkd(x.date)}</td><td data-l="Leveret">${x.delivered?dkd(x.delivered):'–'}</td><td data-l="Beløb" class="n">${kr(x.amount)}</td><td data-l="Moms" class="n">${kr(x.vat)}</td><td data-l="Rabat" class="n">${kr(x.discount)}</td><td data-l="Levering" class="n">${kr(x.fee)}</td><td data-l="Betaling">${x.paid?'<span class="pill ok">Betalt</span>':'<span class="pill off">Ikke betalt</span>'} ${esc(x.method||'')}</td></tr>`).join('')||'<tr><td colspan="9">Ingen salg i denne måned.</td></tr>'}
+  </tbody><tfoot><tr><th>I alt</th><th></th><th></th><th></th><th class="n" data-l="Beløb">${kr(tot('amount'))}</th><th class="n" data-l="Heraf moms">${kr(tot('vat'))}</th><th class="n" data-l="Rabat">${kr(tot('discount'))}</th><th class="n" data-l="Levering">${kr(tot('fee'))}</th><th></th></tr></tfoot></table></div>`:''}`;
 }
 
 function bilagView(){
@@ -317,13 +318,82 @@ function timer(){
     `<tr><td data-l="Dag">${dkd(r.day)}</td><td data-l="Start">${esc(r.start)}</td><td data-l="Slut">${r.end?esc(r.end):'<span class="pill new">i gang</span>'}</td><td data-l="Pause" class="n">${r.break_min} min</td><td data-l="Arbejdstid" class="n">${hm(r.minutes)}</td>${isAdmin()?`<td><button class="btn line sm" type="button" data-act="editt" data-v="${r.id}">Ret</button></td>`:''}</tr>`).join('')}
     </tbody></table></div>`).join('')}`;
 }
+/* ---------- Kørebog: beregnes automatisk ud fra ordrerne ----------
+   Hver dag med afhentning/levering: hjem → renseri → kunderne (i den rækkefølge de faktisk blev hentet/leveret) → renseri → hjem.
+   Vejafstand fra OpenStreetMap (OSRM). Dagen gemmes først, når den er slut; lukkede måneder ændres ikke. */
+const KB_RATES={2025:[3.81,2.23],2026:[3.94,2.28]};
+const kbRate=y=>KB_RATES[y]||KB_RATES[Math.max(...Object.keys(KB_RATES).map(Number))];
+const KB_KIND={hjem_renseri:'Hjem → renseri',kunde:'Kunderute',renseri_hjem:'Renseri → hjem'};
+const kmf=v=>num(v).toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
+async function loadKm(){
+  const [s,t]=await Promise.all([db.from('koerebog_steder').select('*'),db.from('koerebog_tur').select('*').order('day').order('seq').limit(20000)]);
+  if(t.error)toast('Kunne ikke hente kørebogen: '+friendly(t.error.message),true);
+  D.kbSted={};(s.data||[]).forEach(x=>D.kbSted[x.kind]=x);D.kb=t.data||[];
+}
+async function osrm(pts){const out=[];
+  for(let i=0;i<pts.length-1;i+=24){const part=pts.slice(i,i+25);
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+    try{const r=await fetch('https://router.project-osrm.org/route/v1/driving/'+part.map(p=>(+p.lng).toFixed(5)+','+(+p.lat).toFixed(5)).join(';')+'?overview=false',{signal:ctl.signal});
+      const j=await r.json();if(j.code!=='Ok'||!j.routes||!j.routes[0])return null;out.push(...j.routes[0].legs.map(l=>l.distance/1000))}catch(e){return null}finally{clearTimeout(tm)}}
+  return out.length===pts.length-1?out:null}
+async function kbCompute(month){
+  const H=D.kbSted.hjem,R=D.kbSted.renseri;
+  if(!H||!R)return 'Udfyld hjemadresse og renseri under ⚙️ Indstillinger.';
+  for(const p of [H,R])if(p.lat==null){const g=await JDRoute.geo(cfg,{address:p.value,postcode:p.postcode});
+    if(g){await db.from('koerebog_steder').update({lat:g.lat,lng:g.lng}).eq('kind',p.kind);p.lat=g.lat;p.lng=g.lng}}
+  if(H.lat==null||R.lat==null)return 'Kunne ikke finde hjemadresse eller renseri på kortet – tjek adresserne under ⚙️ Indstillinger.';
+  const y=new Date();y.setDate(y.getDate()-1);const yest=iso(y);
+  const from=month?mFirst(month):mFirst(mAdd(today().slice(0,7),-1)),to=month&&mLast(month)<yest?mLast(month):yest;
+  if(to<from)return month?'Dagens kørsel beregnes i morgen, når dagen er slut.':'';
+  const r=await db.rpc('kb_stops',{p_from:from,p_to:to});if(r.error)return 'Fejl: '+friendly(r.error.message);
+  const stops=r.data||[];await JDRoute.fill(db,cfg,stops,40);
+  const geo={};stops.filter(JDRoute.has).forEach(s=>geo[s.id]={lat:s.lat,lng:s.lng});stops.forEach(s=>{if(!JDRoute.has(s)&&geo[s.id])Object.assign(s,geo[s.id])});
+  const days={};stops.forEach(s=>(days[s.day]=days[s.day]||[]).push(s));
+  const lab=s=>[s.address,[s.postcode,s.town].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const home='Hjem ('+H.value+(H.postcode?', '+H.postcode:'')+')',ren='Renseri ('+R.value+(R.postcode?', '+R.postcode:'')+')';
+  let n=0,miss=0;
+  for(const d of Object.keys(days).sort()){
+    if(closed(d.slice(0,7))||(!month&&D.kb.some(x=>x.day===d)))continue;
+    const ok=days[d].filter(JDRoute.has);miss+=days[d].length-ok.length;if(!ok.length)continue;
+    const pts=[{...H,t:home},{...R,t:ren},...ok.map(s=>({...s,t:lab(s)})),{...R,t:ren},{...H,t:home}];
+    const dist=await osrm(pts);if(!dist)return (n?`Kørsel beregnet for ${n} dag(e). `:'')+'Kunne ikke hente vejafstande lige nu – prøv «Beregn igen» senere.';
+    const legs=dist.map((k,i)=>{const to=pts[i+1],last=i===dist.length-1,kind=i===0?'hjem_renseri':last?'renseri_hjem':'kunde';
+      return {kind,from:pts[i].t,to:to.t,km:Math.round(k*10)/10,order_id:to.stop?to.id:null,
+        purpose:kind==='hjem_renseri'?'Kørsel til renseri – start på dagens rute':kind==='renseri_hjem'?'Hjem efter dagens rute':to.stop==='hent'?'Afhentning af tøj hos kunde':to.stop==='lever'?'Levering af renset tøj til kunde':'Aflevering af tøj på renseri'}});
+    const sv=await db.rpc('kb_save_day',{p_day:d,p_legs:legs});if(sv.error)return 'Fejl: '+friendly(sv.error.message);n++}
+  return (n?`✓ Kørsel beregnet for ${n} dag(e).`:'')+(miss?` ${miss} stop mangler adresse på kortet og er ikke med.`:'');
+}
+function kbYear(y){const [a,b]=kbRate(y);let cum=0;const out={};
+  for(let i=1;i<=12;i++){const m=y+'-'+String(i).padStart(2,'0'),k=D.kb.filter(r=>r.day.startsWith(m)).reduce((s,r)=>s+num(r.km),0),lo=Math.max(0,Math.min(k,20000-cum));
+    out[m]={km:k,amt:lo*a+(k-lo)*b};cum+=k}
+  out.total=cum;return out}
 function km(){
-  const g=group(D.km,r=>r.km);
-  return `<div class="head"><div><h1>Kørebog</h1><p>${mName(ui.month)} · kilometertæller ved dagens start og slut. Revisor beregner kørselsgodtgørelsen.</p></div><button class="btn line" type="button" data-act="csv" data-v="km">⬇ Download CSV</button></div>
-  <div class="grid4">${g.map(x=>`<div class="card stat"><span>${esc(x.name)}</span><b>${x.sum.toLocaleString('da-DK')} km</b><small>${x.days.size} dage</small></div>`).join('')||'<p class="empty" style="grid-column:1/-1">Ingen kørsel registreret i denne måned.</p>'}</div>
-  ${g.map(x=>`<div class="card scroll" style="margin-top:12px"><h2>${esc(x.name)}</h2><table class="stackt"><thead><tr><th>Dag</th><th class="n">Start km</th><th class="n">Slut km</th><th class="n">Kørt</th><th>Formål</th>${isAdmin()?'<th></th>':''}</tr></thead><tbody>
-    ${x.rows.map(r=>`<tr><td data-l="Dag">${dkd(r.day)}</td><td data-l="Start km" class="n">${r.km_start.toLocaleString('da-DK')}</td><td data-l="Slut km" class="n">${r.km_end!=null?r.km_end.toLocaleString('da-DK'):'–'}</td><td data-l="Kørt" class="n">${r.km!=null?r.km+' km':'–'}</td><td data-l="Formål">${esc(r.purpose)}</td>${isAdmin()?`<td><button class="btn del sm" type="button" data-act="delkm" data-v="${r.id}">Slet</button></td>`:''}</tr>`).join('')}
-  </tbody></table></div>`).join('')}`;
+  if(ui.open)return kmMonth(ui.open);
+  const cur=today().slice(0,7),y=+cur.slice(0,4),Y=kbYear(y),[a,b]=kbRate(y),S=D.kbSted||{};
+  const ms=[...new Set([cur,...D.kb.map(r=>r.day.slice(0,7))])].sort().reverse();
+  return `<div class="head"><div><h1>Kørebog</h1><p>Beregnes automatisk ud fra ordrerne: hjem → renseri → kunderne (i den rækkefølge de blev hentet/leveret) → renseri → hjem. Hver dag gemmes, når den er slut.</p></div></div>
+  ${ui.kbMsg?`<p class="hint" role="status">${esc(ui.kbMsg)}</p>`:''}
+  <div class="grid4"><div class="card stat"><span>Kørt i ${y}</span><b>${kmf(Y.total)}</b><small>${Y.total>20000?'over':'under'} 20.000 km</small></div>
+    <div class="card stat"><span>Godtgørelse ${y} (statens sats)</span><b>${kr(Object.keys(Y).filter(k=>k!=='total').reduce((s,k)=>s+Y[k].amt,0))}</b><small>${String(a).replace('.',',')} kr./km, over 20.000 km ${String(b).replace('.',',')} kr.</small></div></div>
+  <div class="folders" style="margin-top:12px">${ms.map(m=>{const r=D.kb.filter(x=>x.day.startsWith(m)),k=r.reduce((s,x)=>s+num(x.km),0),d=new Set(r.map(x=>x.day)).size,yy=kbYear(+m.slice(0,4))[m];
+    return `<button type="button" class="card folder" data-act="openkm" data-v="${m}"><span class="ico" aria-hidden="true">📁</span><span><b>${mName(m)}</b><small>${d} ${d===1?'dag':'dage'} · ${kmf(k)} · ${kr(yy?yy.amt:0)}</small></span><span class="tags">${closed(m)?'<span class="pill off">Lukket</span>':''}</span></button>`}).join('')}</div>
+  <p class="hint">Kører du i firmabil på gule plader, udbetales der ingen kørselsgodtgørelse – så er kørebogen dokumentation for, at kørslen er erhvervsmæssig. Revisor vurderer strækningerne hjem ↔ renseri.</p>
+  ${isAdmin()?`<details class="card" style="margin-top:12px"><summary><b>⚙️ Indstillinger</b></summary><form data-form="kbsted" class="form" style="margin-top:10px">
+    <label>Hjemadresse<input name="hjem" maxlength="200" value="${esc(S.hjem?S.hjem.value:'')}" placeholder="Vej 1, 1. th"></label><label>Postnr.<input name="hjem_pc" inputmode="numeric" maxlength="4" value="${esc(S.hjem&&S.hjem.postcode||'')}"></label>
+    <label>Renseri (adresse)<input name="renseri" maxlength="200" value="${esc(S.renseri?S.renseri.value:'')}"></label><label>Postnr.<input name="renseri_pc" inputmode="numeric" maxlength="4" value="${esc(S.renseri&&S.renseri.postcode||'')}"></label>
+    <label>Bilens reg.nr.<input name="bil" maxlength="20" value="${esc(S.bil?S.bil.value:'')}"></label>
+    <div style="grid-column:1/-1"><button class="btn" type="submit">Gem</button></div></form></details>`:''}`;
+}
+function kmMonth(m){
+  const r=D.kb.filter(x=>x.day.startsWith(m)),k=r.reduce((s,x)=>s+num(x.km),0),hr=r.filter(x=>x.kind!=='kunde').reduce((s,x)=>s+num(x.km),0),yy=kbYear(+m.slice(0,4))[m],cl=closed(m);
+  const days=[...new Set(r.map(x=>x.day))];
+  return `<div class="head"><div><button class="btn line sm" type="button" data-act="folders">‹ Alle måneder</button><h1 style="margin-top:8px">📁 ${mName(m)}</h1>
+    <p>${days.length} ${days.length===1?'dag':'dage'} · <b>${kmf(k)}</b> · godtgørelse ${kr(yy.amt)}${cl?' · <b>Lukket</b>':''}<br>heraf hjem ↔ renseri ${kmf(hr)} (revisor vurderer)</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" type="button" data-act="csv" data-v="km">⬇ Download CSV</button>${isAdmin()&&!cl?`<button class="btn line" type="button" data-act="kbcalc" data-v="${m}">↻ Beregn igen</button>`:''}<button class="btn ${cl?'line':''}" type="button" data-act="close" data-v="${m}">${cl?'Genåbn måned':'Luk måned'}</button></div></div>
+  ${ui.kbMsg?`<p class="hint" role="status">${esc(ui.kbMsg)}</p>`:''}
+  ${days.map(d=>{const dr=r.filter(x=>x.day===d);return `<div class="card scroll" style="margin-top:12px"><h2>${new Date(d+'T12:00:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})} · ${kmf(dr.reduce((s,x)=>s+num(x.km),0))}</h2>
+    <table class="stackt"><thead><tr><th>Fra</th><th>Til</th><th>Formål</th><th>Ordre</th><th class="n">Km</th></tr></thead><tbody>
+    ${dr.map(x=>`<tr><td data-l="Fra">${esc(x.from_txt)}</td><td data-l="Til">${esc(x.to_txt)}</td><td data-l="Formål">${esc(x.purpose)}</td><td data-l="Ordre">${x.order_id?'#'+x.order_id:''}</td><td data-l="Km" class="n">${kmf(x.km)}</td></tr>`).join('')}</tbody></table></div>`}).join('')||'<p class="empty">Ingen kørsel i denne måned endnu.</p>'}`;
 }
 function backup(){
   const ys=[...Array(6)].map((_,i)=>+today().slice(0,4)-i);
@@ -336,10 +406,12 @@ function backup(){
 const cnum=v=>v==null||v===''?'':String(Number(v).toFixed(2)).replace('.',',');
 function csvOf(rows,cols){const q=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};return '﻿'+[cols.map(c=>c[0]).join(';'),...rows.map(r=>cols.map(c=>q(c[1](r))).join(';'))].join('\r\n')}
 const CSV={
-  salg:r=>csvOf(r,[['Ordre',x=>x.id],['Afhentningsdag',x=>x.date],['Leveret',x=>x.delivered||''],['Beløb inkl. moms',x=>cnum(x.amount)],['Heraf moms',x=>cnum(x.vat)],['Rabat',x=>cnum(x.discount)],['Levering',x=>cnum(x.fee)],['Betalt',x=>x.paid?'ja':'nej'],['Betalingsmåde',x=>x.method||'']]),
+  salg:r=>csvOf(r,[['Ordre',x=>x.id],['Fakturanr.',x=>x.invoice||''],['Afhentningsdag',x=>x.date],['Leveret',x=>x.delivered||''],['Beløb inkl. moms',x=>cnum(x.amount)],['Heraf moms',x=>cnum(x.vat)],['Rabat',x=>cnum(x.discount)],['Levering',x=>cnum(x.fee)],['Betalt',x=>x.paid?'ja':'nej'],['Betalingsmåde',x=>x.method||'']]),
   bilag:r=>csvOf(r,[['Bilag nr.',x=>x.id],['Dato',x=>x.bilag_date],['Leverandør',x=>x.supplier||''],['Type',x=>CAT[x.category]||x.category],['Beløb inkl. moms',x=>cnum(x.amount)],['Heraf moms',x=>cnum(x.vat)],['Note',x=>x.note||''],['Fil',x=>x.file_path||'MANGLER'],['Bogført',x=>x.bogfort_at?x.bogfort_at.slice(0,10):''],['Fra',x=>x.from_name||''],['Betalt med',x=>x.paid_by==='egne'?'Egne penge':x.paid_by==='firma'?'Firmakort':''],['Refunderet',x=>x.refunded_at?String(x.refunded_at).slice(0,10):'']]),
   timer:r=>csvOf(r,[['Medarbejder',x=>x.name],['Dag',x=>x.day],['Start',x=>x.start],['Slut',x=>x.end||''],['Pause (min)',x=>x.break_min],['Arbejdstid (timer)',x=>x.minutes==null?'':(x.minutes/60).toFixed(2).replace('.',',')]]),
-  km:r=>csvOf(r,[['Medarbejder',x=>x.name],['Dag',x=>x.day],['Start km',x=>x.km_start],['Slut km',x=>x.km_end??''],['Kørt km',x=>x.km??''],['Formål',x=>x.purpose],['Bil',x=>x.car||'']])};
+  km:(r,m)=>{const bil=D.kbSted&&D.kbSted.bil?D.kbSted.bil.value:'',k=r.reduce((s,x)=>s+num(x.km),0),yy=m&&D.kb?kbYear(+m.slice(0,4))[m]:null,[a,b]=kbRate(+(m||today()).slice(0,4));
+    const tot=[{day:'I alt',km:k,purpose:yy?`Godtgørelse ${kr(yy.amt)} (sats ${String(a).replace('.',',')} kr./km op til 20.000 km pr. år, derefter ${String(b).replace('.',',')} kr.)`:''}];
+    return csvOf([...r,...tot],[['Dato',x=>x.day],['Fra',x=>x.from_txt||''],['Til (kørselsmål)',x=>x.to_txt||''],['Erhvervsmæssigt formål',x=>x.purpose||''],['Ordre nr.',x=>x.order_id||''],['Type',x=>KB_KIND[x.kind]||''],['Km',x=>cnum(x.km)],['Bil reg.nr.',()=>bil]])}};
 function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 async function zipFiles(rows,folder){const files=[];for(const b of rows){if(!b.file_path)continue;const u=await signed(b.file_path);if(!u)continue;try{const r=await fetch(u);if(!r.ok)continue;const ext=b.file_path.split('.').pop();
   files.push({name:(folder?b.file_path.slice(0,7)+'/':'')+`${b.bilag_date}_${b.id}_${String(b.supplier||b.category).replace(/[^A-Za-z0-9æøåÆØÅ-]+/g,'-').slice(0,40)}.${ext}`,data:new Uint8Array(await r.arrayBuffer())})}catch(e){}}return files}
@@ -388,16 +460,24 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='close'){const c=closed(v);if(!c&&!confirm('Luk '+mName(v)+'? Gør det, når momsen for måneden er indberettet.'))return;const {error}=await db.rpc('books_close_month',{p_month:mFirst(v),p_closed:!c});if(error)toast(friendly(error.message),true);else toast(c?'Måneden er åbnet igen':'Måneden er lukket');await load();return}
   if(a==='fastact'){const f=D.faste.find(x=>x.id===+v);const {error}=await db.from('faste_udgifter').update({active:!f.active}).eq('id',+v);if(error)toast(friendly(error.message),true);await load();return}
   if(a==='editt'){ui.edit=+v||null;render();return}
-  if(a==='delkm'){if(!confirm('Slet denne kørsel?'))return;const {error}=await db.from('mileage').delete().eq('id',+v);if(error)toast(friendly(error.message),true);await load();return}
-  if(a==='csv'){const m=ui.month;let rows=v==='salg'?D.sales:v==='timer'?D.hours:v==='km'?D.km:monthRows(ui.open||m);dl(`justdry-${v}-${ui.open||m}.csv`,new Blob([CSV[v](rows)],{type:'text/csv;charset=utf-8'}));return}
+  if(a==='openkm'){ui.open=v;ui.month=v;ui.kbMsg='';render();return}
+  if(a==='kbcalc'){b.disabled=true;ui.kbMsg='Beregner …';render();ui.kbMsg=await kbCompute(v);await loadKm();render();return}
+  if(a==='csv'){const m=ui.month;let rows=v==='salg'?D.sales:v==='timer'?D.hours:v==='km'?D.kb.filter(x=>x.day.startsWith(ui.open||m)):monthRows(ui.open||m);dl(`justdry-${v}-${ui.open||m}.csv`,new Blob([CSV[v](rows,ui.open||m)],{type:'text/csv;charset=utf-8'}));return}
   if(a==='zipm'){b.disabled=true;b.textContent='Pakker …';const rows=monthRows(v);const files=await zipFiles(rows,false);files.push({name:'bilag.csv',data:enc(CSV.bilag(rows))});dl(`justdry-bilag-${v}.zip`,JDZIP.make(files));b.disabled=false;b.textContent='⬇ Download alt (ZIP)';return}
   if(a==='zipy'){const y=+$('byear').value;ui.year=y;const out=$('zipmsg');b.disabled=true;out.textContent='Henter salg, timer og kørsel …';
-    const [s,h,k]=await Promise.all([db.rpc('books_sales',{p_from:y+'-01-01',p_to:y+'-12-31'}),db.rpc('books_hours',{p_from:y+'-01-01',p_to:y+'-12-31'}),db.rpc('books_km',{p_from:y+'-01-01',p_to:y+'-12-31'})]);
+    const [s,h,k]=await Promise.all([db.rpc('books_sales',{p_from:y+'-01-01',p_to:y+'-12-31'}),db.rpc('books_hours',{p_from:y+'-01-01',p_to:y+'-12-31'}),db.from('koerebog_tur').select('*').order('day').order('seq').limit(20000)]);
     const rows=D.bilag.filter(x=>x.bilag_date.startsWith(String(y)));out.textContent=`Henter ${rows.filter(x=>x.file_path).length} bilag …`;
-    const files=await zipFiles(rows,true);files.push({name:'salg.csv',data:enc(CSV.salg(s.data||[]))},{name:'bilag.csv',data:enc(CSV.bilag(rows))},{name:'timer.csv',data:enc(CSV.timer(h.data||[]))},{name:'koerebog.csv',data:enc(CSV.km(k.data||[]))});
+    const files=await zipFiles(rows,true);files.push({name:'salg.csv',data:enc(CSV.salg(s.data||[]))},{name:'bilag.csv',data:enc(CSV.bilag(rows))},{name:'timer.csv',data:enc(CSV.timer(h.data||[]))},{name:'koerebog.csv',data:enc(CSV.km((k.data||[]).filter(x=>x.day.startsWith(String(y)))))});
     dl(`justdry-regnskab-${y}.zip`,JDZIP.make(files));out.textContent=`✓ ZIP med ${files.length} filer er hentet.`;b.disabled=false;return}
 });
 document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const k=f.dataset.form,btn=f.querySelector('button[type=submit]');
+  if(k==='kbsted'){const S=D.kbSted||{},rows=[];
+    for(const kind of ['hjem','renseri']){const v=f[kind].value.trim(),pc=f[kind+'_pc'].value.trim();if(!v)continue;
+      if(pc&&!/^\d{4}$/.test(pc)){toast('Postnummer skal være 4 cifre.',true);return}
+      const old=S[kind],same=old&&old.value===v&&(old.postcode||'')===pc;rows.push({kind,value:v,postcode:pc||null,...(same?{lat:old.lat,lng:old.lng}:{lat:null,lng:null}),updated_at:new Date().toISOString()})}
+    if(f.bil.value.trim())rows.push({kind:'bil',value:f.bil.value.trim().toUpperCase(),updated_at:new Date().toISOString()});
+    btn.disabled=true;const {error}=await db.from('koerebog_steder').upsert(rows,{onConflict:'kind'});btn.disabled=false;
+    if(error){toast(friendly(error.message),true);return}toast('Gemt ✓');ui.kbDone=0;await load();return}
   if(k==='fast'){const row={name:f.name.value.trim(),supplier:f.supplier.value.trim()||null,category:f.category.value,amount:dec(f.amount.value),vat:dec(f.vat.value)};if(!row.name)return;btn.disabled=true;
     const {error}=await db.from('faste_udgifter').insert(row);btn.disabled=false;if(error){toast(friendly(error.message),true);return}ui.fixedDone={};toast('Fast udgift tilføjet');await load();return}
   if(k==='addtime'||k==='edittime'){const s=new Date(f.start.value),en=new Date(f.end.value);if(!(en>s)){toast('Slut skal være efter start.',true);return}
