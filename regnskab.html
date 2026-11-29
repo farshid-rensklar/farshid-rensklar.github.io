@@ -130,6 +130,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .up{margin-bottom:12px;display:grid;gap:12px}
 .pickb{display:grid;place-items:center;gap:6px;min-height:104px;border-radius:16px;border:1px solid var(--line);background:var(--tint);cursor:pointer;font-size:34px;color:var(--ink)}
 .pickb span{font-size:15px;font-weight:600}.pickb:hover{border-color:var(--teal)}
+.pick3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mere{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.mere button{display:grid;gap:4px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;color:var(--ink)}.mere button b{font-size:16px}.mere button small{color:var(--soft);font-size:13px}
 .pickb.sm{min-height:64px;font-size:24px;grid-auto-flow:column;gap:10px}
 .amtf{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}.amtf input{width:130px;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font-size:16px;background:#fff}.amtf select{min-height:40px;border-radius:10px;border:1px solid var(--line);font-size:14px;background:#fff}
 .qa{grid-column:1/-1;display:grid;gap:6px;border-top:1px dashed var(--line);padding-top:8px;font-size:14px}.qa .q b{color:var(--ink)}.qa .a{color:var(--soft);padding-left:14px}.qa form{display:flex;gap:6px;flex-wrap:wrap}.qa input{flex:1;min-width:160px;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font-size:16px}
@@ -172,6 +174,8 @@ tfoot th{color:var(--ink)}
     <div id="view" aria-live="polite"></div>
   </main>
 </div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fImg" accept="image/*" multiple hidden>
 <input type="file" id="fAdd" accept="image/*,application/pdf" multiple hidden>
 <input type="file" id="fBank" accept="image/*,application/pdf" multiple hidden>
 <input type="file" id="fFast" accept="image/*,application/pdf" hidden>
@@ -206,7 +210,9 @@ const ui={tab:'overblik',month:today().slice(0,7),open:null,pick:null,attach:nul
 const D={bilag:[],faste:[],closed:[],sales:[],hours:[],km:[],q:[],msales:[],bset:{},brep:[],rep:null,urls:{}};
 const isAdmin=()=>me&&me.role==='admin';
 const TABS=[['overblik','Overblik'],['moms','Moms'],['salg','Salg'],['bilag','Bilag'],['faste','Faste udgifter'],['timer','Timer'],['km','Kørebog'],['backup','Backup'],['sikkerhed','To-trins-login']];
-const NOMONTH=['faste','backup','sikkerhed','moms'];
+const NOMONTH=['faste','backup','sikkerhed','moms','mere'];
+const SUB=[['moms','Moms','Momsangivelse for kvartal/halvår'],['salg','Salg','Ordrer, beløb og fakturaer'],['faste','Faste udgifter','Mobil, husleje, leasing …'],['timer','Timer','Arbejdstid pr. medarbejder'],['km','Kørebog','Beregnes automatisk'],['backup','Backup','Hent et helt år som ZIP'],['sikkerhed','To-trins-login','Ekstra sikkerhed ved login']];
+const tabsFor=()=>isAdmin()?[['bilag','📎 Bilag'],['overblik','📊 Overblik'],['mere','⋯ Mere']]:TABS;
 
 function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' err':'');t.setAttribute('role',bad?'alert':'status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),4000)}
 const friendly=m=>/JD:locked/.test(m)?'Bilaget er bogført og kan ikke ændres.':/JD:nofile/.test(m)?'Tilføj filen, før bilaget markeres som bogført.':/JD:forbidden|policy|permission/.test(m)?'Det har du ikke adgang til.':/JD:state/.test(m)?'Det passer ikke med den nuværende status.':/mime|size|large/i.test(m)?'Filen er for stor eller af en type, der ikke kan gemmes (brug foto eller PDF, højst 10 MB).':m;
@@ -220,7 +226,7 @@ async function start(){
   if(!me){$('lmsg').textContent='Kun ejer (admin) og revisor har adgang til Regnskab.';await db.auth.signOut();$('login').hidden=false;$('app').hidden=true;return}
   $('login').hidden=true;$('app').hidden=false;$('toAdmin').hidden=!isAdmin();
   $('who').innerHTML=esc(me.name)+'<small>'+(isAdmin()?'Admin':'Revisor')+'</small>';
-  if(isAdmin()){const r=await db.from('staff').select('user_id,name,role,active');staff=(r.data||[]).filter(s=>s.role!=='revisor')}
+  if(isAdmin()){const r=await db.from('staff').select('user_id,name,role,active');staff=(r.data||[]).filter(s=>s.role!=='revisor');ui.tab='bilag'}
   await load();
 }
 async function loadBilag(){
@@ -242,11 +248,11 @@ async function load(){
   render();
 }
 function render(){
-  $('tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" data-act="tab" data-v="${k}" aria-pressed="${k===ui.tab}">${n}</button>`).join('');
+  $('tabs').innerHTML=tabsFor().map(([k,n])=>`<button type="button" data-act="tab" data-v="${k}" aria-pressed="${k===ui.tab||(k==='mere'&&isAdmin()&&SUB.some(x=>x[0]===ui.tab))}">${n}</button>`).join('');
   $('monthbar').hidden=NOMONTH.includes(ui.tab)||((ui.tab==='bilag'||ui.tab==='km')&&!ui.open);$('mlabel').textContent=mName(ui.month);
   const v=$('view');
   if(ui.tab==='sikkerhed'){v.innerHTML='<div class="card" id="mfaPanel"></div>';JDMFA.panel(db,$('mfaPanel'));return}
-  v.innerHTML=({overblik,moms,salg,bilag:bilagView,faste,timer,km,backup}[ui.tab])();
+  v.innerHTML=({mere,overblik,moms,salg,bilag:bilagView,faste,timer,km,backup}[ui.tab])();
   if(ui.tab==='bilag'&&ui.open)thumbs();
 }
 const monthRows=m=>D.bilag.filter(b=>b.month.slice(0,7)===m);
@@ -272,6 +278,8 @@ function mPeriod(){const base=ui.mstart||today().slice(0,7),[y,mm]=base.split('-
 function momsCalc(P){const inP=m=>m>=P.from&&m<=P.to,rows=exp(D.bilag.filter(b=>inP(b.month.slice(0,7)))),eu=rows.filter(b=>b.category==='udland'),dk=rows.filter(b=>b.category!=='udland');
   const smoms=D.msales.reduce((a,x)=>a+num(x.vat),0),oms=D.msales.reduce((a,x)=>a+num(x.amount),0),euAmt=sumB(eu,'amount'),euMoms=Math.round(euAmt*25)/100,kmoms=sumB(dk,'vat');
   return {rows,oms,smoms,kmoms,euAmt,euMoms,pay:smoms-kmoms,noAmt:rows.filter(b=>b.file_path&&b.amount==null).length}}
+function mere(){return `<div class="head"><div><h1>Mere</h1><p>Det meste her kører automatisk – kig ind, når du har brug for det.</p></div></div>
+  <div class="mere">${SUB.map(([k,n,d])=>`<button type="button" data-act="tab" data-v="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>`}
 function moms(){
   const P=mPeriod(),M=momsCalc(P),ms=[...Array(P.len)].map((_,i)=>mAdd(P.from,i)),open=ms.filter(m=>m<=today().slice(0,7)&&!closed(m));
   return `<div class="head"><div><h1>Moms</h1><p>Tallene til momsangivelsen på skat.dk (TastSelv Erhverv). Salg efter afhentningsdag, køb efter bilagsdato.</p></div>
@@ -303,7 +311,8 @@ function overblik(){
   <div style="margin-top:12px">${checklist()}</div>
   <div class="card stat big" style="margin-top:12px"><span>Moms at betale – skøn</span><b>${kr(smoms-kmoms)}</b><small>Salgsmoms minus købsmoms. Kun et skøn – revisoren laver den rigtige momsangivelse.</small></div>
   ${miss||notb?`<p class="warnbox">${miss?`⚠ ${miss} bilag mangler fil. `:''}${notb?`${notb} bilag er ikke bogført endnu.`:''} <button class="btn line sm" type="button" data-act="openm" data-v="${m}">Se bilag</button></p>`:''}
-  <div class="card scroll" style="margin-top:12px"><h2>Seneste 6 måneder</h2><table class="stackt"><thead><tr><th>Måned</th><th class="n">Omsætning</th><th class="n">Udgifter</th><th class="n">Moms at betale (skøn)</th></tr></thead><tbody>${hist}</tbody></table></div>`;
+  <div class="card scroll" style="margin-top:12px"><h2>Seneste 6 måneder</h2><table class="stackt"><thead><tr><th>Måned</th><th class="n">Omsætning</th><th class="n">Udgifter</th><th class="n">Moms at betale (skøn)</th></tr></thead><tbody>${hist}</tbody></table></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn line" type="button" data-act="tab" data-v="moms">Moms for perioden →</button><button class="btn line" type="button" data-act="tab" data-v="salg">Alle salg →</button></div>`;
 }
 
 function salg(){
@@ -317,8 +326,8 @@ function salg(){
 function bilagView(){
   if(ui.open)return monthView(ui.open);
   const cur=today().slice(0,7),ms=[...new Set([cur,...D.bilag.map(b=>b.month.slice(0,7))])].sort().reverse();
-  return `<div class="head"><div><h1>Bilag</h1><p>Tag et foto af kvitteringen – den lægges i månedens mappe. Send mappen (ZIP) til revisor.</p></div></div>
-  ${checklist()}${uploader(cur)}${repSettings()}<div class="folders">${ms.map(m=>{const r=monthRows(m),miss=r.filter(b=>!b.file_path).length,all=r.length&&r.every(b=>b.bogfort_at),oq=qOpen(r).length;
+  return `<div class="head"><div><h1>Bilag</h1><p>Tag et foto af kvitteringen – resten sker automatisk.</p></div></div>
+  ${uploader(cur)}${checklist()}${fastCard()}${repSettings()}<div class="folders">${ms.map(m=>{const r=monthRows(m),miss=r.filter(b=>!b.file_path).length,all=r.length&&r.every(b=>b.bogfort_at),oq=qOpen(r).length;
     return `<button type="button" class="card folder" data-act="openm" data-v="${m}"><span class="ico" aria-hidden="true">📁</span><span><b>${mName(m)}</b><small>${exp(r).length} bilag · ${kr(sumB(r,'amount'))} · moms ${kr(sumB(r,'vat'))}</small></span>
       <span class="tags">${oq?`<span class="pill new">❓ ${oq}</span>`:''}${r.some(isBank)?'<span class="pill ok">🏦</span>':''}${miss?`<span class="pill new">${miss} mangler</span>`:''}${all?'<span class="pill ok">Bogført ✓</span>':''}${closed(m)?'<span class="pill off">Lukket</span>':''}</span></button>`}).join('')}</div>`;
 }
@@ -327,7 +336,7 @@ function uploader(m){
   const at=ui.attach&&D.bilag.find(b=>b.id===ui.attach);
   if(ui.busy)return `<div class="card up"><p class="msg" role="status">${esc(ui.busy)}</p></div>`;
   const ai=ui.ai?`<p class="msg" role="status">${esc(ui.ai)}</p>`:'';
-  return `<div class="card up"><label for="fAdd" class="pickb">📎<span>${at?'Tilføj fil til: '+esc(at.note||at.supplier||'bilag'):'Tilføj bilag'}</span></label>
+  return `<div class="card up">${at?`<label for="fAdd" class="pickb">📎<span>Tilføj fil til: ${esc(at.note||at.supplier||'bilag')}</span></label>`:'<div class="pick3"><label for="fCam" class="pickb">📷<span>Kamera</span></label><label for="fImg" class="pickb">🖼<span>Billeder</span></label><label for="fAdd" class="pickb">📄<span>Fil</span></label></div>'}
     <p class="hint" style="margin:0">Kamera, billede eller fil – gemmes med det samme i ${esc(mName(m))}, og beløb, moms og type læses automatisk 🤖. Du kan vælge flere på én gang.</p>${ai}
     ${at?'<button class="btn line sm" type="button" data-act="cancelpick">Annullér</button>':''}${closed(m)?'<p class="warnbox">Denne måned er lukket af revisor. Giv revisor besked, hvis du tilføjer et bilag.</p>':''}</div>`;
 }
@@ -345,6 +354,8 @@ function monthView(m){
       `${b.bogfort_at?'<span class="pill ok">Bogført ✓</span>':'<span class="pill off">Ikke bogført</span>'}<button class="btn line sm" type="button" data-act="openf" data-v="${b.id}">Åbn</button><button class="btn ${b.bogfort_at?'line':''} sm" type="button" data-act="bog" data-v="${b.id}">${b.bogfort_at?'Fortryd bogført':'Markér bogført'}</button>`}
       ${isAdmin()&&b.paid_by==='egne'?`<button class="btn ${b.refunded_at?'line':''} sm" type="button" data-act="refund" data-v="${b.id}">${b.refunded_at?'Fortryd refunderet':'Refunderet ✓'}</button>`:''}${isAdmin()&&!b.bogfort_at?`<button class="btn del sm" type="button" data-act="delb" data-v="${b.id}">Slet</button>`:''}${!isAdmin()?`<button class="btn line sm" type="button" data-act="ask" data-v="${b.id}">❓ Spørg</button>`:''}</div>${qaBlock(b)}</div>`).join('')||'<p class="empty">Ingen bilag i denne måned endnu.</p>'}</div>`;
 }
+function fastCard(){if(!isAdmin())return '';const a=D.faste.filter(f=>f.active),nf=a.filter(f=>!f.file_path).length;
+  return `<div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>🔁 Faste udgifter</b><br><small style="color:var(--soft)">${a.length?`${a.length} kommer automatisk hver måned${nf?` · ${nf} uden fil`:''}`:'Mobil, husleje, leasing … læg dem ind én gang'}</small></span><button class="btn line sm" type="button" data-act="tab" data-v="faste">${a.length?'Se / ret':'Tilføj'}</button></div>`}
 function repSettings(){if(!isAdmin())return '';const em=D.bset.revisor_email||'',last=(D.brep||[]).slice(-1)[0];
   return `<details class="card" style="margin-bottom:12px"><summary><b>📧 Månedsrapport til revisor</b> · ${em?esc(em):'<span style="color:var(--soft)">ingen e-mail endnu</span>'}</summary>
     <p class="hint">Den 1. i hver måned kl. ca. 00.20 lukkes sidste måned automatisk, og en rapport sendes til revisor (kopi til info@justdry.dk): salg, antal kunder, køb pr. type, moms og alle bilag med beskrivelse. Billederne ser revisor ved at logge ind.</p>
@@ -493,7 +504,7 @@ async function shrink(f){
 const dec=v=>{const s=String(v||'').trim().replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return s===''?null:Math.round(Number(s)*100)/100};
 
 /* Ét tryk: vælg foto/fil → gemmes straks i den åbne måned. Beløb og moms klarer revisor ud fra billedet. */
-$('fAdd').addEventListener('change',e=>upFiles(e,'andet'));
+$('fAdd').addEventListener('change',e=>upFiles(e,'andet'));$('fCam').addEventListener('change',e=>upFiles(e,'andet'));$('fImg').addEventListener('change',e=>upFiles(e,'andet'));
 $('fFast').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';const id=ui.fastId;if(!f||!id)return;const cur=today().slice(0,7);
   const s=await shrink(f),path=cur+'/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)+'.'+s.ext;
   const up=await db.storage.from('bilag').upload(path,s.blob,{contentType:s.type,upsert:false});if(up.error){toast('Kunne ikke gemme filen: '+friendly(up.error.message),true);return}
