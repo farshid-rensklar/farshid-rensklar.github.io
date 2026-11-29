@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mein Konto – JustDry</title>
-<meta name="description" content="Melden Sie sich mit Ihrer E-Mail an. Wir senden Ihnen einen Code – kein Passwort nötig.">
+<meta name="description" content="Sehen Sie Ihre Bestellungen, verfolgen Sie Ihren Auftrag, erhalten Sie persönliche Rabattcodes und bestellen Sie beim nächsten Mal schneller.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JustDry">
 <meta property="og:title" content="Mein Konto – JustDry">
-<meta property="og:description" content="Melden Sie sich mit Ihrer E-Mail an. Wir senden Ihnen einen Code – kein Passwort nötig.">
+<meta property="og:description" content="Sehen Sie Ihre Bestellungen, verfolgen Sie Ihren Auftrag, erhalten Sie persönliche Rabattcodes und bestellen Sie beim nächsten Mal schneller.">
 <meta property="og:locale" content="de_DE">
 <meta property="og:url" content="https://justdry.dk/de/konto.html">
 <meta name="theme-color" content="#0F2A44">
@@ -55,6 +55,10 @@ document.documentElement.classList.add('js');
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .hint{color:var(--soft);font-size:14px;margin:10px 0 0}
 #acct:not([hidden]){display:grid;gap:18px}
+.pick:not([hidden]){display:grid;gap:12px}
+.pick .btn{min-height:54px;font-size:17px;width:100%;justify-content:center}
+.pick .btn.ghost{background:transparent;border:1px solid rgba(201,164,90,.6);color:#E9CC88}
+.back{font-size:15px;text-decoration:none}
 </style>
 
 </head>
@@ -120,14 +124,24 @@ document.documentElement.classList.add('js');
 
 <main id="main">
 
-<div class="top"><div class="in"><h1>Mein Konto</h1><p id="sub">Melden Sie sich mit Ihrer E-Mail an. Wir senden Ihnen einen Code – kein Passwort nötig.</p></div></div>
+<div class="top"><div class="in"><h1>Mein Konto</h1><p id="sub">Sehen Sie Ihre Bestellungen, verfolgen Sie Ihren Auftrag, erhalten Sie persönliche Rabattcodes und bestellen Sie beim nächsten Mal schneller.</p></div></div>
 <div class="page" id="page" aria-live="polite">
   <section class="panel" id="login" hidden>
-    <h2>Anmelden oder Konto erstellen</h2>
-    <form class="form" id="f1" novalidate>
+    <div class="pick" id="pick">
+      <button class="btn main" type="button" id="go-new">Konto erstellen</button>
+      <button class="btn ghost" type="button" id="go-in">Anmelden</button>
+      <p class="hint" style="text-align:center;margin:4px 0 0">Kein Passwort – wir senden Ihnen einen Code per E-Mail.</p>
+    </div>
+    <form class="form" id="f1" novalidate hidden>
+      <button class="link back" type="button" id="back1">‹ Zurück</button>
+      <h2 id="f1h"></h2>
       <label for="em">E-Mail<input id="em" type="email" autocomplete="email" inputmode="email" required aria-describedby="newh"></label>
-      <p class="hint" id="newh" style="margin:0">Neukunde? Geben Sie einfach Ihre E-Mail ein – wir erstellen Ihr Konto automatisch.</p>
-      <button class="btn main" type="submit" id="b1">Code senden</button>
+      <div id="newf" class="form" style="margin:0">
+        <label for="nt">Handynummer<input id="nt" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></label>
+        <div class="r2"><label for="nf">Vorname<input id="nf" autocomplete="given-name" maxlength="60"></label><label for="nl">Nachname<input id="nl" autocomplete="family-name" maxlength="60"></label></div>
+      </div>
+      <p class="hint" id="newh" style="margin:0"></p>
+      <button class="btn main" type="submit" id="b1"></button>
       <p class="msg" id="m1" role="status"></p>
     </form>
     <form class="form" id="f2" novalidate hidden>
@@ -255,7 +269,7 @@ document.documentElement.classList.add('js');
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script>
 {
-const T={"address": "Adresse", "bad_code": "Der Code ist falsch oder abgelaufen. Bitte erneut versuchen.", "bad_email": "Bitte eine g\u00fcltige E-Mail eingeben.", "bag": "Sie haben einen JustDry-Beutel \u2013 Sie k\u00f6nnen \"Beutel f\u00fcllen\" bestellen.", "cancelled": "Storniert", "code": "Code aus der E-Mail", "email": "E-Mail", "err": "Etwas ist schiefgelaufen. Bitte gleich noch einmal versuchen.", "h1": "Mein Konto", "hello": "Hallo {name}", "hello_anon": "Sie sind angemeldet", "lead": "Melden Sie sich mit Ihrer E-Mail an. Wir senden Ihnen einen Code \u2013 kein Passwort n\u00f6tig.", "login_h": "Anmelden oder Konto erstellen", "logout": "Abmelden", "mine": "Ihr pers\u00f6nlicher Rabatt: {value} \u2013 wird bei der Bestellung automatisch abgezogen{until}.", "name": "Name", "nav": "Mein Konto", "nav_aria": "Anmelden / Konto erstellen", "new_hint": "Neukunde? Geben Sie einfach Ihre E-Mail ein \u2013 wir erstellen Ihr Konto automatisch.", "nodb": "Die Anmeldung ist noch nicht aktiviert.", "none": "Mit dieser E-Mail gibt es noch keine Bestellungen.", "offers": "Ja, pers\u00f6nliche Angebote per E-Mail und SMS", "order_cta": "Abholung buchen", "order_no": "Bestellnr. {id}", "orders_h": "Meine Bestellungen", "phone": "Telefon", "postcode": "Postleitzahl", "privacy": "Wir verwenden Ihre E-Mail nur zur Anmeldung und um Ihre Bestellungen anzuzeigen.", "profile_h": "Meine Angaben", "profile_lead": "Wird gespeichert, damit Ihre n\u00e4chste Bestellung automatisch ausgef\u00fcllt wird.", "resend": "Andere E-Mail verwenden", "save": "Speichern", "saved": "Gespeichert \u2713", "see": "Bestellung ansehen", "send": "Code senden", "sending": "Wird gesendet \u2026", "sent": "Wir haben einen Code an {email} gesendet. Bitte pr\u00fcfen Sie auch den Spam-Ordner.", "steps": ["Eingegangen", "Best\u00e4tigt", "Abgeholt", "In Reinigung", "Fertig", "Geliefert"], "until": " (g\u00fcltig bis {date})", "verify": "Anmelden"},LANG='de',LOCALE='de-DE',STATUS_URL="ordre.html";
+const T={"address": "Adresse", "back": "Zur\u00fcck", "bad_code": "Der Code ist falsch oder abgelaufen. Bitte erneut versuchen.", "bad_email": "Bitte eine g\u00fcltige E-Mail eingeben.", "bad_phone": "Die Handynummer sieht falsch aus. Geben Sie 8 Ziffern ein oder beginnen Sie mit der L\u00e4ndervorwahl, z. B. +49.", "bag": "Sie haben einen JustDry-Beutel \u2013 Sie k\u00f6nnen \"Beutel f\u00fcllen\" bestellen.", "cancelled": "Storniert", "code": "Code aus der E-Mail", "email": "E-Mail", "err": "Etwas ist schiefgelaufen. Bitte gleich noch einmal versuchen.", "first": "Vorname", "h1": "Mein Konto", "hello": "Hallo {name}", "hello_anon": "Sie sind angemeldet", "in_btn": "Anmelden", "in_hint": "Wir senden Ihnen einen Code per E-Mail \u2013 kein Passwort.", "last": "Nachname", "lead": "Sehen Sie Ihre Bestellungen, verfolgen Sie Ihren Auftrag, erhalten Sie pers\u00f6nliche Rabattcodes und bestellen Sie beim n\u00e4chsten Mal schneller.", "logout": "Abmelden", "mine": "Ihr pers\u00f6nlicher Rabatt: {value} \u2013 wird bei der Bestellung automatisch abgezogen{until}.", "mobile": "Handynummer", "name": "Name", "nav": "Mein Konto", "nav_aria": "Anmelden / Konto erstellen", "need_name": "Bitte geben Sie Vor- und Nachnamen ein.", "new_btn": "Konto erstellen", "new_hint": "Kostenlos \u2013 wir senden Ihnen einen Code per E-Mail.", "nodb": "Die Anmeldung ist noch nicht aktiviert.", "none": "Mit dieser E-Mail gibt es noch keine Bestellungen.", "offers": "Ja, pers\u00f6nliche Angebote per E-Mail und SMS", "order_cta": "Abholung buchen", "order_no": "Bestellnr. {id}", "orders_h": "Meine Bestellungen", "phone": "Telefon", "pick_hint": "Kein Passwort \u2013 wir senden Ihnen einen Code per E-Mail.", "postcode": "Postleitzahl", "privacy": "Wir verwenden Ihre E-Mail nur zur Anmeldung und um Ihre Bestellungen anzuzeigen.", "profile_h": "Meine Angaben", "profile_lead": "Wird gespeichert, damit Ihre n\u00e4chste Bestellung automatisch ausgef\u00fcllt wird.", "resend": "Andere E-Mail verwenden", "save": "Speichern", "saved": "Gespeichert \u2713", "see": "Bestellung ansehen", "send": "Code senden", "sending": "Wird gesendet \u2026", "sent": "Wir haben einen Code an {email} gesendet. Bitte pr\u00fcfen Sie auch den Spam-Ordner.", "steps": ["Eingegangen", "Best\u00e4tigt", "Abgeholt", "In Reinigung", "Fertig", "Geliefert"], "until": " (g\u00fcltig bis {date})", "verify": "Anmelden"},LANG='de',LOCALE='de-DE',STATUS_URL="ordre.html";
 const $=id=>document.getElementById(id);
 const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -288,11 +302,27 @@ async function show(){
 
 if(!db){$('off').hidden=false}
 else{
+  /* To veje ind: "Opret konto" (e-mail + mobil + navn) og "Log ind" (kun e-mail). Begge sender en kode – en forkert knap giver aldrig en fejl. */
+  let mode='in';
+  const normPhone=v=>{let s=v.replace(/[\s\-().]/g,'');if(/^00[1-9]/.test(s))s='+'+s.slice(2);if(/^\+45[2-9]\d{7}$/.test(s))return s;if(/^[2-9]\d{7}$/.test(s))return '+45'+s;if(/^\+[1-9]\d{6,14}$/.test(s)&&!/^\+45/.test(s))return s;return null};
+  const open=m=>{mode=m;const n=m==='new';$('pick').hidden=true;$('f2').hidden=true;$('f1').hidden=false;$('newf').hidden=!n;
+    $('f1h').textContent=n?T.new_btn:T.in_btn;$('b1').textContent=n?T.new_btn:T.in_btn;$('newh').textContent=n?T.new_hint:T.in_hint;msg('m1','');$('em').focus()};
+  $('go-new').addEventListener('click',()=>open('new'));
+  $('go-in').addEventListener('click',()=>open('in'));
+  $('back1').addEventListener('click',()=>{$('f1').hidden=true;$('pick').hidden=false;msg('m1','');$('go-new').focus()});
   $('f1').addEventListener('submit',async e=>{e.preventDefault();email=$('em').value.trim().toLowerCase();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg('m1',T.bad_email,'err');$('em').setAttribute('aria-invalid','true');$('em').focus();return}
-    $('em').removeAttribute('aria-invalid');$('b1').disabled=true;$('b1').textContent=T.sending;msg('m1','');
+    ['em','nt','nf','nl'].forEach(i=>$(i).removeAttribute('aria-invalid'));
+    const bad=(id,t)=>{msg('m1',t,'err');$(id).setAttribute('aria-invalid','true');$(id).focus()};
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return bad('em',T.bad_email);
+    let pend=null;
+    if(mode==='new'){const ph=normPhone($('nt').value),f=$('nf').value.trim(),l=$('nl').value.trim();
+      if(!ph)return bad('nt',T.bad_phone);
+      if(!f)return bad('nf',T.need_name);if(!l)return bad('nl',T.need_name);
+      pend={name:f+' '+l,phone:ph}}
+    try{pend?sessionStorage.setItem('jd_new',JSON.stringify(pend)):sessionStorage.removeItem('jd_new')}catch(_){}
+    const lbl=$('b1').textContent;$('b1').disabled=true;$('b1').textContent=T.sending;msg('m1','');
     const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
-    $('b1').disabled=false;$('b1').textContent=T.send;
+    $('b1').disabled=false;$('b1').textContent=lbl;
     if(error){msg('m1',T.err+why(error),'err');return}
     $('f1').hidden=true;$('f2').hidden=false;$('sent').textContent=fill(T.sent,{email});$('otp').value='';$('otp').focus()});
   $('again').addEventListener('click',()=>{$('f2').hidden=true;$('f1').hidden=false;msg('m2','');$('em').focus()});
@@ -300,13 +330,17 @@ else{
     if(token.length<6){msg('m2',T.bad_code,'err');return}
     $('b2').disabled=true;const {error}=await db.auth.verifyOtp({email,token,type:'email'});$('b2').disabled=false;
     if(error){msg('m2',T.bad_code,'err');$('otp').select();return}
-    msg('m2','');await show()});
+    msg('m2','');
+    let pend=null;try{pend=JSON.parse(sessionStorage.getItem('jd_new')||'null');sessionStorage.removeItem('jd_new')}catch(_){}
+    if(pend){const r=await db.rpc('my_account');const p=(r.data&&r.data.profile)||{};
+      await db.rpc('my_profile_save',{p:{name:p.name||pend.name,phone:p.phone||pend.phone,address:p.address||'',postcode:p.postcode||'',offers:!!p.offers_ok}})}
+    await show()});
   $('f3').addEventListener('submit',async e=>{e.preventDefault();const pc=$('pp').value.trim();
     if(pc&&!/^\d{4}$/.test(pc)){msg('m3',T.postcode+'?','err');$('pp').focus();return}
     $('b3').disabled=true;const {error}=await db.rpc('my_profile_save',{p:{name:$('pn').value,phone:$('pt').value,address:$('pa').value,postcode:pc,offers:$('po').checked}});$('b3').disabled=false;
     if(error){msg('m3',T.err+why(error),'err');return}
     msg('m3',T.saved,'ok');await show()});
-  $('out').addEventListener('click',async()=>{await db.auth.signOut();try{localStorage.removeItem('jd_account')}catch(e){}$('sub').textContent=T.lead;$('f2').hidden=true;$('f1').hidden=false;await show()});
+  $('out').addEventListener('click',async()=>{await db.auth.signOut();try{localStorage.removeItem('jd_account')}catch(e){}$('sub').textContent=T.lead;$('f2').hidden=true;$('f1').hidden=true;$('pick').hidden=false;await show()});
   show();
 }
 }
