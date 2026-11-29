@@ -128,10 +128,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .folder{display:flex;gap:12px;align-items:center;text-align:left;cursor:pointer;font:inherit;color:inherit}.folder:hover{border-color:var(--teal)}
 .folder .ico{font-size:30px}.folder b{display:block;font-size:16px}.folder small{color:var(--soft);font-size:13px}.folder .tags{margin-left:auto;display:grid;gap:4px;justify-items:end}
 .up{margin-bottom:12px;display:grid;gap:12px}
-.pick3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pickb{display:grid;place-items:center;gap:6px;min-height:104px;border-radius:16px;border:1px solid var(--line);background:var(--tint);cursor:pointer;font-size:34px;color:var(--ink)}
 .pickb span{font-size:15px;font-weight:600}.pickb:hover{border-color:var(--teal)}
-.prev{max-width:260px;max-height:260px;border-radius:12px;border:1px solid var(--line);object-fit:contain;background:#fff}.prev.pdf{padding:24px;font-size:16px;background:var(--tint)}
 .blist{display:grid;gap:10px}
 .brow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px}
 .brow .th{width:72px;height:72px;border-radius:10px;overflow:hidden;background:var(--tint);display:grid;place-items:center}
@@ -169,9 +167,7 @@ tfoot th{color:var(--ink)}
     <div id="view" aria-live="polite"></div>
   </main>
 </div>
-<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
-<input type="file" id="fImg" accept="image/*" hidden>
-<input type="file" id="fFile" accept="image/*,application/pdf" hidden>
+<input type="file" id="fAdd" accept="image/*,application/pdf" multiple hidden>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -273,29 +269,18 @@ function salg(){
 function bilagView(){
   if(ui.open)return monthView(ui.open);
   const cur=today().slice(0,7),ms=[...new Set([cur,...D.bilag.map(b=>b.month.slice(0,7))])].sort().reverse();
-  return `<div class="head"><div><h1>Bilag</h1><p>Hvert bilag lægges automatisk i måneden for datoen på bilaget.</p></div></div>
-  <div class="folders">${ms.map(m=>{const r=monthRows(m),miss=r.filter(b=>!b.file_path).length,all=r.length&&r.every(b=>b.bogfort_at);
+  return `<div class="head"><div><h1>Bilag</h1><p>Tag et foto af kvitteringen – den lægges i månedens mappe. Send mappen (ZIP) til revisor.</p></div></div>
+  ${uploader(cur)}<div class="folders">${ms.map(m=>{const r=monthRows(m),miss=r.filter(b=>!b.file_path).length,all=r.length&&r.every(b=>b.bogfort_at);
     return `<button type="button" class="card folder" data-act="openm" data-v="${m}"><span class="ico" aria-hidden="true">📁</span><span><b>${mName(m)}</b><small>${r.length} bilag · ${kr(sumB(r,'amount'))} · moms ${kr(sumB(r,'vat'))}</small></span>
       <span class="tags">${miss?`<span class="pill new">${miss} mangler</span>`:''}${all?'<span class="pill ok">Bogført ✓</span>':''}${closed(m)?'<span class="pill off">Lukket</span>':''}</span></button>`}).join('')}</div>`;
 }
 function uploader(m){
   if(!isAdmin())return '';
-  const p=ui.pick,at=ui.attach&&D.bilag.find(b=>b.id===ui.attach);
-  const def=m===today().slice(0,7)?today():mFirst(m);
-  const picker=`<div class="pick3"><label for="fCam" class="pickb">📷<span>Kamera</span></label><label for="fImg" class="pickb">🖼<span>Billeder</span></label><label for="fFile" class="pickb">📄<span>Filer</span></label></div>`;
-  if(!p)return `<div class="card up"><h2>${at?'Tilføj fil til: '+esc(at.note||at.supplier||'bilag'):'Nyt bilag'}</h2>${picker}${at?'<button class="btn line sm" type="button" data-act="cancelpick">Annullér</button>':''}${closed(m)?'<p class="warnbox">Denne måned er lukket af revisor. Giv revisor besked, hvis du tilføjer et bilag.</p>':''}</div>`;
-  const prev=p.type.startsWith('image/')&&p.url?`<img class="prev" src="${p.url}" alt="Forhåndsvisning af bilag">`:`<div class="prev pdf">📄 ${esc(p.name)}</div>`;
-  const b=at||{};
-  return `<form class="card up" data-form="bilag" novalidate><h2>${at?'Tilføj fil':'Nyt bilag'}</h2>${prev}
-    <div class="form"><label>Dato på bilaget<input type="date" name="bilag_date" required value="${esc(b.bilag_date||def)}"></label>
-    <label>Leverandør<input name="supplier" maxlength="120" value="${esc(b.supplier||'')}" placeholder="fx Circle K"></label>
-    <label>Type${catSel(b.category||'braendstof')}</label>
-    <label>Beløb inkl. moms (kr.)<input name="amount" inputmode="decimal" value="${b.amount??''}" placeholder="0,00"></label>
-    <label>Heraf moms (kr.)<input name="vat" inputmode="decimal" value="${b.vat??''}" placeholder="0,00"></label>
-    <button class="btn line sm" type="button" data-act="vat25">Moms = 25 %</button>
-    <label style="grid-column:1/-1">Note<input name="note" maxlength="500" value="${esc(b.note||'')}"></label></div>
-    <p class="msg" id="bmsg"></p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" id="bsave">Gem bilag</button><button class="btn line" type="button" data-act="cancelpick">Annullér</button></div></form>`;
+  const at=ui.attach&&D.bilag.find(b=>b.id===ui.attach);
+  if(ui.busy)return `<div class="card up"><p class="msg" role="status">${esc(ui.busy)}</p></div>`;
+  return `<div class="card up"><label for="fAdd" class="pickb">📎<span>${at?'Tilføj fil til: '+esc(at.note||at.supplier||'bilag'):'Tilføj bilag'}</span></label>
+    <p class="hint" style="margin:0">Kamera, billede eller fil – gemmes med det samme i ${esc(mName(m))}. Du kan vælge flere på én gang.</p>
+    ${at?'<button class="btn line sm" type="button" data-act="cancelpick">Annullér</button>':''}${closed(m)?'<p class="warnbox">Denne måned er lukket af revisor. Giv revisor besked, hvis du tilføjer et bilag.</p>':''}</div>`;
 }
 function monthView(m){
   const r=monthRows(m).sort((a,b)=>(a.bilag_date<b.bilag_date?-1:1)||a.id-b.id),cl=closed(m);
@@ -369,19 +354,32 @@ async function shrink(f){
 }
 const dec=v=>{const s=String(v||'').trim().replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return s===''?null:Math.round(Number(s)*100)/100};
 
-['fCam','fImg','fFile'].forEach(id=>$(id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  if(f.size>25e6){toast('Filen er for stor (højst 25 MB).',true);return}
-  if(ui.pick&&ui.pick.url)URL.revokeObjectURL(ui.pick.url);
-  ui.pick={file:f,name:f.name,type:f.type||'',url:f.type.startsWith('image/')?URL.createObjectURL(f):null};render();
-  const fm=document.querySelector('[data-form=bilag] [name=amount]');if(fm)fm.focus()}));
+/* Ét tryk: vælg foto/fil → gemmes straks i den åbne måned. Beløb og moms klarer revisor ud fra billedet. */
+$('fAdd').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||ui.busy)return;
+  const m=ui.open||today().slice(0,7),date=m===today().slice(0,7)?today():mFirst(m),at=ui.attach;
+  if(closed(m)&&!confirm(mName(m)+' er lukket af revisor. Gem alligevel og giv revisor besked?'))return;
+  let ok=0,err='';
+  for(const [i,f] of (at?fs.slice(0,1):fs).entries()){
+    if(f.size>25e6){err='Filen er for stor (højst 25 MB).';continue}
+    ui.busy=`Gemmer ${i+1} af ${at?1:fs.length} …`;render();
+    const s=await shrink(f),path=m+'/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)+'.'+s.ext;
+    const up=await db.storage.from('bilag').upload(path,s.blob,{contentType:s.type,upsert:false});
+    if(up.error){err='Kunne ikke gemme filen: '+friendly(up.error.message);continue}
+    const row={file_path:path,file_name:String(f.name).slice(0,200),file_type:s.type};
+    const r=at?await db.from('bilag').update(row).eq('id',at):await db.from('bilag').insert({...row,bilag_date:date,category:'andet'});
+    if(r.error){await db.storage.from('bilag').remove([path]);err='Fejl: '+friendly(r.error.message);continue}
+    ok++}
+  ui.busy=null;ui.attach=null;
+  if(err)toast(err,true);if(ok)toast(ok===1?'Bilag gemt ✓':ok+' bilag gemt ✓');
+  ui.open=m;ui.month=m;await load()});
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!$('app').contains(b))return;const a=b.dataset.act,v=b.dataset.v;
   if(a==='tab'){ui.tab=v;ui.open=null;ui.pick=null;ui.attach=null;ui.edit=null;await load();return}
   if(a==='mon'){ui.month=mAdd(ui.month,+v);if(ui.open)ui.open=ui.month;await load();return}
   if(a==='openm'){ui.tab='bilag';ui.open=v;ui.month=v;await load();return}
   if(a==='folders'){ui.open=null;ui.pick=null;ui.attach=null;render();return}
-  if(a==='cancelpick'){ui.pick=null;ui.attach=null;render();return}
-  if(a==='attach'){ui.attach=+v;ui.pick=null;render();window.scrollTo(0,0);return}
+  if(a==='cancelpick'){ui.attach=null;render();return}
+  if(a==='attach'){ui.attach=+v;render();$('fAdd').click();return}
   if(a==='vat25'){const f=b.closest('form'),am=dec(f.amount.value);if(am!=null)f.vat.value=String((Math.round(am*20)/100).toFixed(2)).replace('.',',');return}
   if(a==='openf'){const x=D.bilag.find(y=>y.id===+v);const w=window.open('','_blank');const u=x&&await signed(x.file_path);if(u&&w)w.location=u;else if(w)w.close();return}
   if(a==='refund'){const x=D.bilag.find(y=>y.id===+v);b.disabled=true;const {error}=await db.from('bilag').update({refunded_at:x.refunded_at?null:new Date().toISOString()}).eq('id',+v);if(error)toast(friendly(error.message),true);else toast(x.refunded_at?'Markeret som ikke refunderet':'Refunderet ✓');await load();return}
@@ -400,19 +398,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
     dl(`justdry-regnskab-${y}.zip`,JDZIP.make(files));out.textContent=`✓ ZIP med ${files.length} filer er hentet.`;b.disabled=false;return}
 });
 document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const k=f.dataset.form,btn=f.querySelector('button[type=submit]');
-  if(k==='bilag'){const msg=$('bmsg'),am=dec(f.amount.value),vat=dec(f.vat.value),date=f.bilag_date.value;
-    if(!date){msg.textContent='Vælg datoen på bilaget.';return}
-    if(am!=null&&(isNaN(am)||am<0)){msg.textContent='Beløbet ser forkert ud.';return}
-    if(vat!=null&&(isNaN(vat)||vat<0||(am!=null&&vat>am))){msg.textContent='Momsen kan ikke være større end beløbet.';return}
-    if(closed(date.slice(0,7))&&!confirm(mName(date.slice(0,7))+' er lukket af revisor. Gem alligevel og giv revisor besked?'))return;
-    btn.disabled=true;msg.textContent='Gemmer …';
-    const s=await shrink(ui.pick.file),path=date.slice(0,7)+'/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)+'.'+s.ext;
-    const up=await db.storage.from('bilag').upload(path,s.blob,{contentType:s.type,upsert:false});
-    if(up.error){btn.disabled=false;msg.textContent='Kunne ikke gemme filen: '+friendly(up.error.message);return}
-    const row={bilag_date:date,supplier:f.supplier.value.trim()||null,category:f.category.value,amount:am,vat:vat,note:f.note.value.trim()||null,file_path:path,file_name:String(ui.pick.name).slice(0,200),file_type:s.type};
-    const r=ui.attach?await db.from('bilag').update(row).eq('id',ui.attach):await db.from('bilag').insert(row);
-    btn.disabled=false;if(r.error){await db.storage.from('bilag').remove([path]);msg.textContent='Fejl: '+friendly(r.error.message);return}
-    if(ui.pick.url)URL.revokeObjectURL(ui.pick.url);ui.pick=null;ui.attach=null;toast('Bilag gemt ✓ – lagt i '+mName(date.slice(0,7)));ui.open=date.slice(0,7);ui.month=ui.open;await load();return}
   if(k==='fast'){const row={name:f.name.value.trim(),supplier:f.supplier.value.trim()||null,category:f.category.value,amount:dec(f.amount.value),vat:dec(f.vat.value)};if(!row.name)return;btn.disabled=true;
     const {error}=await db.from('faste_udgifter').insert(row);btn.disabled=false;if(error){toast(friendly(error.message),true);return}ui.fixedDone={};toast('Fast udgift tilføjet');await load();return}
   if(k==='addtime'||k==='edittime'){const s=new Date(f.start.value),en=new Date(f.end.value);if(!(en>s)){toast('Slut skal være efter start.',true);return}
