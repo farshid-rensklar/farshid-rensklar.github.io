@@ -74,12 +74,14 @@ async function start(){
 }
 async function load(){
   // RLS: en chauffør får kun ordrer, hvor driver_id = sit eget id
-  let q=db.from('orders').select('id,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,expert,donate,want_bag,items,total,coupon_code,paid,payment_status,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at').neq('status','annulleret').limit(1000);
+  let q=db.from('orders').select('id,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,expert,donate,want_bag,items,total,coupon_code,paid,payment_status,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
   if(me.role!=='driver')q=q.eq('driver_id',me.user_id);
   const [o,l,sv]=await Promise.all([q,db.from('locations').select('postcode,town,zone'),db.from('services').select('id,name,price,category,sort').eq('active',true).order('sort')]);
   services=sv.data||[];
   if(o.error){toast(T('e_generic'),true);return}
   orders=o.data||[];locs=l.data||[];
+  // manglende kort-koordinater for egne stop slås op i baggrunden (gemmes på ordren til næste gang)
+  if(window.JDRoute){const d=today(),need=orders.filter(x=>!JDRoute.has(x)&&['ny','bekræftet','klar'].includes(x.status)&&(x.pickup_date>=d||x.delivery_date>=d));if(need.length&&navigator.onLine)JDRoute.fill(db,cfg,need,10).then(n=>{if(n)drawNext()})}
   // handlinger, der venter i køen, vises allerede som udført
   for(const x of qGet()){const ord=orders.find(y=>y.id===(x.args&&(x.args.p_id)));if(!ord)continue;
     if(x.fn==='driver_update')ord.status=x.args.p_action==='picked_up'?'hentet':'leveret';if(x.fn==='driver_on_way')ord.on_way_at=x.at}
@@ -100,9 +102,10 @@ const first=n=>String(n||'').trim().split(/\s+/)[0];
 
 /* ---------- næste stop ---------- */
 function todays(){const d=today();
-  return orders.filter(o=>(o.pickup_date===d&&['ny','bekræftet'].includes(o.status))||(o.delivery_date===d&&o.status==='klar'))
-    .map(o=>({o,pick:o.status!=='klar'}))
-    .sort((a,b)=>SLOTS.indexOf(a.pick?a.o.pickup_slot:a.o.delivery_slot)-SLOTS.indexOf(b.pick?b.o.pickup_slot:b.o.delivery_slot)||loc(a.o).zone.localeCompare(loc(b.o).zone)||String(a.o.postcode).localeCompare(String(b.o.postcode)))}
+  const L=orders.filter(o=>(o.pickup_date===d&&['ny','bekræftet'].includes(o.status))||(o.delivery_date===d&&o.status==='klar'))
+    .map(o=>({o,pick:o.status!=='klar',lat:o.lat,lng:o.lng,postcode:o.postcode}));
+  // rækkefølge: tidsrum, derefter altid nærmeste næste stop (samme som admin → Ruter)
+  return window.JDRoute?JDRoute.order(L,x=>x.pick?x.o.pickup_slot:x.o.delivery_slot):L}
 const SMS={da:'Hej {n}! Din JustDry-chauffør {d} er på vej til dig nu. Vi ses om lidt 🙂',en:'Hi {n}! Your JustDry driver {d} is on the way to you now. See you soon 🙂',
   de:'Hallo {n}! Ihr JustDry-Fahrer {d} ist jetzt auf dem Weg zu Ihnen. Bis gleich 🙂',sv:'Hej {n}! Din JustDry-chaufför {d} är på väg till dig nu. Vi ses snart 🙂'};
 const smsUrl=o=>'sms:'+String(o.phone||'').replace(/\s/g,'')+'?&body='+encodeURIComponent((SMS[o.lang]||SMS.da).replace('{n}',first(o.name)).replace('{d}',first(me.name)));
@@ -171,6 +174,7 @@ function draw(){
   const isP=tab==='pickup';
   const list=orders.filter(o=>isP?o.pickup_date===d&&['ny','bekræftet','hentet'].includes(o.status):o.delivery_date===d&&['klar','leveret'].includes(o.status))
     .sort((a,b)=>loc(a).zone.localeCompare(loc(b).zone)||SLOTS.indexOf(isP?a.pickup_slot:a.delivery_slot)-SLOTS.indexOf(isP?b.pickup_slot:b.delivery_slot)||String(a.postcode).localeCompare(String(b.postcode)));
+  if(window.JDRoute&&list.some(JDRoute.has)){const r=JDRoute.order(list,o=>isP?o.pickup_slot:o.delivery_slot);list.length=0;list.push(...r)}
   if(!list.length){L.innerHTML=`<p class="empty">${esc(T('no_stops'))}</p>`;return}
   const todo=list.filter(o=>isP?o.status!=='hentet':o.status!=='leveret');
   const route=todo.length?'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(addr(todo[todo.length-1]))+(todo.length>1?'&waypoints='+encodeURIComponent(todo.slice(0,-1).slice(0,9).map(addr).join('|')):''):'';

@@ -102,6 +102,22 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .stop{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
 .stop .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
 .stop .k.d{background:var(--navy)}
+.stop .k.ok{opacity:.45}
+.stop.flash{background:#FFF6DF;transition:background .3s}
+.rmap{height:340px;margin:8px 0 6px;border-radius:12px}
+.form.one{grid-template-columns:1fr!important}
+.rset summary{cursor:pointer;list-style:none;padding:2px 0}.rset summary::-webkit-details-marker{display:none}.rset summary::after{content:' ▾';color:var(--soft)}.rset[open] summary::after{content:' ▴'}
+.rset .card{box-shadow:none;border:1px solid var(--line)}
+.jdmap{position:relative;overflow:hidden;background:#E8E4DA;touch-action:none;user-select:none}
+.jdmap-t img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
+.jdmap-l{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.jdmap-p{position:absolute;inset:0;pointer-events:none}
+.jdmap-pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;min-width:30px;height:30px;padding:0 6px;border-radius:15px 15px 15px 3px;border:2px solid #fff;background:#071D32;color:#E9CC88;font:700 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.jdmap-pin.done{background:#8A97A5;color:#fff}
+.jdmap-base{position:absolute;transform:translate(-50%,-50%);font-size:20px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.jdmap-z{position:absolute;right:8px;top:8px;display:grid;gap:4px}.jdmap-z button{width:34px;height:34px;border-radius:8px;border:1px solid #ccc;background:#fff;font-size:18px;cursor:pointer}
+.jdmap-a{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);font-size:10px;padding:1px 5px;color:#333}
+.jdmap-none{padding:40px 12px;text-align:center;color:var(--soft);margin:0}
 .stars{color:#E0A100;letter-spacing:1px;white-space:nowrap}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
 .msg{font-size:14px;color:var(--err);min-height:1px}
@@ -171,6 +187,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/items.js"></script>
 <script src="assets/js/dkdays.js"></script>
 <script src="assets/js/mfa.js"></script>
+<script src="assets/js/route.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -316,6 +333,7 @@ function render(msg=''){
   if(sec==='sikkerhed'&&$('mfaPanel'))JDMFA.panel(db,$('mfaPanel'));
   if(focusName){const f=$('main').querySelector(`form[data-form="${focusName[0]}"]`),x=f&&f.elements[focusName[1]];if(x&&x.focus)x.focus()}
   lbUpdate();
+  if(sec==='rute')routeMaps();
   JDItems.attach($('main'),db,async id=>{JDItems.reset(id);const r=await db.from('orders').select('*').eq('id',id).single();if(r.data){const k=D.orders.findIndex(x=>x.id===id);if(k>=0)D.orders[k]=r.data}render()},toast);
 }
 /* "I dag": hvornår hver chauffør startede, sidst var aktiv, sluttede – og hvor de er */
@@ -327,6 +345,13 @@ function todayHtml(){
     const warn=[];if(d.open&&d.open_since&&now-new Date(d.open_since)>10*36e5)warn.push('⚠ Har ikke trykket Slut (over 10 timer)');if(!d.started&&d.stops>0&&h>=9)warn.push('⚠ Ikke startet endnu');
     const pos=d.pos?`<a class="btn line sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.pos.lat+','+d.pos.lng)}" target="_blank" rel="noopener">📍 Åbn i kort</a> <small class="hint" style="margin:0">kl. ${hm(d.pos.at)}</small>`:'<small class="hint" style="margin:0">Ingen position i dag</small>';
     return `<tr data-drv="${esc(d.user_id)}"><td data-l="Chauffør"><b>${esc(d.name)}</b> ${st}${warn.map(w=>`<br><span class="pill new">${esc(w)}</span>`).join('')}</td><td data-l="Startet">${hm(d.started)}</td><td data-l="Sidst aktiv">${hm(d.last)}</td><td data-l="Slut">${d.open?'–':hm(d.ended)}</td><td data-l="Stop">${Number(d.done)||0} / ${Number(d.stops)||0}</td><td class="n">${pos}${d.phone?` <a class="btn sm" href="tel:${esc(d.phone)}">📞 Ring til ${esc(String(d.name).split(' ')[0])}</a>`:''}</td></tr>`}).join('')}</tbody></table></div><p class="hint">Positionen gemmes kun, mens chaufføren er på arbejde (ikke i pauser), og slettes efter 60 dage. <button class="btn line sm" type="button" data-act="todayReload">↻ Opdater</button></p></div>`}
+/* Kortene på Ruter: tegn, og slå manglende adresser op én gang (gemmes på ordren) */
+let geoBusy=false;
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('rset'))ui.rsetOpen=e.target.open},true);
+function routeMaps(){
+  document.querySelectorAll('[data-map]').forEach(el=>JDRoute.map(el,ui.routeMaps[+el.dataset.map]||[],{empty:'Adresserne findes ikke på kortet endnu.',onPin:id=>{const s=document.getElementById('stop-'+id);if(s){s.scrollIntoView({behavior:'smooth',block:'center'});s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),1600)}}}));
+  if(geoBusy)return;const need=D.orders.filter(o=>!JDRoute.has(o)&&!o._geoTried&&o.status!=='annulleret'&&((o.pickup_date===ui.routeDay)||(o.delivery_date===ui.routeDay)));
+  if(!need.length)return;geoBusy=true;JDRoute.fill(db,cfg,need).then(n=>{geoBusy=false;if(n&&sec==='rute')render()})}
 function head(t,sub,extra=''){return `<div class="head"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div>${extra}</div>`}
 const tabs=(items,cur,act)=>`<div class="tabs" role="group">${items.map(([k,n])=>`<button type="button" data-act="${act}" data-v="${k}" aria-pressed="${k===cur}">${n}</button>`).join('')}</div>`;
 const pills=o=>`<span class="pill ${o.status==='ny'?'new':''}">${esc(o.status)}</span>${o.paid?'<span class="pill ok">betalt</span>':o.payment_status==='pending'?'<span class="pill">link sendt</span>':''}${['refunded','partially_refunded'].includes(o.payment_status)?`<span class="pill off">${esc(PSTAT[o.payment_status])}</span>`:''}`;
@@ -446,17 +471,20 @@ kalender(){
 rute(){
   let base='Helsingør';try{base=localStorage.getItem('jd_base')||base}catch(_){}
   const isP=ui.routeType==='pickup';
-  let stops=D.orders.filter(o=>o.status!=='annulleret'&&(isP?(o.pickup_date===ui.routeDay&&['ny','bekræftet'].includes(o.status)):(o.delivery_date===ui.routeDay&&o.status==='klar')));
+  let stops=D.orders.filter(o=>o.status!=='annulleret'&&(isP?(o.pickup_date===ui.routeDay&&['ny','bekræftet','hentet'].includes(o.status)):(o.delivery_date===ui.routeDay&&['klar','leveret'].includes(o.status))));
   const zones=[...new Set(stops.map(zoneOf))].sort();
   if(ui.zone)stops=stops.filter(o=>zoneOf(o)===ui.zone);
-  const sl=o=>SLOTS.indexOf(isP?o.pickup_slot:o.delivery_slot);
-  stops.sort((a,b)=>zoneOf(a).localeCompare(zoneOf(b))||sl(a)-sl(b)||String(a.postcode).localeCompare(String(b.postcode)));
   const addr=o=>(o.address||'')+(o.postcode?', '+o.postcode+' '+townOf(o):'');
+  const slotOf=o=>isP?o.pickup_slot:o.delivery_slot,done=o=>isP?o.status==='hentet':o.status==='leveret';
   const byDriver={};stops.forEach(o=>{const k=o.driver_id||'';(byDriver[k]=byDriver[k]||[]).push(o)});
-  const link=list=>{const w=list.slice(0,9).map(addr);return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(base)+'&destination='+encodeURIComponent(base)+'&waypoints='+encodeURIComponent(w.join('|'))};
-  const groups=Object.entries(byDriver).map(([d,list])=>`<div class="card" style="margin-top:12px"><div class="head" style="margin:0 0 6px"><h2>${d?esc(staffName(d)):'Ingen chauffør valgt'} · ${list.length} stop</h2><a class="btn sm" href="${esc(link(list))}" target="_blank" rel="noopener">Åbn rute i Google Maps</a></div>${list.length>9?'<p class="hint">Google Maps tager højst 9 stop ad gangen – resten køres som tur 2.</p>':''}
-    ${list.map((o,i)=>`${i===0||zoneOf(o)!==zoneOf(list[i-1])?`<p class="zone">${esc(zoneOf(o))}</p>`:''}<div class="stop" data-id="${Number(o.id)}"><span class="k ${isP?'':'d'}">${i+1}</span><div style="flex:1"><b>#${Number(o.id)} ${esc(o.name)}</b> · ${esc(isP?o.pickup_slot:(o.delivery_slot||''))}<div class="meta"><span>${esc(addr(o))}</span><span><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · ${esc(o.status)}</span></div></div>
-    <label style="min-width:150px">Chauffør${sel('driver_id',[['','– ingen –']].concat(drivers().map(s=>[s.user_id,s.name])),o.driver_id)}</label></div>`).join('')}</div>`).join('');
+  ui.routeMaps=[];
+  const groups=Object.entries(byDriver).map(([d,list0],gi)=>{
+    const list=JDRoute.order(list0,slotOf),miss=list.filter(o=>!JDRoute.has(o)).length,km=JDRoute.total(list);
+    ui.routeMaps.push(list.map(o=>({id:o.id,lat:o.lat,lng:o.lng,done:done(o),title:'#'+o.id+' '+o.name+' · '+addr(o)})));
+    return `<div class="card rgroup" style="margin-top:12px"><div class="head" style="margin:0 0 6px"><div><h2>${d?esc(staffName(d)):'Ingen chauffør valgt'} · ${list.length} stop</h2><p class="hint" style="margin:0">${km?'Ca. '+km+' km i alt (luftlinje) · ':''}Rækkefølge: tidsrum, derefter nærmeste næste stop${miss?` · ${miss} adresse${miss>1?'r':''} findes ikke på kortet endnu`:''}</p></div><a class="btn sm" href="${esc(JDRoute.gmaps(list,addr,base))}" target="_blank" rel="noopener">Åbn rute i Google Maps</a></div>${list.length>10?'<p class="hint">Google Maps tager højst 10 stop ad gangen – resten køres som tur 2.</p>':''}
+    <div class="rmap" data-map="${gi}"></div>
+    ${list.map((o,i)=>`<div class="stop" data-id="${Number(o.id)}" id="stop-${Number(o.id)}"><span class="k ${isP?'':'d'}${done(o)?' ok':''}">${i+1}</span><div style="flex:1"><b>#${Number(o.id)} ${esc(o.name)}</b> · ${esc(slotOf(o)||'')}${done(o)?' · <span class="pill ok">'+(isP?'hentet':'leveret')+'</span>':''}<div class="meta"><span>${esc(addr(o))}${JDRoute.has(o)?'':' <span class="pill off">ikke på kortet</span>'}</span><span><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · ${esc(o.status)}</span></div></div>
+    <label style="min-width:150px">Chauffør${sel('driver_id',[['','– ingen –']].concat(drivers().map(s=>[s.user_id,s.name])),o.driver_id)}</label></div>`).join('')}</div>`}).join('');
   const cap=+setting('slot_capacity',5),used={};D.orders.filter(o=>o.status!=='annulleret').forEach(o=>{if(o.pickup_date===ui.routeDay)used[o.pickup_slot]=(used[o.pickup_slot]||0)+1;if(o.delivery_date===ui.routeDay&&o.delivery_slot)used[o.delivery_slot]=(used[o.delivery_slot]||0)+1});
   const mins=+setting('slot_minutes',120),stopm=+setting('stop_minutes',8),dis=isAdmin()?'':'disabled';
   const capHtml=`<form class="card form" data-form="capacity" style="margin-bottom:12px"><label>Minutter pr. tidsrum<input name="mins" type="number" min="30" max="240" value="${mins}" ${dis}></label><label>Minutter ved døren pr. stop<input name="stopm" type="number" min="1" max="60" value="${stopm}" ${dis}></label><label>Loft: højst stop pr. tidsrum<input name="cap" type="number" min="1" max="50" value="${cap}" ${dis}></label>${isAdmin()?'<button class="btn" type="submit">Gem</button>':''}<p class="hint" style="margin:0;grid-column:1/-1;flex-basis:100%">Systemet regner selv ruten ud: tid ved døren + køretid mellem postnumrene. Stop tæt på hinanden fylder lidt, stop langt væk fylder meget. Et tidsrum er fuldt, når ruten ikke kan nås på ${mins} min, eller når loftet er nået.<br>${['10.00–12.00','12.00–14.00','14.00–16.00','16.00–18.00'].map(s=>`${s}: <b>${used[s]||0} stop</b>`).join(' · ')}</p></form>`;
@@ -464,17 +492,18 @@ rute(){
   const fmtD=d=>new Date(d+'T12:00:00').toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   const upc=D.closed.filter(c=>c.day>=t0);
   const closedHtml=`<div class="card" style="margin-bottom:12px"><h2>Lukkedage</h2><p class="hint">Kunderne kan ikke bestille på lukkedage. Weekender og helligdage er altid lukket. Her kan du lukke ekstra dage – fx ferie eller sygdom.</p>
-    ${isAdmin()?`<form class="form" data-form="closed" style="margin-top:10px"><div class="r2"><label>Dato<input name="day" type="date" min="${t0}" required></label><label>Note (kun synlig her)<input name="note" maxlength="200" placeholder="Fx sommerferie"></label></div><button class="btn" type="submit">Luk dagen</button></form>`:''}
+    ${isAdmin()?`<form class="form one" data-form="closed" style="margin-top:10px"><label>Dato<input name="day" type="date" min="${t0}" required></label><label>Note (kun synlig her)<input name="note" maxlength="200" placeholder="Fx sommerferie"></label><button class="btn" type="submit">Luk dagen</button></form>`:''}
     ${upc.length?`<table class="stackt" style="margin-top:12px"><tbody>${upc.map(c=>`<tr><td>${esc(fmtD(c.day))}</td><td>${esc(c.note||'')}</td><td class="n">${isAdmin()?`<button class="btn line sm" type="button" data-act="delClosed" data-day="${esc(c.day)}">Åbn igen</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="hint" style="margin-top:10px">Ingen ekstra lukkedage.</p>'}
     <details style="margin-top:10px"><summary>Kommende helligdage (altid lukket)</summary><ul style="margin:8px 0 0;padding-left:18px">${hol.map(([d,n])=>`<li>${esc(fmtD(d))} – ${esc(n)}</li>`).join('')}</ul></details></div>`;
-  return head('Ruter & chauffører','Dagens stop pr. chauffør, sorteret efter zone og tidsrum')+todayHtml()+(isAdmin()?capHtml:'')+closedHtml+
+  return head('Ruter & chauffører','Dagens rute på kortet – sorteret efter tidsrum og nærmeste næste stop')+todayHtml()+
   `<div class="card"><div class="form">
     <label>Dag<input type="date" data-act="routeDay" value="${esc(ui.routeDay)}"></label>
     <label>Type<select data-act="routeType"><option value="pickup" ${isP?'selected':''}>Afhentninger</option><option value="delivery" ${isP?'':'selected'}>Leveringer</option></select></label>
     <label>Zone<select data-act="zone"><option value="">Alle zoner</option>${zones.map(z=>`<option ${z===ui.zone?'selected':''}>${esc(z)}</option>`).join('')}</select></label>
-    <label>Start og slut<input data-act="base" value="${esc(base)}" placeholder="Jeres adresse"></label>
-  </div><p class="hint">Vælg chauffør ud for hvert stop – det gemmes med det samme, og chaufføren ser stoppet i driver.html.</p></div>
-  ${stops.length?groups:'<div class="empty" style="margin-top:12px">Ingen stop denne dag.</div>'}`;
+    <label>Start og slut (Google Maps)<input data-act="base" value="${esc(base)}" placeholder="Jeres adresse"></label>
+  </div><p class="hint">Vælg chauffør ud for hvert stop – det gemmes med det samme, og chaufføren ser stoppet i sin app i samme rækkefølge.</p></div>
+  ${stops.length?groups:'<div class="empty" style="margin-top:12px">Ingen stop denne dag.</div>'}
+  <details class="card rset" style="margin-top:16px" ${ui.rsetOpen?'open':''}><summary><b>⚙️ Indstillinger</b> · ${isAdmin()?'kapacitet og ':''}lukkedage</summary><div style="margin-top:12px">${isAdmin()?capHtml:''}${closedHtml}</div></details>`;
 },
 betalinger(){
   const live=D.orders.filter(o=>o.status!=='annulleret'),paid=live.filter(o=>o.paid),unpaid=live.filter(o=>!o.paid);
