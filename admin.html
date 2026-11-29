@@ -189,11 +189,11 @@ const PSTAT={unpaid:'ikke betalt',pending:'link sendt',paid:'betalt',refunded:'r
 const ROLES={admin:'Admin',staff:'Kontor',driver:'Chauffør',revisor:'Revisor'};
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
-const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['ordrer','Ordrer'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','Marketing',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
+const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['ordrer','Ordrer'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','Marketing',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
 
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-const D={custs:[],spend:[],closed:[],settings:[],orders:[],staff:[],services:[],coupons:[],reviews:[],locations:[],payments:[],complaints:[],audit:[],garments:[],gphotos:[]};
+const D={slist:[],custs:[],spend:[],closed:[],settings:[],orders:[],staff:[],services:[],coupons:[],reviews:[],locations:[],payments:[],complaints:[],audit:[],garments:[],gphotos:[]};
 let me=null,sec=(location.hash||'#dashboard').slice(1);
 const ui={mk:today().slice(0,7),view:'today',q:'',month:today().slice(0,7),day:today(),routeDay:today(),routeType:'pickup',zone:'',rep:today().slice(0,7),open:null};
 if(!SECTIONS.some(s=>s[0]===sec))sec='dashboard';
@@ -229,6 +229,7 @@ async function loadAll(){
     db.from('closed_days').select('*').order('day'),
     db.from('ad_spend').select('*'),
     db.from('customers').select('email,phone,name,address,postcode,offers_ok,offers_at,created_at')]);
+  if(isAdmin()){const sl=await db.rpc('staff_list');D.slist=sl.data||[]}
   const err=q.find(r=>r.error);
   ['orders','staff','services','coupons','reviews','locations','payments','complaints','audit','garments','gphotos','settings','closed','spend','custs'].forEach((k,i)=>D[k]=q[i].data||[]);
   render(err?('Noget kunne ikke hentes: '+err.error.message):'');
@@ -258,6 +259,21 @@ function custMap(){const m={};
     const key=k||('e:'+String(a.email||'').toLowerCase());if(key==='e:')return;
     m[key]={key,name:a.name||'',phone:a.phone||'',email:a.email||'',address:[a.address,a.postcode].filter(Boolean).join(', '),n:0,sum:0,last:'',ids:[],at:'',ok:false,lang:'da',acc:true,created:a.created_at||'',first:a.created_at||'',act:a.created_at||''}});
   return m}
+/* Invitationer: admin skriver navn + e-mail → personen får en e-mail og vælger selv sin adgangskode (velkommen.html) */
+function invites(role){
+  const L=(D.slist||[]).filter(s=>s.role===role);
+  const st=s=>!s.active?'<span class="pill off">Deaktiveret</span>':s.has_password?'<span class="pill ok">Aktiv</span>':'<span class="pill new">Inviteret – venter</span>';
+  const t=role==='driver'?{h:'Chauffører',sub:'Inviter en chauffør. Personen får en e-mail, vælger sin egen adgangskode og ser kun sine egne stop: adresse, telefon, tøj, rute og arbejdstid.',page:'driver.html'}:{h:'Revisor',sub:'Inviter din revisor. Revisoren ser kun Regnskab: salg uden kundedata, bilag, timer og kørsel – kan markere bilag som bogført og lukke måneder.',page:'regnskab.html'};
+  return head(t.h,t.sub)+`<form class="card form" data-form="invite" data-role="${role}"><label>Navn<input name="name" required maxlength="80" autocomplete="off"></label><label>E-mail<input name="email" type="email" required autocomplete="off"></label><button class="btn" type="submit">✉ Send invitation</button></form>
+  <p class="hint">Linket i e-mailen virker i 24 timer. Bagefter logger personen ind på <b>justdry.dk/${t.page}</b> – tip: læg siden på telefonens hjemmeskærm.</p>
+  <div class="card scroll" style="margin-top:12px"><table class="stackt"><thead><tr><th>Navn</th><th>E-mail</th><th>Status</th><th>Sidst logget ind</th><th></th></tr></thead><tbody>${L.map(s=>`<tr data-uid="${esc(s.user_id)}" data-name="${esc(s.name)}" data-email="${esc(s.email)}" data-role="${role}"><td data-l="Navn"><b>${esc(s.name)}</b></td><td data-l="E-mail">${esc(s.email)}</td><td data-l="Status">${st(s)}</td><td data-l="Sidst logget ind">${s.last_sign_in?dt(s.last_sign_in):'–'}</td><td class="n">${s.active?`<button class="btn line sm" type="button" data-act="reinv">Send igen</button> <button class="btn del sm" type="button" data-act="deact">Deaktivér</button>`:`<button class="btn line sm" type="button" data-act="react">Aktivér igen</button>`}</td></tr>`).join('')||'<tr><td colspan="5">Ingen endnu.</td></tr>'}</tbody></table></div>`;
+}
+async function invite(name,email,role){
+  const {data:{session}}=await db.auth.getSession();let r;
+  try{const res=await fetch(cfg.supabaseUrl+'/functions/v1/invite-staff',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(session&&session.access_token),apikey:cfg.supabaseAnonKey},body:JSON.stringify({name,email,role})});r=await res.json().catch(()=>({error:'server'}))}catch(e){r={error:'network'}}
+  if(r&&r.ok){justSent='invite';toast((r.status==='invited'?'✉ Invitation sendt til ':'✉ E-mail med link sendt til ')+email);const sl=await db.rpc('staff_list');D.slist=sl.data||[];D.staff=(await db.from('staff').select('user_id,name,role,active,phone')).data||D.staff;render();return true}
+  toast(({email:'E-mailen ser forkert ud.',name:'Skriv et navn.',is_admin:'Personen er admin og kan ikke inviteres her.',forbidden:'Kun admin kan sende invitationer.',network:'Ingen forbindelse – prøv igen.',role:'Ukendt rolle.'})[r&&r.error]||('Kunne ikke sende: '+((r&&r.message)||(r&&r.error)||'ukendt fejl')),true);return false;
+}
 function giftCard(c){const ok=offersOk(c),k=ui.giftDone&&ui.giftDone.k===c.key?ui.giftDone.c:null;
   if(k){const mm=giftMsg(c,k),ph=String(c.phone||'').replace(/\s/g,'');
     return `<div class="card" id="giftCard" style="margin-bottom:12px;border:1px solid #C9A45A"><h2>Rabatkoden ${esc(k.code)} er klar til ${esc(c.name)}</h2><p class="hint">Virker kun for denne kunde (${esc([c.phone,c.email].filter(Boolean).join(' / '))}), én gang, til ${esc(new Date(k.expires+'T12:00:00').toLocaleDateString('da-DK',{day:'numeric',month:'long'}))} · bruges automatisk, når kunden er logget ind.</p>
@@ -549,11 +565,13 @@ log(){
   return head('Revisionslog','Hvem ændrede hvad – de seneste 500 handlinger. Loggen kan ikke ændres eller slettes.',`<select data-act="logf" style="width:auto"><option value="">Alt</option>${Object.entries(T).map(([k,n])=>`<option value="${k}" ${k===f?'selected':''}>${n}</option>`).join('')}</select>`)+
   `<div class="card scroll"><table class="stackt"><thead><tr><th>Tid</th><th>Hvem</th><th>Hvad</th><th>Ændring</th></tr></thead><tbody>${list.map(a=>`<tr><td data-l="Tid">${esc(dt(a.at))}</td><td data-l="Hvem">${esc(a.actor_name||'system')}</td><td data-l="Hvad">${esc(T[a.table_name]||a.table_name)} ${esc(a.row_id||'')} · ${esc({insert:'oprettet',update:'ændret',delete:'slettet'}[a.action]||a.action)}</td><td data-l="Ændring" style="font-size:13px">${a.action==='update'?Object.entries(a.changes||{}).map(([k,v])=>`<b>${esc(k)}</b>: ${show(v[0])} → ${show(v[1])}`).join('<br>'):''}</td></tr>`).join('')||'<tr><td colspan="4">Intet endnu.</td></tr>'}</tbody></table></div>`;
 },
+chauffoerer(){return invites('driver')},
+revisor(){return invites('revisor')},
 sikkerhed(){return head('To-trins-login','Ekstra sikkerhed for dit login')+'<div class="card" id="mfaPanel"></div>'},
 medarbejdere(){
   return head('Medarbejdere','Hvem kan logge ind, og hvad de må')+
   `<form class="card form" data-form="staff"><label>E-mail<input name="email" type="email" required></label><label>Navn<input name="name" required></label><label>Rolle<select name="role"><option value="staff">Kontor</option><option value="driver">Chauffør</option><option value="admin">Admin</option><option value="revisor">Revisor (kun regnskab)</option></select></label><button class="btn" type="submit">Tilføj medarbejder</button></form>
-  <p class="hint">Opret først brugeren i Supabase under Authentication → Users (e-mail og adgangskode), og tilføj den så her. <b>Admin</b>: alt. <b>Kontor</b>: ordrer, kunder, betalinger, anmeldelser – ikke priser, koder eller medarbejdere. <b>Chauffør</b>: kun egne stop i driver.html. <b>Revisor</b>: kun Regnskab (salg uden kundedata, bilag, timer, kørsel) – kan kun markere bilag som bogført og lukke måneder. Rettighederne håndhæves i databasen.</p>
+  <p class="hint">Chauffører og revisor inviteres nemmest under <b>👷 Chauffører</b> og <b>📒 Revisor</b> (de får en e-mail og vælger selv adgangskode). Her kan du ændre roller for alle. <b>Admin</b>: alt. <b>Kontor</b>: ordrer, kunder, betalinger, anmeldelser – ikke priser, koder eller medarbejdere. <b>Chauffør</b>: kun egne stop i driver.html. <b>Revisor</b>: kun Regnskab (salg uden kundedata, bilag, timer, kørsel) – kan kun markere bilag som bogført og lukke måneder. Rettighederne håndhæves i databasen.</p>
   <div class="card scroll" style="margin-top:12px"><table class="stackt"><thead><tr><th>Navn</th><th>Rolle</th><th>Aktiv</th><th class="n">Aktive ordrer</th><th></th></tr></thead><tbody>${D.staff.map(s=>{const self=s.user_id===me.user_id;return `<tr data-uid="${esc(s.user_id)}"><td data-l="Navn"><b>${esc(s.name)}</b>${self?' (dig)':''}</td><td data-l="Rolle">${self?esc(ROLES[s.role]):sel('role',Object.entries(ROLES),s.role)}</td><td data-l="Aktiv">${self?'ja':`<input type="checkbox" data-f="active" ${s.active?'checked':''} style="width:20px;min-height:20px" aria-label="Aktiv">`}</td><td data-l="Aktive ordrer" class="n">${D.orders.filter(o=>o.driver_id===s.user_id&&isOpen(o)).length}</td><td class="n">${self?'':'<button class="btn sm" type="button" data-act="staffSave">Gem</button> <button class="btn del sm" type="button" data-act="staffDel">Fjern</button>'}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 };
@@ -637,12 +655,16 @@ main.addEventListener('click',async e=>{if(!e.target.closest('form'))submitting=
   if(a==='revToggle'){const id=+b.closest('[data-rid]').dataset.rid,r=D.reviews.find(x=>x.id===id);if(await act(()=>db.from('reviews').update({visible:!r.visible}).eq('id',id))){r.visible=!r.visible;render()}}
   if(a==='revDel'){const id=+b.closest('[data-rid]').dataset.rid;if(!confirm('Slet anmeldelsen?'))return;if(await act(()=>db.from('reviews').delete().eq('id',id))){D.reviews=D.reviews.filter(x=>x.id!==id);render()}}
   if(a==='staffSave'){const tr=b.closest('tr'),uid=tr.dataset.uid;const role=tr.querySelector('[data-f=role]').value,active=tr.querySelector('[data-f=active]').checked;if(await act(()=>db.rpc('set_staff',{p_uid:uid,p_role:role,p_active:active}))){Object.assign(D.staff.find(s=>s.user_id===uid),{role,active});toast('Gemt');render()}}
+  if(a==='reinv'){const tr=b.closest('tr');if(!confirm('Send en ny e-mail til '+tr.dataset.email+'?'))return;b.disabled=true;await invite(tr.dataset.name,tr.dataset.email,tr.dataset.role);b.disabled=false;return}
+  if(a==='deact'||a==='react'){const tr=b.closest('tr');if(a==='deact'&&!confirm('Deaktivér '+tr.dataset.name+'? Personen kan ikke længere logge ind. Timer og kørsel gemmes.'))return;
+    if(await act(()=>db.rpc('set_staff',{p_uid:tr.dataset.uid,p_role:tr.dataset.role,p_active:a==='react'}))){const sl=await db.rpc('staff_list');D.slist=sl.data||[];render()}return}
   if(a==='staffDel'){const uid=b.closest('tr').dataset.uid;if(!confirm('Fjern '+staffName(uid)+' som medarbejder?'))return;const r=await act(()=>db.rpc('remove_staff',{p_uid:uid}));if(r){if(r==='deactivated'){toast('Medarbejderen har timer/kørsel, der skal gemmes i 5 år – er derfor deaktiveret i stedet for slettet.');const x=D.staff.find(s=>s.user_id===uid);if(x)x.active=false}else D.staff=D.staff.filter(s=>s.user_id!==uid);render()}}
 });
 main.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.form;submitting=k;const v=n=>(f.elements[n]?.value||'').trim(),btn=f.querySelector('button');
   if(!f.checkValidity()){f.reportValidity();return}
   btn.disabled=true;
   try{
+  if(k==='invite'){if(await invite(v('name'),v('email').toLowerCase(),f.dataset.role))f.reset();return}
   if(k==='gift'){const c=custMap()[ui.gift];if(!c)return;
     const kind=v('kind'),value=parseInt(v('value'),10);if(!(value>0)){toast('Skriv en værdi',true);return}if(kind==='percent'&&value>100){toast('Procent kan højst være 100',true);return}
     const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rnd=crypto.getRandomValues(new Uint8Array(6)),code='JD-'+[...rnd].map(x=>A[x%A.length]).join('');
