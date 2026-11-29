@@ -37,10 +37,11 @@ document.documentElement.classList.add('js');
 .legal h2{font-size:clamp(24px,3.4vw,30px);margin-top:38px}
 .legal p{margin-top:10px;line-height:1.7;color:var(--ink)}
 .legal h2{scroll-margin-top:96px}
-.toc{margin-top:26px;padding:18px 22px;border:1px solid var(--line);border-radius:var(--r-lg,10px);background:var(--card)}
-.toc p{margin:0 0 8px;font-weight:600;color:var(--soft);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
-.toc ol{margin:0;padding-left:22px;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
-.toc a{color:var(--tealInk);text-decoration:none}.toc a:hover{text-decoration:underline}
+.toc{margin-top:28px;padding:2px 0 2px 18px;border-left:2px solid #C9A45A}
+.toc p{margin:0 0 10px;font-weight:600;color:#C9A45A;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.toc ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 28px}
+.toc a{color:#fff;text-decoration:none;font-size:16px}.toc a:hover,.toc a:focus-visible{color:#E9CC88;text-decoration:underline;text-underline-offset:3px}
+.toc+h2{margin-top:30px;padding-top:30px;border-top:1px solid rgba(255,255,255,.1)}
 @media(max-width:560px){.toc ol{grid-template-columns:1fr}}
 </style>
 
