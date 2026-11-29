@@ -117,6 +117,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 
 /* Regnskab */
 .top .rtitle{font-size:18px}
+@media(max-width:600px){#app .top{flex-wrap:nowrap;gap:6px;padding:8px 10px}#app .top .rtitle{font-size:16px;white-space:nowrap}#app .top .who{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#app .top .btn{white-space:nowrap;padding:0 10px}
+.rtabs{flex-wrap:wrap;overflow:visible}
+.stackt tfoot tr{display:grid;padding:8px 0}.stackt tfoot th{display:flow-root;text-align:left;padding:2px 0;border:0}.stackt tfoot th:empty{display:none}.stackt tfoot th[data-l]::before{content:attr(data-l);float:left;width:8.5em;color:var(--soft);font-size:13px;font-weight:400}}
 .rtabs{margin-bottom:12px}
 .monthbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}.monthbar b{min-width:150px;text-align:center;font-size:17px}
 .stat.big b{font-size:clamp(26px,3.4vw,36px);color:var(--tealInk)}
@@ -262,9 +265,9 @@ function overblik(){
 function salg(){
   const s=D.sales,tot=k=>s.reduce((a,x)=>a+num(x[k]),0);
   return `<div class="head"><div><h1>Salg</h1><p>${mName(ui.month)} · ${s.length} ordrer · ingen kundeoplysninger</p></div><button class="btn line" type="button" data-act="csv" data-v="salg">⬇ Download CSV</button></div>
-  <div class="card scroll"><table class="stackt"><thead><tr><th>Ordre</th><th>Afhentet</th><th>Leveret</th><th class="n">Beløb</th><th class="n">Heraf moms</th><th class="n">Rabat</th><th class="n">Levering</th><th>Betaling</th></tr></thead><tbody>
+  ${s.length?'':'<p class="empty">Ingen salg i denne måned.</p>'}${s.length?`<div class="card scroll"><table class="stackt"><thead><tr><th>Ordre</th><th>Afhentet</th><th>Leveret</th><th class="n">Beløb</th><th class="n">Heraf moms</th><th class="n">Rabat</th><th class="n">Levering</th><th>Betaling</th></tr></thead><tbody>
   ${s.map(x=>`<tr><td data-l="Ordre">#${x.id}</td><td data-l="Afhentet">${dkd(x.date)}</td><td data-l="Leveret">${x.delivered?dkd(x.delivered):'–'}</td><td data-l="Beløb" class="n">${kr(x.amount)}</td><td data-l="Moms" class="n">${kr(x.vat)}</td><td data-l="Rabat" class="n">${kr(x.discount)}</td><td data-l="Levering" class="n">${kr(x.fee)}</td><td data-l="Betaling">${x.paid?'<span class="pill ok">Betalt</span>':'<span class="pill off">Ikke betalt</span>'} ${esc(x.method||'')}</td></tr>`).join('')||'<tr><td colspan="8">Ingen salg i denne måned.</td></tr>'}
-  </tbody><tfoot><tr><th>I alt</th><th></th><th></th><th class="n">${kr(tot('amount'))}</th><th class="n">${kr(tot('vat'))}</th><th class="n">${kr(tot('discount'))}</th><th class="n">${kr(tot('fee'))}</th><th></th></tr></tfoot></table></div>`;
+  </tbody><tfoot><tr><th>I alt</th><th></th><th></th><th class="n" data-l="Beløb">${kr(tot('amount'))}</th><th class="n" data-l="Heraf moms">${kr(tot('vat'))}</th><th class="n" data-l="Rabat">${kr(tot('discount'))}</th><th class="n" data-l="Levering">${kr(tot('fee'))}</th><th></th></tr></tfoot></table></div>`:''}`;
 }
 
 function bilagView(){
