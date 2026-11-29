@@ -72,11 +72,13 @@ async function start(){
   $('login').hidden=true;$('app').hidden=false;$('who').textContent=me.name;netBar();
   await Promise.all([load(),work()]);flush();
 }
-async function load(){
+let loadSeq=0;
+async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må ikke overskrive en nyere
   // RLS: en chauffør får kun ordrer, hvor driver_id = sit eget id
   let q=db.from('orders').select('id,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,expert,donate,want_bag,items,total,coupon_code,paid,payment_status,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
   if(me.role!=='driver')q=q.eq('driver_id',me.user_id);
   const [o,l,sv]=await Promise.all([q,db.from('locations').select('postcode,town,zone'),db.from('services').select('id,name,price,category,sort').eq('active',true).order('sort')]);
+  if(seq!==loadSeq)return;
   services=sv.data||[];
   if(o.error){toast(T('e_generic'),true);return}
   orders=o.data||[];locs=l.data||[];
@@ -89,6 +91,7 @@ async function load(){
   garments=[];
   if(ids.length){const g=await db.from('garments').select('id,order_id,garment_code,category,color,intake_condition,status').in('order_id',ids);
     const gp=g.data&&g.data.length?await db.from('garment_photos').select('garment_id').in('garment_id',g.data.map(x=>x.id)):{data:[]};
+    if(seq!==loadSeq)return;
     garments=(g.data||[]).map(x=>({...x,photos:(gp.data||[]).filter(p=>p.garment_id===x.id).length}))}
   draw();drawNext();drawWork();
 }
