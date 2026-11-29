@@ -211,7 +211,7 @@ const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['ordrer','Ordrer'],['ka
 
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-const D={today:[],slist:[],custs:[],spend:[],closed:[],settings:[],orders:[],staff:[],services:[],coupons:[],reviews:[],locations:[],payments:[],complaints:[],audit:[],garments:[],gphotos:[]};
+const D={mails:[],today:[],slist:[],custs:[],spend:[],closed:[],settings:[],orders:[],staff:[],services:[],coupons:[],reviews:[],locations:[],payments:[],complaints:[],audit:[],garments:[],gphotos:[]};
 let me=null,sec=(location.hash||'#dashboard').slice(1);
 const ui={mk:today().slice(0,7),view:'today',q:'',month:today().slice(0,7),day:today(),routeDay:today(),routeType:'pickup',zone:'',rep:today().slice(0,7),open:null};
 if(!SECTIONS.some(s=>s[0]===sec))sec='dashboard';
@@ -252,6 +252,7 @@ async function loadAll(){
     db.from('customers').select('email,phone,name,address,postcode,offers_ok,offers_at,created_at')]);
   if(isAdmin()){const sl=await db.rpc('staff_list');D.slist=sl.data||[]}
   {const dt0=await db.rpc('drivers_today');D.today=dt0.data||[]}
+  {const mo=await db.from('email_outbox').select('order_id,kind,sent_at,attempts,error,created_at').order('id',{ascending:false}).limit(3000);D.mails=mo.data||[]}
   const err=q.find(r=>r.error);
   ['orders','staff','services','coupons','reviews','locations','payments','complaints','audit','garments','gphotos','settings','closed','spend','custs'].forEach((k,i)=>D[k]=q[i].data||[]);
   render(err?('Noget kunne ikke hentes: '+err.error.message):'');
@@ -358,6 +359,10 @@ const tabs=(items,cur,act)=>`<div class="tabs" role="group">${items.map(([k,n])=
 const pills=o=>`<span class="pill ${o.status==='ny'?'new':''}">${esc(o.status)}</span>${o.paid?'<span class="pill ok">betalt</span>':o.payment_status==='pending'?'<span class="pill">link sendt</span>':''}${['refunded','partially_refunded'].includes(o.payment_status)?`<span class="pill off">${esc(PSTAT[o.payment_status])}</span>`:''}`;
 const sel=(f,opts,v)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${esc(k)}" ${String(k)===String(v??'')?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
 
+/* Automatiske e-mails til kunden for denne ordre */
+const MAILK={confirm:'Bekræftelse',ready:'Tøjet er klar',remind_pickup:'Påmindelse (afhentning)',remind_delivery:'Påmindelse (levering)'};
+function mailsHtml(o){const m=(D.mails||[]).filter(x=>x.order_id===o.id).reverse();if(!o.email)return '<p class="hint" style="margin:6px 0">✉ Ingen e-mail på ordren – kunden får ingen automatiske mails.</p>';if(!m.length)return '';
+  return `<p class="hint" style="margin:6px 0">✉ ${m.map(x=>{const k=MAILK[x.kind.split(':')[0]]||x.kind;return x.sent_at?(x.error==='skipped'?`${esc(k)}: sprunget over`:`${esc(k)} ✓ ${esc(dt(x.sent_at))}`):x.attempts?`<span style="color:#B3261E">${esc(k)}: fejlede (${Number(x.attempts)}×) – prøver igen</span>`:`${esc(k)}: venter`}).join(' · ')}</p>`}
 function orderCard(o){
   const items=Array.isArray(o.items)?o.items:[];
   const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((o.address||'')+' '+(o.postcode||''));
@@ -383,6 +388,7 @@ function orderCard(o){
         ${o.final_amount!=null?`<div class="tot"><span>Endeligt beløb</span><span>${kr(o.final_amount)}</span></div>`:''}
       </div>
       ${o.note?`<p class="note">${esc(o.note)}</p>`:''}
+      ${mailsHtml(o)}
       ${pays.length?`<div class="lines">${pays.map(p=>`<div><span>Betaling ${esc(p.method||'')} · ${esc(p.status)}${p.refunded_amount?' · refunderet '+kr(p.refunded_amount/100):''}</span><span>${kr(p.amount/100)}</span></div>`).join('')}</div>`:''}
       ${!['leveret','annulleret'].includes(o.status)&&!o.paid&&o.payment_status==='unpaid'?JDItems.html(o,D.services.filter(s=>s.active!==false)):''}
       ${garmentsHtml(o)}
