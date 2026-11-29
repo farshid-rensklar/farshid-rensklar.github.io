@@ -224,7 +224,7 @@ async function loadAll(){
     db.from('settings').select('key,value'),
     db.from('closed_days').select('*').order('day'),
     db.from('ad_spend').select('*'),
-    db.from('customers').select('email,phone,name,offers_ok,offers_at')]);
+    db.from('customers').select('email,phone,name,address,postcode,offers_ok,offers_at,created_at')]);
   const err=q.find(r=>r.error);
   ['orders','staff','services','coupons','reviews','locations','payments','complaints','audit','garments','gphotos','settings','closed','spend','custs'].forEach((k,i)=>D[k]=q[i].data||[]);
   render(err?('Noget kunne ikke hentes: '+err.error.message):'');
@@ -244,11 +244,21 @@ const ORDER_PATH={da:'bestil.html',en:'en/order.html',de:'de/bestellen.html',sv:
 function giftMsg(c,k){const L=GIFT_TXT[c.lang]||GIFT_TXT.da,p=ORDER_PATH[c.lang]||ORDER_PATH.da;
   const link=new URL(p+'?kode='+encodeURIComponent(k.code),location.href).href,f=t=>t.replace(/\{(\w+)\}/g,(_,x)=>({navn:String(c.name||'').split(' ')[0],rabat:k.kind==='percent'?k.value+' %':k.value+' kr.',link,kode:k.code,dato:k.expires?new Date(k.expires+'T12:00:00').toLocaleDateString({da:'da-DK',en:'en-GB',de:'de-DE',sv:'sv-SE'}[c.lang]||'da-DK',{day:'numeric',month:'long'}):''})[x]??'');
   return {text:f(L[0])+'\n'+f(L[1]),subject:L[2]}}
-function giftCard(c){const ok=offersOk(c),k=ui.giftDone&&ui.giftDone.k===String(c.phone).replace(/\s/g,'')?ui.giftDone.c:null;
-  if(k){const mm=giftMsg(c,k),ph=String(c.phone).replace(/\s/g,'');
-    return `<div class="card" id="giftCard" style="margin-bottom:12px;border:1px solid #C9A45A"><h2>Rabatkoden ${esc(k.code)} er klar til ${esc(c.name)}</h2><p class="hint">Virker kun for denne kunde (${esc(c.phone)}${c.email?' / '+esc(c.email):''}), én gang, til ${esc(new Date(k.expires+'T12:00:00').toLocaleDateString('da-DK',{day:'numeric',month:'long'}))} · bruges automatisk, når kunden er logget ind.</p>
+/* Kunder = alle fra ordrer (samlet efter telefon) + alle med konto (også uden ordre) */
+const nph=v=>{let x=String(v||'').replace(/[\s\-().]/g,'');if(/^00[1-9]/.test(x))x='+'+x.slice(2);if(/^[2-9]\d{7}$/.test(x))x='+45'+x;return x};
+function custMap(){const m={};
+  D.orders.forEach(o=>{const k=nph(o.phone);if(!k)return;const c=m[k]||(m[k]={key:k,name:o.name,phone:o.phone,email:o.email,address:o.address,n:0,sum:0,last:'',ids:[],at:'',ok:false,lang:'da',acc:false,created:''});c.n++;c.ids.push(o.id);if(o.status!=='annulleret')c.sum+=amt(o);if((o.pickup_date||'')>c.last){c.last=o.pickup_date;c.name=o.name;c.address=o.address;c.email=o.email||c.email}if((o.created_at||'')>c.at){c.at=o.created_at||'';c.ok=!!o.offers_ok;c.lang=o.lang||'da'}});
+  const byMail=e=>Object.values(m).find(c=>c.email&&e&&c.email.toLowerCase()===e.toLowerCase());
+  (D.custs||[]).forEach(a=>{const k=nph(a.phone);let c=(k&&m[k])||byMail(a.email);
+    if(c){c.acc=true;c.created=a.created_at||'';if(!c.email)c.email=a.email;return}
+    const key=k||('e:'+String(a.email||'').toLowerCase());if(key==='e:')return;
+    m[key]={key,name:a.name||'',phone:a.phone||'',email:a.email||'',address:[a.address,a.postcode].filter(Boolean).join(', '),n:0,sum:0,last:'',ids:[],at:'',ok:false,lang:'da',acc:true,created:a.created_at||''}});
+  return m}
+function giftCard(c){const ok=offersOk(c),k=ui.giftDone&&ui.giftDone.k===c.key?ui.giftDone.c:null;
+  if(k){const mm=giftMsg(c,k),ph=String(c.phone||'').replace(/\s/g,'');
+    return `<div class="card" id="giftCard" style="margin-bottom:12px;border:1px solid #C9A45A"><h2>Rabatkoden ${esc(k.code)} er klar til ${esc(c.name)}</h2><p class="hint">Virker kun for denne kunde (${esc([c.phone,c.email].filter(Boolean).join(' / '))}), én gang, til ${esc(new Date(k.expires+'T12:00:00').toLocaleDateString('da-DK',{day:'numeric',month:'long'}))} · bruges automatisk, når kunden er logget ind.</p>
     <pre class="note" id="giftTxt" style="white-space:pre-wrap">${esc(mm.text)}</pre>
-    <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${ok?`<a class="btn" id="giftSms" href="sms:${esc(ph)}?&body=${encodeURIComponent(mm.text)}">Send SMS</a>${c.email?`<a class="btn line" id="giftMail" href="mailto:${esc(c.email)}?subject=${encodeURIComponent(mm.subject)}&body=${encodeURIComponent(mm.text)}">Send mail</a>`:''}`:`<p class="hint" style="margin:0">Kunden har ikke sagt ja tak til tilbud på mail/SMS – giv koden personligt, fx ved levering eller i telefonen.</p>`}<button class="btn line" type="button" data-act="giftCopy">Kopiér tekst</button><button class="btn line" type="button" data-act="giftClose">Luk</button></div></div>`}
+    <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${ok?`${ph?`<a class="btn" id="giftSms" href="sms:${esc(ph)}?&body=${encodeURIComponent(mm.text)}">Send SMS</a>`:''}${c.email?`<a class="btn line" id="giftMail" href="mailto:${esc(c.email)}?subject=${encodeURIComponent(mm.subject)}&body=${encodeURIComponent(mm.text)}">Send mail</a>`:''}`:`<p class="hint" style="margin:0">Kunden har ikke sagt ja tak til tilbud på mail/SMS – giv koden personligt, fx ved levering eller i telefonen.</p>`}<button class="btn line" type="button" data-act="giftCopy">Kopiér tekst</button><button class="btn line" type="button" data-act="giftClose">Luk</button></div></div>`}
   const exp=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
   return `<form class="card form" data-form="gift" style="margin-bottom:12px;border:1px solid #C9A45A"><h2 style="grid-column:1/-1">Personlig rabat til ${esc(c.name)}</h2><p class="hint" style="grid-column:1/-1">Koden virker kun for denne kunde og kun én gang.${ok?'':' Kunden har ikke sagt ja tak til tilbud – du kan stadig give koden personligt.'}</p>
   <label>Type<select name="kind"><option value="percent">Procent</option><option value="amount">Kroner</option></select></label><label>Værdi<input name="value" type="number" min="1" required placeholder="15"></label><label>Gælder til<input name="expires" type="date" required value="${exp}"></label><button class="btn" type="submit">Lav koden</button><button class="btn line" type="button" data-act="giftClose">Luk</button></form>`}
@@ -452,12 +462,13 @@ rapporter(){
   </div>`;
 },
 kunder(){
-  const m={};D.orders.forEach(o=>{const k=String(o.phone||'').replace(/\s/g,'');if(!k)return;const c=m[k]||(m[k]={name:o.name,phone:o.phone,email:o.email,address:o.address,n:0,sum:0,last:'',ids:[],at:'',ok:false,lang:'da'});c.n++;c.ids.push(o.id);if(o.status!=='annulleret')c.sum+=amt(o);if((o.pickup_date||'')>c.last){c.last=o.pickup_date;c.name=o.name;c.address=o.address;c.email=o.email||c.email}if((o.created_at||'')>c.at){c.at=o.created_at||'';c.ok=!!o.offers_ok;c.lang=o.lang||'da'}});
-  let list=Object.values(m).sort((a,b)=>b.sum-a.sum);const q=ui.cq||'';
+  const m=custMap();
+  let list=Object.values(m).sort((a,b)=>b.sum-a.sum||(b.created||'').localeCompare(a.created||''));const q=ui.cq||'';const nAcc=list.filter(c=>c.acc).length;
+  if(ui.conly)list=list.filter(c=>c.acc&&!c.n);
   if(q)list=list.filter(c=>[c.name,c.phone,c.email,c.address].join(' ').toLowerCase().includes(q.toLowerCase()));
   const g=ui.gift&&m[ui.gift];
-  return head('Kunder',list.length+' kunder – samlet efter telefonnummer')+(g?giftCard(g):'')+`<div class="tools"><input type="search" data-act="cq" value="${esc(q)}" placeholder="Søg kunde" aria-label="Søg kunde" style="max-width:320px"></div>
-  <div class="card scroll"><table class="stackt"><thead><tr><th>Navn</th><th>Kontakt</th><th>Adresse</th><th class="n">Ordrer</th><th class="n">Omsætning</th><th>Seneste</th><th>Tilbud</th><th></th></tr></thead><tbody>${list.map(c=>`<tr class="click" data-search="${esc(c.phone)}"><td data-l="Navn"><b>${esc(c.name)}</b></td><td data-l="Kontakt"><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>${c.email?'<br>'+esc(c.email):''}</td><td data-l="Adresse">${esc(c.address)}</td><td data-l="Ordrer" class="n">${c.n}</td><td data-l="Omsætning" class="n">${kr(c.sum)}</td><td data-l="Seneste">${esc(dk(c.last))}</td><td data-l="Tilbud">${offersOk(c)?'<span class="pill">Ja tak</span>':'<span class="hint" style="margin:0">–</span>'}</td><td>${isAdmin()?`<button class="btn line sm" type="button" data-act="gift" data-k="${esc(String(c.phone).replace(/\s/g,''))}">Giv rabat</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8">Ingen kunder endnu.</td></tr>'}</tbody></table></div><p class="hint">Tryk på en kunde for at se alle kundens ordrer. "Ja tak" betyder, at kunden har sagt ja til personlige tilbud på mail/SMS.</p>`;
+  return head('Kunder',list.length+' kunder · '+nAcc+' med konto')+(g?giftCard(g):'')+`<div class="tools"><input type="search" data-act="cq" value="${esc(q)}" placeholder="Søg kunde" aria-label="Søg kunde" style="max-width:320px"><label style="display:inline-flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-act="conly" ${ui.conly?'checked':''}> Kun konto, ingen ordre</label></div>
+  <div class="card scroll"><table class="stackt"><thead><tr><th>Navn</th><th>Kontakt</th><th>Adresse</th><th class="n">Ordrer</th><th class="n">Omsætning</th><th>Seneste</th><th>Tilbud</th><th></th></tr></thead><tbody>${list.map(c=>`<tr${c.n?` class="click" data-search="${esc(c.phone)}"`:''}><td data-l="Navn"><b>${esc(c.name||c.email)}</b>${c.acc?' <span class="pill">Konto</span>':''}${!c.n&&c.created?`<br><small class="hint" style="margin:0">Konto siden ${esc(dk(String(c.created).slice(0,10)))}</small>`:''}</td><td data-l="Kontakt">${c.phone?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:''}${c.email?'<br>'+esc(c.email):''}</td><td data-l="Adresse">${esc(c.address)}</td><td data-l="Ordrer" class="n">${c.n}</td><td data-l="Omsætning" class="n">${kr(c.sum)}</td><td data-l="Seneste">${c.last?esc(dk(c.last)):'–'}</td><td data-l="Tilbud">${offersOk(c)?'<span class="pill">Ja tak</span>':'<span class="hint" style="margin:0">–</span>'}</td><td>${isAdmin()?`<button class="btn line sm" type="button" data-act="gift" data-k="${esc(c.key)}">Giv rabat</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8">Ingen kunder endnu.</td></tr>'}</tbody></table></div><p class="hint">Tryk på en kunde for at se alle kundens ordrer. "Konto" betyder, at kunden har oprettet en konto på Min konto. "Ja tak" betyder, at kunden har sagt ja til personlige tilbud på mail/SMS.</p>`;
 },
 kuponer(){
   return head('Rabatkoder','Koder til kampagner – send dem som link: '+esc(new URL('bestil.html?kode=KODE',location.href).href)+' · Personlige koder laves under Kunder'+(isAdmin()?'':' · kun admin kan oprette og ændre'))+
@@ -561,6 +572,7 @@ main.addEventListener('input',e=>{const t=e.target;
 });
 main.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='lbSrc')lbUpdate();
+  if(t.dataset.act==='conly'){ui.conly=t.checked;render();return}
   if(t.dataset.act==='routeDay'){ui.routeDay=t.value||today();ui.zone='';render()}
   if(t.dataset.act==='routeType'){ui.routeType=t.value;ui.zone='';render()}
   if(t.dataset.act==='zone'){ui.zone=t.value;render()}
@@ -620,10 +632,10 @@ main.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f
   if(!f.checkValidity()){f.reportValidity();return}
   btn.disabled=true;
   try{
-  if(k==='gift'){const c=D.orders.filter(o=>String(o.phone||'').replace(/\s/g,'')===ui.gift).sort((x,y)=>(x.created_at||'')<(y.created_at||'')?1:-1)[0];if(!c)return;
+  if(k==='gift'){const c=custMap()[ui.gift];if(!c)return;
     const kind=v('kind'),value=parseInt(v('value'),10);if(!(value>0)){toast('Skriv en værdi',true);return}if(kind==='percent'&&value>100){toast('Procent kan højst være 100',true);return}
     const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rnd=crypto.getRandomValues(new Uint8Array(6)),code='JD-'+[...rnd].map(x=>A[x%A.length]).join('');
-    const row={code,kind,value,max_uses:1,expires:v('expires')||null,for_phone:c.phone,for_email:c.email||null,for_name:c.name,note:'Personlig'};
+    const row={code,kind,value,max_uses:1,expires:v('expires')||null,for_phone:c.phone||null,for_email:c.email||null,for_name:c.name||null,note:'Personlig'};
     const r=await act(()=>db.from('coupons').insert(row).select().single());if(r){D.coupons.push(r);ui.giftDone={k:ui.gift,c:r};toast('Koden er lavet');render()}return}
   if(k==='coupon'){const row={code:v('code').toUpperCase().replace(/\s/g,''),kind:v('kind'),value:parseInt(v('value'),10),expires:v('expires')||null,max_uses:v('max_uses')?parseInt(v('max_uses'),10):null};if(row.kind==='percent'&&row.value>100){toast('Procent kan højst være 100',true);return}const r=await act(()=>db.from('coupons').insert(row).select().single());if(r){D.coupons.push(r);render()}}
   if(k==='service'){const cat=v('category'),mx=Math.max(0,...D.services.map(s=>s.sort||0)),names={};if(v('en'))names.en=v('en');if(v('de'))names.de=v('de');if(v('sv'))names.sv=v('sv');const r=await act(()=>db.from('services').insert({category:cat,name:v('name'),names,price:parseInt(v('price'),10)||0,sort:mx+10}).select().single());if(r){D.services.push(r);render()}}
