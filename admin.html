@@ -103,6 +103,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .stop .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
 .stop .k.d{background:var(--navy)}
 .stop .k.ok{opacity:.45}
+.rep{border:1px solid #C9A45A}.rep .rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rep .rh h2{margin:0;flex:1}.rep .rh .btn{min-width:40px}
+.rep .rs{border-top:1px solid var(--line);padding:9px 0}.rep .rs h3{margin:0 0 4px;font-size:15px}.rep .rs div{line-height:1.45;margin:3px 0}.rep .warn{color:#A4442B;font-weight:bold}.rep .rimgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rep .rimgs img{width:84px;height:84px;object-fit:cover;border-radius:8px}
+.apol{margin-top:8px}.apol summary{cursor:pointer;font-weight:bold}.apol label{display:block;margin:8px 0}
 .today{border:1px solid #C9A45A}.today h2{margin:0 0 6px}
 .trow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.trow:first-of-type{border-top:0}.ti{font-size:20px;width:26px;text-align:center}.tt{flex:1;line-height:1.35}.tt small{color:var(--soft)}
 .spills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.spill{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:500 14px Inter,system-ui,sans-serif;color:var(--ink)}.spill b{margin-left:4px}
@@ -341,6 +344,7 @@ function render(msg=''){
   if(focusName){const f=$('main').querySelector(`form[data-form="${focusName[0]}"]`),x=f&&f.elements[focusName[1]];if(x&&x.focus)x.focus()}
   lbUpdate();
   if(sec==='rute')routeMaps();
+  if($('dagsrapport'))loadRep();
   JDItems.attach($('main'),db,async id=>{JDItems.reset(id);const r=await db.from('orders').select('*').eq('id',id).single();if(r.data){const k=D.orders.findIndex(x=>x.id===id);if(k>=0)D.orders[k]=r.data}render()},toast);
 }
 /* "I dag": hvornår hver chauffør startede, sidst var aktiv, sluttede – og hvor de er */
@@ -365,7 +369,7 @@ const pills=o=>`<span class="pill ${o.status==='ny'?'new':''}">${esc(o.status)}<
 const sel=(f,opts,v)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${esc(k)}" ${String(k)===String(v??'')?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
 
 /* Automatiske e-mails til kunden for denne ordre */
-const MAILK={invoice:'Faktura',confirm:'Bekræftelse',ready:'Tøjet er klar',remind_pickup:'Påmindelse (afhentning)',remind_delivery:'Påmindelse (levering)'};
+const MAILK={apology:'Undskyldning 15 %',invoice:'Faktura',confirm:'Bekræftelse',ready:'Tøjet er klar',remind_pickup:'Påmindelse (afhentning)',remind_delivery:'Påmindelse (levering)'};
 function mailsHtml(o){const m=(D.mails||[]).filter(x=>x.order_id===o.id&&!x.kind.startsWith('owner_')).reverse();if(!o.email)return '<p class="hint" style="margin:6px 0">✉ Ingen e-mail på ordren – kunden får ingen automatiske mails.</p>';if(!m.length)return '';
   return `<p class="hint" style="margin:6px 0">✉ ${m.map(x=>{const k=MAILK[x.kind.split(':')[0]]||x.kind;return x.sent_at?(x.error==='skipped'?`${esc(k)}: sprunget over`:`${esc(k)} ✓ ${esc(dt(x.sent_at))}`):x.attempts?`<span style="color:#B3261E">${esc(k)}: fejlede (${Number(x.attempts)}×) – prøver igen</span>`:`${esc(k)}: venter`}).join(' · ')}</p>`}
 function orderCard(o){
@@ -394,9 +398,10 @@ function orderCard(o){
       </div>
       ${o.note?`<p class="note">${esc(o.note)}</p>`:''}
       ${mailsHtml(o)}
+      ${apologyHtml(o)}
       ${o.invoice_no?`<p class="hint" style="margin:6px 0">🧾 <a href="faktura.html?t=${esc(o.public_token)}" target="_blank" rel="noopener">Faktura nr. ${Number(o.invoice_no)}</a> · ${esc(dt(o.invoice_at))}</p>`:''}
       ${pays.length?`<div class="lines">${pays.map(p=>`<div><span>Betaling ${esc(p.method||'')} · ${esc(p.status)}${p.refunded_amount?' · refunderet '+kr(p.refunded_amount/100):''}</span><span>${kr(p.amount/100)}</span></div>`).join('')}</div>`:''}
-      ${!['leveret','annulleret'].includes(o.status)&&!o.paid&&o.payment_status==='unpaid'?JDItems.html(o,D.services.filter(s=>s.active!==false)):''}
+      ${isAdmin()&&!['leveret','annulleret'].includes(o.status)&&!o.paid&&o.payment_status==='unpaid'?JDItems.html(o,D.services.filter(s=>s.active!==false)):''}
       ${garmentsHtml(o)}
       <p class="hint"><a href="${esc(link)}" target="_blank" rel="noopener">Kundens ordreside</a> · <button class="btn line sm" type="button" data-act="copyLink" data-link="${esc(link)}">Kopiér link</button></p>
     </div>
@@ -409,10 +414,10 @@ function orderCard(o){
         <label>Leveringsdag<input type="date" data-f="delivery_date" value="${esc(o.delivery_date||'')}"></label>
         <label>Tidsrum${sel('delivery_slot',[['','–']].concat(SLOTS.map(s=>[s,s])),o.delivery_slot)}</label>
       </div>
-      <div class="r2">
+      ${isAdmin()?`<div class="r2">
         <label>Endeligt beløb efter optælling (kr.)<input type="number" min="0" step="1" data-f="final_amount" value="${o.final_amount??''}" placeholder="${Number(o.total)||0}"></label>
         <label class="chk"><input type="checkbox" data-f="amount_confirmed" ${o.amount_confirmed?'checked':''}>Beløb bekræftet – kunden kan betale</label>
-      </div>
+      </div>`:`<p class="hint" style="margin:0">Beløb: <b>${kr(amt(o))}</b>${o.amount_confirmed?' · bekræftet':' · ikke bekræftet endnu'} – kun admin kan ændre beløb og stykker.</p>`}
       <div class="r2">
         <label class="chk"><input type="checkbox" data-f="paid" ${o.paid?'checked':''}>Betalt</label>
         <label>Betaling${sel('payment_method',PAY,o.payment_method)}</label>
@@ -433,6 +438,46 @@ function garmentsHtml(o){const g=D.garments.filter(x=>x.order_id===o.id);if(!g.l
 function orderRow(o){return `<tr class="click" data-open="${Number(o.id)}"><td data-l="Ordre">${esc(o.tracking_code||'#'+o.id)}</td><td data-l="Kunde">${esc(o.name)}<br><span class="hint" style="margin:0">${esc(o.phone)}</span></td><td data-l="Afhentning">${esc(dk(o.pickup_date))}</td><td data-l="Status">${pills(o)}</td><td data-l="Beløb" class="n">${kr(amt(o))}</td></tr>`}
 function search(q){q=q.trim().toLowerCase().replace(/^#/,'');if(!q)return [];const digits=q.replace(/[\s+]/g,'');
   return D.orders.filter(o=>String(o.id)===q||(o.tracking_code||'').toLowerCase()===q||(o.tracking_code||'').toLowerCase()==='jd-'+q||(o.name||'').toLowerCase().includes(q)||(digits.length>=3&&/^\d+$/.test(digits)&&String(o.phone||'').replace(/\D/g,'').includes(digits))||(o.email||'').toLowerCase().includes(q)).sort((a,b)=>b.id-a.id)}
+
+/* 📋 Dagsrapport (kun admin): alt der skete på én dag – gemmes ikke, regnes altid frisk fra databasen */
+const REP={};const repDay=()=>ui.repDay||(()=>{const d=new Date();d.setDate(d.getDate()-1);return iso(d)})();
+const CATN={braendstof:'Brændstof',bil:'Bil',materialer:'Materialer',emballage:'Emballage',reklame:'Reklame',telefon:'Telefon',forsikring:'Forsikring',husleje:'Husleje',andet:'Andet',bank:'Bank',udland:'Udland'};
+function repDiff(b,a){const m=new Map();(Array.isArray(b)?b:[]).forEach(x=>m.set(+x.id,(m.get(+x.id)||0)+(+x.qty||0)));const out=[];(Array.isArray(a)?a:[]).forEach(x=>{const d=(+x.qty||0)-(m.get(+x.id)||0);if(d>0)out.push(d+' × '+(x.name||'stykke'))});return out}
+function repHtml(){
+  const d=repDay(),r=REP[d],y=(()=>{const x=new Date();return iso(x)})();
+  const lbl=new Date(d+'T12:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
+  const yd=(()=>{const x=new Date();x.setDate(x.getDate()-1);return iso(x)})();
+  const title=d===yd?'i går':d===y?'i dag (indtil nu)':lbl;
+  const nav=`<div class="rh"><h2>📋 Dagsrapport – ${esc(title)}</h2><button class="btn line sm" type="button" data-act="repDay" data-v="-1" aria-label="Dagen før">‹</button><button class="btn line sm" type="button" data-act="repDay" data-v="1" aria-label="Dagen efter" ${d>=y?'disabled':''}>›</button></div>${d===yd||d===y?`<p class="hint" style="margin:2px 0 6px">${esc(lbl)}</p>`:''}`;
+  if(!r)return `<div class="card rep" id="dagsrapport">${nav}<p class="hint">Henter …</p></div>`;
+  if(r.err)return `<div class="card rep" id="dagsrapport">${nav}<p class="hint">Kunne ikke hente rapporten: ${esc(r.err)}</p></div>`;
+  const S=[],sec=(h,body)=>S.push(`<div class="rs"><h3>${h}</h3>${body}</div>`),L=a=>a.map(x=>`<div>${x}</div>`).join('');
+  const quiet=!r.sales.orders&&!r.created&&!r.picked&&!r.delivered&&!r.added.length&&!r.receipts.length&&!r.codes.length&&!r.complaints.length&&!r.cancelled.length&&!r.reviews.length&&!r.hours.length&&!r.invoices.count&&!r.mail_failed.length&&!r.full.length&&!r.late.length;
+  if(quiet)return `<div class="card rep" id="dagsrapport">${nav}<p style="margin:6px 0 0">En rolig dag – intet at bemærke ✓</p></div>`;
+  sec('💰 Salg',`<div><b>${kr(r.sales.amount)}</b> · ${r.sales.orders} ordre${r.sales.orders===1?'':'r'} hentet denne dag</div><div>${r.created} ny${r.created===1?'':'e'} bestilling${r.created===1?'':'er'} · ${r.new_customers} ny${r.new_customers===1?'':'e'} kunde${r.new_customers===1?'':'r'}</div>`);
+  if(r.picked||r.delivered||r.late.length)sec('🚗 Kørsel',`<div>${r.picked} afhentet · ${r.delivered} leveret</div>${r.late.map(l=>`<div class="warn">⏰ ${esc(l.tracking||'#'+l.id)} ${esc(l.name)}: ${esc(l.kind)} kl. ${esc(l.at)} – lovet ${esc(l.slot)}${l.by?' · '+esc(l.by):''}</div>`).join('')}`);
+  if(r.added.length)sec('➕ Tilføjet ved døren',r.added.map((x,i)=>{const add=repDiff(x.before,x.after),np=(x.photos||[]).length;return `<div><b>${esc(x.by)}</b> · ${esc(x.tracking||'#'+x.id)} ${esc(x.name)}: ${esc(add.join(', ')||'ændret')} · pris ${kr(x.total_before)} → <b>${kr(x.total_after)}</b><br>${np?`<button class="btn line sm" type="button" data-act="repPh" data-b="garment-intake" data-i="added:${i}">📷 Se ${np} foto</button>`:'<span class="warn">⚠ Intet foto af tøjet</span>'}<span class="rimgs"></span></div>`}).join(''));
+  if(r.receipts.length||r.km){const fuel=r.receipts.filter(b=>b.category==='braendstof');
+    sec('🧾 Bilag fra personalet',r.receipts.map((b,i)=>`<div><b>${esc(b.from)}</b> · ${esc(CATN[b.category]||b.category||'')} · <b>${kr(b.amount)}</b>${b.paid_by==='egne'?' · <span class="warn">betalt med egne penge</span>':''}${b.file?` <button class="btn line sm" type="button" data-act="repPh" data-b="bilag" data-i="receipts:${i}">📷 Se bilag</button>`:' · <span class="warn">⚠ uden foto</span>'}<span class="rimgs"></span></div>`).join('')+`<div>🚙 Kørt denne dag (kørebog): <b>${Number(r.km)} km</b></div>${fuel.length&&!r.km?'<div class="warn">⚠ Brændstof-bilag, men ingen km i kørebogen</div>':''}`)}
+  if(r.codes.length)sec('💌 Rabatkoder givet',L(r.codes.map(c=>`<b>${esc(c.by||'?')}</b> → ${esc(c.to||'')} (${esc(c.order||'')}): ${c.kind==='percent'?Number(c.value)+' %':kr(c.value)} · “${esc(c.why||'')}” · ${esc(c.code)}${c.used?' · brugt':''}`)));
+  if(r.complaints.length||r.cancelled.length||r.reviews.length)sec('🗣 Kunderne',L([].concat(
+    r.complaints.map(c=>`⚠️ Klage: ${esc(c.tracking||'')} ${esc(c.name)} – ${esc(String(c.message||'').slice(0,140))} <small>(${c.status==='resolved'?'løst':'åben'})</small>`),
+    r.cancelled.map(c=>`✖ Annulleret: ${esc(c.tracking||'#'+c.id)} ${esc(c.name)} · af ${esc(c.by||'?')}`),
+    r.reviews.map(v=>`⭐ ${'★'.repeat(Math.max(0,Math.min(5,+v.rating||0)))} ${esc(v.name||'')}: ${esc(String(v.text||'').slice(0,140))}${v.visible?'':' <small>(venter på godkendelse)</small>'}`))));
+  if(r.hours.length)sec('⏱ Timer',L(r.hours.map(h=>`${esc(h.name)}: <b>${Math.floor(h.min/60)} t ${h.min%60} min</b>`)));
+  if(r.invoices.count)sec('🧾 Fakturaer sendt',`<div>${r.invoices.count} faktura${r.invoices.count===1?'':'er'} · ${kr(r.invoices.amount)}</div>`);
+  if(r.mail_failed.length)sec('✉ Mails der ikke kom frem',L(r.mail_failed.map(m=>`<span class="warn">${esc(m.to)}</span> · ${esc(m.tracking||'')} ${esc(m.name||'')} · ${esc(m.kind)}`)));
+  if(r.full.length)sec('🚫 Kunder der ikke kunne bestille (fuldt)',L(r.full.map(f=>`${esc(dk(f.day))} · ${esc(f.postcode||'')} ${esc(f.town||'')}`)));
+  return `<div class="card rep" id="dagsrapport">${nav}${S.join('')}</div>`;
+}
+async function loadRep(force){const d=repDay();if(REP[d]&&!force)return;const {data,error}=await db.rpc('owner_report',{p_day:d});REP[d]=error?{err:friendly(error.message)}:data;const el=$('dagsrapport');if(el&&repDay()===d)el.outerHTML=repHtml()}
+/* 💌 Undskyldning: 15 % til kunden (kontoret) – vises som "sendt" ud fra den løste klage */
+const APOL_ST=['hentet','i rens','klar','leveret'];
+function apologyHtml(o){const c=D.complaints.find(x=>x.order_id===o.id&&String(x.resolution||'').startsWith('Undskyldning'));
+  if(c)return `<p class="hint" style="margin:6px 0">✓ Undskyldning sendt ${esc(dt(c.resolved_at||c.created_at))}${c.handled_by?' af '+esc(staffName(c.handled_by)):''}</p>`;
+  if(!APOL_ST.includes(o.status))return '';
+  if(!o.email)return '';
+  return `<details class="note apol"><summary>💌 Send undskyldning (15 % rabat)</summary><label>Hvorfor? (én linje)<input data-f="apol_reason" maxlength="200" placeholder="Fx levering 2 timer forsinket"></label><button class="btn sm" type="button" data-act="apology">Send 15 % til kunden</button><p class="hint" style="margin:6px 0 0">Kunden får straks en mail med en personlig kode: 15 %, én gang, gælder 30 dage.</p></details>`}
 
 const V={
 dashboard(){
@@ -458,7 +503,7 @@ dashboard(){
   const latest=D.orders.slice().sort((a,b)=>b.id-a.id).slice(0,6);
   const nc=notCounted(dayO);
   return head('Dashboard','Overblik over JustDry · '+esc(new Date().toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})))+
-  `<div class="card today" id="iDagDash"><h2>I dag</h2>${todo.length?todo.map(([ic,txt,a,v,btn])=>`<div class="trow"><span class="ti" aria-hidden="true">${ic}</span><span class="tt">${txt}</span><button class="btn sm" type="button" data-act="dash" data-k="${a}" data-v="${v}">${btn} →</button></div>`).join(''):'<p class="hint" style="margin:4px 0 0">Ingen opgaver lige nu. 🎉</p>'}</div>
+  (isAdmin()?repHtml():'')+`<div class="card today" id="iDagDash" style="margin-top:12px"><h2>I dag</h2>${todo.length?todo.map(([ic,txt,a,v,btn])=>`<div class="trow"><span class="ti" aria-hidden="true">${ic}</span><span class="tt">${txt}</span><button class="btn sm" type="button" data-act="dash" data-k="${a}" data-v="${v}">${btn} →</button></div>`).join(''):'<p class="hint" style="margin:4px 0 0">Ingen opgaver lige nu. 🎉</p>'}</div>
   <div class="grid4" style="margin-top:12px">
     <div class="card stat"><span>Salg i dag</span><b>${kr(sum(dayO))}</b><small>${dayO.length} ordre${dayO.length===1?'':'r'}${nc?` · ${nc} endnu ikke talt`:''}</small></div>
     <div class="card stat"><span>Salg denne måned</span><b>${kr(sum(monO))}</b><small>${monO.length} ordre${monO.length===1?'':'r'}</small></div>
@@ -730,13 +775,28 @@ main.addEventListener('click',async e=>{if(!e.target.closest('form'))submitting=
   if(a==='day'){ui.day=b.dataset.v;render()}
   if(a==='cseg'){ui.cseg=b.dataset.v;render()}
   if(a==='copyLink'){try{await navigator.clipboard.writeText(b.dataset.link);toast('Link kopieret')}catch(_){prompt('Kopiér linket:',b.dataset.link)}}
+  if(a==='repDay'){const x=new Date(repDay()+'T12:00');x.setDate(x.getDate()+(+b.dataset.v));const k=iso(x);if(k>today())return;ui.repDay=k;$('dagsrapport').outerHTML=repHtml();loadRep();return}
+  if(a==='repPh'){const r=REP[repDay()],[k,i]=b.dataset.i.split(':'),x=r&&r[k]&&r[k][+i];if(!x)return;const paths=k==='added'?x.photos:[x.file],box=b.parentElement.querySelector('.rimgs');b.disabled=true;box.textContent='';
+    for(const pth of paths){const {data,error}=await db.storage.from(b.dataset.b).createSignedUrl(pth,600);if(error||!data){toast('Foto kunne ikke hentes',true);continue}
+      const a2=document.createElement('a');a2.href=data.signedUrl;a2.target='_blank';a2.rel='noopener';if(/\.pdf$/i.test(pth)){a2.textContent='📄 Åbn PDF'}else{const im=document.createElement('img');im.src=data.signedUrl;im.alt='Foto';a2.append(im)}box.append(a2)}
+    b.disabled=false;return}
+  if(a==='apology'){const art=b.closest('[data-id]'),id=+art.dataset.id,o=D.orders.find(x=>x.id===id),inp=art.querySelector('[data-f=apol_reason]'),why=inp.value.trim();
+    if(why.length<3){toast('Skriv kort hvorfor (én linje).',true);inp.focus();return}
+    if(!confirm('Send 15 % til '+o.name+'?\n\nKunden får en mail med koden med det samme.'))return;
+    b.disabled=true;const {data,error}=await db.rpc('give_apology',{p_order:id,p_reason:why});b.disabled=false;
+    if(error){const m=/JD:(\w+)/.exec(error.message||'')||[];toast(m[1]==='already'?'Der er allerede sendt en undskyldning på denne ordre.':m[1]==='email'?'Ordren har ingen e-mail.':m[1]==='state'?'Kan først sendes, når tøjet er hentet.':m[1]==='reason'?'Skriv kort hvorfor.':'Fejl: '+friendly(error.message),true);return}
+    toast('Sendt ✓ Kode '+data.code+' er på vej til '+(data.email||o.email));
+    const c=await db.from('complaints').select('*').order('id',{ascending:false}).limit(1000);if(c.data)D.complaints=c.data;
+    {const mo=await db.from('email_outbox').select('order_id,kind,sent_at,attempts,error,created_at').order('id',{ascending:false}).limit(3000);if(mo.data)D.mails=mo.data}
+    render();return}
   if(a==='saveOrder'){const art=b.closest('[data-id]'),id=+art.dataset.id,g=f=>art.querySelector(`[data-f="${f}"]`);
     const gs=D.garments.filter(x=>x.order_id===id);
     if(g('status').value==='klar'&&gs.length&&gs.some(x=>!['packed','out_for_delivery','delivered'].includes(x.status))&&!confirm('Ikke alle stykker er scannet som pakket. Sæt ordren til "klar" alligevel?'))return;
-    const fa=g('final_amount').value.trim();
+    const adm=!!g('final_amount'),fa=adm?g('final_amount').value.trim():'';
     if(fa!==''&&!(/^\d+$/.test(fa)&&+fa<=1000000)){art.querySelector('.saved').textContent='Fejl: beløbet skal være et helt tal i kroner.';return}
-    if(g('amount_confirmed').checked&&fa===''&&!(D.orders.find(o=>o.id===id).total>0)){art.querySelector('.saved').textContent='Fejl: skriv det endelige beløb, før du bekræfter.';return}
-    const p={status:g('status').value,driver_id:g('driver_id').value||null,delivery_date:g('delivery_date').value||null,delivery_slot:g('delivery_slot').value||null,final_amount:fa===''?null:+fa,amount_confirmed:g('amount_confirmed').checked,paid:g('paid').checked,payment_method:g('payment_method').value||null,staff_note:g('staff_note').value.trim()||null};
+    if(adm&&g('amount_confirmed').checked&&fa===''&&!(D.orders.find(o=>o.id===id).total>0)){art.querySelector('.saved').textContent='Fejl: skriv det endelige beløb, før du bekræfter.';return}
+    const p={status:g('status').value,driver_id:g('driver_id').value||null,delivery_date:g('delivery_date').value||null,delivery_slot:g('delivery_slot').value||null,paid:g('paid').checked,payment_method:g('payment_method').value||null,staff_note:g('staff_note').value.trim()||null};
+    if(adm){p.final_amount=fa===''?null:+fa;p.amount_confirmed=g('amount_confirmed').checked}
     b.disabled=true;const r=await act(()=>db.from('orders').update(p).eq('id',id).select().single(),art.querySelector('.saved'));b.disabled=false;
     if(r&&r!==true){const i=D.orders.findIndex(o=>o.id===id);D.orders[i]=r;setTimeout(render,600)}}
   if(a==='payLink'){const id=+b.closest('[data-id]').dataset.id;b.disabled=true;try{const j=await fn('create-payment',{order_id:id});try{await navigator.clipboard.writeText(j.url)}catch(_){}toast('Betalingslink oprettet og kopieret – send det til kunden');prompt('Betalingslink:',j.url);await loadAll()}catch(err){toast('Kunne ikke lave link: '+err.message,true)}b.disabled=false}

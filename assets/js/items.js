@@ -18,8 +18,9 @@
     const st = state.get(id), sv = st.services;
     const rows = [...st.lines].map(([sid, q]) => {
       const s = sv.find(x => Number(x.id) === sid) || { name: L('it_unknown','Ukendt'), price: 0 };
+      const lock = st.addOnly && q <= (st.orig.get(sid) || 0); // chaufføren må kun tilføje – aldrig tælle ned
       return `<li data-sid="${sid}"><span class="n">${esc(s.name)}<small> · ${kr(s.price)}</small></span>
-        <span class="qty"><button type="button" data-d="-1" aria-label="${L('it_less','Færre')} ${esc(s.name)}">−</button><b>${q}</b><button type="button" data-d="1" aria-label="${L('it_more','Flere')} ${esc(s.name)}">＋</button></span></li>`;
+        <span class="qty"><button type="button" data-d="-1" ${lock ? 'disabled' : ''} aria-label="${L('it_less','Færre')} ${esc(s.name)}">−</button><b>${q}</b><button type="button" data-d="1" aria-label="${L('it_more','Flere')} ${esc(s.name)}">＋</button></span></li>`;
     }).join('');
     const cats = [...new Set(sv.map(s => s.category))];
     const opts = cats.map(c => `<optgroup label="${esc(c)}">${sv.filter(s => s.category === c).map(s => `<option value="${Number(s.id)}" ${Number(s.id) === st.pick ? 'selected' : ''}>${esc(s.name)} – ${kr(s.price)}</option>`).join('')}</optgroup>`).join('');
@@ -29,11 +30,12 @@
       <button type="button" class="it-save" ${st.dirty ? '' : 'disabled'}>${L('it_save','Gem ændringer')}</button>`;
   }
 
-  function html(o, services) {
-    const id = Number(o.id);
+  function html(o, services, opt) {
+    const id = Number(o.id), addOnly = !!(opt && opt.addOnly);
     const prev = state.get(id);
-    state.set(id, { lines: prev && prev.dirty ? prev.lines : linesOf(o), services: services || [], dirty: prev ? prev.dirty : false, pick: prev ? prev.pick : null });
+    state.set(id, { lines: prev && prev.dirty ? prev.lines : linesOf(o), orig: linesOf(o), addOnly, services: services || [], dirty: prev ? prev.dirty : false, pick: prev ? prev.pick : null });
     return `<section class="items-ed" data-items="${id}"><h3>${L('it_h','Stykker & pris')}</h3>
+      ${addOnly ? `<p class="hint"><b>${L('it_addonly','Du kan kun tilføje stykker – ikke fjerne. Er der fejl, så ring til kontoret.')}</b></p>` : ''}
       <p class="hint">${L('it_hint','Lægger kunden mere i posen, så tilføj det her. Prisen regnes automatisk efter prislisten, og kunden kan se den nye liste på sin ordreside.')}</p>
       <div class="it-body">${body(id)}</div></section>`;
   }
@@ -58,6 +60,7 @@
       const d = e.target.closest('button[data-d]');
       if (d) {
         const sid = Number(d.closest('li').dataset.sid), q = (st.lines.get(sid) || 0) + Number(d.dataset.d);
+        if (st.addOnly && q < (st.orig.get(sid) || 0)) return;
         if (q <= 0) st.lines.delete(sid); else st.lines.set(sid, Math.min(q, 50));
         st.dirty = true; redraw(db, sec, id); return;
       }
@@ -75,7 +78,7 @@
         if (error) {
           save.disabled = false; save.textContent = L('it_save','Gem ændringer');
           const m = /JD:(\w+)/.exec(error.message || '') || [];
-          toast && toast(m[1] === 'paid' ? L('it_paid','Ordren er betalt – kan ikke ændres.') : m[1] === 'state' ? L('it_state','Ordren kan ikke ændres i denne status.') : m[1] === 'forbidden' ? L('it_forbidden','Du har ikke adgang til denne ordre.') : L('it_err','Kunne ikke gemme:') + ' ' + (error.message || ''), true);
+          toast && toast(m[1] === 'paid' ? L('it_paid','Ordren er betalt – kan ikke ændres.') : m[1] === 'state' ? L('it_state','Ordren kan ikke ændres i denne status.') : m[1] === 'only_add' ? L('it_only_add','Du kan kun tilføje stykker – ikke fjerne.') : m[1] === 'forbidden' ? L('it_forbidden','Du har ikke adgang til denne ordre.') : L('it_err','Kunne ikke gemme:') + ' ' + (error.message || ''), true);
           return;
         }
         st.dirty = false; toast && toast(`${L('it_saved','Gemt ✓ Ny pris:')} ${kr(data.total)}`);

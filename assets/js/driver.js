@@ -192,7 +192,7 @@ function draw(){
       ${o.note?`<p class="note">${esc(o.note)}</p>`:''}${o.expert?`<p class="note">${esc(T('expert'))}</p>`:''}${o.donate?`<p class="note">${esc(T('donate'))}</p>`:''}${o.want_bag&&!o.picked_up_at?`<p class="note"><b>${esc(T('bring_bag'))}</b></p>`:''}
       <div class="acts"><a href="tel:${esc(o.phone)}">${esc(T('ring'))}</a><a href="${esc(mapUrl(o))}" target="_blank" rel="noopener">${esc(T('map'))}</a>
       ${done?`<p style="grid-column:1/-1;text-align:center;color:var(--soft)">✓ ${esc(T(isP?'picked':'delivered'))} ${at?esc(tm(at)):''}${isP?' · '+docsOf(o.id).length+' '+esc(T('reg_count')):''}</p>`:`<button class="go" type="button" data-a="${isP?'picked_up':'delivered'}" ${isP&&!docsOf(o.id).length?`disabled title="${esc(T('reg_first'))}"`:''}${!isP&&allOf(o.id).some(g=>g.status!=='delivered')?`disabled title="${esc(T('scan_first'))}"`:''}>${esc(T(isP?'mark_pick':'mark_del'))}</button>`}</div>
-      ${isP&&['ny','bekræftet','hentet'].includes(o.status)&&!o.paid?JDItems.html(o,services):''}
+      ${isP&&['ny','bekræftet','hentet'].includes(o.status)&&!o.paid?JDItems.html(o,services,{addOnly:true}):''}
       ${isP&&!done?docsPanel(o):''}${!isP&&!done?deliverPanel(o):''}</article>`}).join('');
   JDItems.attach(L,db,async id=>{JDItems.reset(id);await load()},toast);
   if(!isP)document.querySelectorAll('[data-deliver]').forEach(sec=>{const id=+sec.dataset.deliver;

@@ -506,10 +506,13 @@ function firstOpen(){let d=JDDays.addDays(JDDays.now().iso,1);for(let i=0;i<60&&
 $('dato').value=firstOpen();
 /* Ledige pladser pr. tidsrum: regnes ud fra ruten (køretid mellem postnumre + tid ved døren) for kundens postnummer */
 const SLOT_TXT=[...$('tid').options].map(o=>o.text);const slotTxt=()=>SLOT_TXT[$('tid').selectedIndex]||'';let slotPc=null;
+/* Hele dagen fuld: fortæl kontoret det (kun dag + postnummer – ingen personlige data) */
+const fullSent=new Set();function logFull(d){const pv=$('post').value,pc=/^\d{4}$/.test(pv)?pv:null,k=d+'|'+pc;if(!db||fullSent.has(k))return;fullSent.add(k);db.rpc('log_full',{p_day:d,p_postcode:pc}).then(()=>{},()=>{})}
 async function slots(){if(!db)return;const d=$('dato').value;if(!d)return;
   let r;try{const pv=$('post').value;r=await db.rpc('slot_availability',{d,pc:/^\d{4}$/.test(pv)?pv:null})}catch(_){return}
   if(r.error||!r.data||$('dato').value!==d)return;
   [...$('tid').options].forEach((o,i)=>{const full=r.data[o.value]===0;o.disabled=full;const n=r.data[o.value];o.text=SLOT_TXT[i]+(full?' – '+T.slot_full:(typeof n==='number'?' · '+(n===1?T.slot_left1:fill(T.slot_left,{n})):''))});
+  if([...$('tid').options].every(o=>o.disabled))logFull(d);
   if($('tid').selectedOptions[0]&&$('tid').selectedOptions[0].disabled){const f=[...$('tid').options].find(o=>!o.disabled);if(f)$('tid').value=f.value}}
 $('dato').addEventListener('change',slots);slots();
 /* Ekstra lukkedage fra kontoret (helligdage kender JDDays selv) */
@@ -652,7 +655,7 @@ confirmBtn.addEventListener('click',async()=>{
     const msg=fill(T.err[code]||T.err.input,{postcode:v('post')});
     const map={name:'navn',phone:'tlf',address:'adr',postcode:'post',area:'post',email:'email',email_req:'email',bag_email:'email',date:'dato',closed:'dato',slot:'tid',full:'tid'};
     if(code==='coupon'||code==='coupon_owner'){coupon=null;quote=null;$('kode').value='';$('codeMsg').textContent='';drawCart();save()}
-    if(code==='full')slots();
+    if(code==='full'){logFull(v('dato'));slots()}
     if(map[code]){$('review').hidden=true;f.hidden=false;mbarMode(false);err.textContent=msg;setErr(map[code],msg);$(map[code]).focus();return}
     err2.textContent=msg;
     if(code==='network'){const b=document.createElement('button');b.type='button';b.className='btn line';b.style.marginTop='10px';b.textContent=T.open_mail;b.onclick=fallback;err2.append(document.createElement('br'),b)}

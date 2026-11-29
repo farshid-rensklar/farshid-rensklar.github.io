@@ -35,7 +35,8 @@ window.JD_DRV_I18N = {
     k_cat: { braendstof: 'Brændstof', bil: 'Bilvask / parkering', emballage: 'Poser / emballage', andet: 'Andet' },
     d_h: 'Hvem fik tøjet?', d_self: '👤 Kunden selv', d_other: '🚪 Et andet sted', d_where: 'Hvor? (fx hos nabo nr. 12)', d_photo: '📷 Tag foto (anbefales)',
     d_photo_ok: '✓ Foto taget', d_ok: 'Gem og aflever', d_cancel: 'Annullér', d_where_need: 'Skriv hvor tøjet er lagt.',
-    it_h: 'Stykker & pris', it_hint: 'Lægger kunden mere i posen, så tilføj det her. Prisen regnes automatisk efter prislisten, og kunden kan se den nye liste på sin ordreside.'
+    it_h: 'Stykker & pris', it_hint: 'Lægger kunden mere i posen, så tilføj det her. Prisen regnes automatisk efter prislisten, og kunden kan se den nye liste på sin ordreside.',
+    it_addonly: 'Du kan kun tilføje stykker – ikke fjerne. Er der fejl, så ring til kontoret.', it_only_add: 'Du kan kun tilføje stykker – ikke fjerne.'
   },
   en: {
     title: 'JustDry Driver', email: 'Email', pw: 'Password', login: 'Log in', bad_login: 'Wrong email or password.',
@@ -72,6 +73,7 @@ window.JD_DRV_I18N = {
     d_h: 'Who got the clothes?', d_self: '👤 The customer', d_other: '🚪 Somewhere else', d_where: 'Where? (e.g. with neighbour no. 12)', d_photo: '📷 Take a photo (recommended)',
     d_photo_ok: '✓ Photo taken', d_ok: 'Save and deliver', d_cancel: 'Cancel', d_where_need: 'Write where the clothes were left.',
     it_h: 'Items & price', it_hint: 'If the customer adds more, add it here. The price is calculated from the price list, and the customer sees the new list on the order page.',
+    it_addonly: 'You can only add items – not remove them. If something is wrong, call the office.', it_only_add: 'You can only add items – not remove them.',
     it_unknown: 'Unknown', it_less: 'Fewer', it_more: 'More', it_none: 'No items yet', it_pick: 'Choose item', it_add: 'Add', it_save: 'Save changes', it_min: 'Add at least one item.',
     it_pcs: 'pcs', it_fee: 'delivery', it_unsaved: 'not saved', it_code: 'Any discount code is deducted when saving.', it_min1: 'There must be at least one item.', it_saving: 'Saving …',
     it_paid: 'The order is paid – cannot be changed.', it_state: 'The order cannot be changed in this status.', it_forbidden: 'You do not have access to this order.', it_err: 'Could not save:', it_saved: 'Saved ✓ New price:',
@@ -112,6 +114,7 @@ window.JD_DRV_I18N = {
     d_h: 'لباس‌ها را چه کسی گرفت؟', d_self: '👤 خود مشتری', d_other: '🚪 جای دیگر', d_where: 'کجا؟ (مثلاً پیش همسایهٔ پلاک ۱۲)', d_photo: '📷 عکس بگیرید (توصیه می‌شود)',
     d_photo_ok: '✓ عکس گرفته شد', d_ok: 'ذخیره و تحویل', d_cancel: 'انصراف', d_where_need: 'بنویسید لباس‌ها کجا گذاشته شد.',
     it_h: 'لباس‌ها و قیمت', it_hint: 'اگر مشتری لباس بیشتری داد، اینجا اضافه کنید. قیمت خودکار از روی لیست قیمت حساب می‌شود و مشتری لیست جدید را در صفحهٔ سفارشش می‌بیند.',
+    it_addonly: 'فقط می‌توانید تکه اضافه کنید، نه کم. اگر اشتباهی هست به دفتر زنگ بزنید.', it_only_add: 'فقط می‌توانید تکه اضافه کنید، نه کم.',
     it_unknown: 'ناشناخته', it_less: 'کمتر', it_more: 'بیشتر', it_none: 'هنوز تکه‌ای نیست', it_pick: 'انتخاب تکه', it_add: 'افزودن', it_save: 'ذخیرهٔ تغییرات', it_min: 'حداقل یک تکه اضافه کنید.',
     it_pcs: 'تکه', it_fee: 'هزینهٔ ارسال', it_unsaved: 'ذخیره نشده', it_code: 'کد تخفیف (اگر باشد) هنگام ذخیره کم می‌شود.', it_min1: 'حداقل یک تکه لازم است.', it_saving: 'در حال ذخیره …',
     it_paid: 'سفارش پرداخت شده است – قابل تغییر نیست.', it_state: 'سفارش در این وضعیت قابل تغییر نیست.', it_forbidden: 'به این سفارش دسترسی ندارید.', it_err: 'ذخیره نشد:', it_saved: 'ذخیره شد ✓ قیمت جدید:',
