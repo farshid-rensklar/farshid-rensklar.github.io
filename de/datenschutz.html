@@ -116,7 +116,7 @@ document.documentElement.classList.add('js');
   <h2 id="s2">Welche Daten</h2><p>Name, Telefonnummer, Adresse, Postleitzahl, E-Mail (für Bestellbestätigung und Rechnung), Ihre Bestellung und Nachrichten. Bei der Abholung fotografieren wir Ihre Kleidung, um ihren Zustand zu dokumentieren. Bei Kartenzahlung sehen wir nur, ob die Zahlung erfolgt ist – nie Ihre Kartennummer. Kamen Sie über einen Link oder eine Anzeige, speichern wir nur die Herkunft (z. B. &#34;facebook&#34;) mit Ihrer Bestellung – ohne Cookies. So sehen wir, welche Anzeigen wirken.</p>
   <h2 id="s3">Warum</h2><p>Um Ihre Kleidung abzuholen, zu behandeln und zu liefern und die Zahlung entgegenzunehmen (Vertrag, Art. 6 Abs. 1 lit. b DSGVO), und weil wir unsere Verkäufe buchen müssen (rechtliche Pflicht, Art. 6 Abs. 1 lit. c). Bewertungen veröffentlichen wir nur, wenn Sie sie selbst senden.</p>
   <h2 id="s4">Wie lange</h2><p>Bestell- und Buchhaltungsdaten speichern wir 5 Jahre nach Ende des Geschäftsjahres, wie es das dänische Buchführungsgesetz verlangt. Fotos Ihrer Kleidung speichern wir, solange sie für eine Reklamation nötig sind.</p>
-  <h2 id="s5">Wer sie sieht</h2><p>Unsere Anbieter für Hosting und Datenbank, Zahlung (Karte/MobilePay) und E-Mail verarbeiten die Daten in unserem Auftrag und auf Grundlage von Auftragsverarbeitungsverträgen. Die Reinigung, mit der wir zusammenarbeiten, sieht nur Ihre Kleidung und die Bestellnummer. Wir verkaufen Ihre Daten nie.</p>
+  <h2 id="s5">Wer sie sieht</h2><p>Unsere Anbieter für Hosting und Datenbank, Zahlung (Karte/MobilePay) und E-Mail verarbeiten die Daten in unserem Auftrag und auf Grundlage von Auftragsverarbeitungsverträgen. Die Reinigung, mit der wir zusammenarbeiten, sieht nur Ihre Kleidung und die Bestellnummer. Wir verkaufen Ihre Daten nie. Wenn Sie den Chat auf unserer Website nutzen, wird Ihre Nachricht an unseren KI-Anbieter Anthropic gesendet, damit der Chat antworten kann. Wir speichern das Gespräch nicht – nur wenn Sie um Rückmeldung bitten, senden wir es mit Ihrem Namen und Ihrer Telefonnummer an unser eigenes Postfach.</p>
   <h2 id="s6">Mein Konto</h2><p>Wenn Sie ein Konto anlegen, speichern wir Ihre E-Mail und die Angaben, die Sie selbst eingeben (Name, Telefon, Adresse). Sie melden sich mit einem Einmalcode an – wir speichern kein Passwort. Das Konto zeigt nur Bestellungen mit Ihrer E-Mail. Schreiben Sie uns, wenn Sie das Konto löschen lassen möchten.</p>
   <h2 id="s7">Persönliche Angebote</h2><p>Nur wenn Sie &#34;Ja, ich möchte persönliche Angebote&#34; ankreuzen, senden wir Ihnen gelegentlich ein Angebot per E-Mail oder SMS (Einwilligung, DSGVO Art. 6 Abs. 1 lit. a). Sie können jederzeit widerrufen – in Mein Konto, durch eine Antwort auf die Nachricht oder per E-Mail an info@justdry.dk.</p>
   <h2 id="s8">Cookies</h2><p>Wir verwenden keine Tracking- oder Werbe-Cookies. Wählen Sie „Meine Angaben merken“ oder wechseln Sie die Sprache, wird das nur in Ihrem eigenen Browser gespeichert.</p>
@@ -143,6 +143,7 @@ document.documentElement.classList.add('js');
 </footer>
 <script src="../config.js"></script>
 <script src="../assets/js/dkdays.js"></script>
+<script src="../assets/js/chat.js" defer></script>
 <script>
 {
   /* Hvor kom kunden fra? Læses fra linket (utm_*, gclid, fbclid) eller den henvisende side – og føres videre i

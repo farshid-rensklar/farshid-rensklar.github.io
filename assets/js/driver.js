@@ -89,7 +89,7 @@ async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må
     if(x.fn==='driver_update')ord.status=x.args.p_action==='picked_up'?'hentet':'leveret';if(x.fn==='driver_on_way')ord.on_way_at=x.at}
   const ids=orders.filter(x=>['ny','bekræftet','hentet','klar'].includes(x.status)).map(x=>x.id);
   garments=[];
-  if(ids.length){const g=await db.from('garments').select('id,order_id,garment_code,category,color,intake_condition,status').in('order_id',ids);
+  if(ids.length){const g=await db.from('garments').select('id,order_id,garment_code,category,color,intake_condition,ai_description,status').in('order_id',ids);
     const gp=g.data&&g.data.length?await db.from('garment_photos').select('garment_id').in('garment_id',g.data.map(x=>x.id)):{data:[]};
     if(seq!==loadSeq)return;
     garments=(g.data||[]).map(x=>({...x,photos:(gp.data||[]).filter(p=>p.garment_id===x.id).length}))}
@@ -137,7 +137,7 @@ function deliverPanel(o){const all=allOf(o.id);if(!all.length)return '';const do
   <ul>${all.map(g=>`<li>${g.status==='delivered'?'✓':'○'} <b dir="ltr">${esc(g.garment_code)}</b> · ${esc(CATS()[g.category]||g.category)}${g.color?' · '+esc(g.color):''}</li>`).join('')}</ul><div class="dscan"></div><p class="dres" role="alert"></p></section>`}
 function docsPanel(o){const list=docsOf(o.id);
   return `<section class="docs" data-docs="${Number(o.id)}"><h3>${esc(T('docs_h',{n:list.length}))}</h3><p class="hint">${esc(T('docs_hint'))}</p>
-  ${list.length?`<ul>${list.map(g=>`<li><b dir="ltr">${esc(g.garment_code)}</b> · ${esc(CATS()[g.category]||g.category)}${g.color?' · '+esc(g.color):''} · ${g.photos} ${esc(T('photo_n'))}${g.intake_condition?`<br><small>${esc(g.intake_condition)}</small>`:''}</li>`).join('')}</ul>`:''}
+  ${list.length?`<ul>${list.map(g=>`<li><b dir="ltr">${esc(g.garment_code)}</b> · ${esc(CATS()[g.category]||g.category)}${g.color?' · '+esc(g.color):''} · ${g.photos} ${esc(T('photo_n'))}${g.intake_condition?`<br><small>${esc(g.intake_condition)}</small>`:''}${g.ai_description?`<br><small>🤖 ${esc(g.ai_description)}</small>`:''}</li>`).join('')}</ul>`:''}
   <div class="r2"><label>${esc(T('g_type'))}<select class="g-cat">${Object.entries(CATS()).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label><label>${esc(T('g_color'))}<input class="g-color" maxlength="60"></label></div>
   <label>${esc(T('g_brand'))}<input class="g-brand" maxlength="80"></label>
   <label>${esc(T('g_cond'))}<textarea class="g-cond" maxlength="1000" placeholder="${esc(T('g_cond_ph'))}"></textarea></label>
@@ -162,7 +162,9 @@ async function saveGarment(orderId,btn){
       if(up.error)throw up.error;st.uploaded.push(path)}
     const {error}=await db.rpc('register_garment',{p_order_id:orderId,p_uuid:st.uuid,p_category:panel.querySelector('.g-cat').value,p_color:panel.querySelector('.g-color').value,p_brand:panel.querySelector('.g-brand').value,p_condition:panel.querySelector('.g-cond').value,p_photos:st.uploaded});
     if(error)throw error;
-    pending.delete(panel);toast(T('saved'));await load();
+    const gu=st.uuid;pending.delete(panel);toast(T('saved'));await load();
+    /* 🤖 beskriv tøjet ud fra fotoene (farve, mærke, pletter) – i baggrunden */
+    if(db.functions)db.functions.invoke('describe-garment',{body:{uuid:gu}}).then(r=>{if(r&&r.data&&r.data.ok)load()}).catch(()=>{});
   }catch(err){btn.disabled=false;btn.textContent=T('retry');toast(T('save_err')+' '+(err.message||''),true)}
 }
 
