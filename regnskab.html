@@ -174,6 +174,7 @@ tfoot th{color:var(--ink)}
 </div>
 <input type="file" id="fAdd" accept="image/*,application/pdf" multiple hidden>
 <input type="file" id="fBank" accept="image/*,application/pdf" multiple hidden>
+<input type="file" id="fFast" accept="image/*,application/pdf" hidden>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -202,7 +203,7 @@ if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=f
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
 let me=null,staff=[];
 const ui={tab:'overblik',month:today().slice(0,7),open:null,pick:null,attach:null,year:+today().slice(0,4),fixedDone:{}};
-const D={bilag:[],faste:[],closed:[],sales:[],hours:[],km:[],q:[],msales:[],urls:{}};
+const D={bilag:[],faste:[],closed:[],sales:[],hours:[],km:[],q:[],msales:[],bset:{},brep:[],rep:null,urls:{}};
 const isAdmin=()=>me&&me.role==='admin';
 const TABS=[['overblik','Overblik'],['moms','Moms'],['salg','Salg'],['bilag','Bilag'],['faste','Faste udgifter'],['timer','Timer'],['km','Kørebog'],['backup','Backup'],['sikkerhed','To-trins-login']];
 const NOMONTH=['faste','backup','sikkerhed','moms'];
@@ -223,15 +224,16 @@ async function start(){
   await load();
 }
 async function loadBilag(){
-  const [b,f,c,qq]=await Promise.all([db.from('bilag').select('*').order('bilag_date',{ascending:false}).limit(5000),db.from('faste_udgifter').select('*').order('name'),db.from('maaned_lukket').select('*'),db.from('bilag_q').select('*').order('id').limit(5000)]);
+  const [b,f,c,qq,bs,br]=await Promise.all([db.from('bilag').select('*').order('bilag_date',{ascending:false}).limit(5000),db.from('faste_udgifter').select('*').order('name'),db.from('maaned_lukket').select('*'),db.from('bilag_q').select('*').order('id').limit(5000),db.from('books_settings').select('*'),db.from('books_reports').select('*').order('month')]);
   const err=[b,f,c].find(r=>r.error);if(err){toast('Kunne ikke hente: '+friendly(err.error.message),true)}
-  D.bilag=b.data||[];D.faste=f.data||[];D.q=qq.data||[];D.closed=(c.data||[]).map(x=>x.month.slice(0,7));
+  D.bilag=b.data||[];D.faste=f.data||[];D.q=qq.data||[];D.bset={};(bs.data||[]).forEach(x=>D.bset[x.key]=x.value);D.brep=br.data||[];D.closed=(c.data||[]).map(x=>x.month.slice(0,7));
 }
 async function load(){
   const t=ui.tab,m=ui.month;
   if(isAdmin()&&['bilag','overblik'].includes(t)&&m<=today().slice(0,7)&&!ui.fixedDone[m]){ui.fixedDone[m]=1;await db.rpc('books_fixed_generate',{p_month:mFirst(m)})}
   await loadBilag();
   if(t==='overblik'){const r=await db.rpc('books_sales',{p_from:mFirst(mAdd(m,-5)),p_to:mLast(m)});D.sales=r.data||[]}
+  if(t==='bilag'&&ui.open){const r=await db.rpc('books_month_report',{p_month:mFirst(ui.open),p_close:false});D.rep=r.error?null:r.data}
   if(t==='moms'){const st=await db.from('settings').select('value').eq('key','moms_periode').maybeSingle();if(!ui.mtype)ui.mtype=(st.data&&st.data.value)==='halvaar'?'halvaar':'kvartal';
     const P=mPeriod();const r=await db.rpc('books_sales',{p_from:mFirst(P.from),p_to:mLast(P.to)});D.msales=r.data||[]}
   if(t==='salg'){const r=await db.rpc('books_sales',{p_from:mFirst(m),p_to:mLast(m)});D.sales=r.data||[]}
@@ -316,7 +318,7 @@ function bilagView(){
   if(ui.open)return monthView(ui.open);
   const cur=today().slice(0,7),ms=[...new Set([cur,...D.bilag.map(b=>b.month.slice(0,7))])].sort().reverse();
   return `<div class="head"><div><h1>Bilag</h1><p>Tag et foto af kvitteringen – den lægges i månedens mappe. Send mappen (ZIP) til revisor.</p></div></div>
-  ${checklist()}${uploader(cur)}<div class="folders">${ms.map(m=>{const r=monthRows(m),miss=r.filter(b=>!b.file_path).length,all=r.length&&r.every(b=>b.bogfort_at),oq=qOpen(r).length;
+  ${checklist()}${uploader(cur)}${repSettings()}<div class="folders">${ms.map(m=>{const r=monthRows(m),miss=r.filter(b=>!b.file_path).length,all=r.length&&r.every(b=>b.bogfort_at),oq=qOpen(r).length;
     return `<button type="button" class="card folder" data-act="openm" data-v="${m}"><span class="ico" aria-hidden="true">📁</span><span><b>${mName(m)}</b><small>${exp(r).length} bilag · ${kr(sumB(r,'amount'))} · moms ${kr(sumB(r,'vat'))}</small></span>
       <span class="tags">${oq?`<span class="pill new">❓ ${oq}</span>`:''}${r.some(isBank)?'<span class="pill ok">🏦</span>':''}${miss?`<span class="pill new">${miss} mangler</span>`:''}${all?'<span class="pill ok">Bogført ✓</span>':''}${closed(m)?'<span class="pill off">Lukket</span>':''}</span></button>`}).join('')}</div>`;
 }
@@ -324,24 +326,38 @@ function uploader(m){
   if(!isAdmin())return '';
   const at=ui.attach&&D.bilag.find(b=>b.id===ui.attach);
   if(ui.busy)return `<div class="card up"><p class="msg" role="status">${esc(ui.busy)}</p></div>`;
+  const ai=ui.ai?`<p class="msg" role="status">${esc(ui.ai)}</p>`:'';
   return `<div class="card up"><label for="fAdd" class="pickb">📎<span>${at?'Tilføj fil til: '+esc(at.note||at.supplier||'bilag'):'Tilføj bilag'}</span></label>
-    <p class="hint" style="margin:0">Kamera, billede eller fil – gemmes med det samme i ${esc(mName(m))}. Du kan vælge flere på én gang.</p>
+    <p class="hint" style="margin:0">Kamera, billede eller fil – gemmes med det samme i ${esc(mName(m))}, og beløb, moms og type læses automatisk 🤖. Du kan vælge flere på én gang.</p>${ai}
     ${at?'<button class="btn line sm" type="button" data-act="cancelpick">Annullér</button>':''}${closed(m)?'<p class="warnbox">Denne måned er lukket af revisor. Giv revisor besked, hvis du tilføjer et bilag.</p>':''}</div>`;
 }
 function monthView(m){
   const r=monthRows(m).sort((a,b)=>(a.bilag_date<b.bilag_date?-1:1)||a.id-b.id),cl=closed(m);
   return `<div class="head"><div><button class="btn line sm" type="button" data-act="folders">‹ Alle måneder</button><h1 style="margin-top:8px">📁 ${mName(m)}</h1><p>${exp(r).length} bilag · ${kr(sumB(r,'amount'))} · moms ${kr(sumB(r,'vat'))}${cl?' · <b>Lukket</b>':''}</p></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" type="button" data-act="zipm" data-v="${m}">⬇ Download alt (ZIP)</button><button class="btn line" type="button" data-act="csv" data-v="bilag">⬇ CSV</button><button class="btn ${cl?'line':''}" type="button" data-act="close" data-v="${m}">${cl?'Genåbn måned':'Luk måned'}</button></div></div>
-  ${uploader(m)}${isAdmin()?(r.some(isBank)?`<p class="hint">🏦 Kontoudtog for ${mName(m)} er lagt ind ✓</p>`:`<div class="card up"><label for="fBank" class="pickb sm">🏦<span>Tilføj kontoudtog for ${mName(m)}</span></label><p class="hint" style="margin:0">Hent kontoudtoget (PDF) for måneden i din bank-app og læg det her. Så kan revisor afstemme banken med bilagene.</p></div>`):''}
+  ${repCard(m)}${uploader(m)}${isAdmin()?(r.some(isBank)?`<p class="hint">🏦 Kontoudtog for ${mName(m)} er lagt ind ✓</p>`:`<div class="card up"><label for="fBank" class="pickb sm">🏦<span>Tilføj kontoudtog for ${mName(m)}</span></label><p class="hint" style="margin:0">Hent kontoudtoget (PDF) for måneden i din bank-app og læg det her. Så kan revisor afstemme banken med bilagene.</p></div>`):''}
   ${(()=>{const o={};r.filter(b=>b.paid_by==='egne'&&!b.refunded_at).forEach(b=>{const k=b.from_name||'?';o[k]=(o[k]||0)+num(b.amount)});const e=Object.entries(o);return e.length?`<p class="warnbox" id="refSum">${e.map(([n,v])=>`Skal refunderes til ${esc(n)}: <b>${kr(v)}</b>`).join(' · ')}</p>`:''})()}
   <div class="blist">${r.map(b=>`<div class="card brow" data-id="${b.id}"><div class="th" data-th="${b.id}">${b.file_path?(String(b.file_type).startsWith('image/')?'<span class="ph">…</span>':'<span class="ph">📄 PDF</span>'):'<span class="ph miss">⚠</span>'}</div>
     <div class="bi"><b>${esc(b.supplier||CAT[b.category]||'Bilag')}</b><small>${dkd(b.bilag_date)} · ${esc(CAT[b.category]||b.category)}${b.note?' · '+esc(b.note):''}${b.fixed_id?' · fast udgift':''}${b.from_name?' · Fra: '+esc(b.from_name):''}</small>${b.paid_by==='egne'?(b.refunded_at?`<span class="pill ok">Refunderet ${dkd(String(b.refunded_at).slice(0,10))}</span>`:'<span class="pill new">Skal refunderes</span>'):''}
-      ${isBank(b)?'<span class="pill ok">🏦 Kontoudtog</span>':isAdmin()&&!b.bogfort_at&&b.file_path&&(b.amount==null||ui.editAmt===b.id)?`<form class="amtf" data-form="amt" data-id="${b.id}"><input name="a" inputmode="decimal" placeholder="Beløb inkl. moms" aria-label="Beløb inkl. moms" value="${b.amount!=null?String(b.amount).replace('.',','):''}"><select name="m" aria-label="Moms"><option value="25">Med moms</option><option value="0" ${b.amount!=null&&!num(b.vat)&&b.category!=='udland'?'selected':''}>Uden moms</option><option value="udland" ${b.category==='udland'?'selected':''}>Udland (fx Facebook)</option></select><button class="btn sm" type="submit">Gem</button></form>`:
-      `<span class="amt">${b.amount!=null?kr(b.amount):'– kr.'} <small>moms ${b.vat!=null?kr(b.vat):'–'}</small>${isAdmin()&&!b.bogfort_at&&b.amount!=null?` <button class="btn line sm" type="button" data-act="editamt" data-v="${b.id}">Ret</button>`:''}</span>`}</div>
+      ${isBank(b)?'<span class="pill ok">🏦 Kontoudtog</span>':isAdmin()&&!b.bogfort_at&&b.file_path&&(b.amount==null||ui.editAmt===b.id)?`<form class="amtf" data-form="amt" data-id="${b.id}"><input name="a" inputmode="decimal" placeholder="Beløb inkl. moms" aria-label="Beløb inkl. moms" value="${b.amount!=null?String(b.amount).replace('.',','):''}"><select name="m" aria-label="Moms"><option value="25">Med moms</option><option value="0" ${b.amount!=null&&!num(b.vat)&&b.category!=='udland'?'selected':''}>Uden moms</option><option value="udland" ${b.category==='udland'?'selected':''}>Udland (fx Facebook)</option></select><button class="btn sm" type="submit">Gem</button>${ui.aiOff||!/^(image\/|application\/pdf)/.test(b.file_type||'')?'':`<button class="btn line sm" type="button" data-act="ai" data-v="${b.id}">🤖 Læs</button>`}</form>`:
+      `<span class="amt">${b.amount!=null?kr(b.amount):'– kr.'} <small>moms ${b.vat!=null?kr(b.vat):'–'}</small>${b.ai_at?' <span title="Læst automatisk" aria-label="Læst automatisk">🤖</span>':''}${isAdmin()&&!b.bogfort_at&&b.amount!=null?` <button class="btn line sm" type="button" data-act="editamt" data-v="${b.id}">Ret</button>`:''}</span>`}</div>
     <div class="bact">${!b.file_path?`<span class="pill new">Mangler bilag</span>${isAdmin()?`<button class="btn sm" type="button" data-act="attach" data-v="${b.id}">Tilføj fil</button>`:''}`:
       `${b.bogfort_at?'<span class="pill ok">Bogført ✓</span>':'<span class="pill off">Ikke bogført</span>'}<button class="btn line sm" type="button" data-act="openf" data-v="${b.id}">Åbn</button><button class="btn ${b.bogfort_at?'line':''} sm" type="button" data-act="bog" data-v="${b.id}">${b.bogfort_at?'Fortryd bogført':'Markér bogført'}</button>`}
       ${isAdmin()&&b.paid_by==='egne'?`<button class="btn ${b.refunded_at?'line':''} sm" type="button" data-act="refund" data-v="${b.id}">${b.refunded_at?'Fortryd refunderet':'Refunderet ✓'}</button>`:''}${isAdmin()&&!b.bogfort_at?`<button class="btn del sm" type="button" data-act="delb" data-v="${b.id}">Slet</button>`:''}${!isAdmin()?`<button class="btn line sm" type="button" data-act="ask" data-v="${b.id}">❓ Spørg</button>`:''}</div>${qaBlock(b)}</div>`).join('')||'<p class="empty">Ingen bilag i denne måned endnu.</p>'}</div>`;
 }
+function repSettings(){if(!isAdmin())return '';const em=D.bset.revisor_email||'',last=(D.brep||[]).slice(-1)[0];
+  return `<details class="card" style="margin-bottom:12px"><summary><b>📧 Månedsrapport til revisor</b> · ${em?esc(em):'<span style="color:var(--soft)">ingen e-mail endnu</span>'}</summary>
+    <p class="hint">Den 1. i hver måned kl. ca. 00.20 lukkes sidste måned automatisk, og en rapport sendes til revisor (kopi til info@justdry.dk): salg, antal kunder, køb pr. type, moms og alle bilag med beskrivelse. Billederne ser revisor ved at logge ind.</p>
+    <form data-form="bset" class="form"><label style="grid-column:1/-1">Revisors e-mail<input name="email" type="email" maxlength="200" value="${esc(em)}" placeholder="revisor@firma.dk" autocomplete="off"></label>
+    <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Gem</button><button class="btn line" type="button" data-act="reptest">📧 Send prøve til mig</button></div></form>
+    ${last?`<p class="hint">Sidst sendt: ${mName(String(last.month).slice(0,7))} → ${esc(last.sent_to||'')}</p>`:''}</details>`}
+function repCard(m){const R=D.rep;if(!R||String(R.month).slice(0,7)!==m)return '';const S=R.sales||{};
+  const sent=(D.brep||[]).find(x=>String(x.month).slice(0,7)===m);
+  return `<details class="card" style="margin-bottom:12px" ${ui.repOpen?'open':''}><summary><b>📊 Månedsrapport</b> · køb ${kr(R.purchase)} · moms at betale ${kr(R.pay_vat)}</summary>
+    <div style="margin-top:8px"><div class="mrow"><span>Salg: ${S.orders||0} ordrer · ${S.customers||0} kunder</span><b>${kr(S.amount)}</b></div><div class="mrow"><span>Salgsmoms</span><b>${kr(S.vat)}</b></div>
+    ${(R.by_type||[]).map(t=>`<div class="mrow"><span>${esc(CAT[t.category]||t.category)} <small>(${t.count})</small></span><b>${kr(t.amount)} <small>moms ${kr(t.vat)}</small></b></div>`).join('')}
+    <div class="mrow"><span><b>Køb i alt</b></span><b>${kr(R.purchase)}</b></div><div class="mrow"><span><b>Købsmoms</b></span><b>${kr(R.purchase_vat)}</b></div><div class="mrow tot"><span><b>Moms at betale (skøn)</b></span><b>${kr(R.pay_vat)}</b></div>
+    <p class="hint">${sent?`📧 Sendt til revisor ${new Date(sent.sent_at).toLocaleDateString('da-DK',{day:'numeric',month:'long'})}`:`Sendes automatisk til revisor den 1. ${mName(mAdd(m,1)).toLowerCase()} kl. ca. 00.20, og måneden lukkes.`}</p></div></details>`}
 function qaBlock(b){const qs=D.q.filter(q=>q.bilag_id===b.id);if(!qs.length&&ui.ask!==b.id)return '';
   return `<div class="qa">${qs.map(q=>`<div class="q">❓ <b>${esc(q.by_name||'Revisor')}:</b> ${esc(q.question)}</div>${q.answer?`<div class="a">↳ ${esc(q.answered_by||'')}: ${esc(q.answer)}</div>`:isAdmin()?`<form data-form="ans" data-id="${q.id}"><input name="t" maxlength="500" placeholder="Skriv dit svar" aria-label="Svar til revisor" required><button class="btn sm" type="submit">Svar</button></form>`:'<div class="a">Venter på svar …</div>'}`).join('')}
     ${ui.ask===b.id?`<form data-form="ask" data-id="${b.id}"><input name="t" maxlength="500" placeholder="Hvad er dette bilag?" aria-label="Spørgsmål" required><button class="btn sm" type="submit">Send</button></form>`:''}</div>`;
@@ -350,10 +366,10 @@ async function signed(path){if(D.urls[path]&&D.urls[path].t>Date.now()-5*6e4)ret
 async function thumbs(){for(const el of document.querySelectorAll('[data-th]')){const b=D.bilag.find(x=>x.id===+el.dataset.th);if(!b||!b.file_path||!String(b.file_type).startsWith('image/'))continue;const u=await signed(b.file_path);if(u&&el.isConnected)el.innerHTML=`<img src="${esc(u)}" alt="Bilag fra ${esc(b.supplier||'')}" loading="lazy">`}}
 
 function faste(){
-  return `<div class="head"><div><h1>Faste udgifter</h1><p>Fx mobil, internet og forsikring. Hver måned oprettes en række med "Mangler bilag", så du kun skal tilføje fakturaen.</p></div></div>
+  return `<div class="head"><div><h1>Faste udgifter</h1><p>Fx mobil, husleje, leasing og forsikring – det der er det samme hver måned. Læg fakturaen eller kontrakten ind én gang, så kommer den med automatisk hver måned med beløb og moms.</p></div></div>
   ${isAdmin()?`<form class="card form" data-form="fast" style="margin-bottom:12px"><label>Navn<input name="name" required maxlength="80" placeholder="fx Mobil"></label><label>Leverandør<input name="supplier" maxlength="120" placeholder="fx Telia"></label><label>Type${catSel('telefon')}</label><label>Cirka beløb inkl. moms<input name="amount" inputmode="decimal"></label><label>Heraf moms<input name="vat" inputmode="decimal"></label><button class="btn" type="submit">Tilføj</button></form>`:''}
   <div class="card scroll"><table class="stackt"><thead><tr><th>Navn</th><th>Leverandør</th><th>Type</th><th class="n">Beløb</th><th class="n">Moms</th><th>Status</th><th></th></tr></thead><tbody>
-  ${D.faste.map(f=>`<tr><td data-l="Navn"><b>${esc(f.name)}</b></td><td data-l="Leverandør">${esc(f.supplier||'')}</td><td data-l="Type">${esc(CAT[f.category]||f.category)}</td><td data-l="Beløb" class="n">${f.amount!=null?kr(f.amount):'–'}</td><td data-l="Moms" class="n">${f.vat!=null?kr(f.vat):'–'}</td><td data-l="Status">${f.active?'<span class="pill ok">Aktiv</span>':'<span class="pill off">Stoppet</span>'}</td><td>${isAdmin()?`<button class="btn line sm" type="button" data-act="fastact" data-v="${f.id}">${f.active?'Stop':'Start igen'}</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">Ingen faste udgifter endnu.</td></tr>'}
+  ${D.faste.map(f=>`<tr><td data-l="Navn"><b>${esc(f.name)}</b></td><td data-l="Leverandør">${esc(f.supplier||'')}</td><td data-l="Type">${esc(CAT[f.category]||f.category)}</td><td data-l="Beløb" class="n">${f.amount!=null?kr(f.amount):'–'}</td><td data-l="Moms" class="n">${f.vat!=null?kr(f.vat):'–'}</td><td data-l="Status">${f.active?'<span class="pill ok">Aktiv</span>':'<span class="pill off">Stoppet</span>'}</td><td>${f.file_path?'<span class="pill ok">📎 Fil</span> ':''}${isAdmin()?`<button class="btn ${f.file_path?'line':''} sm" type="button" data-act="fastfile" data-v="${f.id}">📎 ${f.file_path?'Skift fil':'Tilføj fil'}</button> <button class="btn line sm" type="button" data-act="fastact" data-v="${f.id}">${f.active?'Stop':'Start igen'}</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">Ingen faste udgifter endnu.</td></tr>'}
   </tbody></table></div>`;
 }
 
@@ -477,11 +493,17 @@ async function shrink(f){
 const dec=v=>{const s=String(v||'').trim().replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return s===''?null:Math.round(Number(s)*100)/100};
 
 /* Ét tryk: vælg foto/fil → gemmes straks i den åbne måned. Beløb og moms klarer revisor ud fra billedet. */
-$('fAdd').addEventListener('change',e=>upFiles(e,'andet'));$('fBank').addEventListener('change',e=>upFiles(e,'bank'));
+$('fAdd').addEventListener('change',e=>upFiles(e,'andet'));
+$('fFast').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';const id=ui.fastId;if(!f||!id)return;const cur=today().slice(0,7);
+  const s=await shrink(f),path=cur+'/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)+'.'+s.ext;
+  const up=await db.storage.from('bilag').upload(path,s.blob,{contentType:s.type,upsert:false});if(up.error){toast('Kunne ikke gemme filen: '+friendly(up.error.message),true);return}
+  const {error}=await db.from('faste_udgifter').update({file_path:path,file_name:String(f.name).slice(0,200),file_type:s.type}).eq('id',id);
+  if(error){await db.storage.from('bilag').remove([path]);toast(friendly(error.message),true);return}
+  await db.rpc('books_fixed_generate',{p_month:mFirst(cur)});ui.fastId=null;toast('Filen bruges nu automatisk hver måned ✓');await load()});$('fBank').addEventListener('change',e=>upFiles(e,'bank'));
 async function upFiles(e,cat){const fs=[...e.target.files];e.target.value='';if(!fs.length||ui.busy)return;
   const m=ui.open||today().slice(0,7),date=m===today().slice(0,7)?today():cat==='bank'?mLast(m):mFirst(m),at=cat==='bank'?null:ui.attach;
   if(closed(m)&&!confirm(mName(m)+' er lukket af revisor. Gem alligevel og giv revisor besked?'))return;
-  let ok=0,err='';
+  let ok=0,err='';const newIds=[];
   for(const [i,f] of (at?fs.slice(0,1):fs).entries()){
     if(f.size>25e6){err='Filen er for stor (højst 25 MB).';continue}
     ui.busy=`Gemmer ${i+1} af ${at?1:fs.length} …`;render();
@@ -489,12 +511,19 @@ async function upFiles(e,cat){const fs=[...e.target.files];e.target.value='';if(
     const up=await db.storage.from('bilag').upload(path,s.blob,{contentType:s.type,upsert:false});
     if(up.error){err='Kunne ikke gemme filen: '+friendly(up.error.message);continue}
     const row={file_path:path,file_name:String(f.name).slice(0,200),file_type:s.type};
-    const r=at?await db.from('bilag').update(row).eq('id',at):await db.from('bilag').insert({...row,bilag_date:date,category:cat,...(cat==='bank'?{supplier:'Kontoudtog'}:{})});
+    const r=at?await db.from('bilag').update(row).eq('id',at):await db.from('bilag').insert({...row,bilag_date:date,category:cat,...(cat==='bank'?{supplier:'Kontoudtog'}:{})}).select('id');
     if(r.error){await db.storage.from('bilag').remove([path]);err='Fejl: '+friendly(r.error.message);continue}
+    if(!at&&cat!=='bank'){const d=Array.isArray(r.data)?r.data[0]:r.data;if(d&&d.id)newIds.push(d.id)}
     ok++}
   ui.busy=null;ui.attach=null;
   if(err)toast(err,true);if(ok)toast(cat==='bank'?'Kontoudtog gemt ✓':ok===1?'Bilag gemt ✓':ok+' bilag gemt ✓');
-  ui.open=m;ui.month=m;await load()}
+  ui.open=m;ui.month=m;await load();if(newIds.length)aiRead(newIds)}
+/* 🤖 Læs bilaget automatisk (Edge Function read-bilag) */
+async function aiRead(ids,force){if(!isAdmin()||!db.functions||ui.aiOff)return;let ok=0,fail=0;
+  for(const [i,id] of ids.entries()){ui.ai=`🤖 Læser bilag ${i+1} af ${ids.length} …`;render();
+    try{const {data,error}=await db.functions.invoke('read-bilag',{body:{id,force:!!force}});
+      if(data&&data.disabled){ui.aiOff=true;break}if(error||!data||data.error)fail++;else if(data.ok)ok++}catch(e){fail++}}
+  ui.ai=null;if(ok)toast(`🤖 ${ok} bilag læst automatisk – tjek gerne beløbet`);if(fail)toast(`${fail} bilag kunne ikke læses – skriv beløbet selv`,true);await load()}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!$('app').contains(b))return;const a=b.dataset.act,v=b.dataset.v;
   if(a==='tab'){ui.tab=v;ui.open=null;ui.ask=null;ui.editAmt=null;ui.pick=null;ui.attach=null;ui.edit=null;await load();return}
@@ -502,6 +531,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='openm'){ui.tab='bilag';ui.open=v;ui.month=v;await load();return}
   if(a==='folders'){ui.open=null;ui.pick=null;ui.attach=null;render();return}
   if(a==='cancelpick'){ui.attach=null;render();return}
+  if(a==='fastfile'){ui.fastId=+v;$('fFast').click();return}
+  if(a==='ai'){b.disabled=true;await aiRead([+v],true);return}
+  if(a==='reptest'){if(!db.functions){toast('Ikke tilgængelig her',true);return}b.disabled=true;const m=ui.open||mAdd(today().slice(0,7),-1);
+    const {data,error}=await db.functions.invoke('books-report',{body:{test:true,month:m}});b.disabled=false;
+    if(error||!data||data.error)toast('Kunne ikke sende: '+((data&&(data.detail||data.error))||(error&&error.message)||''),true);else if(data.sent===false)toast('E-mail er ikke sat op endnu (SMTP_PASS mangler).',true);else toast('📧 Prøve sendt til info@justdry.dk ✓');return}
   if(a==='editamt'){ui.editAmt=+v;render();const i=document.querySelector(`[data-form=amt][data-id="${v}"] input`);if(i)i.focus();return}
   if(a==='ask'){ui.ask=+v;render();const i=document.querySelector(`[data-form=ask][data-id="${v}"] input`);if(i)i.focus();return}
   if(a==='mper'){const P=mPeriod();ui.mstart=mAdd(P.from,P.len*+v);await load();return}
@@ -516,7 +550,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='openf'){const x=D.bilag.find(y=>y.id===+v);const w=window.open('','_blank');const u=x&&await signed(x.file_path);if(u&&w)w.location=u;else if(w)w.close();return}
   if(a==='refund'){const x=D.bilag.find(y=>y.id===+v);b.disabled=true;const {error}=await db.from('bilag').update({refunded_at:x.refunded_at?null:new Date().toISOString()}).eq('id',+v);if(error)toast(friendly(error.message),true);else toast(x.refunded_at?'Markeret som ikke refunderet':'Refunderet ✓');await load();return}
   if(a==='bog'){const x=D.bilag.find(y=>y.id===+v);b.disabled=true;const {error}=await db.rpc('books_set_bogfort',{p_id:+v,p_on:!x.bogfort_at});if(error)toast(friendly(error.message),true);else toast(x.bogfort_at?'Markeret som ikke bogført':'Bogført ✓');await load();return}
-  if(a==='delb'){if(!confirm('Slet dette bilag?'))return;const x=D.bilag.find(y=>y.id===+v);const {error}=await db.from('bilag').delete().eq('id',+v);if(error){toast(friendly(error.message),true);return}if(x.file_path)await db.storage.from('bilag').remove([x.file_path]);toast('Slettet');await load();return}
+  if(a==='delb'){if(!confirm('Slet dette bilag?'))return;const x=D.bilag.find(y=>y.id===+v);const {error}=await db.from('bilag').delete().eq('id',+v);if(error){toast(friendly(error.message),true);return}if(x.file_path&&D.bilag.filter(y=>y.file_path===x.file_path).length+D.faste.filter(y=>y.file_path===x.file_path).length<=1)await db.storage.from('bilag').remove([x.file_path]);toast('Slettet');await load();return}
   if(a==='close'){const c=closed(v);if(!c&&!confirm('Luk '+mName(v)+'? Gør det, når momsen for måneden er indberettet.'))return;const {error}=await db.rpc('books_close_month',{p_month:mFirst(v),p_closed:!c});if(error)toast(friendly(error.message),true);else toast(c?'Måneden er åbnet igen':'Måneden er lukket');await load();return}
   if(a==='fastact'){const f=D.faste.find(x=>x.id===+v);const {error}=await db.from('faste_udgifter').update({active:!f.active}).eq('id',+v);if(error)toast(friendly(error.message),true);await load();return}
   if(a==='editt'){ui.edit=+v||null;render();return}
@@ -531,6 +565,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
     dl(`justdry-regnskab-${y}.zip`,JDZIP.make(files));out.textContent=`✓ ZIP med ${files.length} filer er hentet.`;b.disabled=false;return}
 });
 document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const k=f.dataset.form,btn=f.querySelector('button[type=submit]');
+  if(k==='bset'){const v=f.email.value.trim();if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('E-mailen ser forkert ud.',true);return}btn.disabled=true;
+    const {error}=await db.from('books_settings').upsert({key:'revisor_email',value:v||null,updated_at:new Date().toISOString()});btn.disabled=false;if(error){toast(friendly(error.message),true);return}
+    toast(v?'Gemt ✓ – rapporten sendes automatisk hver måned':'E-mail fjernet');await load();return}
   if(k==='amt'){const am=dec(f.a.value),mv=f.m.value,x=D.bilag.find(y=>y.id===+f.dataset.id);
     if(am==null||isNaN(am)||am<0){toast('Skriv beløbet, fx 249,50',true);return}
     const row={amount:am,vat:mv==='25'?Math.round(am*20)/100:0,category:mv==='udland'?'udland':x&&x.category==='udland'?'andet':x?x.category:'andet'};
@@ -546,7 +583,7 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('form[data
     if(f.bil.value.trim())rows.push({kind:'bil',value:f.bil.value.trim().toUpperCase(),updated_at:new Date().toISOString()});
     btn.disabled=true;const {error}=await db.from('koerebog_steder').upsert(rows,{onConflict:'kind'});btn.disabled=false;
     if(error){toast(friendly(error.message),true);return}toast('Gemt ✓');ui.kbDone=0;await load();return}
-  if(k==='fast'){const row={name:f.name.value.trim(),supplier:f.supplier.value.trim()||null,category:f.category.value,amount:dec(f.amount.value),vat:dec(f.vat.value)};if(!row.name)return;btn.disabled=true;
+  if(k==='fast'){const row={name:f.name.value.trim(),supplier:f.supplier.value.trim()||null,category:f.category.value,amount:dec(f.amount.value),vat:dec(f.vat.value)};if(row.vat==null&&row.amount!=null)row.vat=Math.round(row.amount*20)/100;if(!row.name)return;btn.disabled=true;
     const {error}=await db.from('faste_udgifter').insert(row);btn.disabled=false;if(error){toast(friendly(error.message),true);return}ui.fixedDone={};toast('Fast udgift tilføjet');await load();return}
   if(k==='addtime'||k==='edittime'){const s=new Date(f.start.value),en=new Date(f.end.value);if(!(en>s)){toast('Slut skal være efter start.',true);return}
     const row={started_at:s.toISOString(),ended_at:en.toISOString(),break_min:Math.max(0,Math.min(720,+f.break.value||0))};btn.disabled=true;
