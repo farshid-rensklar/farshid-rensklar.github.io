@@ -36,6 +36,12 @@ document.documentElement.classList.add('js');
 .legal .upd{color:var(--soft);margin-top:10px;font-size:15px}
 .legal h2{font-size:clamp(24px,3.4vw,30px);margin-top:38px}
 .legal p{margin-top:10px;line-height:1.7;color:var(--ink)}
+.legal h2{scroll-margin-top:96px}
+.toc{margin-top:26px;padding:18px 22px;border:1px solid var(--line);border-radius:var(--r-lg,10px);background:var(--card)}
+.toc p{margin:0 0 8px;font-weight:600;color:var(--soft);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.toc ol{margin:0;padding-left:22px;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+.toc a{color:var(--tealInk);text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -103,17 +109,19 @@ document.documentElement.classList.add('js');
 
 <article class="legal">
   <h1>Handelsbetingelser</h1>
-  <p class="upd">Gældende fra 27. november 2026</p>
-  <h2>Hvem er vi</h2><p>JustDry drives af Stjerne Skrædderi, Stjernegade 16F, 3000 Helsingør. CVR 46637771. Telefon 53 25 67 70. E-mail info@justdry.dk.</p>
-  <h2>Vores service</h2><p>Vi henter dit tøj, og det renses, vaskes eller presses af erfarne fagfolk, før vi leverer det tilbage til dig. Du har én kontakt – os – og vi har ansvaret for dit tøj i hele forløbet, fra vi henter det, til det er tilbage hos dig.</p>
-  <h2>Bestilling</h2><p>Du bestiller på justdry.dk. Aftalen er indgået, når du har fået vores bekræftelse – den kommer automatisk, så snart du har bestilt. Ved afhentning tæller og tjekker vi dit tøj, og du får en oversigt over hvert stykke og prisen.</p>
-  <h2>Priser og betaling</h2><p>Alle priser er i danske kroner inkl. moms. Afhentning og levering er gratis ved ordrer over 500 kr.; under 500 kr. koster det 129 kr. Den endelige pris fastlægges ved optællingen. Afviger den fra den forventede pris, får du besked, før vi går i gang. Du betaler først efter optællingen, med MobilePay eller kort.</p>
-  <h2>Afhentning og levering</h2><p>Vi henter og leverer mandag til fredag kl. 10–18 i det tidsrum, du har valgt. Er du ikke hjemme, kan vi aftale afhentning eller levering hos en nabo, i en reception eller på din arbejdsplads. Kan vi ikke aflevere, kontakter vi dig og aftaler en ny tid. Normal behandlingstid er 3–4 hverdage fra afhentning; pels, skind og skrædderarbejde kan tage længere.</p>
-  <h2>Fortrydelsesret</h2><p>Du har 14 dages fortrydelsesret fra aftalens indgåelse. Når du bestiller, beder du os om at gå i gang med det samme. Er ydelsen helt udført, kan du derfor ikke længere fortryde. Fortryder du, når vi er gået i gang, betaler du for den del, der er udført. Skriv til info@justdry.dk, hvis du vil fortryde.</p>
-  <h2>Behandling af dit tøj</h2><p>Vi følger tøjets vaskeanvisning. Tøm venligst lommerne – vi er ikke ansvarlige for ting, der ligger i dem. Mangler tøjet vaskeanvisning, eller har det svage stoffer, gamle pletter eller skjulte fejl, fortæller vi dig om risikoen og behandler det kun efter aftale med dig.</p>
-  <h2>Hvis noget går galt</h2><p>Er du ikke tilfreds med rensningen, renser vi stykket igen uden beregning (JustDry-garanti). Giv besked senest 7 dage efter levering. Bliver tøj skadet eller væk ved vores fejl, erstatter vi det. Erstatningen fastsættes ud fra tøjets værdi på skadestidspunktet, hvor der tages hensyn til alder og slid. Vi kan bede om kvittering eller anden dokumentation.</p>
-  <h2>Reklamation og klage</h2><p>Kontakt os først på info@justdry.dk eller 53 25 67 70 – så finder vi en løsning. Kan vi ikke blive enige, kan du klage til Nævnenes Hus, Toldboden 2, 8800 Viborg, naevneneshus.dk.</p>
-  <h2>Lovvalg</h2><p>Aftalen er underlagt dansk ret.</p>
+  <p class="upd">Gældende fra 29. november 2026</p>
+  <nav class="toc" aria-label="Indhold"><p>Indhold</p><ol><li><a href="#s1">Hvem er vi</a></li><li><a href="#s2">Vores service</a></li><li><a href="#s3">Bestilling</a></li><li><a href="#s4">Priser og betaling</a></li><li><a href="#s5">Afhentning og levering</a></li><li><a href="#s6">Aflysning</a></li><li><a href="#s7">Fortrydelsesret</a></li><li><a href="#s8">Behandling af dit tøj</a></li><li><a href="#s9">Hvis noget går galt</a></li><li><a href="#s10">Reklamation og klage</a></li><li><a href="#s11">Lovvalg</a></li></ol></nav>
+  <h2 id="s1">Hvem er vi</h2><p>JustDry drives af Stjerne Skrædderi, Stjernegade 16F, 3000 Helsingør. CVR 46637771. Telefon 53 25 67 70. E-mail info@justdry.dk.</p>
+  <h2 id="s2">Vores service</h2><p>Vi henter dit tøj, og det renses, vaskes eller presses af erfarne fagfolk, før vi leverer det tilbage til dig. Du har én kontakt – os – og vi har ansvaret for dit tøj i hele forløbet, fra vi henter det, til det er tilbage hos dig.</p>
+  <h2 id="s3">Bestilling</h2><p>Du bestiller på justdry.dk. Aftalen er indgået, når du har fået vores bekræftelse – den kommer automatisk, så snart du har bestilt. Ved afhentning tæller og tjekker vi dit tøj, og du får en oversigt over hvert stykke og prisen.</p>
+  <h2 id="s4">Priser og betaling</h2><p>Alle priser er i danske kroner inkl. moms. Afhentning og levering er gratis ved ordrer over 500 kr.; under 500 kr. koster det 129 kr. Den endelige pris fastlægges ved optællingen. Afviger den fra den forventede pris, får du besked, før vi går i gang. Du betaler først efter optællingen, med MobilePay eller kort.</p>
+  <h2 id="s5">Afhentning og levering</h2><p>Vi henter og leverer mandag til fredag kl. 10–18 i det tidsrum, du har valgt. Er du ikke hjemme, kan vi aftale afhentning eller levering hos en nabo, i en reception eller på din arbejdsplads. Kan vi ikke aflevere, kontakter vi dig og aftaler en ny tid. Normal behandlingstid er 3–4 hverdage fra afhentning; pels, skind og skrædderarbejde kan tage længere.</p>
+  <h2 id="s6">Aflysning</h2><p>Du kan aflyse gratis, indtil vi har hentet dit tøj – skriv til info@justdry.dk eller ring på 53 25 67 70.</p>
+  <h2 id="s7">Fortrydelsesret</h2><p>Du har 14 dages fortrydelsesret fra aftalens indgåelse. Når du bestiller, beder du os udtrykkeligt – ved at sætte flueben – om at gå i gang med det samme. Er ydelsen helt udført, kan du derfor ikke længere fortryde. Fortryder du, når vi er gået i gang, betaler du for den del, der er udført. Skriv til info@justdry.dk, hvis du vil fortryde.</p>
+  <h2 id="s8">Behandling af dit tøj</h2><p>Vi følger tøjets vaskeanvisning. Tøm venligst lommerne – vi er ikke ansvarlige for ting, der ligger i dem. Mangler tøjet vaskeanvisning, eller har det svage stoffer, gamle pletter eller skjulte fejl, fortæller vi dig om risikoen og behandler det kun efter aftale med dig.</p>
+  <h2 id="s9">Hvis noget går galt</h2><p>Er du ikke tilfreds med rensningen, renser vi stykket igen uden beregning (JustDry-garanti). Giv besked senest 7 dage efter levering. Bliver tøj skadet eller væk ved vores fejl, erstatter vi det. Erstatningen fastsættes ud fra tøjets værdi på skadestidspunktet, hvor der tages hensyn til alder og slid. Vi kan bede om kvittering eller anden dokumentation.</p>
+  <h2 id="s10">Reklamation og klage</h2><p>Kontakt os først på info@justdry.dk eller 53 25 67 70 – så finder vi en løsning. Kan vi ikke blive enige, kan du klage til Nævnenes Hus, Toldboden 2, 8800 Viborg, naevneneshus.dk.</p>
+  <h2 id="s11">Lovvalg</h2><p>Aftalen er underlagt dansk ret.</p>
   
 </article>
 

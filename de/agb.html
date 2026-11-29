@@ -36,6 +36,12 @@ document.documentElement.classList.add('js');
 .legal .upd{color:var(--soft);margin-top:10px;font-size:15px}
 .legal h2{font-size:clamp(24px,3.4vw,30px);margin-top:38px}
 .legal p{margin-top:10px;line-height:1.7;color:var(--ink)}
+.legal h2{scroll-margin-top:96px}
+.toc{margin-top:26px;padding:18px 22px;border:1px solid var(--line);border-radius:var(--r-lg,10px);background:var(--card)}
+.toc p{margin:0 0 8px;font-weight:600;color:var(--soft);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.toc ol{margin:0;padding-left:22px;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+.toc a{color:var(--tealInk);text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -103,17 +109,19 @@ document.documentElement.classList.add('js');
 
 <article class="legal">
   <h1>Allgemeine Geschäftsbedingungen</h1>
-  <p class="upd">Gültig ab 27. November 2026</p>
-  <h2>Wer wir sind</h2><p>JustDry wird betrieben von Stjerne Skrædderi, Stjernegade 16F, 3000 Helsingør, Dänemark. CVR 46637771. Telefon +45 53 25 67 70. E-Mail info@justdry.dk.</p>
-  <h2>Unser Service</h2><p>Wir holen Ihre Kleidung ab, und sie wird von erfahrenen Fachleuten gereinigt, gewaschen oder gebügelt, bevor wir sie zu Ihnen zurückbringen. Sie haben einen Ansprechpartner – uns – und wir tragen die Verantwortung für Ihre Kleidung während des gesamten Ablaufs, von der Abholung bis sie wieder bei Ihnen ist.</p>
-  <h2>Bestellung</h2><p>Sie bestellen auf justdry.dk. Der Vertrag kommt zustande, wenn Sie unsere Bestätigung erhalten – sie wird automatisch gesendet, sobald Sie bestellen. Bei der Abholung zählen und prüfen wir Ihre Kleidung, und Sie erhalten eine Übersicht über jedes Stück und den Preis.</p>
-  <h2>Preise und Zahlung</h2><p>Alle Preise in Dänischen Kronen inkl. MwSt. Abholung und Lieferung sind ab 500 DKK kostenlos, darunter kosten sie 129 DKK. Der endgültige Preis wird beim Zählen festgelegt. Weicht er vom erwarteten Preis ab, sagen wir es Ihnen, bevor wir beginnen. Sie zahlen erst nach dem Zählen, per MobilePay oder Karte.</p>
-  <h2>Abholung und Lieferung</h2><p>Wir holen ab und liefern montags bis freitags von 10 bis 18 Uhr im gewählten Zeitfenster. Sind Sie nicht zu Hause, können wir Abholung oder Lieferung bei Nachbarn, an einer Rezeption oder an Ihrem Arbeitsplatz vereinbaren. Können wir nicht liefern, melden wir uns und vereinbaren einen neuen Termin. Die normale Bearbeitungszeit beträgt 3–4 Werktage ab Abholung; Pelz, Leder und Schneiderarbeiten können länger dauern.</p>
-  <h2>Widerrufsrecht</h2><p>Sie haben ein Widerrufsrecht von 14 Tagen ab Vertragsschluss. Mit Ihrer Bestellung bitten Sie uns, sofort zu beginnen. Ist die Leistung vollständig erbracht, können Sie daher nicht mehr widerrufen. Widerrufen Sie, nachdem wir begonnen haben, zahlen Sie für den bereits erbrachten Teil. Schreiben Sie an info@justdry.dk, um zu widerrufen.</p>
-  <h2>Behandlung Ihrer Kleidung</h2><p>Wir folgen dem Pflegeetikett. Bitte leeren Sie alle Taschen – für darin vergessene Gegenstände haften wir nicht. Fehlt ein Pflegeetikett oder hat ein Stück empfindliche Stoffe, alte Flecken oder verborgene Mängel, weisen wir Sie auf das Risiko hin und behandeln es nur nach Absprache.</p>
-  <h2>Wenn etwas schiefgeht</h2><p>Sind Sie mit der Reinigung nicht zufrieden, reinigen wir das Stück kostenlos erneut (JustDry-Garantie). Melden Sie sich innerhalb von 7 Tagen nach der Lieferung. Wird Kleidung durch unser Verschulden beschädigt oder geht verloren, leisten wir Ersatz nach dem Zeitwert unter Berücksichtigung von Alter und Abnutzung. Wir können um einen Beleg oder einen anderen Nachweis bitten.</p>
-  <h2>Beschwerden</h2><p>Wenden Sie sich zuerst an info@justdry.dk oder +45 53 25 67 70 – wir finden eine Lösung. Können wir uns nicht einigen, können Sie sich an Nævnenes Hus, Toldboden 2, 8800 Viborg, Dänemark, naevneneshus.dk wenden.</p>
-  <h2>Anwendbares Recht</h2><p>Es gilt dänisches Recht.</p>
+  <p class="upd">Gültig ab 29. November 2026</p>
+  <nav class="toc" aria-label="Inhalt"><p>Inhalt</p><ol><li><a href="#s1">Wer wir sind</a></li><li><a href="#s2">Unser Service</a></li><li><a href="#s3">Bestellung</a></li><li><a href="#s4">Preise und Zahlung</a></li><li><a href="#s5">Abholung und Lieferung</a></li><li><a href="#s6">Stornierung</a></li><li><a href="#s7">Widerrufsrecht</a></li><li><a href="#s8">Behandlung Ihrer Kleidung</a></li><li><a href="#s9">Wenn etwas schiefgeht</a></li><li><a href="#s10">Beschwerden</a></li><li><a href="#s11">Anwendbares Recht</a></li></ol></nav>
+  <h2 id="s1">Wer wir sind</h2><p>JustDry wird betrieben von Stjerne Skrædderi, Stjernegade 16F, 3000 Helsingør, Dänemark. CVR 46637771. Telefon +45 53 25 67 70. E-Mail info@justdry.dk.</p>
+  <h2 id="s2">Unser Service</h2><p>Wir holen Ihre Kleidung ab, und sie wird von erfahrenen Fachleuten gereinigt, gewaschen oder gebügelt, bevor wir sie zu Ihnen zurückbringen. Sie haben einen Ansprechpartner – uns – und wir tragen die Verantwortung für Ihre Kleidung während des gesamten Ablaufs, von der Abholung bis sie wieder bei Ihnen ist.</p>
+  <h2 id="s3">Bestellung</h2><p>Sie bestellen auf justdry.dk. Der Vertrag kommt zustande, wenn Sie unsere Bestätigung erhalten – sie wird automatisch gesendet, sobald Sie bestellen. Bei der Abholung zählen und prüfen wir Ihre Kleidung, und Sie erhalten eine Übersicht über jedes Stück und den Preis.</p>
+  <h2 id="s4">Preise und Zahlung</h2><p>Alle Preise in Dänischen Kronen inkl. MwSt. Abholung und Lieferung sind ab 500 DKK kostenlos, darunter kosten sie 129 DKK. Der endgültige Preis wird beim Zählen festgelegt. Weicht er vom erwarteten Preis ab, sagen wir es Ihnen, bevor wir beginnen. Sie zahlen erst nach dem Zählen, per MobilePay oder Karte.</p>
+  <h2 id="s5">Abholung und Lieferung</h2><p>Wir holen ab und liefern montags bis freitags von 10 bis 18 Uhr im gewählten Zeitfenster. Sind Sie nicht zu Hause, können wir Abholung oder Lieferung bei Nachbarn, an einer Rezeption oder an Ihrem Arbeitsplatz vereinbaren. Können wir nicht liefern, melden wir uns und vereinbaren einen neuen Termin. Die normale Bearbeitungszeit beträgt 3–4 Werktage ab Abholung; Pelz, Leder und Schneiderarbeiten können länger dauern.</p>
+  <h2 id="s6">Stornierung</h2><p>Sie können kostenlos stornieren, bis wir Ihre Kleidung abgeholt haben – schreiben Sie an info@justdry.dk oder rufen Sie +45 53 25 67 70 an.</p>
+  <h2 id="s7">Widerrufsrecht</h2><p>Sie haben ein Widerrufsrecht von 14 Tagen ab Vertragsschluss. Mit Ihrer Bestellung bitten Sie uns ausdrücklich – durch Ankreuzen eines Kästchens –, sofort zu beginnen. Ist die Leistung vollständig erbracht, können Sie daher nicht mehr widerrufen. Widerrufen Sie, nachdem wir begonnen haben, zahlen Sie für den bereits erbrachten Teil. Schreiben Sie an info@justdry.dk, um zu widerrufen.</p>
+  <h2 id="s8">Behandlung Ihrer Kleidung</h2><p>Wir folgen dem Pflegeetikett. Bitte leeren Sie alle Taschen – für darin vergessene Gegenstände haften wir nicht. Fehlt ein Pflegeetikett oder hat ein Stück empfindliche Stoffe, alte Flecken oder verborgene Mängel, weisen wir Sie auf das Risiko hin und behandeln es nur nach Absprache.</p>
+  <h2 id="s9">Wenn etwas schiefgeht</h2><p>Sind Sie mit der Reinigung nicht zufrieden, reinigen wir das Stück kostenlos erneut (JustDry-Garantie). Melden Sie sich innerhalb von 7 Tagen nach der Lieferung. Wird Kleidung durch unser Verschulden beschädigt oder geht verloren, leisten wir Ersatz nach dem Zeitwert unter Berücksichtigung von Alter und Abnutzung. Wir können um einen Beleg oder einen anderen Nachweis bitten.</p>
+  <h2 id="s10">Beschwerden</h2><p>Wenden Sie sich zuerst an info@justdry.dk oder +45 53 25 67 70 – wir finden eine Lösung. Können wir uns nicht einigen, können Sie sich an Nævnenes Hus, Toldboden 2, 8800 Viborg, Dänemark, naevneneshus.dk wenden.</p>
+  <h2 id="s11">Anwendbares Recht</h2><p>Es gilt dänisches Recht.</p>
   
 </article>
 

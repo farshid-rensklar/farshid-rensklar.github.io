@@ -36,6 +36,12 @@ document.documentElement.classList.add('js');
 .legal .upd{color:var(--soft);margin-top:10px;font-size:15px}
 .legal h2{font-size:clamp(24px,3.4vw,30px);margin-top:38px}
 .legal p{margin-top:10px;line-height:1.7;color:var(--ink)}
+.legal h2{scroll-margin-top:96px}
+.toc{margin-top:26px;padding:18px 22px;border:1px solid var(--line);border-radius:var(--r-lg,10px);background:var(--card)}
+.toc p{margin:0 0 8px;font-weight:600;color:var(--soft);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.toc ol{margin:0;padding-left:22px;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+.toc a{color:var(--tealInk);text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -104,16 +110,17 @@ document.documentElement.classList.add('js');
 <article class="legal">
   <h1>Datenschutzerklärung</h1>
   <p class="upd">Gültig ab 27. November 2026</p>
-  <h2>Verantwortlicher</h2><p>JustDry wird betrieben von Stjerne Skrædderi, Stjernegade 16F, 3000 Helsingør, Dänemark. CVR 46637771. E-Mail info@justdry.dk.</p>
-  <h2>Welche Daten</h2><p>Name, Telefonnummer, Adresse, Postleitzahl, E-Mail (freiwillig), Ihre Bestellung und Nachrichten. Bei der Abholung fotografieren wir Ihre Kleidung, um ihren Zustand zu dokumentieren. Bei Kartenzahlung sehen wir nur, ob die Zahlung erfolgt ist – nie Ihre Kartennummer. Kamen Sie über einen Link oder eine Anzeige, speichern wir nur die Herkunft (z. B. &#34;facebook&#34;) mit Ihrer Bestellung – ohne Cookies. So sehen wir, welche Anzeigen wirken.</p>
-  <h2>Warum</h2><p>Um Ihre Kleidung abzuholen, zu behandeln und zu liefern und die Zahlung entgegenzunehmen (Vertrag, Art. 6 Abs. 1 lit. b DSGVO), und weil wir unsere Verkäufe buchen müssen (rechtliche Pflicht, Art. 6 Abs. 1 lit. c). Bewertungen veröffentlichen wir nur, wenn Sie sie selbst senden.</p>
-  <h2>Wie lange</h2><p>Bestell- und Buchhaltungsdaten speichern wir 5 Jahre nach Ende des Geschäftsjahres, wie es das dänische Buchführungsgesetz verlangt. Fotos Ihrer Kleidung speichern wir, solange sie für eine Reklamation nötig sind.</p>
-  <h2>Wer sie sieht</h2><p>Unsere Anbieter für Hosting und Datenbank, Zahlung (Karte/MobilePay) und E-Mail verarbeiten die Daten in unserem Auftrag und auf Grundlage von Auftragsverarbeitungsverträgen. Die Reinigung, mit der wir zusammenarbeiten, sieht nur Ihre Kleidung und die Bestellnummer. Wir verkaufen Ihre Daten nie.</p>
-  <h2>Mein Konto</h2><p>Wenn Sie ein Konto anlegen, speichern wir Ihre E-Mail und die Angaben, die Sie selbst eingeben (Name, Telefon, Adresse). Sie melden sich mit einem Einmalcode an – wir speichern kein Passwort. Das Konto zeigt nur Bestellungen mit Ihrer E-Mail. Schreiben Sie uns, wenn Sie das Konto löschen lassen möchten.</p>
-  <h2>Persönliche Angebote</h2><p>Nur wenn Sie &#34;Ja, ich möchte persönliche Angebote&#34; ankreuzen, senden wir Ihnen gelegentlich ein Angebot per E-Mail oder SMS (Einwilligung, DSGVO Art. 6 Abs. 1 lit. a). Sie können jederzeit widerrufen – in Mein Konto, durch eine Antwort auf die Nachricht oder per E-Mail an info@justdry.dk.</p>
-  <h2>Cookies</h2><p>Wir verwenden keine Tracking- oder Werbe-Cookies. Wählen Sie „Meine Angaben merken“ oder wechseln Sie die Sprache, wird das nur in Ihrem eigenen Browser gespeichert.</p>
-  <h2>Ihre Rechte</h2><p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Schreiben Sie an info@justdry.dk.</p>
-  <h2>Beschwerde</h2><p>Sie können sich an die dänische Datenschutzbehörde (Datatilsynet), Carl Jacobsens Vej 35, 2500 Valby, Dänemark, datatilsynet.dk wenden.</p>
+  <nav class="toc" aria-label="Inhalt"><p>Inhalt</p><ol><li><a href="#s1">Verantwortlicher</a></li><li><a href="#s2">Welche Daten</a></li><li><a href="#s3">Warum</a></li><li><a href="#s4">Wie lange</a></li><li><a href="#s5">Wer sie sieht</a></li><li><a href="#s6">Mein Konto</a></li><li><a href="#s7">Persönliche Angebote</a></li><li><a href="#s8">Cookies</a></li><li><a href="#s9">Ihre Rechte</a></li><li><a href="#s10">Beschwerde</a></li></ol></nav>
+  <h2 id="s1">Verantwortlicher</h2><p>JustDry wird betrieben von Stjerne Skrædderi, Stjernegade 16F, 3000 Helsingør, Dänemark. CVR 46637771. E-Mail info@justdry.dk.</p>
+  <h2 id="s2">Welche Daten</h2><p>Name, Telefonnummer, Adresse, Postleitzahl, E-Mail (freiwillig), Ihre Bestellung und Nachrichten. Bei der Abholung fotografieren wir Ihre Kleidung, um ihren Zustand zu dokumentieren. Bei Kartenzahlung sehen wir nur, ob die Zahlung erfolgt ist – nie Ihre Kartennummer. Kamen Sie über einen Link oder eine Anzeige, speichern wir nur die Herkunft (z. B. &#34;facebook&#34;) mit Ihrer Bestellung – ohne Cookies. So sehen wir, welche Anzeigen wirken.</p>
+  <h2 id="s3">Warum</h2><p>Um Ihre Kleidung abzuholen, zu behandeln und zu liefern und die Zahlung entgegenzunehmen (Vertrag, Art. 6 Abs. 1 lit. b DSGVO), und weil wir unsere Verkäufe buchen müssen (rechtliche Pflicht, Art. 6 Abs. 1 lit. c). Bewertungen veröffentlichen wir nur, wenn Sie sie selbst senden.</p>
+  <h2 id="s4">Wie lange</h2><p>Bestell- und Buchhaltungsdaten speichern wir 5 Jahre nach Ende des Geschäftsjahres, wie es das dänische Buchführungsgesetz verlangt. Fotos Ihrer Kleidung speichern wir, solange sie für eine Reklamation nötig sind.</p>
+  <h2 id="s5">Wer sie sieht</h2><p>Unsere Anbieter für Hosting und Datenbank, Zahlung (Karte/MobilePay) und E-Mail verarbeiten die Daten in unserem Auftrag und auf Grundlage von Auftragsverarbeitungsverträgen. Die Reinigung, mit der wir zusammenarbeiten, sieht nur Ihre Kleidung und die Bestellnummer. Wir verkaufen Ihre Daten nie.</p>
+  <h2 id="s6">Mein Konto</h2><p>Wenn Sie ein Konto anlegen, speichern wir Ihre E-Mail und die Angaben, die Sie selbst eingeben (Name, Telefon, Adresse). Sie melden sich mit einem Einmalcode an – wir speichern kein Passwort. Das Konto zeigt nur Bestellungen mit Ihrer E-Mail. Schreiben Sie uns, wenn Sie das Konto löschen lassen möchten.</p>
+  <h2 id="s7">Persönliche Angebote</h2><p>Nur wenn Sie &#34;Ja, ich möchte persönliche Angebote&#34; ankreuzen, senden wir Ihnen gelegentlich ein Angebot per E-Mail oder SMS (Einwilligung, DSGVO Art. 6 Abs. 1 lit. a). Sie können jederzeit widerrufen – in Mein Konto, durch eine Antwort auf die Nachricht oder per E-Mail an info@justdry.dk.</p>
+  <h2 id="s8">Cookies</h2><p>Wir verwenden keine Tracking- oder Werbe-Cookies. Wählen Sie „Meine Angaben merken“ oder wechseln Sie die Sprache, wird das nur in Ihrem eigenen Browser gespeichert.</p>
+  <h2 id="s9">Ihre Rechte</h2><p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Schreiben Sie an info@justdry.dk.</p>
+  <h2 id="s10">Beschwerde</h2><p>Sie können sich an die dänische Datenschutzbehörde (Datatilsynet), Carl Jacobsens Vej 35, 2500 Valby, Dänemark, datatilsynet.dk wenden.</p>
   
 </article>
 
