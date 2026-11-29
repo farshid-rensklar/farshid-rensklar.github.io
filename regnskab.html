@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>JustDry – Regnskab</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig arbejdsskærm – hurtig at læse mellem to afhentninger
+   IDEA: et renseris ordrebog, kassebog og køreseddel i ét
+   LAYOUT: navy sidemenu (skuffe på mobil), søgefelt øverst, indhold i kort */
+:root{color-scheme:light dark;--bg:light-dark(#F3F1EC,#0B1F33);--ink:light-dark(#12243A,#EEF1F4);--soft:light-dark(#566574,#AFBCC9);--card:light-dark(#FFFFFF,#12304C);--line:light-dark(#E1DCD2,#21405F);--tint:light-dark(#F6F3EC,#0E2740);--teal:#1F9E8F;--tealBtn:#137468;--tealInk:light-dark(#137468,#4CC3B4);--warn:light-dark(#B4541A,#F2A46B);--err:light-dark(#B3261E,#FF8A80);--navy:#0F2A44}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:24px;letter-spacing:-.01em}h2{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--tealInk)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:11px;border:0;background:var(--tealBtn);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#0F5F55}
+.btn.line{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.del{background:transparent;color:var(--err);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:progress}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input,select,textarea{min-height:42px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;width:100%}
+textarea{min-height:60px;resize:vertical}
+label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;min-height:42px}
+.chk input{width:20px;height:20px;min-height:20px;accent-color:var(--tealBtn)}
+.layout{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
+aside{background:var(--navy);color:#fff;padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;padding:4px 8px 18px;letter-spacing:-.03em}
+.brand i{width:34px;height:34px;border-radius:50%;background:var(--teal);display:grid;place-items:center}
+nav button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#C9D4DF;cursor:pointer;text-align:left;font-weight:500}
+nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+nav button[aria-current=page]{background:var(--tealBtn);color:#fff}
+nav .badge{margin-left:auto;background:#fff;color:var(--navy);font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}
+nav hr{border:0;border-top:1px solid rgba(255,255,255,.1);margin:10px 4px}
+nav small{display:block;color:#7F93A8;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px 4px}
+.top{display:flex;align-items:center;gap:10px;padding:10px max(3vw,14px);border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+.top .search{flex:1;max-width:460px;position:relative}
+.top .search input{padding-left:36px}
+.top .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--soft)}
+.top .sp{flex:1}
+.who{font-weight:600;font-size:14px;text-align:right;line-height:1.2}.who small{display:block;color:var(--soft);font-weight:500}
+#menuBtn{display:none}
+main{padding:18px max(3vw,14px) 60px;max-width:1240px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.head p{color:var(--soft);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{display:grid;gap:2px}
+.stat span{font-size:13px;color:var(--soft)}
+.stat b{font-size:clamp(20px,2.4vw,28px);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.stat small{font-size:12.5px;color:var(--soft)}
+.stat.go{cursor:pointer;text-align:left;font:inherit;color:inherit}
+.stat.go:hover{border-color:var(--teal)}
+.stack{display:grid;gap:12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tabs button{flex:none;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ord{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.ord h3{font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:light-dark(#E8F5F3,#173E4E);color:var(--tealInk);white-space:nowrap}
+.pill.new{background:light-dark(#FDEBDD,#4A2E1C);color:var(--warn)}
+.pill.ok{background:light-dark(#E7F4E7,#1F3D2A);color:light-dark(#2E7D32,#7FD38A)}
+.pill.off{background:light-dark(#EEE,#24384D);color:var(--soft)}
+.meta{color:var(--soft);font-size:14px;margin-top:4px;display:grid;gap:2px}
+.lines{margin-top:8px;font-size:14px}
+.lines div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:3px 0}
+.lines div span:last-child,.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot{font-weight:700}
+.note{margin-top:8px;font-size:14px;background:var(--tint);border-radius:10px;padding:7px 10px}
+.ctl{display:grid;gap:8px;align-content:start}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.saved{font-size:13px;color:var(--tealInk);min-height:18px}
+.empty{text-align:center;color:var(--soft);padding:34px 10px;border:1px dashed var(--line);border-radius:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--soft);font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
+.scroll{overflow-x:auto}
+.bars{display:grid;gap:6px;margin-top:10px}
+.bar{display:grid;grid-template-columns:70px minmax(0,1fr) 96px;gap:8px;align-items:center;font-size:13px}
+.bar i{display:block;height:14px;border-radius:6px;background:var(--teal);min-width:2px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dn{font-size:12px;color:var(--soft);text-align:center;padding:4px 0}
+.cal button{min-height:64px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;padding:6px;gap:3px;text-align:left}
+.cal button.out{opacity:.4}.cal button.today{border-color:var(--teal);border-width:2px}
+.cal button[aria-pressed=true]{background:light-dark(#E8F5F3,#173E4E)}
+.cal b{font-size:13px}.cal small{font-size:11px;font-weight:600;color:#fff;background:var(--teal);border-radius:99px;padding:0 6px}
+.cal small.d{background:var(--navy)}
+.stop{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.stop .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.stop .k.d{background:var(--navy)}
+.stars{color:#E0A100;letter-spacing:1px;white-space:nowrap}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+.msg{font-size:14px;color:var(--err);min-height:1px}
+.box{max-width:420px;margin:60px auto;display:grid;gap:12px}
+.hint{font-size:13px;color:var(--soft);margin-top:8px}
+.zone{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:16px 0 6px}
+.toast{position:fixed;right:16px;bottom:16px;z-index:40;background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:360px}
+.toast.err{background:#7A1F18}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}aside{position:fixed;inset:0 auto 0 0;width:264px;z-index:20;transform:translateX(-100%);transition:transform .2s}aside.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}#menuBtn{display:inline-flex}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.ord,.grid2{grid-template-columns:1fr}.who small{display:none}}
+@media(max-width:600px){.top{flex-wrap:wrap}.top .search{order:5;flex-basis:100%;max-width:none}.stackt thead{display:none}.stackt tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stackt td{border:0;padding:2px 0;display:flow-root}.stackt td::before{content:attr(data-l);float:left;width:8.5em;color:var(--soft);font-size:13px}.stackt td.n{text-align:left}}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+
+
+/* Regnskab */
+.top .rtitle{font-size:18px}
+.rtabs{margin-bottom:12px}
+.monthbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}.monthbar b{min-width:150px;text-align:center;font-size:17px}
+.stat.big b{font-size:clamp(26px,3.4vw,36px);color:var(--tealInk)}
+.warnbox{margin-top:12px;padding:10px 14px;border-radius:12px;background:light-dark(#FDEBDD,#4A2E1C);color:var(--ink);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.folders{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.folder{display:flex;gap:12px;align-items:center;text-align:left;cursor:pointer;font:inherit;color:inherit}.folder:hover{border-color:var(--teal)}
+.folder .ico{font-size:30px}.folder b{display:block;font-size:16px}.folder small{color:var(--soft);font-size:13px}.folder .tags{margin-left:auto;display:grid;gap:4px;justify-items:end}
+.up{margin-bottom:12px;display:grid;gap:12px}
+.pick3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pickb{display:grid;place-items:center;gap:6px;min-height:104px;border-radius:16px;border:1px solid var(--line);background:var(--tint);cursor:pointer;font-size:34px;color:var(--ink)}
+.pickb span{font-size:15px;font-weight:600}.pickb:hover{border-color:var(--teal)}
+.prev{max-width:260px;max-height:260px;border-radius:12px;border:1px solid var(--line);object-fit:contain;background:#fff}.prev.pdf{padding:24px;font-size:16px;background:var(--tint)}
+.blist{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px}
+.brow .th{width:72px;height:72px;border-radius:10px;overflow:hidden;background:var(--tint);display:grid;place-items:center}
+.brow .th img{width:100%;height:100%;object-fit:cover}.brow .ph{font-size:13px;color:var(--soft);text-align:center}.brow .ph.miss{font-size:26px;color:var(--warn)}
+.brow .bi{display:grid;gap:2px}.brow .bi small{color:var(--soft);font-size:13px}.brow .amt{font-weight:700;font-variant-numeric:tabular-nums}.brow .amt small{font-weight:500}
+.brow .bact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+tfoot th{color:var(--ink)}
+@media(max-width:700px){.brow{grid-template-columns:60px minmax(0,1fr)}.brow .th{width:60px;height:60px}.brow .bact{grid-column:1/-1;justify-content:flex-start}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="noCfg" class="box card" hidden><h1>Databasen er ikke forbundet endnu</h1><p>Udfyld config.js.</p></div>
+
+<form id="login" class="box card" hidden>
+  <h1>JustDry Regnskab</h1>
+  <p class="hint" style="margin:0">For revisor og ejer. Du ser kun tal, bilag, timer og kørsel – ingen kundeoplysninger.</p>
+  <label for="em">E-mail<input id="em" type="email" autocomplete="username" required></label>
+  <label for="pw">Adgangskode<input id="pw" type="password" autocomplete="current-password" required></label>
+  <p class="msg" id="lmsg" role="alert"></p>
+  <button class="btn" type="submit" id="lbtn">Log ind</button>
+</form>
+<div id="mfaGate" class="box card" hidden></div>
+
+<div id="app" hidden>
+  <div class="top">
+    <b class="rtitle">📒 Regnskab</b>
+    <a class="btn line sm" id="toAdmin" href="admin.html" hidden>← Admin</a>
+    <span class="sp"></span>
+    <span class="who" id="who"></span>
+    <button class="btn line sm" id="logout" type="button">Log ud</button>
+  </div>
+  <main id="main">
+    <div class="tabs rtabs" role="group" aria-label="Regnskab" id="tabs"></div>
+    <div class="monthbar" id="monthbar"><button class="btn line sm" type="button" data-act="mon" data-v="-1" aria-label="Forrige måned">‹</button><b id="mlabel"></b><button class="btn line sm" type="button" data-act="mon" data-v="1" aria-label="Næste måned">›</button></div>
+    <div id="view" aria-live="polite"></div>
+  </main>
+</div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fImg" accept="image/*" hidden>
+<input type="file" id="fFile" accept="image/*,application/pdf" hidden>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
+<script src="assets/js/mfa.js"></script>
+<script src="assets/js/zip.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cfg=window.JUSTDRY||{};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(v)||0;
+const kr=v=>num(v).toLocaleString('da-DK',{minimumFractionDigits:2,maximumFractionDigits:2})+' kr.';
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>iso(new Date());
+const MON=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+const mName=m=>{const [y,mm]=m.split('-');const n=MON[+mm-1];return n[0].toUpperCase()+n.slice(1)+' '+y};
+const mFirst=m=>m+'-01';
+const mLast=m=>{const [y,mm]=m.split('-').map(Number);return iso(new Date(y,mm,0))};
+const mAdd=(m,k)=>{const [y,mm]=m.split('-').map(Number);return iso(new Date(y,mm-1+k,15)).slice(0,7)};
+const dkd=d=>d?new Date(d+'T12:00:00').toLocaleDateString('da-DK',{day:'numeric',month:'short'}):'';
+const hm=min=>min==null?'–':Math.floor(min/60)+' t '+String(min%60).padStart(2,'0')+' min';
+const CAT={braendstof:'Brændstof',bil:'Bil (service, vask, parkering)',materialer:'Materialer',emballage:'Poser & emballage',reklame:'Reklame',telefon:'Telefon & internet',forsikring:'Forsikring',husleje:'Husleje & lokaler',andet:'Andet'};
+const catSel=(v,name='category')=>`<select name="${name}">${Object.entries(CAT).map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('')}</select>`;
+if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
+const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+let me=null,staff=[];
+const ui={tab:'overblik',month:today().slice(0,7),open:null,pick:null,attach:null,year:+today().slice(0,4),fixedDone:{}};
+const D={bilag:[],faste:[],closed:[],sales:[],hours:[],km:[],urls:{}};
+const isAdmin=()=>me&&me.role==='admin';
+const TABS=[['overblik','Overblik'],['salg','Salg'],['bilag','Bilag'],['faste','Faste udgifter'],['timer','Timer'],['km','Kørebog'],['backup','Backup'],['sikkerhed','To-trins-login']];
+const NOMONTH=['faste','backup','sikkerhed'];
+
+function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' err':'');t.setAttribute('role',bad?'alert':'status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),4000)}
+const friendly=m=>/JD:locked/.test(m)?'Bilaget er bogført og kan ikke ændres.':/JD:nofile/.test(m)?'Tilføj filen, før bilaget markeres som bogført.':/JD:forbidden|policy|permission/.test(m)?'Det har du ikke adgang til.':/JD:state/.test(m)?'Det passer ikke med den nuværende status.':/mime|size|large/i.test(m)?'Filen er for stor eller af en type, der ikke kan gemmes (brug foto eller PDF, højst 10 MB).':m;
+
+async function start(){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){$('login').hidden=false;$('app').hidden=true;return}
+  if(!(await JDMFA.gate(db,$('mfaGate')))){$('login').hidden=false;return}
+  const {data:st}=await db.from('staff').select('user_id,name,role,active').eq('user_id',session.user.id);
+  me=(st||[]).find(s=>s.active&&['admin','revisor'].includes(s.role));
+  if(!me){$('lmsg').textContent='Kun ejer (admin) og revisor har adgang til Regnskab.';await db.auth.signOut();$('login').hidden=false;$('app').hidden=true;return}
+  $('login').hidden=true;$('app').hidden=false;$('toAdmin').hidden=!isAdmin();
+  $('who').innerHTML=esc(me.name)+'<small>'+(isAdmin()?'Admin':'Revisor')+'</small>';
+  if(isAdmin()){const r=await db.from('staff').select('user_id,name,role,active');staff=(r.data||[]).filter(s=>s.role!=='revisor')}
+  await load();
+}
+async function loadBilag(){
+  const [b,f,c]=await Promise.all([db.from('bilag').select('*').order('bilag_date',{ascending:false}).limit(5000),db.from('faste_udgifter').select('*').order('name'),db.from('maaned_lukket').select('*')]);
+  const err=[b,f,c].find(r=>r.error);if(err){toast('Kunne ikke hente: '+friendly(err.error.message),true)}
+  D.bilag=b.data||[];D.faste=f.data||[];D.closed=(c.data||[]).map(x=>x.month.slice(0,7));
+}
+async function load(){
+  const t=ui.tab,m=ui.month;
+  if(isAdmin()&&['bilag','overblik'].includes(t)&&m<=today().slice(0,7)&&!ui.fixedDone[m]){ui.fixedDone[m]=1;await db.rpc('books_fixed_generate',{p_month:mFirst(m)})}
+  await loadBilag();
+  if(t==='overblik'){const r=await db.rpc('books_sales',{p_from:mFirst(mAdd(m,-5)),p_to:mLast(m)});D.sales=r.data||[]}
+  if(t==='salg'){const r=await db.rpc('books_sales',{p_from:mFirst(m),p_to:mLast(m)});D.sales=r.data||[]}
+  if(t==='timer'){const r=await db.rpc('books_hours',{p_from:mFirst(m),p_to:mLast(m)});D.hours=r.data||[]}
+  if(t==='km'){const r=await db.rpc('books_km',{p_from:mFirst(m),p_to:mLast(m)});D.km=r.data||[]}
+  render();
+}
+function render(){
+  $('tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" data-act="tab" data-v="${k}" aria-pressed="${k===ui.tab}">${n}</button>`).join('');
+  $('monthbar').hidden=NOMONTH.includes(ui.tab)||(ui.tab==='bilag'&&!ui.open);$('mlabel').textContent=mName(ui.month);
+  const v=$('view');
+  if(ui.tab==='sikkerhed'){v.innerHTML='<div class="card" id="mfaPanel"></div>';JDMFA.panel(db,$('mfaPanel'));return}
+  v.innerHTML=({overblik,salg,bilag:bilagView,faste,timer,km,backup}[ui.tab])();
+  if(ui.tab==='bilag'&&ui.open)thumbs();
+}
+const monthRows=m=>D.bilag.filter(b=>b.month.slice(0,7)===m);
+const sumB=(rows,k)=>rows.reduce((a,b)=>a+num(b[k]),0);
+const closed=m=>D.closed.includes(m);
+
+function overblik(){
+  const m=ui.month,cur=D.sales.filter(s=>String(s.date).slice(0,7)===m),rows=monthRows(m);
+  const omz=cur.reduce((a,s)=>a+num(s.amount),0),smoms=cur.reduce((a,s)=>a+num(s.vat),0),udg=sumB(rows,'amount'),kmoms=sumB(rows,'vat');
+  const miss=rows.filter(b=>!b.file_path).length,notb=rows.filter(b=>b.file_path&&!b.bogfort_at).length;
+  const hist=[...Array(6)].map((_,i)=>mAdd(m,-i)).map(mm=>{const s=D.sales.filter(x=>String(x.date).slice(0,7)===mm),b=monthRows(mm);const sm=s.reduce((a,x)=>a+num(x.vat),0),km=sumB(b,'vat');
+    return `<tr><td data-l="Måned">${mName(mm)}${closed(mm)?' <span class="pill ok">Lukket</span>':''}</td><td data-l="Omsætning" class="n">${kr(s.reduce((a,x)=>a+num(x.amount),0))}</td><td data-l="Udgifter" class="n">${kr(sumB(b,'amount'))}</td><td data-l="Moms at betale" class="n"><b>${kr(sm-km)}</b></td></tr>`}).join('');
+  return `<div class="head"><div><h1>Overblik</h1><p>${mName(m)} · omsætning efter afhentningsdag, udgifter efter bilagsdato</p></div></div>
+  <div class="grid4"><div class="card stat"><span>Omsætning (inkl. moms)</span><b>${kr(omz)}</b><small>${cur.length} ordrer</small></div>
+  <div class="card stat"><span>Salgsmoms (25 %)</span><b>${kr(smoms)}</b><small>20 % af beløb inkl. moms</small></div>
+  <div class="card stat"><span>Udgifter (inkl. moms)</span><b>${kr(udg)}</b><small>${rows.length} bilag</small></div>
+  <div class="card stat"><span>Købsmoms</span><b>${kr(kmoms)}</b><small>fra bilagene</small></div></div>
+  <div class="card stat big" style="margin-top:12px"><span>Moms at betale – skøn</span><b>${kr(smoms-kmoms)}</b><small>Salgsmoms minus købsmoms. Kun et skøn – revisoren laver den rigtige momsangivelse.</small></div>
+  ${miss||notb?`<p class="warnbox">${miss?`⚠ ${miss} bilag mangler fil. `:''}${notb?`${notb} bilag er ikke bogført endnu.`:''} <button class="btn line sm" type="button" data-act="openm" data-v="${m}">Se bilag</button></p>`:''}
+  <div class="card scroll" style="margin-top:12px"><h2>Seneste 6 måneder</h2><table class="stackt"><thead><tr><th>Måned</th><th class="n">Omsætning</th><th class="n">Udgifter</th><th class="n">Moms at betale (skøn)</th></tr></thead><tbody>${hist}</tbody></table></div>`;
+}
+
+function salg(){
+  const s=D.sales,tot=k=>s.reduce((a,x)=>a+num(x[k]),0);
+  return `<div class="head"><div><h1>Salg</h1><p>${mName(ui.month)} · ${s.length} ordrer · ingen kundeoplysninger</p></div><button class="btn line" type="button" data-act="csv" data-v="salg">⬇ Download CSV</button></div>
+  <div class="card scroll"><table class="stackt"><thead><tr><th>Ordre</th><th>Afhentet</th><th>Leveret</th><th class="n">Beløb</th><th class="n">Heraf moms</th><th class="n">Rabat</th><th class="n">Levering</th><th>Betaling</th></tr></thead><tbody>
+  ${s.map(x=>`<tr><td data-l="Ordre">#${x.id}</td><td data-l="Afhentet">${dkd(x.date)}</td><td data-l="Leveret">${x.delivered?dkd(x.delivered):'–'}</td><td data-l="Beløb" class="n">${kr(x.amount)}</td><td data-l="Moms" class="n">${kr(x.vat)}</td><td data-l="Rabat" class="n">${kr(x.discount)}</td><td data-l="Levering" class="n">${kr(x.fee)}</td><td data-l="Betaling">${x.paid?'<span class="pill ok">Betalt</span>':'<span class="pill off">Ikke betalt</span>'} ${esc(x.method||'')}</td></tr>`).join('')||'<tr><td colspan="8">Ingen salg i denne måned.</td></tr>'}
+  </tbody><tfoot><tr><th>I alt</th><th></th><th></th><th class="n">${kr(tot('amount'))}</th><th class="n">${kr(tot('vat'))}</th><th class="n">${kr(tot('discount'))}</th><th class="n">${kr(tot('fee'))}</th><th></th></tr></tfoot></table></div>`;
+}
+
+function bilagView(){
+  if(ui.open)return monthView(ui.open);
+  const cur=today().slice(0,7),ms=[...new Set([cur,...D.bilag.map(b=>b.month.slice(0,7))])].sort().reverse();
+  return `<div class="head"><div><h1>Bilag</h1><p>Hvert bilag lægges automatisk i måneden for datoen på bilaget.</p></div></div>
+  <div class="folders">${ms.map(m=>{const r=monthRows(m),miss=r.filter(b=>!b.file_path).length,all=r.length&&r.every(b=>b.bogfort_at);
+    return `<button type="button" class="card folder" data-act="openm" data-v="${m}"><span class="ico" aria-hidden="true">📁</span><span><b>${mName(m)}</b><small>${r.length} bilag · ${kr(sumB(r,'amount'))} · moms ${kr(sumB(r,'vat'))}</small></span>
+      <span class="tags">${miss?`<span class="pill new">${miss} mangler</span>`:''}${all?'<span class="pill ok">Bogført ✓</span>':''}${closed(m)?'<span class="pill off">Lukket</span>':''}</span></button>`}).join('')}</div>`;
+}
+function uploader(m){
+  if(!isAdmin())return '';
+  const p=ui.pick,at=ui.attach&&D.bilag.find(b=>b.id===ui.attach);
+  const def=m===today().slice(0,7)?today():mFirst(m);
+  const picker=`<div class="pick3"><label for="fCam" class="pickb">📷<span>Kamera</span></label><label for="fImg" class="pickb">🖼<span>Billeder</span></label><label for="fFile" class="pickb">📄<span>Filer</span></label></div>`;
+  if(!p)return `<div class="card up"><h2>${at?'Tilføj fil til: '+esc(at.note||at.supplier||'bilag'):'Nyt bilag'}</h2>${picker}${at?'<button class="btn line sm" type="button" data-act="cancelpick">Annullér</button>':''}${closed(m)?'<p class="warnbox">Denne måned er lukket af revisor. Giv revisor besked, hvis du tilføjer et bilag.</p>':''}</div>`;
+  const prev=p.type.startsWith('image/')&&p.url?`<img class="prev" src="${p.url}" alt="Forhåndsvisning af bilag">`:`<div class="prev pdf">📄 ${esc(p.name)}</div>`;
+  const b=at||{};
+  return `<form class="card up" data-form="bilag" novalidate><h2>${at?'Tilføj fil':'Nyt bilag'}</h2>${prev}
+    <div class="form"><label>Dato på bilaget<input type="date" name="bilag_date" required value="${esc(b.bilag_date||def)}"></label>
+    <label>Leverandør<input name="supplier" maxlength="120" value="${esc(b.supplier||'')}" placeholder="fx Circle K"></label>
+    <label>Type${catSel(b.category||'braendstof')}</label>
+    <label>Beløb inkl. moms (kr.)<input name="amount" inputmode="decimal" value="${b.amount??''}" placeholder="0,00"></label>
+    <label>Heraf moms (kr.)<input name="vat" inputmode="decimal" value="${b.vat??''}" placeholder="0,00"></label>
+    <button class="btn line sm" type="button" data-act="vat25">Moms = 25 %</button>
+    <label style="grid-column:1/-1">Note<input name="note" maxlength="500" value="${esc(b.note||'')}"></label></div>
+    <p class="msg" id="bmsg"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" id="bsave">Gem bilag</button><button class="btn line" type="button" data-act="cancelpick">Annullér</button></div></form>`;
+}
+function monthView(m){
+  const r=monthRows(m).sort((a,b)=>(a.bilag_date<b.bilag_date?-1:1)||a.id-b.id),cl=closed(m);
+  return `<div class="head"><div><button class="btn line sm" type="button" data-act="folders">‹ Alle måneder</button><h1 style="margin-top:8px">📁 ${mName(m)}</h1><p>${r.length} bilag · ${kr(sumB(r,'amount'))} · moms ${kr(sumB(r,'vat'))}${cl?' · <b>Lukket</b>':''}</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" type="button" data-act="zipm" data-v="${m}">⬇ Download alt (ZIP)</button><button class="btn line" type="button" data-act="csv" data-v="bilag">⬇ CSV</button><button class="btn ${cl?'line':''}" type="button" data-act="close" data-v="${m}">${cl?'Genåbn måned':'Luk måned'}</button></div></div>
+  ${uploader(m)}
+  <div class="blist">${r.map(b=>`<div class="card brow" data-id="${b.id}"><div class="th" data-th="${b.id}">${b.file_path?(String(b.file_type).startsWith('image/')?'<span class="ph">…</span>':'<span class="ph">📄 PDF</span>'):'<span class="ph miss">⚠</span>'}</div>
+    <div class="bi"><b>${esc(b.supplier||CAT[b.category]||'Bilag')}</b><small>${dkd(b.bilag_date)} · ${esc(CAT[b.category]||b.category)}${b.note?' · '+esc(b.note):''}${b.fixed_id?' · fast udgift':''}</small>
+      <span class="amt">${b.amount!=null?kr(b.amount):'– kr.'} <small>moms ${b.vat!=null?kr(b.vat):'–'}</small></span></div>
+    <div class="bact">${!b.file_path?`<span class="pill new">Mangler bilag</span>${isAdmin()?`<button class="btn sm" type="button" data-act="attach" data-v="${b.id}">Tilføj fil</button>`:''}`:
+      `${b.bogfort_at?'<span class="pill ok">Bogført ✓</span>':'<span class="pill off">Ikke bogført</span>'}<button class="btn line sm" type="button" data-act="openf" data-v="${b.id}">Åbn</button><button class="btn ${b.bogfort_at?'line':''} sm" type="button" data-act="bog" data-v="${b.id}">${b.bogfort_at?'Fortryd bogført':'Markér bogført'}</button>`}
+      ${isAdmin()&&!b.bogfort_at?`<button class="btn del sm" type="button" data-act="delb" data-v="${b.id}">Slet</button>`:''}</div></div>`).join('')||'<p class="empty">Ingen bilag i denne måned endnu.</p>'}</div>`;
+}
+async function signed(path){if(D.urls[path]&&D.urls[path].t>Date.now()-5*6e4)return D.urls[path].u;const {data}=await db.storage.from('bilag').createSignedUrl(path,600);const u=data&&data.signedUrl;if(u)D.urls[path]={u,t:Date.now()};return u}
+async function thumbs(){for(const el of document.querySelectorAll('[data-th]')){const b=D.bilag.find(x=>x.id===+el.dataset.th);if(!b||!b.file_path||!String(b.file_type).startsWith('image/'))continue;const u=await signed(b.file_path);if(u&&el.isConnected)el.innerHTML=`<img src="${esc(u)}" alt="Bilag fra ${esc(b.supplier||'')}" loading="lazy">`}}
+
+function faste(){
+  return `<div class="head"><div><h1>Faste udgifter</h1><p>Fx mobil, internet og forsikring. Hver måned oprettes en række med "Mangler bilag", så du kun skal tilføje fakturaen.</p></div></div>
+  ${isAdmin()?`<form class="card form" data-form="fast" style="margin-bottom:12px"><label>Navn<input name="name" required maxlength="80" placeholder="fx Mobil"></label><label>Leverandør<input name="supplier" maxlength="120" placeholder="fx Telia"></label><label>Type${catSel('telefon')}</label><label>Cirka beløb inkl. moms<input name="amount" inputmode="decimal"></label><label>Heraf moms<input name="vat" inputmode="decimal"></label><button class="btn" type="submit">Tilføj</button></form>`:''}
+  <div class="card scroll"><table class="stackt"><thead><tr><th>Navn</th><th>Leverandør</th><th>Type</th><th class="n">Beløb</th><th class="n">Moms</th><th>Status</th><th></th></tr></thead><tbody>
+  ${D.faste.map(f=>`<tr><td data-l="Navn"><b>${esc(f.name)}</b></td><td data-l="Leverandør">${esc(f.supplier||'')}</td><td data-l="Type">${esc(CAT[f.category]||f.category)}</td><td data-l="Beløb" class="n">${f.amount!=null?kr(f.amount):'–'}</td><td data-l="Moms" class="n">${f.vat!=null?kr(f.vat):'–'}</td><td data-l="Status">${f.active?'<span class="pill ok">Aktiv</span>':'<span class="pill off">Stoppet</span>'}</td><td>${isAdmin()?`<button class="btn line sm" type="button" data-act="fastact" data-v="${f.id}">${f.active?'Stop':'Start igen'}</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">Ingen faste udgifter endnu.</td></tr>'}
+  </tbody></table></div>`;
+}
+
+function group(rows,val){const g={};rows.forEach(r=>{(g[r.name]||(g[r.name]={name:r.name,user_id:r.user_id,rows:[],sum:0,days:new Set()})).rows.push(r);g[r.name].sum+=num(val(r));g[r.name].days.add(r.day)});return Object.values(g)}
+function timer(){
+  const g=group(D.hours,r=>r.minutes),dt=s=>s?new Date(s).toLocaleString('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(' ','T'):'';
+  return `<div class="head"><div><h1>Timer</h1><p>${mName(ui.month)} · arbejdstid fra medarbejdernes egen ind- og udstempling (pauser trukket fra)</p></div><button class="btn line" type="button" data-act="csv" data-v="timer">⬇ Download CSV</button></div>
+  <div class="grid4">${g.map(x=>`<div class="card stat"><span>${esc(x.name)}</span><b>${hm(x.sum)}</b><small>${x.days.size} dage</small></div>`).join('')||'<p class="empty" style="grid-column:1/-1">Ingen registrerede timer i denne måned.</p>'}</div>
+  ${isAdmin()?`<form class="card form" data-form="addtime" style="margin-top:12px"><h2 style="grid-column:1/-1">Tilføj eller ret timer</h2><label>Medarbejder<select name="user_id">${staff.filter(s=>s.active).map(s=>`<option value="${s.user_id}">${esc(s.name)}</option>`).join('')}</select></label><label>Start<input type="datetime-local" name="start" required></label><label>Slut<input type="datetime-local" name="end" required></label><label>Pause (min.)<input type="number" name="break" min="0" max="720" value="0"></label><button class="btn" type="submit">Tilføj</button></form>`:''}
+  ${g.map(x=>`<div class="card scroll" style="margin-top:12px"><h2>${esc(x.name)}</h2><table class="stackt"><thead><tr><th>Dag</th><th>Start</th><th>Slut</th><th class="n">Pause</th><th class="n">Arbejdstid</th>${isAdmin()?'<th></th>':''}</tr></thead><tbody>
+    ${x.rows.map(r=>ui.edit===r.id?`<tr><td colspan="6"><form class="form" data-form="edittime" data-id="${r.id}"><label>Start<input type="datetime-local" name="start" value="${dt(r.started_at)}" required></label><label>Slut<input type="datetime-local" name="end" value="${dt(r.ended_at)}" required></label><label>Pause (min.)<input type="number" name="break" min="0" max="720" value="${r.break_min}"></label><button class="btn" type="submit">Gem</button><button class="btn line" type="button" data-act="editt" data-v="0">Annullér</button></form></td></tr>`:
+    `<tr><td data-l="Dag">${dkd(r.day)}</td><td data-l="Start">${esc(r.start)}</td><td data-l="Slut">${r.end?esc(r.end):'<span class="pill new">i gang</span>'}</td><td data-l="Pause" class="n">${r.break_min} min</td><td data-l="Arbejdstid" class="n">${hm(r.minutes)}</td>${isAdmin()?`<td><button class="btn line sm" type="button" data-act="editt" data-v="${r.id}">Ret</button></td>`:''}</tr>`).join('')}
+    </tbody></table></div>`).join('')}`;
+}
+function km(){
+  const g=group(D.km,r=>r.km);
+  return `<div class="head"><div><h1>Kørebog</h1><p>${mName(ui.month)} · kilometertæller ved dagens start og slut. Revisor beregner kørselsgodtgørelsen.</p></div><button class="btn line" type="button" data-act="csv" data-v="km">⬇ Download CSV</button></div>
+  <div class="grid4">${g.map(x=>`<div class="card stat"><span>${esc(x.name)}</span><b>${x.sum.toLocaleString('da-DK')} km</b><small>${x.days.size} dage</small></div>`).join('')||'<p class="empty" style="grid-column:1/-1">Ingen kørsel registreret i denne måned.</p>'}</div>
+  ${g.map(x=>`<div class="card scroll" style="margin-top:12px"><h2>${esc(x.name)}</h2><table class="stackt"><thead><tr><th>Dag</th><th class="n">Start km</th><th class="n">Slut km</th><th class="n">Kørt</th><th>Formål</th>${isAdmin()?'<th></th>':''}</tr></thead><tbody>
+    ${x.rows.map(r=>`<tr><td data-l="Dag">${dkd(r.day)}</td><td data-l="Start km" class="n">${r.km_start.toLocaleString('da-DK')}</td><td data-l="Slut km" class="n">${r.km_end!=null?r.km_end.toLocaleString('da-DK'):'–'}</td><td data-l="Kørt" class="n">${r.km!=null?r.km+' km':'–'}</td><td data-l="Formål">${esc(r.purpose)}</td>${isAdmin()?`<td><button class="btn del sm" type="button" data-act="delkm" data-v="${r.id}">Slet</button></td>`:''}</tr>`).join('')}
+  </tbody></table></div>`).join('')}`;
+}
+function backup(){
+  const ys=[...Array(6)].map((_,i)=>+today().slice(0,4)-i);
+  return `<div class="head"><div><h1>Backup</h1><p>Bilag og regnskab skal gemmes i 5 år. Download et helt år og gem filen et sikkert sted (fx hos revisor og på din egen computer).</p></div></div>
+  <div class="card form"><label>År<select id="byear">${ys.map(y=>`<option ${y===ui.year?'selected':''}>${y}</option>`).join('')}</select></label><button class="btn" type="button" data-act="zipy">⬇ Download hele året (ZIP)</button></div>
+  <p class="hint" id="zipmsg" role="status"></p><p class="hint">ZIP-filen indeholder alle bilag (fotos og PDF) sorteret i måneder, plus salg.csv, bilag.csv, timer.csv og koerebog.csv.</p>`;
+}
+
+/* CSV til Excel/e-conomic: semikolon, dansk decimalkomma, UTF-8 med BOM */
+const cnum=v=>v==null||v===''?'':String(Number(v).toFixed(2)).replace('.',',');
+function csvOf(rows,cols){const q=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};return '﻿'+[cols.map(c=>c[0]).join(';'),...rows.map(r=>cols.map(c=>q(c[1](r))).join(';'))].join('\r\n')}
+const CSV={
+  salg:r=>csvOf(r,[['Ordre',x=>x.id],['Afhentningsdag',x=>x.date],['Leveret',x=>x.delivered||''],['Beløb inkl. moms',x=>cnum(x.amount)],['Heraf moms',x=>cnum(x.vat)],['Rabat',x=>cnum(x.discount)],['Levering',x=>cnum(x.fee)],['Betalt',x=>x.paid?'ja':'nej'],['Betalingsmåde',x=>x.method||'']]),
+  bilag:r=>csvOf(r,[['Bilag nr.',x=>x.id],['Dato',x=>x.bilag_date],['Leverandør',x=>x.supplier||''],['Type',x=>CAT[x.category]||x.category],['Beløb inkl. moms',x=>cnum(x.amount)],['Heraf moms',x=>cnum(x.vat)],['Note',x=>x.note||''],['Fil',x=>x.file_path||'MANGLER'],['Bogført',x=>x.bogfort_at?x.bogfort_at.slice(0,10):'']]),
+  timer:r=>csvOf(r,[['Medarbejder',x=>x.name],['Dag',x=>x.day],['Start',x=>x.start],['Slut',x=>x.end||''],['Pause (min)',x=>x.break_min],['Arbejdstid (timer)',x=>x.minutes==null?'':(x.minutes/60).toFixed(2).replace('.',',')]]),
+  km:r=>csvOf(r,[['Medarbejder',x=>x.name],['Dag',x=>x.day],['Start km',x=>x.km_start],['Slut km',x=>x.km_end??''],['Kørt km',x=>x.km??''],['Formål',x=>x.purpose],['Bil',x=>x.car||'']])};
+function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function zipFiles(rows,folder){const files=[];for(const b of rows){if(!b.file_path)continue;const u=await signed(b.file_path);if(!u)continue;try{const r=await fetch(u);if(!r.ok)continue;const ext=b.file_path.split('.').pop();
+  files.push({name:(folder?b.file_path.slice(0,7)+'/':'')+`${b.bilag_date}_${b.id}_${String(b.supplier||b.category).replace(/[^A-Za-z0-9æøåÆØÅ-]+/g,'-').slice(0,40)}.${ext}`,data:new Uint8Array(await r.arrayBuffer())})}catch(e){}}return files}
+const enc=s=>new TextEncoder().encode(s);
+
+/* Billeder gøres mindre før upload (læsbart, men sparer plads). HEIC og PDF sendes som de er. */
+async function shrink(f){
+  if(!/^image\/(jpeg|png|webp)$/.test(f.type))return {blob:f,type:f.type||'application/octet-stream',ext:(f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin'};
+  try{const bm=await createImageBitmap(f),k=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(blob&&blob.size<f.size)return {blob,type:'image/jpeg',ext:'jpg'}}catch(e){}
+  return {blob:f,type:f.type,ext:f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg'};
+}
+const dec=v=>{const s=String(v||'').trim().replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return s===''?null:Math.round(Number(s)*100)/100};
+
+['fCam','fImg','fFile'].forEach(id=>$(id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>25e6){toast('Filen er for stor (højst 25 MB).',true);return}
+  if(ui.pick&&ui.pick.url)URL.revokeObjectURL(ui.pick.url);
+  ui.pick={file:f,name:f.name,type:f.type||'',url:f.type.startsWith('image/')?URL.createObjectURL(f):null};render();
+  const fm=document.querySelector('[data-form=bilag] [name=amount]');if(fm)fm.focus()}));
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!$('app').contains(b))return;const a=b.dataset.act,v=b.dataset.v;
+  if(a==='tab'){ui.tab=v;ui.open=null;ui.pick=null;ui.attach=null;ui.edit=null;await load();return}
+  if(a==='mon'){ui.month=mAdd(ui.month,+v);if(ui.open)ui.open=ui.month;await load();return}
+  if(a==='openm'){ui.tab='bilag';ui.open=v;ui.month=v;await load();return}
+  if(a==='folders'){ui.open=null;ui.pick=null;ui.attach=null;render();return}
+  if(a==='cancelpick'){ui.pick=null;ui.attach=null;render();return}
+  if(a==='attach'){ui.attach=+v;ui.pick=null;render();window.scrollTo(0,0);return}
+  if(a==='vat25'){const f=b.closest('form'),am=dec(f.amount.value);if(am!=null)f.vat.value=String((Math.round(am*20)/100).toFixed(2)).replace('.',',');return}
+  if(a==='openf'){const x=D.bilag.find(y=>y.id===+v);const w=window.open('','_blank');const u=x&&await signed(x.file_path);if(u&&w)w.location=u;else if(w)w.close();return}
+  if(a==='bog'){const x=D.bilag.find(y=>y.id===+v);b.disabled=true;const {error}=await db.rpc('books_set_bogfort',{p_id:+v,p_on:!x.bogfort_at});if(error)toast(friendly(error.message),true);else toast(x.bogfort_at?'Markeret som ikke bogført':'Bogført ✓');await load();return}
+  if(a==='delb'){if(!confirm('Slet dette bilag?'))return;const x=D.bilag.find(y=>y.id===+v);const {error}=await db.from('bilag').delete().eq('id',+v);if(error){toast(friendly(error.message),true);return}if(x.file_path)await db.storage.from('bilag').remove([x.file_path]);toast('Slettet');await load();return}
+  if(a==='close'){const c=closed(v);if(!c&&!confirm('Luk '+mName(v)+'? Gør det, når momsen for måneden er indberettet.'))return;const {error}=await db.rpc('books_close_month',{p_month:mFirst(v),p_closed:!c});if(error)toast(friendly(error.message),true);else toast(c?'Måneden er åbnet igen':'Måneden er lukket');await load();return}
+  if(a==='fastact'){const f=D.faste.find(x=>x.id===+v);const {error}=await db.from('faste_udgifter').update({active:!f.active}).eq('id',+v);if(error)toast(friendly(error.message),true);await load();return}
+  if(a==='editt'){ui.edit=+v||null;render();return}
+  if(a==='delkm'){if(!confirm('Slet denne kørsel?'))return;const {error}=await db.from('mileage').delete().eq('id',+v);if(error)toast(friendly(error.message),true);await load();return}
+  if(a==='csv'){const m=ui.month;let rows=v==='salg'?D.sales:v==='timer'?D.hours:v==='km'?D.km:monthRows(ui.open||m);dl(`justdry-${v}-${ui.open||m}.csv`,new Blob([CSV[v](rows)],{type:'text/csv;charset=utf-8'}));return}
+  if(a==='zipm'){b.disabled=true;b.textContent='Pakker …';const rows=monthRows(v);const files=await zipFiles(rows,false);files.push({name:'bilag.csv',data:enc(CSV.bilag(rows))});dl(`justdry-bilag-${v}.zip`,JDZIP.make(files));b.disabled=false;b.textContent='⬇ Download alt (ZIP)';return}
+  if(a==='zipy'){const y=+$('byear').value;ui.year=y;const out=$('zipmsg');b.disabled=true;out.textContent='Henter salg, timer og kørsel …';
+    const [s,h,k]=await Promise.all([db.rpc('books_sales',{p_from:y+'-01-01',p_to:y+'-12-31'}),db.rpc('books_hours',{p_from:y+'-01-01',p_to:y+'-12-31'}),db.rpc('books_km',{p_from:y+'-01-01',p_to:y+'-12-31'})]);
+    const rows=D.bilag.filter(x=>x.bilag_date.startsWith(String(y)));out.textContent=`Henter ${rows.filter(x=>x.file_path).length} bilag …`;
+    const files=await zipFiles(rows,true);files.push({name:'salg.csv',data:enc(CSV.salg(s.data||[]))},{name:'bilag.csv',data:enc(CSV.bilag(rows))},{name:'timer.csv',data:enc(CSV.timer(h.data||[]))},{name:'koerebog.csv',data:enc(CSV.km(k.data||[]))});
+    dl(`justdry-regnskab-${y}.zip`,JDZIP.make(files));out.textContent=`✓ ZIP med ${files.length} filer er hentet.`;b.disabled=false;return}
+});
+document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const k=f.dataset.form,btn=f.querySelector('button[type=submit]');
+  if(k==='bilag'){const msg=$('bmsg'),am=dec(f.amount.value),vat=dec(f.vat.value),date=f.bilag_date.value;
+    if(!date){msg.textContent='Vælg datoen på bilaget.';return}
+    if(am!=null&&(isNaN(am)||am<0)){msg.textContent='Beløbet ser forkert ud.';return}
+    if(vat!=null&&(isNaN(vat)||vat<0||(am!=null&&vat>am))){msg.textContent='Momsen kan ikke være større end beløbet.';return}
+    if(closed(date.slice(0,7))&&!confirm(mName(date.slice(0,7))+' er lukket af revisor. Gem alligevel og giv revisor besked?'))return;
+    btn.disabled=true;msg.textContent='Gemmer …';
+    const s=await shrink(ui.pick.file),path=date.slice(0,7)+'/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)+'.'+s.ext;
+    const up=await db.storage.from('bilag').upload(path,s.blob,{contentType:s.type,upsert:false});
+    if(up.error){btn.disabled=false;msg.textContent='Kunne ikke gemme filen: '+friendly(up.error.message);return}
+    const row={bilag_date:date,supplier:f.supplier.value.trim()||null,category:f.category.value,amount:am,vat:vat,note:f.note.value.trim()||null,file_path:path,file_name:String(ui.pick.name).slice(0,200),file_type:s.type};
+    const r=ui.attach?await db.from('bilag').update(row).eq('id',ui.attach):await db.from('bilag').insert(row);
+    btn.disabled=false;if(r.error){await db.storage.from('bilag').remove([path]);msg.textContent='Fejl: '+friendly(r.error.message);return}
+    if(ui.pick.url)URL.revokeObjectURL(ui.pick.url);ui.pick=null;ui.attach=null;toast('Bilag gemt ✓ – lagt i '+mName(date.slice(0,7)));ui.open=date.slice(0,7);ui.month=ui.open;await load();return}
+  if(k==='fast'){const row={name:f.name.value.trim(),supplier:f.supplier.value.trim()||null,category:f.category.value,amount:dec(f.amount.value),vat:dec(f.vat.value)};if(!row.name)return;btn.disabled=true;
+    const {error}=await db.from('faste_udgifter').insert(row);btn.disabled=false;if(error){toast(friendly(error.message),true);return}ui.fixedDone={};toast('Fast udgift tilføjet');await load();return}
+  if(k==='addtime'||k==='edittime'){const s=new Date(f.start.value),en=new Date(f.end.value);if(!(en>s)){toast('Slut skal være efter start.',true);return}
+    const row={started_at:s.toISOString(),ended_at:en.toISOString(),break_min:Math.max(0,Math.min(720,+f.break.value||0))};btn.disabled=true;
+    const r=k==='addtime'?await db.from('time_entries').insert({...row,user_id:f.user_id.value}):await db.from('time_entries').update(row).eq('id',+f.dataset.id);
+    btn.disabled=false;if(r.error){toast(friendly(r.error.message),true);return}ui.edit=null;toast('Timer gemt');await load();return}
+});
+$('login').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';$('lbtn').disabled=true;const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});$('lbtn').disabled=false;if(error){$('lmsg').textContent='Forkert e-mail eller adgangskode.';return}$('pw').value='';$('login').hidden=true;start()});
+$('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
+start();
+})();
+</script>
+</body>
+</html>

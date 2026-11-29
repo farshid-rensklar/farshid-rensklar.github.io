@@ -76,10 +76,21 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
 .dres{color:var(--err);font-weight:600;margin-top:6px}
 .toast{position:fixed;left:14px;right:14px;bottom:14px;background:var(--navy);color:#fff;padding:14px;border-radius:12px;text-align:center}
 .toast.err{background:#7A1F18}
+/* Arbejdstid og kørebog */
+.work{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:grid;gap:10px}
+.work .st{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.work .st b{font-size:18px}.work .st span{color:var(--soft);font-size:15px}
+.work .wb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.work .wb button{min-height:54px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:700;color:var(--ink)}
+.work .wb .go{background:var(--tealBtn);color:#fff;border:0;grid-column:1/-1}.work .wb .stop2{border-color:var(--err);color:var(--err)}
+.work .km{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;border-top:1px solid var(--line);padding-top:10px}
+.work .km label{display:grid;gap:4px;font-size:14px;color:var(--soft)}.work .km input{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:18px;color:var(--ink)}
+.work .km button{min-height:48px;border-radius:10px;border:0;background:var(--tealBtn);color:#fff;font-weight:700;padding:0 16px}
+.work .kmok{color:var(--soft);font-size:15px;border-top:1px solid var(--line);padding-top:10px}
+.box .btn{min-height:54px;border-radius:12px;border:0;background:var(--tealBtn);color:#fff;font-weight:700}.box .btn.line{background:transparent;border:1px solid var(--line);color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="box" id="noCfg" hidden><h1>Ikke forbundet</h1><p>Udfyld config.js med Supabase-oplysningerne.</p></div>
+<div class="box" id="mfaGate" hidden></div>
 <form class="box" id="login" hidden>
   <h1 style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#0C2A45"/><circle cx="64" cy="64" r="56" fill="none" stroke="#C9A45A" stroke-width="5"/><path d="M56 39a8 8 0 1 1 8 8v8" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/><path d="M64 55 L34 78 h60 z" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/></svg>JustDry Chauffør</h1>
   <input id="em" type="email" autocomplete="username" placeholder="E-mail" required aria-label="E-mail">
@@ -90,6 +101,7 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
 <div id="app" hidden>
   <div class="bar"><b id="who">JustDry</b><button type="button" id="reload">↻</button><button type="button" id="out">Log ud</button></div>
   <main>
+    <section class="work" id="work" aria-live="polite" hidden></section>
     <div class="day"><input type="date" id="day" aria-label="Dag"></div>
     <div class="tabs" role="group"><button type="button" data-t="pickup" aria-pressed="true">Hent</button><button type="button" data-t="delivery" aria-pressed="false">Levér</button><button type="button" data-t="report" aria-pressed="false">Mine tal</button></div>
     <div id="list" aria-live="polite"></div>
@@ -100,6 +112,7 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script src="assets/js/scanner.js"></script>
 <script src="assets/js/items.js"></script>
+<script src="assets/js/mfa.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),cfg=window.JUSTDRY||{};
@@ -114,11 +127,13 @@ function toast(m,bad){const t=document.createElement('div');t.className='toast'+
 async function start(){
   const {data:{session}}=await db.auth.getSession();
   if(!session){$('login').hidden=false;$('app').hidden=true;return}
+  if(!(await JDMFA.gate(db,$('mfaGate')))){$('login').hidden=false;return}
   const {data:st}=await db.from('staff').select('user_id,name,role,active').eq('user_id',session.user.id);
   me=(st||[]).find(s=>s.active);
+  if(me&&me.role==='revisor'){location.replace('regnskab.html');return}
   if(!me){$('lmsg').textContent='Din bruger er ikke tilføjet som chauffør.';await db.auth.signOut();$('login').hidden=false;return}
   $('login').hidden=true;$('app').hidden=false;$('who').textContent=me.name;
-  await load();
+  await Promise.all([load(),work()]);
 }
 async function load(){
   // RLS: a driver only receives orders where driver_id = their own user id
@@ -211,9 +226,29 @@ function draw(){
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;draw()}});
 $('day').addEventListener('change',draw);
-$('reload').addEventListener('click',load);
+$('reload').addEventListener('click',()=>{load();work()});
+/* Arbejdstid (stempel ind/ud) og kørebog – gemmes i databasen, revisor ser timer og km pr. måned */
+let wst=null;
+const hmin=m=>Math.floor(m/60)+' t '+String(m%60).padStart(2,'0')+' min';
+async function work(){const {data,error}=await db.rpc('time_status');const w=$('work');if(error){w.hidden=true;return}wst=data;w.hidden=false;
+  const t=data.started_at?new Date(data.started_at).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):'',k=data.km;
+  w.innerHTML=`<div class="st"><b>⏱ ${data.open?(data.paused?'På pause':'Arbejdsdag i gang'):'Arbejdstid'}</b><span>${data.open?'Startet kl. '+t+' · ':''}i dag ${hmin(data.today_min||0)}</span></div>
+  <div class="wb">${!data.open?'<button type="button" class="go" data-w="start">▶ Start arbejdsdag</button>':data.paused?'<button type="button" class="go" data-w="resume">▶ Fortsæt</button><button type="button" class="stop2" data-w="stop" style="grid-column:1/-1">■ Slut arbejdsdag</button>':'<button type="button" data-w="pause">⏸ Pause</button><button type="button" class="stop2" data-w="stop">■ Slut arbejdsdag</button>'}</div>
+  ${!k?'<form class="km" data-km="start"><label for="kmIn">🚗 Kilometertæller ved start<input id="kmIn" inputmode="numeric" placeholder="fx 45 210" required></label><button type="submit">Gem</button></form>':
+    k.km_end==null?`<form class="km" data-km="end" data-id="${k.id}"><label for="kmIn">🚗 Start: ${k.km_start.toLocaleString('da-DK')} km · tæller ved slut<input id="kmIn" inputmode="numeric" required></label><button type="submit">Gem</button></form>`:
+    `<p class="kmok">🚗 Kørt i dag: <b>${(k.km_end-k.km_start).toLocaleString('da-DK')} km</b></p>`}`}
+$('work').addEventListener('click',async e=>{const b=e.target.closest('[data-w]');if(!b)return;const a=b.dataset.w;
+  if(a==='stop'&&!confirm('Slut arbejdsdagen nu?'))return;b.disabled=true;
+  const {error}=await db.rpc('time_punch',{p_action:a});if(error){toast('Kunne ikke gemme. Prøv igen.',true);b.disabled=false;return}
+  toast({start:'God arbejdsdag ✓',pause:'Pause startet',resume:'Velkommen tilbage',stop:'Arbejdsdagen er slut ✓'}[a]);await work()});
+$('work').addEventListener('submit',async e=>{const f=e.target.closest('form[data-km]');if(!f)return;e.preventDefault();const v=parseInt(String(f.querySelector('input').value).replace(/\D/g,''),10);
+  if(!(v>=0)){toast('Skriv kilometertallet.',true);return}
+  if(f.dataset.km==='end'&&wst&&wst.km&&v<wst.km.km_start){toast('Slut-km kan ikke være mindre end start ('+wst.km.km_start+').',true);return}
+  const r=f.dataset.km==='start'?await db.from('mileage').insert({user_id:me.user_id,km_start:v}):await db.from('mileage').update({km_end:v}).eq('id',+f.dataset.id);
+  if(r.error){toast(/check/.test(r.error.message)?'Tallet ser forkert ud (højst 2.000 km på en dag).':'Kunne ikke gemme.',true);return}toast('Km gemt ✓');await work()});
+
 $('out').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
-$('login').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lmsg').textContent='Forkert e-mail eller adgangskode.';return}start()});
+$('login').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lmsg').textContent='Forkert e-mail eller adgangskode.';return}$('login').hidden=true;start()});
 $('list').addEventListener('change',e=>{const f=e.target.closest('.g-photos');if(!f)return;const p=f.closest('[data-docs]');pending.delete(p);
   p.querySelector('.prev').replaceChildren(...[...f.files].slice(0,5).map(x=>{const i=document.createElement('img');i.alt='Foto af tøj';i.src=URL.createObjectURL(x);return i}))});
 $('list').addEventListener('click',async e=>{const sg=e.target.closest('button[data-savegarment]');if(sg){await saveGarment(+sg.dataset.savegarment,sg);return}
