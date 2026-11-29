@@ -180,12 +180,12 @@ tfoot th{color:var(--ink)}
 <input type="file" id="fBank" accept="image/*,application/pdf" multiple hidden>
 <input type="file" id="fFast" accept="image/*,application/pdf" hidden>
 
-<script src="config.js"></script>
+<script src="config.js?v=148cbdb4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
-<script src="assets/js/mfa.js"></script>
-<script src="assets/js/zip.js"></script>
-<script src="assets/js/route.js"></script>
+<script src="assets/js/mfa.js?v=7594c997"></script>
+<script src="assets/js/zip.js?v=aeda9aac"></script>
+<script src="assets/js/route.js?v=da1beae3"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),cfg=window.JUSTDRY||{};
@@ -207,7 +207,7 @@ if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=f
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
 let me=null,staff=[];
 const ui={tab:'overblik',month:today().slice(0,7),open:null,pick:null,attach:null,year:+today().slice(0,4),fixedDone:{}};
-const D={bilag:[],faste:[],closed:[],sales:[],hours:[],km:[],q:[],msales:[],bset:{},brep:[],rep:null,urls:{}};
+const D={bilag:[],faste:[],closed:[],sales:[],hours:[],km:[],kb:[],kbSted:{},q:[],msales:[],bset:{},brep:[],rep:null,urls:{}};
 const isAdmin=()=>me&&me.role==='admin';
 const TABS=[['overblik','Overblik'],['moms','Moms'],['salg','Salg'],['bilag','Bilag'],['faste','Faste udgifter'],['timer','Timer'],['km','Kørebog'],['backup','Backup'],['sikkerhed','To-trins-login']];
 const NOMONTH=['faste','backup','sikkerhed','moms','mere'];
@@ -234,8 +234,9 @@ async function loadBilag(){
   const err=[b,f,c].find(r=>r.error);if(err){toast('Kunne ikke hente: '+friendly(err.error.message),true)}
   D.bilag=b.data||[];D.faste=f.data||[];D.q=qq.data||[];D.bset={};(bs.data||[]).forEach(x=>D.bset[x.key]=x.value);D.brep=br.data||[];D.closed=(c.data||[]).map(x=>x.month.slice(0,7));
 }
+let loadSeq=0; /* kun den sidste indlæsning må tegne siden (hurtige klik på måned/faner) */
 async function load(){
-  const t=ui.tab,m=ui.month;
+  const seq=++loadSeq,t=ui.tab,m=ui.month;
   if(isAdmin()&&['bilag','overblik'].includes(t)&&m<=today().slice(0,7)&&!ui.fixedDone[m]){ui.fixedDone[m]=1;await db.rpc('books_fixed_generate',{p_month:mFirst(m)})}
   await loadBilag();
   if(t==='overblik'){const r=await db.rpc('books_sales',{p_from:mFirst(mAdd(m,-5)),p_to:mLast(m)});D.sales=r.data||[]}
@@ -244,7 +245,8 @@ async function load(){
     const P=mPeriod();const r=await db.rpc('books_sales',{p_from:mFirst(P.from),p_to:mLast(P.to)});D.msales=r.data||[]}
   if(t==='salg'){const r=await db.rpc('books_sales',{p_from:mFirst(m),p_to:mLast(m)});D.sales=r.data||[]}
   if(t==='timer'){const r=await db.rpc('books_hours',{p_from:mFirst(m),p_to:mLast(m)});D.hours=r.data||[]}
-  if(t==='km'){await loadKm();if(isAdmin()&&!ui.kbDone){ui.kbDone=1;render();ui.kbMsg='Beregner kørsel …';render();ui.kbMsg=await kbCompute();await loadKm()}}
+  if(t==='km'){await loadKm();if(seq===loadSeq&&isAdmin()&&!ui.kbDone){ui.kbDone=1;render();ui.kbMsg='Beregner kørsel …';render();ui.kbMsg=await kbCompute();await loadKm()}}
+  if(seq!==loadSeq)return;
   render();
 }
 function render(){
@@ -538,7 +540,7 @@ async function aiRead(ids,force){if(!isAdmin()||!db.functions||ui.aiOff)return;l
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!$('app').contains(b))return;const a=b.dataset.act,v=b.dataset.v;
   if(a==='tab'){ui.tab=v;ui.open=null;ui.ask=null;ui.editAmt=null;ui.pick=null;ui.attach=null;ui.edit=null;await load();return}
-  if(a==='mon'){ui.month=mAdd(ui.month,+v);if(ui.open)ui.open=ui.month;await load();return}
+  if(a==='mon'){ui.month=mAdd(ui.month,+v);if(ui.open)ui.open=ui.month;$('mlabel').textContent=mName(ui.month);await load();return}
   if(a==='openm'){ui.tab='bilag';ui.open=v;ui.month=v;await load();return}
   if(a==='folders'){ui.open=null;ui.pick=null;ui.attach=null;render();return}
   if(a==='cancelpick'){ui.attach=null;render();return}
