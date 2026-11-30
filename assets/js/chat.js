@@ -42,7 +42,7 @@
 .jdc-n{padding:6px 14px 10px;font-size:12px;color:#6B7785;background:#fff}.jdc-n a{color:#6B7785}`;
   const st=document.createElement('style');st.textContent=css;document.head.append(st);
   const btn=document.createElement('button');btn.type='button';btn.className='jdc-b';btn.setAttribute('aria-label',T.open);
-  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>'+esc(T.open)+'</span>';
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c5 0 9 3.4 9 7.6s-4 7.6-9 7.6c-1 0-2-.1-2.9-.4L5 20l1-3.6C4.2 15 3 13.1 3 11.1 3 6.9 7 3.5 12 3.5z" fill="currentColor"/><circle cx="8.2" cy="11.1" r="1.35" fill="#E9CC88"/><circle cx="12" cy="11.1" r="1.35" fill="#E9CC88"/><circle cx="15.8" cy="11.1" r="1.35" fill="#E9CC88"/></svg><span>'+esc(T.open)+'</span>';
   document.body.append(btn);
   // mens man scroller, bliver knappen mindre og svagere, så den ikke dækker teksten – fuld igen, når man stopper
   {let st=null;addEventListener('scroll',()=>{btn.classList.add('scr');clearTimeout(st);st=setTimeout(()=>btn.classList.remove('scr'),600)},{passive:true})}
