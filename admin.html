@@ -138,6 +138,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .ksum{display:grid;gap:3px;padding:12px 14px;border-radius:12px;border-left:5px solid #2E7D32;background:light-dark(#F5F8F4,#173226);margin:4px 0 6px}.ksum.yellow{border-color:#C9A45A;background:light-dark(#FBF6EA,#33301F)}.ksum.red{border-color:#B3261E;background:light-dark(#FCEEEE,#3A1F22)}.ksum small{color:var(--soft)}
 .ksec{border-top:1px solid var(--line);padding:4px 0}.ksec>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0}
 .ktxt{white-space:pre-wrap;line-height:1.55;margin:4px 0 8px;overflow-wrap:anywhere}
+.kch{border-top:1px solid var(--line);padding:8px 0}.kch:first-of-type{border-top:0}.kchh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kchh b{margin-right:auto}.kchd summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
 .kf{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}.kf h3{margin:8px 0 4px;font-size:16px}.kfh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .toast{position:fixed;right:16px;bottom:16px;z-index:40;background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:360px}
 .toast.err{background:#7A1F18}
@@ -509,7 +510,14 @@ function soonCard(){if(!isAdmin())return'';const r=D.settings.find(x=>x.key==='o
   :`<div class="card" id="soonCard" style="margin-bottom:12px;border:2px solid #C9A45A"><h2 style="margin:0 0 6px">🔒 Bestilling er lukket</h2><p class="hint" style="margin:0 0 10px">Kunderne ser «Vi åbner snart» på bestillingssiden og kan skrive sig på ventelisten. Du kan selv stadig bestille som test, når du er logget ind.<br><b>${n}</b> på ventelisten.</p><button class="btn" type="button" data-act="ordersOpen" data-v="true">🚀 Åbn for bestilling</button></div>`}
 /* 🧑‍💼 Kontor: Claudes rapporter og forslag (skrives af Claudes planlagte kørsler, kun admin ser dem) */
 const KST={green:['🟢','Godt'],yellow:['🟡','Se på det'],red:['🔴','Haster']},KKIND={daily:'Dagsrapport',weekly:'Ugerapport',monthly:'Månedsrapport'};
-const KAREA={drift:'🔧 Drift',salg:'💼 Erhvervskunder',marketing:'📣 Marketing',annoncer:'📊 Annoncer',kunder:'⭐ Kunder',konkurrenter:'🔍 Konkurrenter & priser',omraade:'🗺 Område & sæson',udgifter:'💰 Udgifter & bil',maal:'🎯 Mål',regnskab:'🧾 Regnskab',andet:'💡 Andet'};
+const KAREA={drift:'🔧 Drift',salg:'💼 Erhvervskunder',marketing:'📣 Marketing',annoncer:'📊 Annoncer',kunder:'⭐ Kunder',konkurrenter:'🔍 Konkurrenter & priser',omraade:'🗺 Område & sæson',udgifter:'💰 Udgifter & bil',maal:'🎯 Mål',regnskab:'🧾 Regnskab',kanaler:'📱 Kanaler',andet:'💡 Andet'};
+/* 📱 Kanaler: links gemmes i settings (channel_*) – Claude læser dem og ved så, hvilke kanaler der kører */
+const KCH=[['google','Google','google.','Google-profilen'],['facebook','Facebook','facebook.com','Facebook-siden'],['instagram','Instagram','instagram.com','Instagram-profilen'],['linkedin','LinkedIn','linkedin.com','LinkedIn-siden']];
+function kanalerCard(){return `<div class="card" id="kKanaler" style="margin-top:12px"><h2>📱 Kanaler</h2>${KCH.map(([k,n,dom,what])=>{const u=setting('channel_'+k,'');
+  return `<div class="kch" data-ch="${k}"><div class="kchh"><b>${u?'✅':'⚪'} ${n}</b>${u?`<a class="btn line sm" href="${esc(u)}" target="_blank" rel="noopener">Åbn ↗</a>${k==='google'?`<a class="btn line sm" href="${esc(GREV)}" target="_blank" rel="noopener">⭐ Anmeldelser ↗</a>`:''}`:'<span class="hint" style="margin:0">Ikke oprettet endnu</span>'}</div>
+  <details class="kchd"${u?'':' open'}><summary class="hint">${u?'Ret linket':'Sæt linket ind, når '+esc(what)+' er oprettet'}</summary><div class="tools" style="margin:6px 0 0"><input data-f="chUrl" type="url" inputmode="url" placeholder="https://www.${esc(dom)}…" value="${esc(u)}" style="flex:1;min-width:0"><button class="btn sm" type="button" data-act="chSave">Gem</button></div></details></div>`}).join('')}
+  <p class="hint" style="margin:10px 0 0">Claude kigger på kanalerne hver morgen og foreslår opslag og svar. Du udgiver selv. X og YouTube er fravalgt indtil videre.</p></div>`}
+const GREV='https://g.page/r/CbQfVWHmEc2UECE/review';
 const kUnread=()=>D.kr.filter(r=>!r.read_at).length+D.kf.filter(f=>f.status==='ny').length;
 function kRep(r){const st=KST[r.status]||KST.green,secs=Array.isArray(r.sections)?r.sections:[];
   return `<div class="ksum ${r.status==='red'?'red':r.status==='yellow'?'yellow':'green'}"><b>${st[0]} ${esc(r.title)}</b><span>${esc(r.summary)}</span><small>${esc(KKIND[r.kind]||'')} · ${esc(dt(r.created_at))}</small></div>`+
@@ -582,6 +590,7 @@ kontor(){
   `<div class="card" id="kRapport"><h2>📋 Rapport</h2>${last?kRep(last):'<p class="hint">Ingen rapport endnu. Den første kommer i morgen tidlig.</p>'}</div>
   <div class="card" id="kForslag" style="margin-top:12px"><h2>💡 Forslag ${open.length?`<span class="kbadge">${open.length}</span>`:''}</h2>${open.length?open.map(kFor).join(''):'<p class="hint">Ingen nye forslag lige nu.</p>'}</div>
   ${yes.length?`<div class="card" id="kJa" style="margin-top:12px"><h2>✓ Sagt ja – skal gøres</h2>${yes.map(kFor).join('')}</div>`:''}
+  ${kanalerCard()}
   ${goalCard()}
   <div class="card" id="kArkiv" style="margin-top:12px"><h2>🗂 Arkiv</h2>${old.length?old.map(r=>`<details class="ksec"><summary>${(KST[r.status]||KST.green)[0]} <b>${esc(KKIND[r.kind]||'')}</b> · ${esc(dt(r.created_at))} <span class="hint">– ${esc(r.summary)}</span></summary>${kRep(r)}</details>`).join(''):'<p class="hint">Tidligere rapporter kommer her.</p>'}
   ${closed.length?`<details class="ksec"><summary><b>Besluttede forslag (${closed.length})</b></summary>${closed.map(kFor).join('')}</details>`:''}</div>`;
@@ -831,6 +840,9 @@ main.addEventListener('click',async e=>{if(!e.target.closest('form'))submitting=
   const cust=e.target.closest('[data-search]');if(cust&&!e.target.closest('a,button')){ui.q=cust.dataset.search;$('gsearch').value=ui.q;go('ordrer');ui.q=cust.dataset.search;render();return}
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act;
   if(a==='goKontor'){go('kontor');return}
+  if(a==='chSave'){const box=b.closest('[data-ch]'),k=box.dataset.ch,v=box.querySelector('[data-f=chUrl]').value.trim(),dom=(KCH.find(x=>x[0]===k)||[])[2];
+    if(v&&!(/^https:\/\/[^\s]+$/.test(v)&&v.toLowerCase().includes(dom.replace(/\.$/,'')))){toast('Linket skal starte med https:// og være fra '+dom.replace(/\.$/,''),true);return}
+    if(await act(()=>db.from('settings').upsert([{key:'channel_'+k,value:v}]))){const x=D.settings.find(z=>z.key==='channel_'+k);if(x)x.value=v;else D.settings.push({key:'channel_'+k,value:v});toast(v?'✓ Gemt – Claude ved det i morgen':'Fjernet');render()}return}
   if(a==='kCopy'){const t=b.closest('details').querySelector('.kd').textContent;try{await navigator.clipboard.writeText(t);toast('Teksten er kopieret')}catch(_){toast('Kopiér teksten manuelt',true)}return}
   if(a==='kDecide'){const box=b.closest('[data-kf]'),id=+box.dataset.kf,v=b.dataset.v,inp=box.querySelector('[data-f=knote]'),note=inp?inp.value.trim():'';b.disabled=true;
     const {error}=await db.rpc('kontor_decide',{p_id:id,p_status:v,p_note:note||null});b.disabled=false;if(error){toast(friendly(error.message),true);return}
