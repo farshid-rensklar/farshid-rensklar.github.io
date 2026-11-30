@@ -137,6 +137,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .kbadge,nav .badge.kb{background:#B3261E;color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;vertical-align:middle}
 .ksum{display:grid;gap:3px;padding:12px 14px;border-radius:12px;border-left:5px solid #2E7D32;background:light-dark(#F5F8F4,#173226);margin:4px 0 6px}.ksum.yellow{border-color:#C9A45A;background:light-dark(#FBF6EA,#33301F)}.ksum.red{border-color:#B3261E;background:light-dark(#FCEEEE,#3A1F22)}.ksum small{color:var(--soft)}
 .ksec{border-top:1px solid var(--line);padding:4px 0}.ksec>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0}
+.ktxt,.kf h3,.ksum,.kbidi{text-align:start}
 .ktxt{white-space:pre-wrap;line-height:1.55;margin:4px 0 8px;overflow-wrap:anywhere}
 .kch{border-top:1px solid var(--line);padding:8px 0}.kch:first-of-type{border-top:0}.kchh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kchh b{margin-right:auto}.kchd summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
 .kf{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}.kf h3{margin:8px 0 4px;font-size:16px}.kfh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -518,20 +519,21 @@ function kanalerCard(){return `<div class="card" id="kKanaler" style="margin-top
   <details class="kchd"${u?'':' open'}><summary class="hint">${u?'Ret linket':'Sæt linket ind, når '+esc(what)+' er oprettet'}</summary><div class="tools" style="margin:6px 0 0"><input data-f="chUrl" type="url" inputmode="url" placeholder="https://www.${esc(dom)}…" value="${esc(u)}" style="flex:1;min-width:0"><button class="btn sm" type="button" data-act="chSave">Gem</button></div></details></div>`}).join('')}
   <p class="hint" style="margin:10px 0 0">Claude kigger på kanalerne hver morgen og foreslår opslag og svar. Du udgiver selv og bestemmer altid budgettet. Google Ads: ingen annoncer, før I åbner – Claude forbereder søgeord og tekster. X og YouTube er fravalgt indtil videre.</p></div>`}
 const GREV='https://g.page/r/CbQfVWHmEc2UECE/review';
+const kd=t=>/[\u0600-\u06FF]/.test(String(t||''))?'rtl':'ltr'; /* persisk tekst højre mod venstre */
 const kUnread=()=>D.kr.filter(r=>!r.read_at).length+D.kf.filter(f=>f.status==='ny').length;
 function kRep(r){const st=KST[r.status]||KST.green,secs=Array.isArray(r.sections)?r.sections:[];
-  return `<div class="ksum ${r.status==='red'?'red':r.status==='yellow'?'yellow':'green'}"><b>${st[0]} ${esc(r.title)}</b><span>${esc(r.summary)}</span><small>${esc(KKIND[r.kind]||'')} · ${esc(dt(r.created_at))}</small></div>`+
-  secs.map(x=>{const ss=KST[x.s]||KST.green;return `<details class="ksec"${x.s==='red'?' open':''}><summary>${ss[0]} <b>${esc(x.t||KAREA[x.k]||x.k||'')}</b>${x.h?` <span class="hint">– ${esc(x.h)}</span>`:''}</summary><div class="ktxt">${esc(x.x||'')}</div></details>`}).join('')}
+  return `<div dir="${kd(r.title+r.summary)}" class="ksum ${r.status==='red'?'red':r.status==='yellow'?'yellow':'green'}"><b>${st[0]} ${esc(r.title)}</b><span>${esc(r.summary)}</span><small>${esc(KKIND[r.kind]||'')} · ${esc(dt(r.created_at))}</small></div>`+
+  secs.map(x=>{const ss=KST[x.s]||KST.green;return `<details class="ksec"${x.s==='red'?' open':''}><summary dir="${kd((x.t||'')+(x.h||''))}">${ss[0]} <b>${esc(x.t||KAREA[x.k]||x.k||'')}</b>${x.h?` <span class="hint">– ${esc(x.h)}</span>`:''}</summary><div class="ktxt" dir="${kd(x.x)}">${esc(x.x||'')}</div></details>`}).join('')}
 function kFor(f){const pr=['','🔴 Vigtig','🟡 Normal','⚪ Kan vente'][f.priority]||'',sv=Number(f.saving_kr)||0;
   const act=f.status==='ny'?`<label class="hint" style="display:block;margin:8px 0 0">Note til Claude (valgfri)<input data-f="knote" maxlength="500" placeholder="Fx ja, men først i januar"></label><div class="tools" style="margin:8px 0 0"><button class="btn" type="button" data-act="kDecide" data-v="ja">✓ Ja</button><button class="btn line" type="button" data-act="kDecide" data-v="nej">✗ Nej</button></div>`
     :f.status==='ja'?`<p class="hint" style="margin:8px 0 0">✓ Sagt ja ${esc(dt(f.decided_at))}${f.note?' · '+esc(f.note):''}</p><div class="tools" style="margin:6px 0 0"><button class="btn line sm" type="button" data-act="kDecide" data-v="udført">✔ Marker som udført</button><button class="btn line sm" type="button" data-act="kDecide" data-v="ny">Fortryd</button></div>`
     :`<p class="hint" style="margin:8px 0 0">${f.status==='nej'?'✗ Sagt nej':'✔ Udført'} ${esc(dt(f.decided_at))}${f.note?' · '+esc(f.note):''}</p>`;
   return `<div class="kf" data-kf="${Number(f.id)}"><div class="kfh"><span class="pill">${esc(KAREA[f.area]||f.area)}</span><small class="hint" style="margin:0">${esc(pr)}</small>${sv?`<span class="pill ok">${sv>0?'+':''}${esc(kr(sv))} pr. md.</span>`:''}</div>
-  <h3>${esc(f.title)}</h3>${f.why?`<div class="ktxt">${esc(f.why)}</div>`:''}
-  ${f.draft?`<details class="ksec"><summary>✉ Færdig tekst</summary><div class="ktxt kd">${esc(f.draft)}</div><button class="btn line sm" type="button" data-act="kCopy">Kopiér</button></details>`:''}${act}</div>`}
+  <h3 dir="${kd(f.title)}">${esc(f.title)}</h3>${f.why?`<div class="ktxt" dir="${kd(f.why)}">${esc(f.why)}</div>`:''}
+  ${f.draft?`<details class="ksec"><summary>✉ Færdig tekst</summary><div class="ktxt kd" dir="${kd(f.draft)}">${esc(f.draft)}</div><button class="btn line sm" type="button" data-act="kCopy">Kopiér</button></details>`:''}${act}</div>`}
 function kontorCard(){const r=D.kr[0],nf=D.kf.filter(f=>f.status==='ny').length,n=kUnread();
   return `<div class="card" id="kontorCard" style="margin-top:12px"><div class="rh"><h2>🧑‍💼 Kontor ${n?`<span class="kbadge">${n}</span>`:''}</h2><button class="btn sm" type="button" data-act="goKontor">Åbn Kontor →</button></div>
-  ${r?`<p style="margin:6px 0 0">${(KST[r.status]||KST.green)[0]} <b>${esc(r.title)}</b> – ${esc(r.summary)}</p><p class="hint" style="margin:4px 0 0">${esc(dt(r.created_at))} · ${nf} ${nf===1?'nyt forslag':'nye forslag'}</p>`:'<p class="hint" style="margin:6px 0 0">Claude skriver den første rapport i morgen tidlig.</p>'}</div>`}
+  ${r?`<p class="kbidi" dir="${kd(r.title+r.summary)}" style="margin:6px 0 0">${(KST[r.status]||KST.green)[0]} <b>${esc(r.title)}</b> – ${esc(r.summary)}</p><p class="hint" style="margin:4px 0 0">${esc(dt(r.created_at))} · ${nf} ${nf===1?'nyt forslag':'nye forslag'}</p>`:'<p class="hint" style="margin:6px 0 0">Claude skriver den første rapport i morgen tidlig.</p>'}</div>`}
 function goalCard(){const t=today(),m=t.slice(0,7),live=D.orders.filter(o=>o.status!=='annulleret');
   const gm=+setting('goal_orders_month','230')||230,gd=+setting('goal_orders_day','11')||11;
   const nm=live.filter(o=>(o.pickup_date||'').startsWith(m)).length,nd=live.filter(o=>o.pickup_date===t).length;
