@@ -126,12 +126,6 @@ document.documentElement.classList.add('js');
 .spanel li::before{content:"";flex:none;width:18px;height:10px;margin-top:6px;border-left:2px solid #C9A45A;border-bottom:2px solid #C9A45A;transform:rotate(-45deg)}
 .spanel[hidden]{display:none}
 @media(prefers-reduced-motion:no-preference){.spanel:not([hidden]){animation:sIn .3s ease-out}@keyframes sIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
-/* Hvorfor JustDry? */
-.why{list-style:none;padding:0;margin:clamp(22px,4vw,36px) 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
-.why li{border:1px solid var(--line);border-radius:4px;padding:clamp(18px,3vw,26px)}
-.why svg{width:34px;height:34px;color:#C9A45A}
-.why h3{font-size:24px;margin-top:10px}
-.why p{color:var(--soft);margin-top:8px}
 /* JustDry-garantien */
 .gbox{text-align:center;max-width:640px;margin:0 auto;padding:clamp(30px,5vw,48px) clamp(18px,4vw,40px);border:1px solid rgba(201,164,90,.45);border-radius:4px;background:radial-gradient(120% 120% at 50% 0%,rgba(201,164,90,.08),transparent 60%)}
 .gbox .stars{color:#C9A45A;font-size:26px;letter-spacing:.18em}
@@ -369,14 +363,14 @@ details.q p{color:var(--soft);margin-top:10px;max-width:70ch}
 
 <section class="band reveal" id="saadan">
   <div class="wrap">
-    <h2>Drei Schritte. Kein Warten an der Theke.</h2>
+    <h2>Warum JustDry? Drei Schritte – den Rest erledigen wir.</h2>
     
     <div class="stabs" role="tablist" aria-label="So funktioniert es">
       <button class="stab" type="button" role="tab" id="stab1" aria-controls="spanel1" aria-selected="true" tabindex="0"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="4"/><path d="M6 16h28M14 4v8M26 4v8"/></svg><span class="no">01</span>Abholung</button><button class="stab" type="button" role="tab" id="stab2" aria-controls="spanel2" aria-selected="false" tabindex="-1"><svg viewBox="0 0 72 56" aria-hidden="true"><use href="#hanger"/></svg><span class="no">02</span>Reinigung &amp; Bügeln</button><button class="stab" type="button" role="tab" id="stab3" aria-controls="spanel3" aria-selected="false" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 26V12h20v14M24 16h7l5 6v4h-12"/><circle cx="11" cy="28" r="3.5"/><circle cx="29" cy="28" r="3.5"/></svg><span class="no">03</span>Lieferung</button>
     </div>
     <div class="spanel" role="tabpanel" id="spanel1" aria-labelledby="stab1" >
       <h3>Abholung</h3><p>Wählen Sie Tag und Zeitfenster – Ihr Termin wird sofort bestätigt. Der Fahrer kommt im gewählten Zeitfenster.</p>
-      <ul><li>Nicht zu Hause? Wir holen auch beim Nachbarn, an der Rezeption oder am Arbeitsplatz ab.</li><li>Beim ersten Mal bekommen Sie einen kostenlosen JustDry-Beutel.</li></ul>
+      <ul><li>Nicht zu Hause? Wir holen auch beim Nachbarn, an der Rezeption oder am Arbeitsplatz ab.</li><li>Sie erhalten eine Quittung per E-Mail mit einem Foto von jedem Stück.</li><li>Beim ersten Mal bekommen Sie einen kostenlosen JustDry-Beutel.</li></ul>
     </div><div class="spanel" role="tabpanel" id="spanel2" aria-labelledby="stab2" hidden>
       <h3>Reinigung &amp; Bügeln</h3><p>Jedes Stück wird bei der Abholung fotografiert und erfasst – so wissen wir genau, was wir bekommen haben. Danach wird es von erfahrenen Fachleuten geprüft, gereinigt und gebügelt.</p>
       <ul><li>Verfolgen Sie Ihre Bestellung über Ihren eigenen Link.</li><li>Besondere Erfahrung mit Pelz und Leder.</li></ul>
@@ -384,14 +378,6 @@ details.q p{color:var(--soft);margin-top:10px;max-width:70ch}
       <h3>Lieferung</h3><p>Sauber, gebügelt und auf dem Bügel – an Ihre Tür geliefert, im Zeitfenster Ihrer Wahl.</p>
       <ul><li>Sie bezahlen erst, wenn wir Ihre Kleidung gezählt und geprüft haben.</li><li>Bereit für den Kleiderschrank.</li></ul>
     </div>
-  </div>
-</section>
-
-<section class="band reveal" id="hvorfor">
-  <div class="wrap">
-    <h2>Warum JustDry?</h2>
-    
-    <ul class="why"><li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 36s11-10.5 11-19a11 11 0 0 0-22 0c0 8.5 11 19 11 19z"/><circle cx="20" cy="17" r="4"/></svg><h3>Lokal in Nordseeland</h3><p>Wir kennen die Wege und unsere Kunden. Abholung und Lieferung machen wir selbst.</p></li><li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="30" height="21" rx="3"/><path d="M14 11l2-4h8l2 4"/><circle cx="20" cy="21" r="6"/></svg><h3>Quittung mit Fotos</h3><p>Wenn wir Ihre Kleidung abholen, erhalten Sie eine Quittung per E-Mail mit einem Foto von jedem Stück – so wissen Sie genau, was wir mitgenommen haben.</p></li><li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M33 27.5v4a2.7 2.7 0 0 1-2.9 2.7A26.6 26.6 0 0 1 5.8 9.9 2.7 2.7 0 0 1 8.5 7h4a2.7 2.7 0 0 1 2.7 2.3c.2 1.3.5 2.6.9 3.8a2.7 2.7 0 0 1-.6 2.8l-1.7 1.7a21.6 21.6 0 0 0 8.6 8.6l1.7-1.7a2.7 2.7 0 0 1 2.8-.6c1.2.4 2.5.7 3.8.9a2.7 2.7 0 0 1 2.3 2.7z"/></svg><h3>Ein echter Mensch</h3><p>Rufen Sie +45 53 25 67 70 an – Sie sprechen mit uns, nicht mit einer Warteschleife.</p></li></ul>
   </div>
 </section>
 
@@ -607,7 +593,7 @@ details.q p{color:var(--soft);margin-top:10px;max-width:70ch}
 </footer>
 <script src="../config.js?v=148cbdb4"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
-<script src="../assets/js/chat.js?v=44b0a84f" defer></script>
+<script src="../assets/js/chat.js?v=f6a5ea54" defer></script>
 <script>
 {
   /* Hvor kom kunden fra? Læses fra linket (utm_*, gclid, fbclid) eller den henvisende side – og føres videre i

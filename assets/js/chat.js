@@ -21,6 +21,7 @@
 .jdc-b svg{width:24px;height:24px;flex:none}
 @media (max-width:760px){.jdc-b{width:56px;padding:0}.jdc-b span{display:none}}
 @media (max-width:760px){.jdc-b.sm{width:48px;height:48px;min-width:48px;right:10px}.jdc-b.sm svg{width:21px;height:21px}}
+.jdc-b{transition-property:transform,box-shadow,background,bottom,opacity}.jdc-b.scr{opacity:.35;transform:scale(.82)}
 @media (prefers-reduced-motion:reduce){.jdc-b{transition:none}.jdc-b:hover{transform:none}}
 .jdc-p{position:fixed;right:16px;bottom:20px;z-index:9991;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 40px));display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(7,29,50,.3);overflow:hidden;font:15px/1.45 Inter,system-ui,sans-serif;color:#1D2B3A}
 @media (max-width:760px){.jdc-p{right:8px;left:8px;width:auto;bottom:8px;height:calc(100vh - 16px);height:calc(100dvh - 16px)}}
@@ -43,6 +44,8 @@
   const btn=document.createElement('button');btn.type='button';btn.className='jdc-b';btn.setAttribute('aria-label',T.open);
   btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>'+esc(T.open)+'</span>';
   document.body.append(btn);
+  // mens man scroller, bliver knappen mindre og svagere, så den ikke dækker teksten – fuld igen, når man stopper
+  {let st=null;addEventListener('scroll',()=>{btn.classList.add('scr');clearTimeout(st);st=setTimeout(()=>btn.classList.remove('scr'),600)},{passive:true})}
   // ligger der en bjælke i bunden (kurven på bestillingssiden, «Bestil»-pillen på mobilen), sidder chat-knappen lige over den
   if(document.getElementById('mbar'))btn.classList.add('sm'); // bestillingssiden: lidt mindre, så den ikke dækker formularen
   const bars=['mbar','scta'].map(id=>document.getElementById(id)).filter(Boolean);
