@@ -7,6 +7,12 @@
 <meta name="theme-color" content="#0F2A44">
 <title>JustDry – Chauffør</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="assets/app/manifest-chauffor.webmanifest">
+<link rel="apple-touch-icon" href="assets/app/chauffor-apple.png">
+<meta name="apple-mobile-web-app-title" content="JD Chauffør">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
 /* Chaufførens telefon: store knapper, én kolonne, kun dagens egne stop */
 :root{color-scheme:light dark;--bg:light-dark(#F3F1EC,#0B1F33);--ink:light-dark(#12243A,#EEF1F4);--soft:light-dark(#566574,#AFBCC9);--card:light-dark(#FFFFFF,#12304C);--line:light-dark(#E1DCD2,#21405F);--teal:#1F9E8F;--tealBtn:#137468;--tealInk:light-dark(#137468,#4CC3B4);--err:light-dark(#B3261E,#FF8A80);--navy:#0F2A44}
@@ -134,7 +140,7 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
   <button type="submit" data-i="login">Log ind</button>
 </form>
 <div id="app" hidden>
-  <div class="bar"><b id="who">JustDry</b><select id="lang" aria-label="Sprog"><option value="da">DA</option><option value="en">EN</option><option value="fa">فا</option></select><button type="button" id="kbtn" data-ia="k_btn" aria-label="Kvittering" style="font-size:18px;padding:0 10px">🧾</button><button type="button" id="reload" aria-label="Opdater">↻</button><button type="button" id="out" data-i="logout">Log ud</button></div>
+  <div class="bar"><b id="who">JustDry</b><select id="lang" aria-label="Sprog"><option value="da">DA</option><option value="en">EN</option><option value="fa">فا</option></select><button type="button" id="kbtn" data-ia="k_btn" aria-label="Kvittering" style="font-size:18px;padding:0 10px">🧾</button><button type="button" class="pwa-btn" hidden aria-label="Installer app" title="Installer app">📲</button><button type="button" id="reload" aria-label="Opdater">↻</button><button type="button" id="out" data-i="logout">Log ud</button></div>
   <div class="net" id="net" role="status" hidden></div>
   <main>
     <p class="gps" id="gps" hidden></p>
@@ -159,5 +165,7 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
 <script src="assets/js/mfa.js?v=7594c997"></script>
 <script src="assets/js/route.js?v=da1beae3"></script>
 <script src="assets/js/driver.js?v=02425851"></script>
+<script>window.JD_APP=()=>{const T={da:{"ios_title": "Læg appen på din hjemmeskærm", "ios_steps": ["Tryk på Del-knappen (firkanten med pilen op) nederst i Safari.", "Vælg «Føj til hjemmeskærm».", "Tryk «Tilføj». Nu ligger appen blandt dine apps."], "ios_note": "Kan du ikke finde knappen? Åbn siden i Safari.", "ok": "Forstået"},en:{"ios_title":"Add the app to your home screen","ios_steps":["Tap the Share button (the square with the arrow up) at the bottom of Safari.","Choose “Add to Home Screen”.","Tap “Add”. The app is now among your apps."],"ios_note":"Can't find the button? Open the page in Safari.","ok":"Got it"},fa:{"dir":"rtl","ios_title":"اپ را روی صفحهٔ گوشی بگذار","ios_steps":["پایین Safari روی دکمهٔ اشتراک (مربع با فلش رو به بالا) بزن.","«Add to Home Screen» را انتخاب کن.","«Add» را بزن. حالا اپ بین اپ‌های گوشی است."],"ios_note":"دکمه را پیدا نمی‌کنی؟ صفحه را در Safari باز کن.","ok":"فهمیدم"}};let l='da';try{l=localStorage.getItem('jd_drv_lang')||'da'}catch(e){}return T[l]||T.da};</script>
+<script src="assets/js/pwa.js?v=28be5b69" defer></script>
 </body>
 </html>

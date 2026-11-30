@@ -1,0 +1,33 @@
+{
+ "name": "JustDry Regnskab",
+ "short_name": "JD Regnskab",
+ "lang": "da",
+ "dir": "ltr",
+ "id": "/regnskab.html",
+ "start_url": "/regnskab.html",
+ "scope": "/regnskab",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#1E5B45",
+ "theme_color": "#1E5B45",
+ "icons": [
+  {
+   "src": "/assets/app/regnskab-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/app/regnskab-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/app/regnskab-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

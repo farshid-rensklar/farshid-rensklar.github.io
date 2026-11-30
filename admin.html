@@ -6,6 +6,13 @@
 <meta name="robots" content="noindex, nofollow">
 <title>JustDry – Admin</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="assets/app/manifest-admin.webmanifest">
+<link rel="apple-touch-icon" href="assets/app/admin-apple.png">
+<meta name="apple-mobile-web-app-title" content="JD Admin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#071D32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -192,7 +199,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
       <span class="sp"></span>
       <span class="who" id="who"></span>
       <button class="btn line sm" id="refresh" type="button">Opdater</button>
-      <button class="btn line sm" id="logout" type="button">Log ud</button>
+      <button class="btn line sm pwa-btn" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/></svg>Installer app</button>
+    <button class="btn line sm" id="logout" type="button">Log ud</button>
     </div>
     <main id="main"></main>
   </div>
@@ -970,5 +978,7 @@ main.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f
 start();
 })();
 </script>
+<script>window.JD_APP={"ios_title": "Læg appen på din hjemmeskærm", "ios_steps": ["Tryk på Del-knappen (firkanten med pilen op) nederst i Safari.", "Vælg «Føj til hjemmeskærm».", "Tryk «Tilføj». Nu ligger appen blandt dine apps."], "ios_note": "Kan du ikke finde knappen? Åbn siden i Safari.", "ok": "Forstået"};</script>
+<script src="assets/js/pwa.js?v=28be5b69" defer></script>
 </body>
 </html>

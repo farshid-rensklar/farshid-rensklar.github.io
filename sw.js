@@ -2,7 +2,7 @@
    Sider: altid fra nettet (så priser, ordrer og login altid er friske); uden net vises offline.html.
    Sidens egne filer under /assets/ (css, js, billeder) gemmes, så appen åbner hurtigt.
    Supabase, config.js og alt fra andre domæner røres aldrig. Ingen cookies, ingen sporing. */
-const V='jd-a5befc095f',OFF='/offline.html';
+const V='jd-691ac53bfd',OFF='/offline.html';
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V).then(c=>c.addAll([OFF,'/assets/app/icon-192.png'])).then(()=>self.skipWaiting()));
 });
@@ -21,4 +21,18 @@ self.addEventListener('fetch',e=>{
       if(hit){if(!fixed)e.waitUntil(net.catch(()=>{}));return hit}
       return net})));
   }
+});
+/* 🔔 Push-beskeder om kundens egen ordre (slås til på ordresiden). Kun https://justdry.dk-links åbnes. */
+self.addEventListener('push',e=>{
+  let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data&&e.data.text()}}
+  e.waitUntil(self.registration.showNotification(d.title||'JustDry',{body:d.body||'',tag:d.tag||'jd',renotify:true,
+    icon:'/assets/app/icon-192.png',badge:'/assets/app/icon-192.png',data:{url:d.url||'/'},lang:'da'}));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  let u='/';try{const x=new URL(e.notification.data&&e.notification.data.url||'/',self.location.origin);if(x.origin===self.location.origin)u=x.href}catch(_){}
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
+    for(const c of cs){if(c.url===u&&'focus' in c)return c.focus()}
+    return self.clients.openWindow(u);
+  }));
 });
