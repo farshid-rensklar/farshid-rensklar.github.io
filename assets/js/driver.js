@@ -75,9 +75,9 @@ async function start(){
 let loadSeq=0;
 async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må ikke overskrive en nyere
   // RLS: en chauffør får kun ordrer, hvor driver_id = sit eget id
-  let q=db.from('orders').select('id,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,expert,donate,want_bag,items,total,coupon_code,paid,payment_status,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
+  let q=db.from('orders').select('id,tracking_code,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,expert,donate,want_bag,items,total,coupon_code,paid,payment_status,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
   if(me.role!=='driver')q=q.eq('driver_id',me.user_id);
-  const [o,l,sv]=await Promise.all([q,db.from('locations').select('postcode,town,zone'),db.from('services').select('id,name,price,category,sort').eq('active',true).order('sort')]);
+  const [o,l,sv]=await Promise.all([q,db.from('locations').select('postcode,town,zone'),db.from('services').select('id,code,name,price,category,sort').eq('active',true).order('sort')]);
   if(seq!==loadSeq)return;
   services=sv.data||[];
   if(o.error){toast(T('e_generic'),true);return}
@@ -135,14 +135,43 @@ $('next').addEventListener('click',async e=>{const b=e.target.closest('[data-n]'
 function deliverPanel(o){const all=allOf(o.id);if(!all.length)return '';const done=all.filter(g=>g.status==='delivered').length;
   return `<section class="docs" data-deliver="${Number(o.id)}"><h3>${esc(T('deliver_h',{d:done,n:all.length}))}</h3><p class="hint">${esc(T('deliver_hint'))}</p>
   <ul>${all.map(g=>`<li>${g.status==='delivered'?'✓':'○'} <b dir="ltr">${esc(g.garment_code)}</b> · ${esc(CATS()[g.category]||g.category)}${g.color?' · '+esc(g.color):''}</li>`).join('')}</ul><div class="dscan"></div><p class="dres" role="alert"></p></section>`}
-function docsPanel(o){const list=docsOf(o.id);
-  return `<section class="docs" data-docs="${Number(o.id)}"><h3>${esc(T('docs_h',{n:list.length}))}</h3><p class="hint">${esc(T('docs_hint'))}</p>
-  ${list.length?`<ul>${list.map(g=>`<li><b dir="ltr">${esc(g.garment_code)}</b> · ${esc(CATS()[g.category]||g.category)}${g.color?' · '+esc(g.color):''} · ${g.photos} ${esc(T('photo_n'))}${g.intake_condition?`<br><small>${esc(g.intake_condition)}</small>`:''}${g.ai_description?`<br><small>🤖 ${esc(g.ai_description)}</small>`:''}</li>`).join('')}</ul>`:''}
-  <div class="r2"><label>${esc(T('g_type'))}<select class="g-cat">${Object.entries(CATS()).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label><label>${esc(T('g_color'))}<input class="g-color" maxlength="60"></label></div>
-  <label>${esc(T('g_brand'))}<input class="g-brand" maxlength="80"></label>
-  <label>${esc(T('g_cond'))}<textarea class="g-cond" maxlength="1000" placeholder="${esc(T('g_cond_ph'))}"></textarea></label>
-  <label>${esc(T('g_photos'))}<input class="g-photos" type="file" accept="image/*" capture="environment" multiple></label><div class="prev"></div>
-  <button class="save" type="button" data-savegarment="${Number(o.id)}">${esc(T('g_save'))}</button></section>`}
+/* Afhentning (v12.16) – helt enkelt: ét foto pr. stykke. Typen er valgt på forhånd ud fra ordren; ingen skrivning. */
+const SVC2CAT=c=>/^(shirt|tux-shirt|tshirt|blouse|leather-blouse)$/.test(c)?'shirt':/trousers$/.test(c)?'trousers':/^(blazer|suit|tux-jacket|waistcoat|leather-jacket|leather-vest)$/.test(c)?'suit'
+  :/^(coat-|down-|heavy-coat|windbreaker|leather-coat)/.test(c)?'coat':/^(dress|evening|wedding|christening|jumpsuit|skirt|leather-dress|leather-skirt)/.test(c)?'dress':c==='sweater'?'knitwear':c==='fill-bag'?'bag'
+  :/^(duvet|pillow|throw|sleeping|bedspread|topper|cloth|napkin)/.test(c)?'home':'other';
+function expected(o){const out=[];(Array.isArray(o.items)?o.items:[]).forEach(x=>{const s=services.find(v=>v.id===+x.id),cat=SVC2CAT(s&&s.code||'');
+  for(let i=0;i<Math.min(+x.qty||0,30);i++)out.push({cat,name:x.name||(s&&s.name)||CATS()[cat]})});return out}
+function nextCat(o){const have={};docsOf(o.id).forEach(g=>have[g.category]=(have[g.category]||0)+1);
+  for(const e of expected(o)){if(have[e.cat])have[e.cat]--;else return e.cat}return 'other'}
+const pickCat=new Map(); // ordre-id -> type til næste foto (kun hvis chaufføren selv har valgt)
+function docsPanel(o){const exp=expected(o),list=docsOf(o.id),n=Math.max(exp.length,list.length),cur=pickCat.get(o.id)||nextCat(o),have={};
+  list.forEach(g=>have[g.category]=(have[g.category]||0)+1);
+  const rows=exp.map(e=>{const ok=have[e.cat]>0;if(ok)have[e.cat]--;return `<li class="${ok?'ok':''}">${ok?'✓':'○'} ${esc(e.name)}</li>`}).join('')
+    +Object.entries(have).map(([c,k])=>Array.from({length:k},()=>`<li class="ok">✓ ${esc(CATS()[c]||c)} <small>(${esc(T('q_extra'))})</small></li>`).join('')).join('');
+  return `<section class="docs quick" data-docs="${Number(o.id)}"><h3>📷 ${esc(T('q_h',{d:list.length,n}))}</h3>
+  ${rows?`<ul class="exp">${rows}</ul>`:''}
+  <p class="hint">${esc(T('q_next'))}</p><div class="qcats">${Object.entries(CATS()).map(([k,v])=>`<button type="button" class="qc" data-qcat="${k}" aria-pressed="${k===cur}">${esc(v)}</button>`).join('')}</div>
+  <label class="cam"><span>${esc(T('q_cam'))}</span><input class="q-photo" type="file" accept="image/*" capture="environment"></label>
+  ${exp.length>list.length&&list.length?`<p class="qwarn">⚠ ${esc(T('q_missing',{n:exp.length-list.length}))}</p>`:''}</section>`}
+/* Foto med JustDry-stempel (ordrenr. + tidspunkt) i bunden, maks 1600 px, JPEG */
+function stampPhoto(file,o,max=1600){return new Promise(res=>{if(!/^image\/(jpeg|png|webp)$/.test(file.type)){res(file);return}
+  const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    const h=Math.max(28,Math.round(c.height*.055));x.fillStyle='rgba(7,29,50,.8)';x.fillRect(0,c.height-h,c.width,h);
+    const d=new Date(),txt=`${o&&o.tracking_code||'#'+(o&&o.id)} · ${d.toLocaleDateString('da-DK')} ${d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})}`;
+    x.textBaseline='middle';x.font=`italic 600 ${Math.round(h*.55)}px Georgia,serif`;x.fillStyle='#E9CC88';x.fillText('JustDry',Math.round(h*.4),c.height-h/2);
+    x.font=`600 ${Math.round(h*.45)}px Arial,sans-serif`;x.fillStyle='#fff';x.textAlign='right';x.fillText(txt,c.width-Math.round(h*.4),c.height-h/2);
+    c.toBlob(b=>res(b?new File([b],'p.jpg',{type:'image/jpeg'}):file),'image/jpeg',.82)};img.onerror=()=>{URL.revokeObjectURL(u);res(file)};img.src=u})}
+async function quickPhoto(id,file,lab){const o=orders.find(x=>x.id===id);if(!o)return;
+  if(file.size>25*1024*1024){toast(T('photo_big'),true);return}
+  const span=lab.querySelector('span');lab.classList.add('busy');span.textContent=T('uploading');
+  try{const f=await stampPhoto(file,o),uuid=crypto.randomUUID(),ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':f.type==='image/heic'?'heic':'jpg';
+    const path=`${id}/${uuid}/${crypto.randomUUID()}.${ext}`;
+    const up=await db.storage.from('garment-intake').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});if(up.error)throw up.error;
+    const {error}=await db.rpc('register_garment',{p_order_id:id,p_uuid:uuid,p_category:pickCat.get(id)||nextCat(o),p_color:'',p_brand:'',p_condition:'',p_photos:[path]});if(error)throw error;
+    pickCat.delete(id);toast('✓ '+T('q_saved',{n:docsOf(id).length+1}));await load();
+    if(db.functions)db.functions.invoke('describe-garment',{body:{uuid}}).then(r=>{if(r&&r.data&&r.data.ok)load()}).catch(()=>{});
+  }catch(err){lab.classList.remove('busy');span.textContent=T('q_cam');toast((isNet(err)?T('q_nonet'):T('save_err')+' '+(err.message||'')),true)}}
 /* Fotos gøres mindre på telefonen før upload (maks 1600 px, JPEG) */
 function shrink(file,max=1600){return new Promise(res=>{if(!/^image\/(jpeg|png|webp)$/.test(file.type)){res(file);return}
   const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
@@ -238,9 +267,11 @@ function deliverSheet(id){dPhotoFile=null;
     if(dataUrl){const q=qGet();q.push({fn:'driver_delivery_proof',args:{p_id:id,p_note:note,p_photo:path},photo:dataUrl,path,at:new Date().toISOString()});qSet(q)}
     else await rpc('driver_delivery_proof',{p_id:id,p_note:note,p_photo:path},{queue:true})}}
 $('dPhoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;dPhotoFile=f;const im=$('dlvPrev');if(im){im.src=URL.createObjectURL(f);im.hidden=false;$('dlvPh').textContent=T('d_photo_ok')}});
-$('list').addEventListener('change',e=>{const f=e.target.closest('.g-photos');if(!f)return;const p=f.closest('[data-docs]');pending.delete(p);
+$('list').addEventListener('change',e=>{const qp=e.target.closest('.q-photo');if(qp){const f=qp.files[0];qp.value='';if(f)quickPhoto(+qp.closest('[data-docs]').dataset.docs,f,qp.closest('.cam'));return}
+  const f=e.target.closest('.g-photos');if(!f)return;const p=f.closest('[data-docs]');pending.delete(p);
   p.querySelector('.prev').replaceChildren(...[...f.files].slice(0,5).map(x=>{const i=document.createElement('img');i.alt='';i.src=URL.createObjectURL(x);return i}))});
-$('list').addEventListener('click',async e=>{const sg=e.target.closest('button[data-savegarment]');if(sg){await saveGarment(+sg.dataset.savegarment,sg);return}
+$('list').addEventListener('click',async e=>{const qc=e.target.closest('[data-qcat]');if(qc){const sec=qc.closest('[data-docs]');pickCat.set(+sec.dataset.docs,qc.dataset.qcat);sec.querySelectorAll('[data-qcat]').forEach(b=>b.setAttribute('aria-pressed',String(b===qc)));return}
+  const sg=e.target.closest('button[data-savegarment]');if(sg){await saveGarment(+sg.dataset.savegarment,sg);return}
   const b=e.target.closest('button[data-a]');if(!b)return;const id=+b.closest('[data-id]').dataset.id;
   if(b.dataset.a==='delivered'){deliverSheet(id);return}
   b.disabled=true;b.textContent=T('saving');if(!(await mark(id,b.dataset.a))){b.disabled=false;b.textContent=T('retry')}});
