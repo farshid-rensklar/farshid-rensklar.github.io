@@ -1,0 +1,56 @@
+{
+ "name": "JustDry",
+ "short_name": "JustDry",
+ "description": "Kemtvätt med hämtning och leverans på Nordsjälland",
+ "lang": "sv",
+ "dir": "ltr",
+ "id": "/",
+ "start_url": "/sv/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#071D32",
+ "theme_color": "#071D32",
+ "icons": [
+  {
+   "src": "/assets/app/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/app/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/app/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Boka hämtning",
+   "url": "/sv/bestall.html",
+   "icons": [
+    {
+     "src": "/assets/app/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Mitt konto",
+   "url": "/sv/konto.html",
+   "icons": [
+    {
+     "src": "/assets/app/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}

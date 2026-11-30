@@ -134,3 +134,16 @@ img,svg{max-width:100%}
 .jd-in .acc-ico svg,.jd-in .acc svg{fill:currentColor}
 @media(max-width:980px){.acc-ico{display:inline-flex}.site-h .acts{gap:6px}}
 @media(max-width:370px){.site-h .logo{font-size:24px}}
+/* JustDry som app: installér-knap (vises kun af pwa.js) + iPhone-vejledning */
+.pwa-btn{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 Inter,sans-serif;color:#E9CC88;background:transparent;border:1px solid rgba(201,164,90,.55);border-radius:999px;padding:10px 16px;cursor:pointer}
+.pwa-btn[hidden]{display:none}
+.pwa-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pwa-btn:hover{border-color:#E9CC88;color:#fff}
+.msec .pwa-btn{justify-self:start;margin-top:12px}
+.pwa-dlg{max-width:min(420px,calc(100vw - 32px));border:1px solid rgba(201,164,90,.5);border-radius:18px;background:#0C2A45;color:#EAF0F5;padding:24px 22px 20px}
+.pwa-dlg::backdrop{background:rgba(3,12,22,.72)}
+.pwa-dlg h2{font:600 26px/1.15 "Cormorant Garamond",Georgia,serif;color:#fff;margin:0 0 14px}
+.pwa-dlg ol{margin:0;padding-left:22px;display:grid;gap:10px;font:400 16px/1.45 Inter,sans-serif}
+.pwa-dlg li svg{width:20px;height:20px;vertical-align:-4px;margin-right:6px;fill:none;stroke:#E9CC88;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pwa-dlg .pn{color:#AFBCC9;font-size:14px;margin:14px 0 18px}
+.pwa-dlg .btn{width:100%}

@@ -1,0 +1,56 @@
+{
+ "name": "JustDry",
+ "short_name": "JustDry",
+ "description": "Renseri med afhentning og levering i Nordsjælland",
+ "lang": "da",
+ "dir": "ltr",
+ "id": "/",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#071D32",
+ "theme_color": "#071D32",
+ "icons": [
+  {
+   "src": "/assets/app/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/app/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/app/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Bestil afhentning",
+   "url": "/bestil.html",
+   "icons": [
+    {
+     "src": "/assets/app/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Min konto",
+   "url": "/min-konto.html",
+   "icons": [
+    {
+     "src": "/assets/app/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}

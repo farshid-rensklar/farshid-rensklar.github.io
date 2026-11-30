@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#071D32">
+<title>JustDry</title>
+<link rel="icon" href="/assets/app/icon-192.png" type="image/png">
+<style>
+html,body{margin:0;height:100%;background:#071D32;color:#EAF0F5;font:400 17px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{min-height:100%;display:grid;place-items:center;text-align:center;padding:32px 24px;box-sizing:border-box}
+.box{max-width:380px}
+img{width:96px;height:96px;border-radius:22px;margin-bottom:18px}
+h1{font:600 34px/1.1 "Cormorant Garamond",Georgia,serif;color:#fff;margin:0 0 10px}
+p{color:#AFBCC9;margin:0 0 24px}
+button{width:100%;font:600 17px/1 inherit;font-family:inherit;color:#071D32;background:linear-gradient(180deg,#D9B76E,#C9A45A);border:0;border-radius:999px;padding:16px 20px;cursor:pointer}
+a{display:inline-block;margin-top:18px;color:#E9CC88;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<main><div class="box">
+  <img src="/assets/app/icon-192.png" alt="JustDry">
+  <h1 id="t"></h1>
+  <p id="x"></p>
+  <button id="r" type="button"></button>
+  <a id="ph" href="tel:+4553256770"></a>
+</div></main>
+<script>
+(()=>{const T={"da": {"off_title": "Du er offline", "off_text": "Der er ingen internetforbindelse lige nu. Prøv igen om lidt, eller ring til os.", "retry": "Prøv igen", "phone": "Tlf. 53 25 67 70"}, "en": {"off_title": "You are offline", "off_text": "There is no internet connection right now. Try again in a moment, or give us a call.", "retry": "Try again", "phone": "Tel. +45 53 25 67 70"}, "de": {"off_title": "Sie sind offline", "off_text": "Gerade besteht keine Internetverbindung. Versuchen Sie es gleich noch einmal oder rufen Sie uns an.", "retry": "Erneut versuchen", "phone": "Tel. +45 53 25 67 70"}, "sv": {"off_title": "Du är offline", "off_text": "Det finns ingen internetanslutning just nu. Försök igen om en stund eller ring oss.", "retry": "Försök igen", "phone": "Tel. +45 53 25 67 70"}};let l='da';
+  try{const s=localStorage.getItem('jd_lang');if(s&&T[s])l=s;else{const n=(navigator.language||'da').slice(0,2);if(T[n])l=n}}catch(e){}
+  const t=T[l];document.documentElement.lang=l;
+  document.getElementById('t').textContent=t.off_title;document.getElementById('x').textContent=t.off_text;
+  document.getElementById('r').textContent=t.retry;document.getElementById('ph').textContent='☎ '+t.phone;
+  document.getElementById('r').addEventListener('click',()=>location.reload());
+  addEventListener('online',()=>location.reload());
+})();
+</script>
+</body>
+</html>
