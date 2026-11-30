@@ -471,7 +471,7 @@ function repHtml(){
   if(r.codes.length)sec('💌 Rabatkoder givet',L(r.codes.map(c=>`<b>${esc(c.by||'?')}</b> → ${esc(c.to||'')} (${esc(c.order||'')}): ${c.kind==='percent'?Number(c.value)+' %':kr(c.value)} · “${esc(c.why||'')}” · ${esc(c.code)}${c.used?' · brugt':''}`)));
   if(r.complaints.length||r.cancelled.length||r.reviews.length)sec('🗣 Kunderne',L([].concat(
     r.complaints.map(c=>`⚠️ Klage: ${esc(c.tracking||'')} ${esc(c.name)} – ${esc(String(c.message||'').slice(0,140))} <small>(${c.status==='resolved'?'løst':'åben'})</small>`),
-    r.cancelled.map(c=>`✖ Annulleret: ${esc(c.tracking||'#'+c.id)} ${esc(c.name)} · af ${esc(c.by||'?')}`),
+    r.cancelled.map(c=>`✖ Annulleret: ${esc(c.tracking||'#'+c.id)} ${esc(c.name)} · af ${esc(c.by||'kunden')}`),
     r.reviews.map(v=>`⭐ ${'★'.repeat(Math.max(0,Math.min(5,+v.rating||0)))} ${esc(v.name||'')}: ${esc(String(v.text||'').slice(0,140))}${v.visible?'':' <small>(venter på godkendelse)</small>'}`))));
   if(r.hours.length)sec('⏱ Timer',L(r.hours.map(h=>`${esc(h.name)}: <b>${Math.floor(h.min/60)} t ${h.min%60} min</b>`)));
   if(r.invoices.count)sec('🧾 Fakturaer sendt',`<div>${r.invoices.count} faktura${r.invoices.count===1?'':'er'} · ${kr(r.invoices.amount)}</div>`);
