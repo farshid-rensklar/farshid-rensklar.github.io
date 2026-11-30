@@ -16,10 +16,11 @@
   const root=(document.querySelector('script[src*="assets/js/chat.js"]')||{}).getAttribute?.('src').replace(/assets\/js\/chat\.js.*$/,'')||'';
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const css=`.jdc-b{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:150;display:flex;align-items:center;justify-content:center;gap:8px;height:56px;min-width:56px;border:0;border-radius:999px;padding:0 22px 0 18px;background:#C9A45A;color:#071D32;font:600 15px Inter,system-ui,sans-serif;box-shadow:0 6px 18px rgba(4,16,28,.35),0 1px 3px rgba(4,16,28,.25);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease,bottom .25s ease}
-.jdc-b:hover{background:#D4B26B;transform:translateY(-1px);box-shadow:0 10px 24px rgba(4,16,28,.4),0 1px 3px rgba(4,16,28,.25)}
+@media (hover:hover){.jdc-b:hover{background:#D4B26B;transform:translateY(-1px);box-shadow:0 10px 24px rgba(4,16,28,.4),0 1px 3px rgba(4,16,28,.25)}}
 .jdc-b:focus-visible{outline:3px solid #E9CC88;outline-offset:3px}
 .jdc-b svg{width:24px;height:24px;flex:none}
 @media (max-width:760px){.jdc-b{width:56px;padding:0}.jdc-b span{display:none}}
+@media (max-width:760px){.jdc-b.sm{width:48px;height:48px;min-width:48px;right:10px}.jdc-b.sm svg{width:21px;height:21px}}
 @media (prefers-reduced-motion:reduce){.jdc-b{transition:none}.jdc-b:hover{transform:none}}
 .jdc-p{position:fixed;right:16px;bottom:20px;z-index:9991;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 40px));display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(7,29,50,.3);overflow:hidden;font:15px/1.45 Inter,system-ui,sans-serif;color:#1D2B3A}
 @media (max-width:760px){.jdc-p{right:8px;left:8px;width:auto;bottom:8px;height:calc(100vh - 16px);height:calc(100dvh - 16px)}}
@@ -43,6 +44,7 @@
   btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>'+esc(T.open)+'</span>';
   document.body.append(btn);
   // ligger der en bjælke i bunden (kurven på bestillingssiden, «Bestil»-pillen på mobilen), sidder chat-knappen lige over den
+  if(document.getElementById('mbar'))btn.classList.add('sm'); // bestillingssiden: lidt mindre, så den ikke dækker formularen
   const bars=['mbar','scta'].map(id=>document.getElementById(id)).filter(Boolean);
   const shown=el=>getComputedStyle(el).display!=='none'&&(el.id!=='scta'||el.classList.contains('on'));
   const lift=()=>{let h=0;for(const el of bars)if(shown(el))h=Math.max(h,el.offsetHeight+(parseFloat(getComputedStyle(el).bottom)||0));btn.style.bottom=h?(h+12)+'px':''};
