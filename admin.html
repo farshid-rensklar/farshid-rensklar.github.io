@@ -105,7 +105,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .stop .k.ok{opacity:.45}
 .rep{border:1px solid #C9A45A}.rep .rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rep .rh h2{margin:0;flex:1}.rep .rh .btn{min-width:40px}
 .rep .rs{border-top:1px solid var(--line);padding:9px 0}.rep .rs h3{margin:0 0 4px;font-size:15px}.rep .rs div{line-height:1.45;margin:3px 0}.rep .warn{color:#A4442B;font-weight:bold}.rep .rimgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rep .rimgs img{width:84px;height:84px;object-fit:cover;border-radius:8px}
-.apol{margin-top:8px}.apol summary{cursor:pointer;font-weight:bold}.apol label{display:block;margin:8px 0}
+.apol,.escd{margin-top:8px}.apol summary,.escd summary{cursor:pointer;font-weight:bold}.apol label,.escd label{display:block;margin:8px 0}
 .today{border:1px solid #C9A45A}.today h2{margin:0 0 6px}
 .trow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.trow:first-of-type{border-top:0}.ti{font-size:20px;width:26px;text-align:center}.tt{flex:1;line-height:1.35}.tt small{color:var(--soft)}
 .spills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.spill{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:500 14px Inter,system-ui,sans-serif;color:var(--ink)}.spill b{margin-left:4px}
@@ -219,7 +219,7 @@ const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['ordrer','Ordrer'],['ka
 
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-const D={wait:[],mails:[],today:[],slist:[],custs:[],spend:[],closed:[],settings:[],orders:[],staff:[],services:[],coupons:[],reviews:[],locations:[],payments:[],complaints:[],audit:[],garments:[],gphotos:[]};
+const D={wait:[],esc:[],mails:[],today:[],slist:[],custs:[],spend:[],closed:[],settings:[],orders:[],staff:[],services:[],coupons:[],reviews:[],locations:[],payments:[],complaints:[],audit:[],garments:[],gphotos:[]};
 let me=null,sec=(location.hash||'#dashboard').slice(1);
 const ui={mk:today().slice(0,7),view:'today',q:'',month:today().slice(0,7),day:today(),routeDay:today(),routeType:'pickup',zone:'',rep:today().slice(0,7),open:null};
 if(!SECTIONS.some(s=>s[0]===sec))sec='dashboard';
@@ -258,6 +258,7 @@ async function loadAll(){
     db.from('closed_days').select('*').order('day'),
     db.from('ad_spend').select('*'),
     db.from('customers').select('email,phone,name,address,postcode,offers_ok,offers_at,created_at')]);
+  if(isOffice()){const es=await db.from('escalations').select('*').order('id');D.esc=es.data||[]}
   if(isAdmin()){const sl=await db.rpc('staff_list');D.slist=sl.data||[];const wl=await db.from('waitlist').select('email,lang,created_at').order('created_at');D.wait=wl.data||[]}
   {const dt0=await db.rpc('drivers_today');D.today=dt0.data||[]}
   {const mo=await db.from('email_outbox').select('order_id,kind,sent_at,attempts,error,created_at').order('id',{ascending:false}).limit(3000);D.mails=mo.data||[]}
@@ -369,7 +370,7 @@ const pills=o=>`<span class="pill ${o.status==='ny'?'new':''}">${esc(o.status)}<
 const sel=(f,opts,v)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${esc(k)}" ${String(k)===String(v??'')?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
 
 /* Automatiske e-mails til kunden for denne ordre */
-const MAILK={apology:'Undskyldning 15 %',invoice:'Faktura',confirm:'Bekræftelse',ready:'Tøjet er klar',remind_pickup:'Påmindelse (afhentning)',remind_delivery:'Påmindelse (levering)'};
+const MAILK={apology:'Undskyldning 15 %',kompensation:'Kompensation',thanks:'Tak + Google',invoice:'Faktura',confirm:'Bekræftelse',ready:'Tøjet er klar',remind_pickup:'Påmindelse (afhentning)',remind_delivery:'Påmindelse (levering)'};
 function mailsHtml(o){const m=(D.mails||[]).filter(x=>x.order_id===o.id&&!x.kind.startsWith('owner_')).reverse();if(!o.email)return '<p class="hint" style="margin:6px 0">✉ Ingen e-mail på ordren – kunden får ingen automatiske mails.</p>';if(!m.length)return '';
   return `<p class="hint" style="margin:6px 0">✉ ${m.map(x=>{const k=MAILK[x.kind.split(':')[0]]||x.kind;return x.sent_at?(x.error==='skipped'?`${esc(k)}: sprunget over`:`${esc(k)} ✓ ${esc(dt(x.sent_at))}`):x.attempts?`<span style="color:#B3261E">${esc(k)}: fejlede (${Number(x.attempts)}×) – prøver igen</span>`:`${esc(k)}: venter`}).join(' · ')}</p>`}
 function orderCard(o){
@@ -398,7 +399,7 @@ function orderCard(o){
       </div>
       ${o.note?`<p class="note">${esc(o.note)}</p>`:''}
       ${mailsHtml(o)}
-      ${apologyHtml(o)}
+      ${apologyHtml(o)}${escHtml(o)}
       ${o.invoice_no?`<p class="hint" style="margin:6px 0">🧾 <a href="faktura.html?t=${esc(o.public_token)}" target="_blank" rel="noopener">Faktura nr. ${Number(o.invoice_no)}</a> · ${esc(dt(o.invoice_at))}</p>`:''}
       ${pays.length?`<div class="lines">${pays.map(p=>`<div><span>Betaling ${esc(p.method||'')} · ${esc(p.status)}${p.refunded_amount?' · refunderet '+kr(p.refunded_amount/100):''}</span><span>${kr(p.amount/100)}</span></div>`).join('')}</div>`:''}
       ${isAdmin()&&!['leveret','annulleret'].includes(o.status)&&!o.paid&&o.payment_status==='unpaid'?JDItems.html(o,D.services.filter(s=>s.active!==false)):''}
@@ -479,6 +480,22 @@ function apologyHtml(o){const c=D.complaints.find(x=>x.order_id===o.id&&String(x
   if(!o.email)return '';
   return `<details class="note apol"><summary>💌 Send undskyldning (15 % rabat)</summary><label>Hvorfor? (én linje)<input data-f="apol_reason" maxlength="200" placeholder="Fx levering 2 timer forsinket"></label><button class="btn sm" type="button" data-act="apology">Send 15 % til kunden</button><p class="hint" style="margin:6px 0 0">Kunden får straks en mail med en personlig kode: 15 %, én gang, gælder 30 dage.</p></details>`}
 
+/* 📞 Send til chefen (kundeservice) → ⚠️ Ring til kunden (ejeren) → 🤝 kompensation 25/50/100 % */
+function escHtml(o){if(!isOffice())return '';const es=D.esc.filter(x=>x.order_id===o.id),op=es.find(x=>x.status==='open'),dn=es.filter(x=>x.status==='done').pop();
+  if(op)return `<p class="hint" style="margin:6px 0">⏳ Sendt til chefen ${esc(dt(op.created_at))}${op.created_by?' af '+esc(staffName(op.created_by)):''} – chefen ringer til kunden.</p>`;
+  const done=dn?`<p class="hint" style="margin:6px 0">✓ Chefen har ringet ${esc(dt(dn.closed_at))}: ${dn.result_pct?dn.result_pct+' % kompensation ('+esc(dn.result_code)+')':'uden kompensation'}</p>`:'';
+  return done+`<details class="note escd"><summary>📞 Send til chefen</summary><label>Hvad er sket – og hvad vil kunden?<textarea data-f="esc_note" maxlength="1000" placeholder="Fx jakken er krøllet, kunden vil ikke tage imod 15 %"></textarea></label><label>Bedste tid at ringe (valgfri)<input data-f="esc_time" maxlength="100" placeholder="Fx efter kl. 16"></label><button class="btn sm" type="button" data-act="escalate">Send til chefen</button><p class="hint" style="margin:6px 0 0">Chefen får straks en mail og ringer selv til kunden. Sig til kunden: «Det kan jeg ikke selv bestemme – vores chef ringer til dig.»</p></details>`}
+function escCard(){if(!isAdmin())return '';const open=D.esc.filter(x=>x.status==='open');if(!open.length)return '';
+  return `<div class="card" id="escCard" style="margin-bottom:12px;border:2px solid #B3261E"><h2 style="margin:0 0 8px;color:#B3261E">⚠️ Ring til kunden (${open.length})</h2>`+open.map(e=>{const o=D.orders.find(x=>x.id===e.order_id)||{id:e.order_id,name:'Ordre #'+e.order_id};
+    const same=D.orders.filter(x=>(o.phone&&x.phone===o.phone)||(o.email&&x.email&&x.email.toLowerCase()===String(o.email).toLowerCase())),kl=D.complaints.filter(c=>same.some(x=>x.id===c.order_id)),ap=kl.some(c=>String(c.resolution||'').startsWith('Undskyldning'));
+    return `<div class="escItem" data-esc="${Number(e.id)}" style="border-top:1px solid #EEE9DD;padding-top:10px;margin-top:10px"><p style="margin:0 0 4px"><b>${esc(o.name)}</b>${o.tracking_code?' · '+esc(o.tracking_code):''}</p>
+      ${o.phone?`<p style="margin:0 0 6px"><a class="btn sm" href="tel:${esc(o.phone)}">📞 Ring ${esc(o.phone)}</a></p>`:''}
+      <p class="hint" style="margin:0 0 6px">Sendt ${esc(dt(e.created_at))}${e.created_by?' af '+esc(staffName(e.created_by)):''}${e.call_time?' · Bedste tid: <b>'+esc(e.call_time)+'</b>':''}</p>
+      <p style="margin:0 0 6px;padding:8px 10px;background:#FFF6E0;border-radius:8px;white-space:pre-wrap">${esc(e.note)}</p>
+      <p class="hint" style="margin:0 0 8px">Kunden: ${same.length} ordre${same.length===1?'':'r'} i alt · ${kl.length} klage${kl.length===1?'':'r'} · ${ap?'har fået 15 % undskyldning':'ingen undskyldning endnu'}${o.status?' · ordren er '+esc(o.status):''}</p>
+      <label>Din note efter samtalen (valgfri)<input data-f="res_note" maxlength="500" placeholder="Fx ringet op, kunden er glad igen"></label>
+      <div class="tools" style="margin:8px 0 0;flex-wrap:wrap"><button class="btn" type="button" data-act="komp" data-pct="25">🤝 25 %</button><button class="btn" type="button" data-act="komp" data-pct="50">🤝 50 %</button><button class="btn" type="button" data-act="komp" data-pct="100">🤝 100 %</button><button class="btn line" type="button" data-act="komp" data-pct="">Afslut uden kompensation</button></div>
+      <p class="hint" style="margin:6px 0 0">Rabatten gælder tøjet i kundens næste bestilling, højst 500 kr. – kørslen (129 kr.) betales altid. Koden gælder 30 dage, én gang, og sendes til kunden med dit navn.</p></div>`}).join('')+`</div>`}
 function soonCard(){if(!isAdmin())return'';const r=D.settings.find(x=>x.key==='orders_open'),open=!(r&&r.value==='false'),n=D.wait.length;
   return open?`<div class="card" id="soonCard" style="margin-bottom:12px;padding:12px 16px"><b>✅ Kunderne kan bestille.</b>${n?` <span class="hint">${n} på ventelisten har ikke fået besked endnu.</span> <button class="btn sm" type="button" data-act="waitSend">📧 Send «Vi er åbne» til ${n}</button>`:''} <button class="btn line sm" type="button" data-act="ordersOpen" data-v="false" style="float:right">🔒 Luk («Vi åbner snart»)</button></div>`
   :`<div class="card" id="soonCard" style="margin-bottom:12px;border:2px solid #C9A45A"><h2 style="margin:0 0 6px">🔒 Bestilling er lukket</h2><p class="hint" style="margin:0 0 10px">Kunderne ser «Vi åbner snart» på bestillingssiden og kan skrive sig på ventelisten. Du kan selv stadig bestille som test, når du er logget ind.<br><b>${n}</b> på ventelisten.</p><button class="btn" type="button" data-act="ordersOpen" data-v="true">🚀 Åbn for bestilling</button></div>`}
@@ -506,7 +523,7 @@ dashboard(){
   const latest=D.orders.slice().sort((a,b)=>b.id-a.id).slice(0,6);
   const nc=notCounted(dayO);
   return head('Dashboard','Overblik over JustDry · '+esc(new Date().toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})))+
-  soonCard()+(isAdmin()?repHtml():'')+`<div class="card today" id="iDagDash" style="margin-top:12px"><h2>I dag</h2>${todo.length?todo.map(([ic,txt,a,v,btn])=>`<div class="trow"><span class="ti" aria-hidden="true">${ic}</span><span class="tt">${txt}</span><button class="btn sm" type="button" data-act="dash" data-k="${a}" data-v="${v}">${btn} →</button></div>`).join(''):'<p class="hint" style="margin:4px 0 0">Ingen opgaver lige nu. 🎉</p>'}</div>
+  escCard()+soonCard()+(isAdmin()?repHtml():'')+`<div class="card today" id="iDagDash" style="margin-top:12px"><h2>I dag</h2>${todo.length?todo.map(([ic,txt,a,v,btn])=>`<div class="trow"><span class="ti" aria-hidden="true">${ic}</span><span class="tt">${txt}</span><button class="btn sm" type="button" data-act="dash" data-k="${a}" data-v="${v}">${btn} →</button></div>`).join(''):'<p class="hint" style="margin:4px 0 0">Ingen opgaver lige nu. 🎉</p>'}</div>
   <div class="grid4" style="margin-top:12px">
     <div class="card stat"><span>Salg i dag</span><b>${kr(sum(dayO))}</b><small>${dayO.length} ordre${dayO.length===1?'':'r'}${nc?` · ${nc} endnu ikke talt`:''}</small></div>
     <div class="card stat"><span>Salg denne måned</span><b>${kr(sum(monO))}</b><small>${monO.length} ordre${monO.length===1?'':'r'}</small></div>
@@ -786,6 +803,17 @@ main.addEventListener('click',async e=>{if(!e.target.closest('form'))submitting=
     for(const pth of paths){const {data,error}=await db.storage.from(b.dataset.b).createSignedUrl(pth,600);if(error||!data){toast('Foto kunne ikke hentes',true);continue}
       const a2=document.createElement('a');a2.href=data.signedUrl;a2.target='_blank';a2.rel='noopener';if(/\.pdf$/i.test(pth)){a2.textContent='📄 Åbn PDF'}else{const im=document.createElement('img');im.src=data.signedUrl;im.alt='Foto';a2.append(im)}box.append(a2)}
     b.disabled=false;return}
+  if(a==='escalate'){const art=b.closest('[data-id]'),id=+art.dataset.id,o=D.orders.find(x=>x.id===id),n=art.querySelector('[data-f=esc_note]'),note=n.value.trim(),tm=art.querySelector('[data-f=esc_time]').value.trim();
+    if(note.length<3){toast('Skriv kort hvad der er sket, og hvad kunden vil.',true);n.focus();return}
+    b.disabled=true;const {error}=await db.rpc('escalate_order',{p_order:id,p_note:note,p_call_time:tm||null});b.disabled=false;
+    if(error){const m=/JD:(\w+)/.exec(error.message||'')||[];toast(m[1]==='already'?'Sagen er allerede sendt til chefen.':m[1]==='reason'?'Skriv kort hvad der er sket.':'Fejl: '+friendly(error.message),true);return}
+    toast('Sendt til chefen ✓ – chefen ringer til '+(o?o.name:'kunden'));const es=await db.from('escalations').select('*').order('id');D.esc=es.data||[];render();return}
+  if(a==='komp'){const it=b.closest('[data-esc]'),id=+it.dataset.esc,e=D.esc.find(x=>x.id===id),o=D.orders.find(x=>x.id===e.order_id),pct=b.dataset.pct?+b.dataset.pct:null,note=it.querySelector('[data-f=res_note]').value.trim();
+    if(!confirm(pct?`Giv ${pct} % kompensation til ${o?o.name:'kunden'}?\n\nKunden får straks en mail med en kode til næste bestilling (højst 500 kr. af tøjet, kørsel betales altid, 30 dage).`:`Afslut sagen uden kompensation?`))return;
+    b.disabled=true;const {data,error}=await db.rpc('resolve_escalation',{p_id:id,p_pct:pct,p_note:note||null});b.disabled=false;
+    if(error){const m=/JD:(\w+)/.exec(error.message||'')||[];toast(m[1]==='already'?'Sagen er allerede afsluttet (eller kunden har allerede fået kompensation på denne ordre).':'Fejl: '+friendly(error.message),true);return}
+    toast(pct?`Sendt ✓ Kode ${data.code} er på vej til ${data.email||'kunden'}`:'Sagen er afsluttet ✓');
+    const es=await db.from('escalations').select('*').order('id');D.esc=es.data||[];{const mo=await db.from('email_outbox').select('order_id,kind,sent_at,attempts,error,created_at').order('id',{ascending:false}).limit(3000);if(mo.data)D.mails=mo.data}render();return}
   if(a==='apology'){const art=b.closest('[data-id]'),id=+art.dataset.id,o=D.orders.find(x=>x.id===id),inp=art.querySelector('[data-f=apol_reason]'),why=inp.value.trim();
     if(why.length<3){toast('Skriv kort hvorfor (én linje).',true);inp.focus();return}
     if(!confirm('Send 15 % til '+o.name+'?\n\nKunden får en mail med koden med det samme.'))return;
