@@ -136,11 +136,12 @@ function deliverPanel(o){const all=allOf(o.id);if(!all.length)return '';const do
   return `<section class="docs" data-deliver="${Number(o.id)}"><h3>${esc(T('deliver_h',{d:done,n:all.length}))}</h3><p class="hint">${esc(T('deliver_hint'))}</p>
   <ul>${all.map(g=>`<li>${g.status==='delivered'?'✓':'○'} <b dir="ltr">${esc(g.garment_code)}</b> · ${esc(CATS()[g.category]||g.category)}${g.color?' · '+esc(g.color):''}</li>`).join('')}</ul><div class="dscan"></div><p class="dres" role="alert"></p></section>`}
 /* Afhentning (v12.16) – helt enkelt: ét foto pr. stykke. Typen er valgt på forhånd ud fra ordren; ingen skrivning. */
-const SVC2CAT=c=>/^(shirt|tux-shirt|tshirt|blouse|leather-blouse)$/.test(c)?'shirt':/trousers$/.test(c)?'trousers':/^(blazer|suit|tux-jacket|waistcoat|leather-jacket|leather-vest)$/.test(c)?'suit'
+const SVC2CAT=c=>/^(shirt|shirt-5|tux-shirt|tshirt|blouse|leather-blouse)$/.test(c)?'shirt':/trousers$/.test(c)?'trousers':/^(blazer|suit|tux-jacket|waistcoat|leather-jacket|leather-vest)$/.test(c)?'suit'
   :/^(coat-|down-|heavy-coat|windbreaker|leather-coat)/.test(c)?'coat':/^(dress|evening|wedding|christening|jumpsuit|skirt|leather-dress|leather-skirt)/.test(c)?'dress':c==='sweater'?'knitwear':c==='fill-bag'?'bag'
   :/^(duvet|pillow|throw|sleeping|bedspread|topper|cloth|napkin)/.test(c)?'home':'other';
 function expected(o){const out=[];(Array.isArray(o.items)?o.items:[]).forEach(x=>{const s=services.find(v=>v.id===+x.id),cat=SVC2CAT(s&&s.code||'');
-  for(let i=0;i<Math.min(+x.qty||0,30);i++)out.push({cat,name:x.name||(s&&s.name)||CATS()[cat]})});return out}
+  const per=s&&s.code==='shirt-5'?5:1; /* skjortepakke = 5 skjorter */
+  for(let i=0;i<Math.min((+x.qty||0)*per,30);i++)out.push({cat,name:x.name||(s&&s.name)||CATS()[cat]})});return out}
 function nextCat(o){const have={};docsOf(o.id).forEach(g=>have[g.category]=(have[g.category]||0)+1);
   for(const e of expected(o)){if(have[e.cat])have[e.cat]--;else return e.cat}return 'other'}
 const pickCat=new Map(); // ordre-id -> type til næste foto (kun hvis chaufføren selv har valgt)
