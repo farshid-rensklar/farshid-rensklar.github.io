@@ -284,12 +284,12 @@ function mere(){return `<div class="head"><div><h1>Mere</h1><p>Det meste her kø
   <div class="mere">${SUB.map(([k,n,d])=>`<button type="button" data-act="tab" data-v="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>`}
 function moms(){
   const P=mPeriod(),M=momsCalc(P),ms=[...Array(P.len)].map((_,i)=>mAdd(P.from,i)),open=ms.filter(m=>m<=today().slice(0,7)&&!closed(m));
-  return `<div class="head"><div><h1>Moms</h1><p>Tallene til momsangivelsen på skat.dk (TastSelv Erhverv). Salg efter afhentningsdag, køb efter bilagsdato.</p></div>
+  return `<div class="head"><div><h1>Moms</h1><p>Tallene til momsangivelsen på skat.dk (TastSelv Erhverv). Salg = fakturaer efter fakturadato, køb efter bilagsdato.</p></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ${ui.mtype==='kvartal'?'':'line'} sm" type="button" data-act="mtype" data-v="kvartal">Kvartal</button><button class="btn ${ui.mtype==='halvaar'?'':'line'} sm" type="button" data-act="mtype" data-v="halvaar">Halvår</button></div></div>
   <div class="monthbar"><button class="btn line sm" type="button" data-act="mper" data-v="-1" aria-label="Forrige periode">‹</button><b>${P.label}</b><button class="btn line sm" type="button" data-act="mper" data-v="1" aria-label="Næste periode">›</button></div>
   ${M.noAmt?`<p class="warnbox">⚠ ${M.noAmt} bilag i perioden har intet beløb endnu – købsmomsen er derfor for lav. <button class="btn line sm" type="button" data-act="tab" data-v="bilag">Bilag</button></p>`:''}
   ${open.length?`<p class="hint">Ikke lukket af revisor: ${open.map(mName).join(', ')}.</p>`:''}
-  <div class="card"><div class="mrow"><span>Salg inkl. moms (${D.msales.length} ordrer)</span><b>${kr(M.oms)}</b></div>
+  <div class="card"><div class="mrow"><span>Salg inkl. moms (${D.msales.length} fakturaer)</span><b>${kr(M.oms)}</b></div>
     <div class="mrow"><span><b>Salgsmoms</b>${M.euMoms?' (inkl. moms af køb i udlandet)':''}</span><b>${kr(M.smoms+M.euMoms)}</b></div>
     <div class="mrow"><span><b>Købsmoms</b>${M.euMoms?' (inkl. moms af køb i udlandet)':''}</span><b>${kr(M.kmoms+M.euMoms)}</b></div>
     ${M.euAmt?`<div class="mrow"><span>Moms af ydelseskøb i udlandet</span><b>${kr(M.euMoms)}</b></div><div class="mrow"><span>Rubrik A – ydelser (køb i udlandet, uden moms)</span><b>${kr(M.euAmt)}</b></div>`:''}
@@ -305,8 +305,8 @@ function overblik(){
   const miss=rows.filter(b=>!b.file_path).length,notb=rows.filter(b=>b.file_path&&!b.bogfort_at).length;
   const hist=[...Array(6)].map((_,i)=>mAdd(m,-i)).map(mm=>{const s=D.sales.filter(x=>String(x.date).slice(0,7)===mm),b=monthRows(mm);const sm=s.reduce((a,x)=>a+num(x.vat),0),km=sumB(b,'vat');
     return `<tr><td data-l="Måned">${mName(mm)}${closed(mm)?' <span class="pill ok">Lukket</span>':''}</td><td data-l="Omsætning" class="n">${kr(s.reduce((a,x)=>a+num(x.amount),0))}</td><td data-l="Udgifter" class="n">${kr(sumB(b,'amount'))}</td><td data-l="Moms at betale" class="n"><b>${kr(sm-km)}</b></td></tr>`}).join('');
-  return `<div class="head"><div><h1>Overblik</h1><p>${mName(m)} · omsætning efter afhentningsdag, udgifter efter bilagsdato</p></div></div>
-  <div class="grid4"><div class="card stat"><span>Omsætning (inkl. moms)</span><b>${kr(omz)}</b><small>${cur.length} ordrer</small></div>
+  return `<div class="head"><div><h1>Overblik</h1><p>${mName(m)} · omsætning = fakturaer efter fakturadato, udgifter efter bilagsdato</p></div></div>
+  <div class="grid4"><div class="card stat"><span>Omsætning (inkl. moms)</span><b>${kr(omz)}</b><small>${cur.length} fakturaer</small></div>
   <div class="card stat"><span>Salgsmoms (25 %)</span><b>${kr(smoms)}</b><small>20 % af beløb inkl. moms</small></div>
   <div class="card stat"><span>Udgifter (inkl. moms)</span><b>${kr(udg)}</b><small>${exp(rows).length} bilag</small></div>
   <div class="card stat"><span>Købsmoms</span><b>${kr(kmoms)}</b><small>fra bilagene</small></div></div>
@@ -320,8 +320,8 @@ function overblik(){
 function salg(){
   const s=D.sales,tot=k=>s.reduce((a,x)=>a+num(x[k]),0);
   return `<div class="head"><div><h1>Salg</h1><p>${mName(ui.month)} · ${s.length} ordrer · ingen kundeoplysninger</p></div><button class="btn line" type="button" data-act="csv" data-v="salg">⬇ Download CSV</button></div>
-  ${s.length?'':'<p class="empty">Ingen salg i denne måned.</p>'}${s.length?`<div class="card scroll"><table class="stackt"><thead><tr><th>Ordre</th><th>Faktura</th><th>Afhentet</th><th>Leveret</th><th class="n">Beløb</th><th class="n">Heraf moms</th><th class="n">Rabat</th><th class="n">Levering</th><th>Betaling</th></tr></thead><tbody>
-  ${s.map(x=>`<tr><td data-l="Ordre">#${x.id}</td><td data-l="Faktura">${x.invoice?'nr. '+x.invoice:'–'}</td><td data-l="Afhentet">${dkd(x.date)}</td><td data-l="Leveret">${x.delivered?dkd(x.delivered):'–'}</td><td data-l="Beløb" class="n">${kr(x.amount)}</td><td data-l="Moms" class="n">${kr(x.vat)}</td><td data-l="Rabat" class="n">${kr(x.discount)}</td><td data-l="Levering" class="n">${kr(x.fee)}</td><td data-l="Betaling">${x.paid?'<span class="pill ok">Betalt</span>':'<span class="pill off">Ikke betalt</span>'} ${esc(x.method||'')}</td></tr>`).join('')||'<tr><td colspan="9">Ingen salg i denne måned.</td></tr>'}
+  ${s.length?'':'<p class="empty">Ingen salg i denne måned.</p>'}${s.length?`<div class="card scroll"><table class="stackt"><thead><tr><th>Ordre</th><th>Faktura</th><th>Fakturadato</th><th>Leveret</th><th class="n">Beløb</th><th class="n">Heraf moms</th><th class="n">Rabat</th><th class="n">Levering</th><th>Betaling</th></tr></thead><tbody>
+  ${s.map(x=>`<tr><td data-l="Ordre">#${x.id}</td><td data-l="Faktura">${x.invoice?'nr. '+x.invoice:'–'}</td><td data-l="Fakturadato">${dkd(x.date)}</td><td data-l="Leveret">${x.delivered?dkd(x.delivered):'–'}</td><td data-l="Beløb" class="n">${kr(x.amount)}</td><td data-l="Moms" class="n">${kr(x.vat)}</td><td data-l="Rabat" class="n">${kr(x.discount)}</td><td data-l="Levering" class="n">${kr(x.fee)}</td><td data-l="Betaling">${x.paid?'<span class="pill ok">Betalt</span>':'<span class="pill off">Ikke betalt</span>'} ${esc(x.method||'')}</td></tr>`).join('')||'<tr><td colspan="9">Ingen salg i denne måned.</td></tr>'}
   </tbody><tfoot><tr><th>I alt</th><th></th><th></th><th></th><th class="n" data-l="Beløb">${kr(tot('amount'))}</th><th class="n" data-l="Heraf moms">${kr(tot('vat'))}</th><th class="n" data-l="Rabat">${kr(tot('discount'))}</th><th class="n" data-l="Levering">${kr(tot('fee'))}</th><th></th></tr></tfoot></table></div>`:''}`;
 }
 
@@ -485,7 +485,7 @@ function backup(){
 const cnum=v=>v==null||v===''?'':String(Number(v).toFixed(2)).replace('.',',');
 function csvOf(rows,cols){const q=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};return '﻿'+[cols.map(c=>c[0]).join(';'),...rows.map(r=>cols.map(c=>q(c[1](r))).join(';'))].join('\r\n')}
 const CSV={
-  salg:r=>csvOf(r,[['Ordre',x=>x.id],['Fakturanr.',x=>x.invoice||''],['Afhentningsdag',x=>x.date],['Leveret',x=>x.delivered||''],['Beløb inkl. moms',x=>cnum(x.amount)],['Heraf moms',x=>cnum(x.vat)],['Rabat',x=>cnum(x.discount)],['Levering',x=>cnum(x.fee)],['Betalt',x=>x.paid?'ja':'nej'],['Betalingsmåde',x=>x.method||'']]),
+  salg:r=>csvOf(r,[['Ordre',x=>x.id],['Fakturanr.',x=>x.invoice||''],['Fakturadato',x=>x.date],['Afhentningsdag',x=>x.pickup||''],['Leveret',x=>x.delivered||''],['Beløb inkl. moms',x=>cnum(x.amount)],['Heraf moms',x=>cnum(x.vat)],['Rabat',x=>cnum(x.discount)],['Levering',x=>cnum(x.fee)],['Betalt',x=>x.paid?'ja':'nej'],['Betalingsmåde',x=>x.method||'']]),
   bilag:r=>csvOf(r,[['Bilag nr.',x=>x.id],['Dato',x=>x.bilag_date],['Leverandør',x=>x.supplier||''],['Type',x=>CAT[x.category]||x.category],['Beløb inkl. moms',x=>cnum(x.amount)],['Heraf moms',x=>cnum(x.vat)],['Note',x=>x.note||''],['Fil',x=>x.file_path||'MANGLER'],['Bogført',x=>x.bogfort_at?x.bogfort_at.slice(0,10):''],['Fra',x=>x.from_name||''],['Betalt med',x=>x.paid_by==='egne'?'Egne penge':x.paid_by==='firma'?'Firmakort':''],['Refunderet',x=>x.refunded_at?String(x.refunded_at).slice(0,10):'']]),
   timer:r=>csvOf(r,[['Medarbejder',x=>x.name],['Dag',x=>x.day],['Start',x=>x.start],['Slut',x=>x.end||''],['Pause (min)',x=>x.break_min],['Arbejdstid (timer)',x=>x.minutes==null?'':(x.minutes/60).toFixed(2).replace('.',',')]]),
   km:(r,m)=>{const bil=D.kbSted&&D.kbSted.bil?D.kbSted.bil.value:'',k=r.reduce((s,x)=>s+num(x.km),0),yy=m&&D.kb?kbYear(+m.slice(0,4))[m]:null,[a,b]=kbRate(+(m||today()).slice(0,4));

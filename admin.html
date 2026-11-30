@@ -418,10 +418,10 @@ function orderCard(o){
         <label>Endeligt beløb efter optælling (kr.)<input type="number" min="0" step="1" data-f="final_amount" value="${o.final_amount??''}" placeholder="${Number(o.total)||0}"></label>
         <label class="chk"><input type="checkbox" data-f="amount_confirmed" ${o.amount_confirmed?'checked':''}>Beløb bekræftet – kunden kan betale</label>
       </div>`:`<p class="hint" style="margin:0">Beløb: <b>${kr(amt(o))}</b>${o.amount_confirmed?' · bekræftet':' · ikke bekræftet endnu'} – kun admin kan ændre beløb og stykker.</p>`}
-      <div class="r2">
+      ${isAdmin()?`<div class="r2">
         <label class="chk"><input type="checkbox" data-f="paid" ${o.paid?'checked':''}>Betalt</label>
         <label>Betaling${sel('payment_method',PAY,o.payment_method)}</label>
-      </div>
+      </div>`:`<p class="hint" style="margin:0">Betaling: <b>${o.paid?'betalt':'ikke betalt'}</b>${o.payment_method?' · '+esc((PAY.find(x=>x[0]===o.payment_method)||[0,o.payment_method])[1]):''} – kun admin kan registrere betaling.</p>`}
       <label>Intern note<textarea data-f="staff_note">${esc(o.staff_note)}</textarea></label>
       <div class="tools" style="margin:0"><button class="btn" type="button" data-act="saveOrder">Gem</button>
         ${canPay&&o.amount_confirmed?'<button class="btn line" type="button" data-act="payLink">Lav betalingslink</button>':''}
@@ -801,7 +801,8 @@ main.addEventListener('click',async e=>{if(!e.target.closest('form'))submitting=
     const adm=!!g('final_amount'),fa=adm?g('final_amount').value.trim():'';
     if(fa!==''&&!(/^\d+$/.test(fa)&&+fa<=1000000)){art.querySelector('.saved').textContent='Fejl: beløbet skal være et helt tal i kroner.';return}
     if(adm&&g('amount_confirmed').checked&&fa===''&&!(D.orders.find(o=>o.id===id).total>0)){art.querySelector('.saved').textContent='Fejl: skriv det endelige beløb, før du bekræfter.';return}
-    const p={status:g('status').value,driver_id:g('driver_id').value||null,delivery_date:g('delivery_date').value||null,delivery_slot:g('delivery_slot').value||null,paid:g('paid').checked,payment_method:g('payment_method').value||null,staff_note:g('staff_note').value.trim()||null};
+    const p={status:g('status').value,driver_id:g('driver_id').value||null,delivery_date:g('delivery_date').value||null,delivery_slot:g('delivery_slot').value||null,staff_note:g('staff_note').value.trim()||null};
+    if(g('paid')){p.paid=g('paid').checked;p.payment_method=g('payment_method').value||null}
     if(adm){p.final_amount=fa===''?null:+fa;p.amount_confirmed=g('amount_confirmed').checked}
     b.disabled=true;const r=await act(()=>db.from('orders').update(p).eq('id',id).select().single(),art.querySelector('.saved'));b.disabled=false;
     if(r&&r!==true){const i=D.orders.findIndex(o=>o.id===id);D.orders[i]=r;setTimeout(render,600)}}

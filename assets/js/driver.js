@@ -18,7 +18,7 @@ function setLang(l){LANG=ALL[l]?l:'da';try{localStorage.setItem('jd_drv_lang',LA
   document.documentElement.lang=LANG;document.documentElement.dir=LANG==='fa'?'rtl':'ltr';
   window.JD_I18N=LANG==='da'?null:ALL[LANG]; // items.js og scanner.js bruger dansk som standard
   document.title=T('title');
-  document.querySelectorAll('[data-i]').forEach(el=>el.textContent=T(el.dataset.i));
+  document.querySelectorAll('[data-i]').forEach(el=>el.textContent=T(el.dataset.i));document.querySelectorAll('[data-ia]').forEach(el=>el.setAttribute('aria-label',T(el.dataset.ia).replace(/^\S+\s/,'')));
   $('em').placeholder=T('email');$('em').setAttribute('aria-label',T('email'));$('pw').placeholder=T('pw');$('pw').setAttribute('aria-label',T('pw'));
   $('lang').value=LANG;$('lang').setAttribute('aria-label',T('lang'));$('reload').setAttribute('aria-label',T('reload'));$('day').setAttribute('aria-label',T('day'));
   document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LANG)));
@@ -179,17 +179,18 @@ function draw(){
   const isP=tab==='pickup';
   const list=orders.filter(o=>isP?o.pickup_date===d&&['ny','bekræftet','hentet'].includes(o.status):o.delivery_date===d&&['klar','leveret'].includes(o.status))
     .sort((a,b)=>loc(a).zone.localeCompare(loc(b).zone)||SLOTS.indexOf(isP?a.pickup_slot:a.delivery_slot)-SLOTS.indexOf(isP?b.pickup_slot:b.delivery_slot)||String(a.postcode).localeCompare(String(b.postcode)));
-  if(window.JDRoute&&list.some(JDRoute.has)){const r=JDRoute.order(list,o=>isP?o.pickup_slot:o.delivery_slot);list.length=0;list.push(...r)}
+  // samme rækkefølge som «Næste stop»: tidsrum, så nærmeste stop (uden koordinater: postnummer)
+  if(window.JDRoute){const r=JDRoute.order(list,o=>isP?o.pickup_slot:o.delivery_slot);list.length=0;list.push(...r)}
   if(!list.length){L.innerHTML=`<p class="empty">${esc(T('no_stops'))}</p>`;return}
   const todo=list.filter(o=>isP?o.status!=='hentet':o.status!=='leveret');
   const route=todo.length?'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(addr(todo[todo.length-1]))+(todo.length>1?'&waypoints='+encodeURIComponent(todo.slice(0,-1).slice(0,9).map(addr).join('|')):''):'';
   let z='';
-  L.innerHTML=(route?`<a class="route" href="${esc(route)}" target="_blank" rel="noopener">${esc(T('route',{n:todo.length}))}</a>`:'')+list.map(o=>{
+  let n=0;L.innerHTML=(route?`<a class="route" href="${esc(route)}" target="_blank" rel="noopener">${esc(T('route',{n:todo.length}))}</a>`:'')+list.map(o=>{
     const done=isP?o.status==='hentet':o.status==='leveret';
     const zh=loc(o).zone!==z?(z=loc(o).zone,`<p class="zone">${esc(z)}</p>`):'';
     const when=isP?o.pickup_slot:o.delivery_slot,at=isP?o.picked_up_at:o.delivered_at;
     return zh+`<article class="stop ${done?'done':''}" data-id="${Number(o.id)}">
-      <span class="t"><bdi dir="ltr">${esc(when||'')}</bdi></span> · #${Number(o.id)}
+      <span class="t">${done?'':`<b class="sn">${++n}</b> `}<bdi dir="ltr">${esc(when||'')}</bdi></span> · #${Number(o.id)}
       <h2>${esc(o.name)}</h2><p>${esc(addr(o))}</p>
       ${o.note?`<p class="note">${esc(o.note)}</p>`:''}${o.expert?`<p class="note">${esc(T('expert'))}</p>`:''}${o.donate?`<p class="note">${esc(T('donate'))}</p>`:''}${o.want_bag&&!o.picked_up_at?`<p class="note"><b>${esc(T('bring_bag'))}</b></p>`:''}
       <div class="acts"><a href="tel:${esc(o.phone)}">${esc(T('ring'))}</a><a href="${esc(mapUrl(o))}" target="_blank" rel="noopener">${esc(T('map'))}</a>

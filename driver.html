@@ -30,6 +30,7 @@ main{max-width:640px;margin:0 auto;padding:14px 14px 60px}
 .stop.done{opacity:.6}
 .stop h2{font-size:19px}
 .stop .t{color:var(--tealInk);font-weight:700}
+.stop .sn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:999px;background:var(--navy);color:#E9CC88;font-size:13px;margin-inline-end:4px}
 .stop p{color:var(--soft);margin-top:4px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .acts a,.acts button{color:inherit;min-height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none;border:1px solid var(--line);background:transparent;cursor:pointer}
@@ -129,7 +130,7 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
   <button type="submit" data-i="login">Log ind</button>
 </form>
 <div id="app" hidden>
-  <div class="bar"><b id="who">JustDry</b><select id="lang" aria-label="Sprog"><option value="da">DA</option><option value="en">EN</option><option value="fa">فا</option></select><button type="button" id="reload" aria-label="Opdater">↻</button><button type="button" id="out" data-i="logout">Log ud</button></div>
+  <div class="bar"><b id="who">JustDry</b><select id="lang" aria-label="Sprog"><option value="da">DA</option><option value="en">EN</option><option value="fa">فا</option></select><button type="button" id="kbtn" data-ia="k_btn" aria-label="Kvittering" style="font-size:18px;padding:0 10px">🧾</button><button type="button" id="reload" aria-label="Opdater">↻</button><button type="button" id="out" data-i="logout">Log ud</button></div>
   <div class="net" id="net" role="status" hidden></div>
   <main>
     <p class="gps" id="gps" hidden></p>
@@ -139,7 +140,6 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
     <div class="tabs" role="group"><button type="button" data-t="pickup" aria-pressed="true" data-i="tab_pickup">Hent</button><button type="button" data-t="delivery" aria-pressed="false" data-i="tab_delivery">Levér</button><button type="button" data-t="report" aria-pressed="false" data-i="tab_report">Mine tal</button></div>
     <div id="list" aria-live="polite"></div>
   </main>
-  <button type="button" class="kbtn" id="kbtn" data-i="k_btn">🧾 Kvittering</button>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn" role="dialog" aria-modal="true"></div></div>
 <input type="file" id="kCam" accept="image/*" capture="environment" hidden>
@@ -154,6 +154,6 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
 <script src="assets/js/items.js?v=68f08dd8"></script>
 <script src="assets/js/mfa.js?v=7594c997"></script>
 <script src="assets/js/route.js?v=da1beae3"></script>
-<script src="assets/js/driver.js?v=296e7cb8"></script>
+<script src="assets/js/driver.js?v=c92666e0"></script>
 </body>
 </html>
