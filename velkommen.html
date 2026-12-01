@@ -27,14 +27,14 @@ button:disabled{opacity:.6}
 .ok{color:#E9CC88}
 .hint{font-size:14px;color:#AFBCC9}
 a{color:#E9CC88}
-.langs{display:flex;gap:6px;justify-content:center}.langs button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #5E83A4;background:transparent;color:#EEF1F4;font:600 14px Inter,system-ui,sans-serif}
+.langs{display:flex;gap:6px;justify-content:center}.langs[hidden]{display:none}.langs button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #5E83A4;background:transparent;color:#EEF1F4;font:600 14px Inter,system-ui,sans-serif}
 .langs button[aria-pressed=true]{background:#C9A45A;color:#071D32;border-color:#C9A45A}
 [dir=rtl] body{font-family:Vazirmatn,Tahoma,system-ui,sans-serif}
 </style>
 </head>
 <body>
 <main>
-  <div class="langs" role="group" aria-label="Sprog"><button type="button" data-l="da">Dansk</button><button type="button" data-l="en">English</button><button type="button" data-l="fa">فارسی</button></div>
+  <div class="langs" role="group" aria-label="Sprog" hidden><button type="button" data-l="da">Dansk</button><button type="button" data-l="en">English</button><button type="button" data-l="fa">فارسی</button></div>
   <div class="logo"><svg width="44" height="44" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#0C2A45"/><circle cx="64" cy="64" r="56" fill="none" stroke="#C9A45A" stroke-width="5"/><path d="M56 39a8 8 0 1 1 8 8v8" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/><path d="M64 55 L34 78 h60 z" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/></svg>JustDry</div>
   <div id="wait"><p data-t="wait">Et øjeblik …</p></div>
   <div id="bad" hidden><h1 data-t="bad_h">Linket virker ikke</h1><p style="margin-top:8px" data-t="bad_p">Linket er udløbet eller allerede brugt. Bed JustDry om at sende en ny invitation.</p><p class="hint" style="margin-top:12px"><span data-t="bad_have">Har du allerede valgt adgangskode?</span> <a href="driver.html" data-t="drv">Chauffør</a> · <a href="regnskab.html">Regnskab</a></p></div>
@@ -74,7 +74,11 @@ const {data:{session}}=await db.auth.getSession();
 if(!session){show('bad');return}
 $('acct').textContent=(session.user&&session.user.email)||'';
 const name=(session.user&&session.user.user_metadata&&session.user.user_metadata.name)||'';
-NAME=name.split(' ')[0];lang(L);
+NAME=name.split(' ')[0];
+/* Sprogvalg (dansk/engelsk/persisk) kun for chauffører. Kundeservice, revisor og admin arbejder på dansk – ingen sprogknapper. */
+{const {data:st0}=await db.from('staff').select('role,active').eq('user_id',session.user.id);const r0=(st0||[]).find(x=>x.active);
+ if(r0&&r0.role==='driver')document.querySelector('.langs').hidden=false;else L='da'}
+lang(L);
 history.replaceState(null,'',location.pathname); // fjern nøglerne fra adresselinjen
 show('f');$('p1').focus();
 $('f').addEventListener('submit',async e=>{e.preventDefault();const a=$('p1').value,b=$('p2').value,m=$('m');
