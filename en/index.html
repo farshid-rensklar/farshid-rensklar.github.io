@@ -131,6 +131,10 @@ document.documentElement.classList.add('js');
 .spanel li{display:flex;gap:12px;align-items:flex-start}
 .spanel li::before{content:"";flex:none;width:18px;height:10px;margin-top:6px;border-left:2px solid #C9A45A;border-bottom:2px solid #C9A45A;transform:rotate(-45deg)}
 .spanel[hidden]{display:none}
+.stab .stbar{position:absolute;left:10px;right:10px;bottom:5px;height:3px;border-radius:2px;background:rgba(201,164,90,.22);overflow:hidden;pointer-events:none}
+.stab .stbar::after{content:"";position:absolute;inset:0;background:#C9A45A;transform-origin:left;transform:scaleX(0);animation:sfill 10s linear forwards}
+.stabs.paused .stbar::after{animation-play-state:paused}
+@keyframes sfill{to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:no-preference){.spanel:not([hidden]){animation:sIn .3s ease-out}@keyframes sIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 /* JustDry-garantien */
 .gbox{text-align:center;max-width:640px;margin:0 auto;padding:clamp(30px,5vw,48px) clamp(18px,4vw,40px);border:1px solid rgba(201,164,90,.45);border-radius:4px;background:radial-gradient(120% 120% at 50% 0%,rgba(201,164,90,.08),transparent 60%)}
@@ -687,6 +691,23 @@ details.q p{color:var(--soft);margin-top:10px;max-width:70ch}
   tabs.forEach((t,i)=>{t.addEventListener('click',()=>sel(t));t.addEventListener('keydown',e=>{const k=e.key;let j=null;
     if(k==='ArrowRight')j=(i+1)%tabs.length;else if(k==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;else if(k==='Home')j=0;else if(k==='End')j=tabs.length-1;
     if(j!==null){e.preventDefault();sel(tabs[j],true)}})});
+  /* Skifter selv til næste trin efter 10 sek. (en guldstreg fyldes op, så kunden ser det komme). Starter først, når trinene er på skærmen,
+     tager én runde og stopper på trin 3. Rører kunden noget i afsnittet, stopper det for altid. */
+  const box=document.querySelector('.stabs'),sec=document.getElementById('saadan');
+  if(box&&tabs.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    let auto=true,bar=null;box.classList.add('paused');
+    const put=t=>{bar&&bar.remove();bar=null;if(!auto||t===tabs[tabs.length-1])return;bar=document.createElement('i');bar.className='stbar';bar.setAttribute('aria-hidden','true');t.append(bar);
+      bar.addEventListener('animationend',()=>{if(!auto)return;const n=tabs[tabs.indexOf(t)+1];sel(n);put(n)})};
+    const stop=()=>{if(!auto)return;auto=false;bar&&bar.remove();bar=null;box.classList.remove('paused')};
+    sec.addEventListener('pointerdown',stop,{capture:true});sec.addEventListener('keydown',stop,{capture:true});
+    /* alle trin får samme højde, så siden under ikke hopper, når de skifter */
+    const ps=tabs.map(t=>document.getElementById(t.getAttribute('aria-controls')));
+    const even=()=>{ps.forEach(p=>p.style.minHeight='');let h=0;ps.forEach(p=>{const was=p.hidden;p.hidden=false;h=Math.max(h,p.offsetHeight);p.hidden=was});ps.forEach(p=>p.style.minHeight=h+'px')};
+    even();addEventListener('resize',even);
+    put(tabs[0]);
+    if('IntersectionObserver' in window)new IntersectionObserver(es=>box.classList.toggle('paused',!es[0].isIntersecting),{threshold:.6}).observe(box);
+    else box.classList.remove('paused');
+  }
 }
 </script>
 <script src="../config.js?v=148cbdb4"></script>
