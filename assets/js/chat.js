@@ -4,13 +4,13 @@
   const cfg=window.JUSTDRY||{};if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||cfg.chat===false||window.__jdChat)return;window.__jdChat=1;
   const L=(document.documentElement.lang||'da').slice(0,2),lang=['da','en','de','sv'].includes(L)?L:'da';
   const T={
-    da:{open:'Spørg os',title:'Spørg JustDry',hi:'Hej! Spørg om priser, afhentning eller hvordan vi behandler dit tøj.',ph:'Skriv dit spørgsmål …',send:'Send',ai:'Svarene laves af AI og kan tage fejl. Skriv ikke personlige oplysninger her.',priv:'Privatliv',
+    da:{open:'Spørg os',title:'Spørg JustDry',hi:'Velkommen til JustDry! Hvordan kan vi hjælpe dig?',ph:'Skriv dit spørgsmål …',send:'Send',ai:'Svarene laves af AI og kan tage fejl. Skriv ikke personlige oplysninger her.',priv:'Privatliv',
       human:'Kontakt en medarbejder',name:'Navn',phone:'Telefon',email:'E-mail (valgfri)',msg:'Hvad drejer det sig om?',cSend:'Bed om at blive kontaktet',cOk:'Tak! Vi kontakter dig hurtigst muligt.',cErr:'Det lykkedes ikke. Skriv til info@justdry.dk eller ring 53 25 67 70.',err:'Der skete en fejl. Prøv igen om lidt.',close:'Luk',need:'Skriv dit navn og telefonnummer eller e-mail.'},
-    en:{open:'Ask us',title:'Ask JustDry',hi:'Hi! Ask about prices, pickup or how we treat your clothes.',ph:'Type your question …',send:'Send',ai:'Answers are made by AI and can be wrong. Please don’t share personal details here.',priv:'Privacy',
+    en:{open:'Ask us',title:'Ask JustDry',hi:'Welcome to JustDry! How can we help you?',ph:'Type your question …',send:'Send',ai:'Answers are made by AI and can be wrong. Please don’t share personal details here.',priv:'Privacy',
       human:'Contact a person',name:'Name',phone:'Phone',email:'E-mail (optional)',msg:'What is it about?',cSend:'Ask us to contact me',cOk:'Thank you! We will contact you as soon as possible.',cErr:'That didn’t work. Write to info@justdry.dk or call +45 53 25 67 70.',err:'Something went wrong. Please try again.',close:'Close',need:'Please enter your name and phone or e-mail.'},
-    de:{open:'Fragen Sie uns',title:'Fragen Sie JustDry',hi:'Hallo! Fragen Sie nach Preisen, Abholung oder der Pflege Ihrer Kleidung.',ph:'Ihre Frage …',send:'Senden',ai:'Die Antworten erstellt eine KI, sie können Fehler enthalten. Bitte keine persönlichen Daten eingeben.',priv:'Datenschutz',
+    de:{open:'Fragen Sie uns',title:'Fragen Sie JustDry',hi:'Willkommen bei JustDry! Wie können wir Ihnen helfen?',ph:'Ihre Frage …',send:'Senden',ai:'Die Antworten erstellt eine KI, sie können Fehler enthalten. Bitte keine persönlichen Daten eingeben.',priv:'Datenschutz',
       human:'Mitarbeiter kontaktieren',name:'Name',phone:'Telefon',email:'E-Mail (optional)',msg:'Worum geht es?',cSend:'Um Rückmeldung bitten',cOk:'Danke! Wir melden uns so schnell wie möglich.',cErr:'Das hat nicht geklappt. Schreiben Sie an info@justdry.dk oder rufen Sie +45 53 25 67 70 an.',err:'Ein Fehler ist aufgetreten. Bitte später erneut versuchen.',close:'Schließen',need:'Bitte Name und Telefon oder E-Mail angeben.'},
-    sv:{open:'Fråga oss',title:'Fråga JustDry',hi:'Hej! Fråga om priser, hämtning eller hur vi tar hand om dina kläder.',ph:'Skriv din fråga …',send:'Skicka',ai:'Svaren skapas av AI och kan vara fel. Skriv inga personuppgifter här.',priv:'Integritet',
+    sv:{open:'Fråga oss',title:'Fråga JustDry',hi:'Välkommen till JustDry! Hur kan vi hjälpa dig?',ph:'Skriv din fråga …',send:'Skicka',ai:'Svaren skapas av AI och kan vara fel. Skriv inga personuppgifter här.',priv:'Integritet',
       human:'Kontakta en medarbetare',name:'Namn',phone:'Telefon',email:'E-post (valfritt)',msg:'Vad gäller det?',cSend:'Be oss kontakta mig',cOk:'Tack! Vi kontaktar dig så snart som möjligt.',cErr:'Det gick inte. Skriv till info@justdry.dk eller ring +45 53 25 67 70.',err:'Något gick fel. Försök igen om en stund.',close:'Stäng',need:'Skriv ditt namn och telefon eller e-post.'}}[lang];
   const PRIV={da:'privatlivspolitik.html',en:'privacy.html',de:'datenschutz.html',sv:'integritet.html'}[lang];
   const root=(document.querySelector('script[src*="assets/js/chat.js"]')||{}).getAttribute?.('src').replace(/assets\/js\/chat\.js.*$/,'')||'';
@@ -33,7 +33,7 @@ html.jdc-open,html.jdc-open body{overflow:hidden}}
 @media (min-width:761px){.jdc-s,.jdc-g{display:none}}
 .jdc-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#071D32;color:#E9CC88;font-weight:700}
 .jdc-h button{background:none;border:0;color:#E9CC88;font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
-.jdc-m{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#F7F4EE}
+.jdc-m{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#F7F4EE}.jdc-m>:first-child{margin-top:auto}
 .jdc-m .u,.jdc-m .a{max-width:85%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
 .jdc-m .u{align-self:flex-end;background:#071D32;color:#fff;border-bottom-right-radius:4px}
 .jdc-m .a{align-self:flex-start;background:#fff;border:1px solid #E8E2D6;border-bottom-left-radius:4px}
