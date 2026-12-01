@@ -24,7 +24,13 @@
 .jdc-b{transition-property:transform,box-shadow,background,bottom,opacity}.jdc-b.scr{opacity:.35;transform:scale(.82)}
 @media (prefers-reduced-motion:reduce){.jdc-b{transition:none}.jdc-b:hover{transform:none}}
 .jdc-p{position:fixed;right:16px;bottom:20px;z-index:9991;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 40px));display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(7,29,50,.3);overflow:hidden;font:15px/1.45 Inter,system-ui,sans-serif;color:#1D2B3A}
-@media (max-width:760px){.jdc-p{right:8px;left:8px;width:auto;bottom:8px;height:calc(100vh - 16px);height:calc(100dvh - 16px)}}
+@media (max-width:760px){.jdc-p{right:0;left:0;width:auto;bottom:0;height:85vh;height:85dvh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);background:#fff}
+.jdc-s{position:fixed;inset:0;z-index:9990;background:rgba(4,16,28,.55)}
+.jdc-g{position:absolute;top:7px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(233,204,136,.55)}
+.jdc-h{position:relative;padding-top:20px;touch-action:none}
+.jdc-p.drag{transition:none}.jdc-p{transition:transform .22s ease}
+html.jdc-open,html.jdc-open body{overflow:hidden}}
+@media (min-width:761px){.jdc-s,.jdc-g{display:none}}
 .jdc-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#071D32;color:#E9CC88;font-weight:700}
 .jdc-h button{background:none;border:0;color:#E9CC88;font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
 .jdc-m{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#F7F4EE}
@@ -52,7 +58,7 @@
   const shown=el=>getComputedStyle(el).display!=='none'&&(el.id!=='scta'||el.classList.contains('on'));
   const lift=()=>{let h=0;for(const el of bars)if(shown(el))h=Math.max(h,el.offsetHeight+(parseFloat(getComputedStyle(el).bottom)||0));btn.style.bottom=h?(h+12)+'px':''};
   if(bars.length){const mo=new MutationObserver(lift);bars.forEach(el=>mo.observe(el,{attributes:true,attributeFilter:['hidden','class','style']}));addEventListener('resize',lift);lift()}
-  let panel=null,msgs=[],busy=false,ended=false;
+  let panel=null,scrim=null,pushed=false,msgs=[],busy=false,ended=false;const mob=()=>matchMedia('(max-width:760px)').matches;
   const url=cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/chat';
   const post=b=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+cfg.supabaseAnonKey},body:JSON.stringify(b)}).then(r=>r.json());
   const link=t=>esc(t).replace(/https:\/\/justdry\.dk\/[A-Za-z0-9/._-]*/g,u=>`<a href="${u}">${u.replace('https://','')}</a>`).replace(/info@justdry\.dk/g,'<a href="mailto:info@justdry.dk">info@justdry.dk</a>');
@@ -70,15 +76,29 @@
     try{const r=await post({lang,messages:msgs});w.remove();const rep=(r&&r.reply)||T.err;msgs.push({role:'assistant',content:rep});add('a',link(rep));if(r&&r.contact)contactForm();if(r&&r.end)ended=true}
     catch(_){w.remove();add('a',esc(T.err))}busy=false}
   function open(){if(!panel){panel=document.createElement('div');panel.className='jdc-p';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',T.title);
-      panel.innerHTML=`<div class="jdc-h"><span>${esc(T.title)}</span><button type="button" aria-label="${esc(T.close)}">×</button></div><div class="jdc-m" aria-live="polite"><div class="a">${esc(T.hi)}</div><button type="button" class="jdc-hb">${esc(T.human)}</button></div>
+      panel.innerHTML=`<div class="jdc-h"><i class="jdc-g" aria-hidden="true"></i><span>${esc(T.title)}</span><button type="button" aria-label="${esc(T.close)}">×</button></div><div class="jdc-m" aria-live="polite"><div class="a">${esc(T.hi)}</div><button type="button" class="jdc-hb">${esc(T.human)}</button></div>
         <form class="jdc-f"><textarea rows="1" maxlength="600" placeholder="${esc(T.ph)}" aria-label="${esc(T.ph)}"></textarea><button type="submit">${esc(T.send)}</button></form><div class="jdc-n">${esc(T.ai)} <a href="${PRIV}">${esc(T.priv)}</a></div>`;
-      document.body.append(panel);
-      panel.querySelector('.jdc-h button').onclick=close;panel.querySelector('.jdc-hb').onclick=contactForm;
+      scrim=document.createElement('div');scrim.className='jdc-s';scrim.hidden=true;scrim.addEventListener('click',close);
+      document.body.append(scrim,panel);
+      panel.querySelector('.jdc-h button').onclick=close;
+      // træk ned i den øverste bjælke (med det lille håndtag) for at lukke – kun på mobil
+      {const h=panel.querySelector('.jdc-h');let y0=null,dy=0,t0=0;
+        h.addEventListener('touchstart',e=>{if(e.target.closest('button')||!mob())return;y0=e.touches[0].clientY;dy=0;t0=Date.now();panel.classList.add('drag')},{passive:true});
+        h.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);panel.style.transform=dy?`translateY(${dy}px)`:''},{passive:true});
+        const end=()=>{if(y0===null)return;y0=null;panel.classList.remove('drag');const fast=dy>40&&Date.now()-t0<250;
+          if(dy>panel.offsetHeight*.25||fast){panel.style.transform=`translateY(${panel.offsetHeight}px)`;setTimeout(()=>{close();panel.style.transform=''},200)}else panel.style.transform=''};
+        h.addEventListener('touchend',end);h.addEventListener('touchcancel',end)}panel.querySelector('.jdc-hb').onclick=contactForm;
       const f=panel.querySelector('.jdc-f'),ta=f.querySelector('textarea');
       f.addEventListener('submit',e=>{e.preventDefault();const t=ta.value.trim();ta.value='';send(t)});
       ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}});
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel&&!panel.hidden)close()})}
-    panel.hidden=false;btn.hidden=true;panel.querySelector('textarea').focus()}
-  function close(){panel.hidden=true;btn.hidden=false;btn.focus()}
+    panel.hidden=false;btn.hidden=true;
+    if(mob()){scrim.hidden=false;document.documentElement.classList.add('jdc-open')}
+    // telefonens tilbage-knap lukker chatten i stedet for at forlade siden
+    if(!pushed){try{history.pushState({jdChat:1},'',location.href);pushed=true}catch(_){}}
+    if(!mob())panel.querySelector('textarea').focus()}
+  function hide(){if(!panel||panel.hidden)return false;panel.hidden=true;scrim.hidden=true;document.documentElement.classList.remove('jdc-open');btn.hidden=false;return true}
+  function close(){if(!hide())return;if(pushed){pushed=false;try{history.back()}catch(_){}}btn.focus({preventScroll:true})}
+  addEventListener('popstate',()=>{if(panel&&!panel.hidden){pushed=false;hide()}});
   btn.addEventListener('click',open);
 })();
