@@ -199,12 +199,15 @@ td:last-child{text-align:right;white-space:nowrap;font-weight:600;font-variant-n
     window.JD_TAG=tag;document.querySelectorAll('a[href]').forEach(el=>{const h=el.getAttribute('href');if(h&&!h.startsWith('#'))el.setAttribute('href',tag(h))});
   })();
   const b=document.querySelector('.menu-btn'),m=document.getElementById('mnav'),bg=document.querySelector('.mnav-bg');
-  const open=()=>{m.hidden=false;bg.hidden=false;document.documentElement.classList.add('mopen');requestAnimationFrame(()=>requestAnimationFrame(()=>{m.classList.add('on');bg.classList.add('on')}));b.setAttribute('aria-expanded','true');m.querySelector('.mclose').focus()};
-  const close=(back)=>{if(m.hidden)return;m.classList.remove('on');bg.classList.remove('on');document.documentElement.classList.remove('mopen');b.setAttribute('aria-expanded','false');
+  let pushed=false;const unpush=()=>{if(pushed){pushed=false;try{history.back()}catch(_){}}};
+  const open=()=>{m.hidden=false;if(!pushed){try{history.pushState({jdm:1},'',location.href);pushed=true}catch(_){}}bg.hidden=false;document.documentElement.classList.add('mopen');requestAnimationFrame(()=>requestAnimationFrame(()=>{m.classList.add('on');bg.classList.add('on')}));b.setAttribute('aria-expanded','true');m.querySelector('.mclose').focus()};
+  const close=(back,nav)=>{if(m.hidden)return;if(nav)pushed=false;else unpush();m.classList.remove('on');bg.classList.remove('on');document.documentElement.classList.remove('mopen');b.setAttribute('aria-expanded','false');
     const done=()=>{m.hidden=true;bg.hidden=true};matchMedia('(prefers-reduced-motion: reduce)').matches?done():setTimeout(done,260);if(back)b.focus()};
   b.addEventListener('click',()=>m.hidden?open():close(true));
   m.querySelector('.mclose').addEventListener('click',()=>close(true));bg.addEventListener('click',()=>close(true));
-  m.addEventListener('click',e=>{if(e.target.closest('a'))close(false)});
+  m.addEventListener('click',e=>{if(e.target.closest('a'))close(false,true)});
+  /* Telefonens tilbage-knap lukker menuen i stedet for at forlade siden */
+  window.addEventListener('popstate',()=>{if(!m.hidden){pushed=false;close(true)}});
   /* 💬 Chat med os: lukker menuen og åbner chatten (samme som den runde knap) */
   { const mc=m.querySelector('.mchat');if(mc)mc.addEventListener('click',()=>{close(false);setTimeout(()=>{const cb=document.querySelector('.jdc-b');if(cb)cb.click()},280)}) }
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close(true)});
