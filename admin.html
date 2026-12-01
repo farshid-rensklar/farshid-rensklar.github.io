@@ -808,9 +808,16 @@ medarbejdere(){
 }
 };
 
-function go(s){sec=s;ui.open=null;try{history.replaceState(null,'','#'+s)}catch(_){}$('side').classList.remove('open');render();window.scrollTo(0,0)}
+var navPushed=false,navHash=null;
+function go(s){sec=s;ui.open=null;const sd=$('side');if(sd.classList.contains('open')&&navPushed){sd.classList.remove('open');navPushed=false;navHash=s;try{history.back()}catch(_){navHash=null}}else{sd.classList.remove('open');try{history.replaceState(null,'','#'+s)}catch(_){}}render();window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const h=e.target.closest('[data-href]');if(h){location.href=h.dataset.href;return}const b=e.target.closest('[data-sec]');if(b){ui.q='';$('gsearch').value='';go(b.dataset.sec)}});
-$('menuBtn').addEventListener('click',()=>$('side').classList.toggle('open'));
+/* Mobilmenu: luk ved tryk udenfor og med telefonens tilbage-knap */
+const side=$('side');
+function openNav(){side.classList.add('open');if(!navPushed){try{history.pushState({jdNav:1},'',location.href);navPushed=true}catch(_){}}}
+function closeNav(){if(!side.classList.contains('open'))return;side.classList.remove('open');if(navPushed){navPushed=false;try{history.back()}catch(_){}}}
+$('menuBtn').addEventListener('click',e=>{e.stopPropagation();side.classList.contains('open')?closeNav():openNav()});
+document.addEventListener('click',e=>{if(side.classList.contains('open')&&!side.contains(e.target)&&!e.target.closest('#menuBtn')){e.preventDefault();e.stopPropagation();closeNav()}},true);
+window.addEventListener('popstate',()=>{if(side.classList.contains('open')){navPushed=false;side.classList.remove('open')}if(navHash){try{history.replaceState(null,'','#'+navHash)}catch(_){}navHash=null}});
 $('refresh').addEventListener('click',loadAll);
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
 $('login').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';$('lbtn').disabled=true;const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});$('lbtn').disabled=false;if(error){$('lmsg').textContent='Forkert e-mail eller adgangskode.';return}$('pw').value='';$('login').hidden=true;start()});
