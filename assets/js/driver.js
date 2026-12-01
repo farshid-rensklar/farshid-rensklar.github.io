@@ -69,7 +69,7 @@ async function start(){
   me=(st||[]).find(s=>s.active);
   if(me&&me.role==='revisor'){location.replace('regnskab.html');return}
   if(!me){$('lmsg').textContent=T('not_driver');await db.auth.signOut();$('login').hidden=false;return}
-  $('login').hidden=true;$('app').hidden=false;$('who').textContent=me.name;netBar();
+  $('login').hidden=true;$('app').hidden=false;hist(false);$('who').textContent=me.name;netBar();
   await Promise.all([load(),work()]);flush();
 }
 let loadSeq=0;
@@ -127,7 +127,7 @@ $('next').addEventListener('click',async e=>{const b=e.target.closest('[data-n]'
     if(r.error){toast(T('e_generic'),true);o.on_way_at=null;drawNext();return}
     if(r.data&&r.data.started)toast(T('t_start'));work();return}
   // "Registrér og hent" / "Aflever": vis stoppet i listen
-  tab=b.dataset.pick==='1'?'pickup':'delivery';$('day').value=today();draw();
+  {const nt=b.dataset.pick==='1'?'pickup':'delivery';if(nt!==tab){tab=nt;hist(true)}}$('day').value=today();draw();
   const card=document.querySelector(`#list [data-id="${id}"]`);if(card){card.scrollIntoView({behavior:'smooth',block:'start'});
     if(tab==='delivery'){const go=card.querySelector('button.go');if(go&&!go.disabled)go.focus()}}});
 
@@ -235,7 +235,7 @@ function draw(){
       if(!data.ok){if(navigator.vibrate)navigator.vibrate([200,100,200]);r.textContent=data.reason==='wrong_order'?T('wrong_order',{c:data.code,t:data.tracking}):data.reason==='not_packed'?T('not_packed',{c:data.code}):data.reason==='unknown'?T('unknown',{c:data.code}):T('not_allowed');return}
       toast('✓ '+data.code+' ('+data.order_done+'/'+data.order_total+')');await load()},{label:T('scan_label'),autofocus:false})})
 }
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;draw()}});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==tab){tab=b.dataset.t;hist(true);draw();window.scrollTo(0,0)}});
 $('day').addEventListener('change',draw);
 $('reload').addEventListener('click',()=>{load();work();flush()});
 $('lang').addEventListener('change',e=>setLang(e.target.value));
@@ -302,8 +302,18 @@ $('work').addEventListener('submit',async e=>{const f=e.target.closest('form[dat
 
 /* ---------- kvittering (chaufføren kan kun sende – aldrig se bilag) ---------- */
 let kFile=null;
-function sheet(html){$('sheetIn').innerHTML=html;$('sheet').hidden=false}
-function closeSheet(){$('sheet').hidden=true;$('sheetIn').innerHTML=''}
+/* Telefonens tilbage-knap: lukker et åbent vindue (sheet) eller går til forrige fane – kun på startfanen lukkes appen */
+let sheetPushed=false,pendingBack=0,wantPush=false;
+const hState=()=>({jd:1,tab});
+function hist(push){try{history[push?'pushState':'replaceState'](hState(),'',location.pathname)}catch(e){}}
+function sheet(html){$('sheetIn').innerHTML=html;$('sheet').hidden=false;
+  if(!sheetPushed){if(pendingBack)wantPush=true;else{try{history.pushState({jd:1,tab,sheet:1},'',location.pathname);sheetPushed=true}catch(e){}}}}
+function closeSheet(){$('sheet').hidden=true;$('sheetIn').innerHTML='';wantPush=false;
+  if(sheetPushed){sheetPushed=false;pendingBack++;try{history.back()}catch(e){pendingBack--}}}
+window.addEventListener('popstate',e=>{
+  if(pendingBack){pendingBack--;if(wantPush&&!$('sheet').hidden){wantPush=false;try{history.pushState({jd:1,tab,sheet:1},'',location.pathname);sheetPushed=true}catch(_){}}return}
+  if(!$('sheet').hidden){sheetPushed=false;$('sheet').hidden=true;$('sheetIn').innerHTML='';return}
+  const st=e.state;if(st&&st.jd&&st.tab&&st.tab!==tab){tab=st.tab;draw();window.scrollTo(0,0)}});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
 function kSheet(){kFile=null;const c=T('k_cat');

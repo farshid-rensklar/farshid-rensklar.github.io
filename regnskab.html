@@ -235,8 +235,12 @@ async function start(){
   $('login').hidden=true;$('app').hidden=false;$('toAdmin').hidden=!isAdmin();
   $('who').innerHTML=esc(me.name)+'<small>'+(isAdmin()?'Admin':'Revisor')+'</small>';
   if(isAdmin()){const r=await db.from('staff').select('user_id,name,role,active');staff=(r.data||[]).filter(s=>s.role!=='revisor');ui.tab='bilag'}
-  await load();
+  setHist(false);await load();
 }
+/* Telefonens tilbage-knap: hver fane og hver åben mappe er et trin – tilbage går til forrige, kun startfanen lukker appen */
+function setHist(push){try{history[push?'pushState':'replaceState']({jd:1,tab:ui.tab,open:ui.open||null},'',location.pathname)}catch(_){}}
+window.addEventListener('popstate',async e=>{const st=e.state;if(!me||!st||!st.jd)return;
+  ui.tab=st.tab;ui.open=st.open||null;if(ui.open)ui.month=ui.open;ui.ask=null;ui.editAmt=null;ui.pick=null;ui.attach=null;ui.edit=null;await load();window.scrollTo(0,0)});
 async function loadBilag(){
   const [b,f,c,qq,bs,br]=await Promise.all([db.from('bilag').select('*').order('bilag_date',{ascending:false}).limit(5000),db.from('faste_udgifter').select('*').order('name'),db.from('maaned_lukket').select('*'),db.from('bilag_q').select('*').order('id').limit(5000),db.from('books_settings').select('*'),db.from('books_reports').select('*').order('month')]);
   const err=[b,f,c].find(r=>r.error);if(err){toast('Kunne ikke hente: '+friendly(err.error.message),true)}
@@ -547,10 +551,10 @@ async function aiRead(ids,force){if(!isAdmin()||!db.functions||ui.aiOff)return;l
   ui.ai=null;if(ok)toast(`🤖 ${ok} bilag læst automatisk – tjek gerne beløbet`);if(fail)toast(`${fail} bilag kunne ikke læses – skriv beløbet selv`,true);await load()}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!$('app').contains(b))return;const a=b.dataset.act,v=b.dataset.v;
-  if(a==='tab'){ui.tab=v;ui.open=null;ui.ask=null;ui.editAmt=null;ui.pick=null;ui.attach=null;ui.edit=null;await load();return}
+  if(a==='tab'){const ch=v!==ui.tab||ui.open;ui.tab=v;ui.open=null;ui.ask=null;ui.editAmt=null;ui.pick=null;ui.attach=null;ui.edit=null;if(ch)setHist(true);await load();window.scrollTo(0,0);return}
   if(a==='mon'){ui.month=mAdd(ui.month,+v);if(ui.open)ui.open=ui.month;$('mlabel').textContent=mName(ui.month);await load();return}
-  if(a==='openm'){ui.tab='bilag';ui.open=v;ui.month=v;await load();return}
-  if(a==='folders'){ui.open=null;ui.pick=null;ui.attach=null;render();return}
+  if(a==='openm'){ui.tab='bilag';ui.open=v;ui.month=v;setHist(true);await load();window.scrollTo(0,0);return}
+  if(a==='folders'){if(history.state&&history.state.jd&&history.state.open){history.back();return}ui.open=null;ui.pick=null;ui.attach=null;setHist(false);render();return}
   if(a==='cancelpick'){ui.attach=null;render();return}
   if(a==='fastfile'){ui.fastId=+v;$('fFast').click();return}
   if(a==='ai'){b.disabled=true;await aiRead([+v],true);return}
@@ -575,7 +579,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='close'){const c=closed(v);if(!c&&!confirm('Luk '+mName(v)+'? Gør det, når momsen for måneden er indberettet.'))return;const {error}=await db.rpc('books_close_month',{p_month:mFirst(v),p_closed:!c});if(error)toast(friendly(error.message),true);else toast(c?'Måneden er åbnet igen':'Måneden er lukket');await load();return}
   if(a==='fastact'){const f=D.faste.find(x=>x.id===+v);const {error}=await db.from('faste_udgifter').update({active:!f.active}).eq('id',+v);if(error)toast(friendly(error.message),true);await load();return}
   if(a==='editt'){ui.edit=+v||null;render();return}
-  if(a==='openkm'){ui.open=v;ui.month=v;ui.kbMsg='';render();return}
+  if(a==='openkm'){ui.open=v;ui.month=v;ui.kbMsg='';setHist(true);render();window.scrollTo(0,0);return}
   if(a==='kbcalc'){b.disabled=true;ui.kbMsg='Beregner …';render();ui.kbMsg=await kbCompute(v);await loadKm();render();return}
   if(a==='csv'){const m=ui.month;let rows=v==='salg'?D.sales:v==='timer'?D.hours:v==='km'?D.kb.filter(x=>x.day.startsWith(ui.open||m)):monthRows(ui.open||m);dl(`justdry-${v}-${ui.open||m}.csv`,new Blob([CSV[v](rows,ui.open||m)],{type:'text/csv;charset=utf-8'}));return}
   if(a==='zipm'){b.disabled=true;b.textContent='Pakker …';const rows=monthRows(v);const files=await zipFiles(rows,false);files.push({name:'bilag.csv',data:enc(CSV.bilag(rows))});dl(`justdry-bilag-${v}.zip`,JDZIP.make(files));b.disabled=false;b.textContent='⬇ Download alt (ZIP)';return}
