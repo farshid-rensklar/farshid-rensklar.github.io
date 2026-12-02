@@ -125,13 +125,13 @@ td:last-child{text-align:right;white-space:nowrap;font-weight:600;font-variant-n
   </nav>
 
 <main id="main">
-<div class="cartbar" id="cartbar" hidden><span id="cartTxt"></span><a href="bestellen.html">Bestellung fortsetzen →</a><button type="button" id="cartX" aria-label="Schließen">×</button></div>
-<style>.cartbar:not([hidden]){display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;background:#071D32;color:#fff;border-bottom:1px solid rgba(201,164,90,.55);padding:10px max(5vw,18px);font-size:15px}
-.cartbar span{flex:1;min-width:0}.cartbar a{color:#E9CC88;font-weight:600;text-decoration:none;white-space:nowrap}.cartbar button{background:none;border:0;color:#C9D4DF;font-size:22px;line-height:1;padding:2px 4px;cursor:pointer}</style>
+<div class="cartbar" id="cartbar" hidden><span id="cartTxt"></span><a href="bestellen.html">Weiter →</a><button type="button" id="cartX" aria-label="Schließen">×</button></div>
+<style>.cartbar:not([hidden]){display:flex;align-items:center;gap:12px;background:#071D32;color:#C9D4DF;border-bottom:1px solid rgba(201,164,90,.45);padding:7px max(5vw,18px);font-size:14px;line-height:1.3;white-space:nowrap}
+.cartbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.cartbar a{color:#E9CC88;font-weight:600;text-decoration:none}.cartbar button{background:none;border:0;color:#8FA3B6;font-size:18px;line-height:1;padding:4px 2px 4px 6px;cursor:pointer}</style>
 <script>/* Påbegyndt bestilling? Vis «Fortsæt bestillingen» (kurven gemmes på enheden i 30 dage; skjules for resten af besøget med ×) */
-(function(){try{if(sessionStorage.getItem('jd_cart_hide'))return;var c=JSON.parse(localStorage.getItem('jd_cart')||'null');if(!c||!c.items||Date.now()-(c.at||0)>30*864e5)return;
+(function(){try{if(sessionStorage.getItem('jd_cart_hide')||localStorage.getItem('jd_soon')==='1')return;/* lukket («Vi åbner snart»): ingen bjælke – kurven gemmes stadig */var c=JSON.parse(localStorage.getItem('jd_cart')||'null');if(!c||!c.items||Date.now()-(c.at||0)>30*864e5)return;
 var n=0;for(var k in c.items)n+=+c.items[k]||0;if(n<1)return;var b=document.getElementById('cartbar');
-document.getElementById('cartTxt').textContent='🧺 '+"Sie haben {n} St\u00fcck im Warenkorb".replace('{n}',n);b.hidden=false;
+document.getElementById('cartTxt').textContent="{n} St\u00fcck im Warenkorb".replace('{n}',n);b.hidden=false;
 document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionStorage.setItem('jd_cart_hide','1')}catch(e){}}}catch(e){}})();</script>
 
 <div class="top">
