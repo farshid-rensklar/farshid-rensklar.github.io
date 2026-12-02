@@ -21,7 +21,7 @@
 .jdc-b svg{width:24px;height:24px;flex:none}
 @media (max-width:760px){.jdc-b{width:56px;padding:0}.jdc-b span{display:none}}
 @media (max-width:760px){.jdc-b.sm{width:48px;height:48px;min-width:48px;right:10px}.jdc-b.sm svg{width:21px;height:21px}}
-.jdc-b{transition-property:transform,box-shadow,background,bottom,opacity}.jdc-b.scr{opacity:.35;transform:scale(.82)}
+.jdc-b{transition-property:transform,box-shadow,background,bottom,opacity}.jdc-b.scr{opacity:0;transform:scale(.6);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.jdc-b{transition:none}.jdc-b:hover{transform:none}}
 .jdc-p{position:fixed;right:16px;bottom:20px;z-index:9991;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 40px));display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(7,29,50,.3);overflow:hidden;font:15px/1.45 Inter,system-ui,sans-serif;color:#1D2B3A}
 @media (max-width:760px){.jdc-p{right:0;left:0;width:auto;bottom:0;height:85vh;height:85dvh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);background:#fff}
@@ -50,8 +50,8 @@ html.jdc-open,html.jdc-open body{overflow:hidden}}
   const btn=document.createElement('button');btn.type='button';btn.className='jdc-b';btn.setAttribute('aria-label',T.open);
   btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c5 0 9 3.4 9 7.6s-4 7.6-9 7.6c-1 0-2-.1-2.9-.4L5 20l1-3.6C4.2 15 3 13.1 3 11.1 3 6.9 7 3.5 12 3.5z" fill="currentColor"/><circle cx="8.2" cy="11.1" r="1.35" fill="#E9CC88"/><circle cx="12" cy="11.1" r="1.35" fill="#E9CC88"/><circle cx="15.8" cy="11.1" r="1.35" fill="#E9CC88"/></svg><span>'+esc(T.open)+'</span>';
   document.body.append(btn);
-  // mens man scroller, bliver knappen mindre og svagere, så den ikke dækker teksten – fuld igen, når man stopper
-  {let st=null;addEventListener('scroll',()=>{btn.classList.add('scr');clearTimeout(st);st=setTimeout(()=>btn.classList.remove('scr'),600)},{passive:true})}
+  // mens man scroller, forsvinder knappen helt (dækker ikke priser/tal) – kommer igen 1,2 sek. efter man stopper
+  {let st=null;addEventListener('scroll',()=>{btn.classList.add('scr');clearTimeout(st);st=setTimeout(()=>btn.classList.remove('scr'),1200)},{passive:true})}
   // ligger der en bjælke i bunden (kurven på bestillingssiden, «Bestil»-pillen på mobilen), sidder chat-knappen lige over den
   if(document.getElementById('mbar'))btn.classList.add('sm'); // bestillingssiden: lidt mindre, så den ikke dækker formularen
   const bars=['mbar','scta'].map(id=>document.getElementById(id)).filter(Boolean);
