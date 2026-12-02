@@ -7,5 +7,6 @@ window.JUSTDRY = {
   paymentsEnabled: false, // sæt til true, når Stripe og Edge Functions er sat op (se README)
   addressSuggest: true,   // adresseforslag + adressetjek (DanskAdresseAPI via Supabase Edge Function)
   addressFn: "swift-api", // navnet på Edge Function i Supabase (koden ligger i supabase/functions/address-suggest)
-  googleReviews: false    // sæt til true, når google-reviews, GOOGLE_PLACES_KEY og GOOGLE_PLACE_ID er sat op (se README)
+  googleReviews: false,   // sæt til true, når google-reviews, GOOGLE_PLACES_KEY og GOOGLE_PLACE_ID er sat op (se README)
+  googleLogin: true       // «Fortsæt med Google» på Min konto (Google Cloud-projekt "JustDry" + Supabase-provider Google)
 };
