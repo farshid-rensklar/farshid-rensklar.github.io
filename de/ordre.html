@@ -269,6 +269,7 @@ const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const day=d=>d?new Date(d+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'}):'';
 const slot=s=>LANG==='da'?s:String(s||'').replace(/\./g,':');
+const cap=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
 const STEPS=['ny','bekræftet','hentet','i rens','klar','leveret'];
 const page=$('page'),sub=$('sub');
 const cfg=window.JUSTDRY||{};
@@ -302,7 +303,7 @@ function recent(){
   let a=[];try{a=JSON.parse(localStorage.getItem('jd_orders')||'[]')}catch(_){}
   a=a.filter(x=>x&&UUID.test(x.token)&&x.token!==token);
   if(!a.length)return '';
-  return `<section class="panel recent"><h2>${esc(T.h1)}</h2>${a.map(x=>`<a href="?t=${encodeURIComponent(x.token)}"><span>${esc(x.code||fill(T.order_no,{id:x.id}))}</span><span>${esc(day(x.date))}</span></a>`).join('')}</section>`;
+  return `<section class="panel recent"><h2>${esc(T.h1)}</h2>${a.map(x=>`<a href="?t=${encodeURIComponent(x.token)}"><span>${esc(cap(day(x.date)))}</span><span aria-hidden="true">→</span></a>`).join('')}</section>`;
 }
 function lookupForm(){
   return `<section class="panel"><h2>${esc(T.lookup_h)}</h2><p class="sub" style="color:var(--soft);margin-top:6px">${esc(T.lookup_lead)}</p>
@@ -363,13 +364,14 @@ async function load(note){
   page.innerHTML=`
   ${note?`<p class="alert ok" role="status">${esc(note)}</p>`:''}
   <section class="panel">
-    <h2>${esc(T.tracking)}</h2><span class="code">${esc(o.tracking||'#'+o.id)}</span>
+    <h2>${esc(cap(day(o.pickup_date)))}</h2>
     ${o.on_way&&!cancelled?`<p class="alert ok onway" role="status" style="margin:10px 0 0">${esc(T.on_way)}</p>`:''}${o.delivery_note&&o.status==='leveret'?`<p style="margin:10px 0 0;color:var(--soft)">${esc(T.left_at.replace('{note}',o.delivery_note))}</p>`:''}
     ${cancelled?`<p class="cancel">${esc(T.cancelled)}</p>`:`<ol class="tl">${T.steps.map((s,i)=>`<li class="${i<=idx?'done':''} ${i===idx?'now':''}" ${i===idx?'aria-current="step"':''}>${esc(s)}</li>`).join('')}</ol>`}
     <div class="meta">
       <div><small>${esc(T.pickup)}</small><b>${esc(day(o.pickup_date))}</b><br>${esc(slot(o.pickup_slot))}</div>
       <div><small>${esc(T.delivery)}</small><b>${o.delivery_date?esc(day(o.delivery_date)):esc(T.delivery_tbd)}</b>${o.delivery_slot?'<br>'+esc(slot(o.delivery_slot)):''}</div>
     </div>
+    <p style="margin:14px 0 0;font-size:13px;color:var(--soft)">${esc(T.tracking)}: <span class="code" style="font-size:13px;margin:0;padding:3px 7px">${esc(o.tracking||'#'+o.id)}</span></p>
   </section>
   <div id="pushBox" hidden></div>
   ${change}

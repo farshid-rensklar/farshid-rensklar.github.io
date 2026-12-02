@@ -322,6 +322,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=v=>new Intl.NumberFormat(LOCALE,{style:'currency',currency:'DKK',currencyDisplay:LOCALE.startsWith('sv')?'code':'symbol',maximumFractionDigits:0}).format(v);
 const day=d=>d?new Date(d+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'short',day:'numeric',month:'long'}):'';
 const STEPS=['ny','bekræftet','hentet','i rens','klar','leveret'];
+/* Ordrens titel = datoen (intet internt ordrenummer – det siger kunden intet og afslører, hvor få ordrer vi har) */
+const dayL=d=>{if(!d)return '';const t=new Date(d+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)};
 const cfg=window.JUSTDRY||{};
 const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{experimental:{passkey:true}}}):null;
 /* Passkey kun hvor browseren og supabase-js kan det. Slås automatisk fra, hvis Supabase svarer «passkey_disabled». */
@@ -352,7 +354,7 @@ async function show(){
   try{const c={navn:p.name||'',tlf:p.phone||'',adr:p.address||'',post:p.postcode||'',email:p.email||'',has_bag:!!p.has_bag};localStorage.setItem('jd_account',JSON.stringify(c))}catch(e){}
   /* Historik: de 5 nyeste, «Vis flere» viser 10 mere ad gangen. Små billeder af tøjet (op til 4) + antal stykker. */
   $('ords').innerHTML=o.length?o.slice(0,shown).map(x=>{const i=STEPS.indexOf(x.status),st=x.status==='annulleret'?T.cancelled:(T.steps[i]||x.status),th=x.thumbs||[],n=x.pieces||0;
-    return `<a href="${STATUS_URL}?t=${encodeURIComponent(x.token)}"><b>${esc(fill(T.order_no,{id:x.id}))}</b><span class="st${x.status==='annulleret'?' x':''}">${esc(st)}</span><small>${esc(day(x.pickup_date))}${x.pickup_slot?' · '+esc(LANG==='da'?x.pickup_slot:x.pickup_slot.replace(/\./g,':')):''}${n?' · '+esc(fill(T.g.pieces,{n})):''}</small><small style="justify-self:end">${x.total?esc(money(x.total)):''}</small>${th.length?`<span class="th">${th.map(p=>`<img alt="" loading="lazy" data-p="${esc(p)}">`).join('')}${n>th.length?`<span class="more">+${n-th.length}</span>`:''}</span>`:''}</a>`}).join(''):`<p class="hint">${esc(T.none)}</p>`;
+    return `<a href="${STATUS_URL}?t=${encodeURIComponent(x.token)}"><b>${esc(dayL(x.pickup_date))}</b><span class="st${x.status==='annulleret'?' x':''}">${esc(st)}</span><small>${x.pickup_slot?esc(LANG==='da'?x.pickup_slot:x.pickup_slot.replace(/\./g,':')):''}${n?(x.pickup_slot?' · ':'')+esc(fill(T.g.pieces,{n})):''}</small><small style="justify-self:end">${x.total?esc(money(x.total)):''}</small>${th.length?`<span class="th">${th.map(p=>`<img alt="" loading="lazy" data-p="${esc(p)}">`).join('')}${n>th.length?`<span class="more">+${n-th.length}</span>`:''}</span>`:''}</a>`}).join(''):`<p class="hint">${esc(T.none)}</p>`;
   $('moreOrds').hidden=o.length<=shown;
   $('ords').querySelectorAll('img[data-p]').forEach(im=>signed(im.dataset.p).then(u=>{if(u)im.src=u;else im.remove()}));
   /* Tilbyd Face ID / fingeraftryk én gang (Nej tak huskes på denne enhed) */
