@@ -65,6 +65,17 @@ document.documentElement.classList.add('js');
 .pick .btn{min-height:54px;font-size:17px;width:100%;justify-content:center}
 .pick .btn.ghost{background:transparent;border:1px solid rgba(201,164,90,.6);color:#E9CC88}
 .back{font-size:15px;text-decoration:none}
+/* Tøj-historik: små billeder pr. ordre (kun egne ordrer, private links) */
+.ords .th{grid-column:1/-1;display:flex;gap:6px;align-items:center;margin-top:4px}
+.ords .th img,.ords .th .ph{width:52px;height:52px;border-radius:8px;object-fit:cover;background:rgba(201,164,90,.12);border:1px solid var(--line);flex:none}
+.ords .th .more{font-size:13px;color:var(--soft)}
+#moreOrds{margin-top:10px}
+/* Face ID / fingeraftryk (passkey) */
+.pk:not([hidden]){display:grid;gap:10px;margin-bottom:6px}
+.pk .btn{width:100%;justify-content:center;min-height:54px;font-size:17px}
+.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:14px;margin:4px 0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+#pkOffer .row{justify-content:flex-start}
 </style>
 
 </head>
@@ -131,10 +142,23 @@ document.documentElement.classList.add('js');
   </nav>
 
 <main id="main">
+<div class="cartbar" id="cartbar" hidden><span id="cartTxt"></span><a href="order.html">Continue your order →</a><button type="button" id="cartX" aria-label="Close">×</button></div>
+<style>.cartbar:not([hidden]){display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;background:#071D32;color:#fff;border-bottom:1px solid rgba(201,164,90,.55);padding:10px max(5vw,18px);font-size:15px}
+.cartbar span{flex:1;min-width:0}.cartbar a{color:#E9CC88;font-weight:600;text-decoration:none;white-space:nowrap}.cartbar button{background:none;border:0;color:#C9D4DF;font-size:22px;line-height:1;padding:2px 4px;cursor:pointer}</style>
+<script>/* Påbegyndt bestilling? Vis «Fortsæt bestillingen» (kurven gemmes på enheden i 30 dage; skjules for resten af besøget med ×) */
+(function(){try{if(sessionStorage.getItem('jd_cart_hide'))return;var c=JSON.parse(localStorage.getItem('jd_cart')||'null');if(!c||!c.items||Date.now()-(c.at||0)>30*864e5)return;
+var n=0;for(var k in c.items)n+=+c.items[k]||0;if(n<1)return;var b=document.getElementById('cartbar');
+document.getElementById('cartTxt').textContent='🧺 '+"You have {n} items in your basket".replace('{n}',n);b.hidden=false;
+document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionStorage.setItem('jd_cart_hide','1')}catch(e){}}}catch(e){}})();</script>
 
 <div class="top"><div class="in"><h1>My account</h1><p id="sub">See your orders, track your order, get your personal discount codes and order faster next time.</p></div></div>
 <div class="page" id="page" aria-live="polite">
   <section class="panel" id="login" hidden>
+    <div class="pk" id="pkIn" hidden>
+      <button class="btn line" type="button" id="pkBtn">🔒 Sign in with Face ID / fingerprint</button>
+      <p class="msg" id="mpk" role="status"></p>
+      <div class="or">or</div>
+    </div>
     <form class="form" id="f1" novalidate>
       <h2 id="f1h">Log in or create an account</h2>
       <label for="em">Email<input id="em" type="email" autocomplete="email" inputmode="email" required aria-describedby="newh"></label>
@@ -153,11 +177,18 @@ document.documentElement.classList.add('js');
     <p class="hint">We only use your email to sign you in and show your orders.</p>
   </section>
   <div id="acct" hidden>
+    <section class="panel" id="pkOffer" hidden>
+      <h3>Sign in faster next time</h3>
+      <p class="hint" style="margin-top:6px">Use Face ID or your fingerprint instead of a code by email. Your fingerprint stays on your phone – we never see it.</p>
+      <div class="row" style="margin-top:12px"><button class="btn main" type="button" id="pkYes">Turn on</button><button class="link" type="button" id="pkNo">No thanks</button></div>
+      <p class="msg" id="mpk2" role="status"></p>
+    </section>
     <section class="panel">
       <div class="row"><h2 id="hello"></h2><button class="link" type="button" id="out">Sign out</button></div>
       <p class="msg ok" id="bag" hidden>✓ You have a JustDry bag – you can order &#34;Fill the bag&#34;.</p>
       <h3 style="margin-top:14px">My orders</h3>
       <div class="ords" id="ords"></div>
+      <button class="link" type="button" id="moreOrds" hidden>Show more</button>
       <a class="btn line" style="margin-top:16px" href="order.html">Book a collection</a>
     </section>
     <section class="panel">
@@ -273,11 +304,12 @@ document.documentElement.classList.add('js');
 </script>
 
 <script src="../config.js?v=148cbdb4"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
+<!-- Nyere supabase-js her (2.120): kan logge ind med passkey (Face ID / fingeraftryk). Andre sider bruger stadig 2.45 – samme login-session. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script>
 {
-const T={"address": "Address", "bad_code": "The code is wrong or has expired. Please try again.", "bad_email": "Please enter a valid email.", "bag": "You have a JustDry bag \u2013 you can order \"Fill the bag\".", "cancelled": "Cancelled", "code": "Code from the email", "cont_btn": "Continue with email", "cont_h": "Log in or create an account", "email": "Email", "err": "Something went wrong. Please try again shortly.", "fill_hint": "Welcome! Fill in your details here \u2013 then your next order fills itself in.", "h1": "My account", "hello": "Hi {name}", "hello_anon": "You are signed in", "lead": "See your orders, track your order, get your personal discount codes and order faster next time.", "logout": "Sign out", "mine": "Your personal discount: {value} \u2013 deducted automatically when you order{until}.", "name": "Name", "nav": "My account", "nav_aria": "Log in / Create account", "nodb": "Sign-in is not switched on yet.", "none": "You have no orders with this email yet.", "offers": "Yes please to personal offers by email and text message", "open_mail": "Open {app}", "order_cta": "Book a collection", "order_no": "Order no. {id}", "orders_h": "My orders", "phone": "Phone", "pick_hint": "No password \u2013 we send a code to your email. If you are new, we create your account right away.", "postcode": "Postcode", "privacy": "We only use your email to sign you in and show your orders.", "profile_h": "My details", "profile_lead": "Saved so your next order is filled in automatically.", "resend": "Use another email", "save": "Save", "saved": "Saved \u2713", "see": "View order", "send": "Send code", "sending": "Sending \u2026", "sent": "We have sent a code to {email}. Please also check your spam folder.", "steps": ["Received", "Confirmed", "Collected", "Cleaning", "Ready", "Delivered"], "until": " (valid until {date})", "verify": "Sign in"},LANG='en',LOCALE='en-GB',STATUS_URL="ordre.html";
+const T={"address": "Address", "bad_code": "The code is wrong or has expired. Please try again.", "bad_email": "Please enter a valid email.", "bag": "You have a JustDry bag \u2013 you can order \"Fill the bag\".", "cancelled": "Cancelled", "code": "Code from the email", "cont_btn": "Continue with email", "cont_h": "Log in or create an account", "email": "Email", "err": "Something went wrong. Please try again shortly.", "fill_hint": "Welcome! Fill in your details here \u2013 then your next order fills itself in.", "g": {"after": "After cleaning", "cat": {"bag": "Bag \u2013 wash \u0026 fold", "coat": "Coat / jacket", "dress": "Dress / skirt", "home": "Duvet / home textiles", "knitwear": "Knitwear", "other": "Other", "shirt": "Shirt", "suit": "Suit / blazer", "trousers": "Trousers"}, "h": "Your clothes", "lead": "Photos from the pickup. They are deleted automatically 90 days after delivery.", "login": "Sign in to My account to see photos of your clothes.", "login_btn": "My account", "more": "Show more", "pieces": "{n} items", "st": {"clean": "Being cleaned", "collected": "Picked up", "delivered": "Delivered", "issue": "We are looking at it", "ready": "Ready"}}, "h1": "My account", "hello": "Hi {name}", "hello_anon": "You are signed in", "lead": "See your orders, track your order, get your personal discount codes and order faster next time.", "logout": "Sign out", "mine": "Your personal discount: {value} \u2013 deducted automatically when you order{until}.", "name": "Name", "nav": "My account", "nav_aria": "Log in / Create account", "nodb": "Sign-in is not switched on yet.", "none": "You have no orders with this email yet.", "offers": "Yes please to personal offers by email and text message", "open_mail": "Open {app}", "order_cta": "Book a collection", "order_no": "Order no. {id}", "orders_h": "My orders", "phone": "Phone", "pick_hint": "No password \u2013 we send a code to your email. If you are new, we create your account right away.", "pk_btn": "Sign in with Face ID / fingerprint", "pk_done": "\u2713 Next time you sign in with Face ID / fingerprint.", "pk_fail": "That did not work. You can still sign in with a code by email.", "pk_h": "Sign in faster next time", "pk_no": "No thanks", "pk_or": "or", "pk_text": "Use Face ID or your fingerprint instead of a code by email. Your fingerprint stays on your phone \u2013 we never see it.", "pk_yes": "Turn on", "postcode": "Postcode", "privacy": "We only use your email to sign you in and show your orders.", "profile_h": "My details", "profile_lead": "Saved so your next order is filled in automatically.", "resend": "Use another email", "save": "Save", "saved": "Saved \u2713", "see": "View order", "send": "Send code", "sending": "Sending \u2026", "sent": "We have sent a code to {email}. Please also check your spam folder.", "steps": ["Received", "Confirmed", "Collected", "Cleaning", "Ready", "Delivered"], "until": " (valid until {date})", "verify": "Sign in"},LANG='en',LOCALE='en-GB',STATUS_URL="ordre.html";
 const $=id=>document.getElementById(id);
 const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -285,7 +317,15 @@ const money=v=>new Intl.NumberFormat(LOCALE,{style:'currency',currency:'DKK',cur
 const day=d=>d?new Date(d+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'short',day:'numeric',month:'long'}):'';
 const STEPS=['ny','bekræftet','hentet','i rens','klar','leveret'];
 const cfg=window.JUSTDRY||{};
-const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
+const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{experimental:{passkey:true}}}):null;
+/* Passkey kun hvor browseren og supabase-js kan det. Slås automatisk fra, hvis Supabase svarer «passkey_disabled». */
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
+const PK_OK=!!(db&&window.PublicKeyCredential&&typeof db.auth.signInWithPasskey==='function'&&typeof db.auth.registerPasskey==='function')&&ls.get('jd_pk_off')!=='1';
+const pkOff=e=>{const c=String(e&&(e.code||e.error_code||e.message)||'');if(/passkey_disabled|not.?enabled/i.test(c)){ls.set('jd_pk_off','1');$('pkIn').hidden=true;$('pkOffer').hidden=true;return true}return false};
+/* Tøj-billeder: private, signerede links (1 time) – kun for kundens egne ordrer */
+const urls=new Map();
+const signed=p=>{if(!urls.has(p))urls.set(p,db.storage.from('garment-intake').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return urls.get(p)};
+let shown=5;
 let email='';
 const why=e=>{const c=e&&(e.code||e.error_code||e.status||e.name);return c?' ('+String(c).slice(0,40)+')':''};/* kort fejlkode så Farshid kan se årsagen på et skærmbillede */
 const msg=(id,t,cls)=>{const e=$(id);e.textContent=t||'';e.className='msg'+(cls?' '+cls:'')};
@@ -304,8 +344,13 @@ async function show(){
   {const k=(r.data.offers||[])[0];$('mine').hidden=!k;if(k){const val=k.kind==='percent'?k.value+' %':money(k.value);
    $('mine').textContent=fill(T.mine,{value:val,until:k.expires?fill(T.until,{date:day(k.expires)}):''})}}
   try{const c={navn:p.name||'',tlf:p.phone||'',adr:p.address||'',post:p.postcode||'',email:p.email||'',has_bag:!!p.has_bag};localStorage.setItem('jd_account',JSON.stringify(c))}catch(e){}
-  $('ords').innerHTML=o.length?o.map(x=>{const i=STEPS.indexOf(x.status),st=x.status==='annulleret'?T.cancelled:(T.steps[i]||x.status);
-    return `<a href="${STATUS_URL}?t=${encodeURIComponent(x.token)}"><b>${esc(fill(T.order_no,{id:x.id}))}</b><span class="st${x.status==='annulleret'?' x':''}">${esc(st)}</span><small>${esc(day(x.pickup_date))}${x.pickup_slot?' · '+esc(LANG==='da'?x.pickup_slot:x.pickup_slot.replace(/\./g,':')):''}</small><small style="justify-self:end">${x.total?esc(money(x.total)):''}</small></a>`}).join(''):`<p class="hint">${esc(T.none)}</p>`;
+  /* Historik: de 5 nyeste, «Vis flere» viser 10 mere ad gangen. Små billeder af tøjet (op til 4) + antal stykker. */
+  $('ords').innerHTML=o.length?o.slice(0,shown).map(x=>{const i=STEPS.indexOf(x.status),st=x.status==='annulleret'?T.cancelled:(T.steps[i]||x.status),th=x.thumbs||[],n=x.pieces||0;
+    return `<a href="${STATUS_URL}?t=${encodeURIComponent(x.token)}"><b>${esc(fill(T.order_no,{id:x.id}))}</b><span class="st${x.status==='annulleret'?' x':''}">${esc(st)}</span><small>${esc(day(x.pickup_date))}${x.pickup_slot?' · '+esc(LANG==='da'?x.pickup_slot:x.pickup_slot.replace(/\./g,':')):''}${n?' · '+esc(fill(T.g.pieces,{n})):''}</small><small style="justify-self:end">${x.total?esc(money(x.total)):''}</small>${th.length?`<span class="th">${th.map(p=>`<img alt="" loading="lazy" data-p="${esc(p)}">`).join('')}${n>th.length?`<span class="more">+${n-th.length}</span>`:''}</span>`:''}</a>`}).join(''):`<p class="hint">${esc(T.none)}</p>`;
+  $('moreOrds').hidden=o.length<=shown;
+  $('ords').querySelectorAll('img[data-p]').forEach(im=>signed(im.dataset.p).then(u=>{if(u)im.src=u;else im.remove()}));
+  /* Tilbyd Face ID / fingeraftryk én gang (Nej tak huskes på denne enhed) */
+  $('pkOffer').hidden=!(PK_OK&&ls.get('jd_pk')!=='1'&&ls.get('jd_pk_no')!=='1');
 }
 
 if(!db){$('off').hidden=false}
@@ -342,6 +387,18 @@ else{
     if(error){msg('m3',T.err+why(error),'err');return}
     msg('m3',T.saved,'ok');await show()});
   $('out').addEventListener('click',async()=>{await db.auth.signOut();try{localStorage.removeItem('jd_account')}catch(e){}$('sub').textContent=T.lead;$('f2').hidden=true;$('f1').hidden=false;await show()});
+  $('moreOrds').addEventListener('click',()=>{shown+=10;show()});
+  /* Passkey: log ind uden kode */
+  if(PK_OK){$('pkIn').hidden=false;if(ls.get('jd_pk')==='1')$('pkBtn').className='btn main';
+    $('pkBtn').addEventListener('click',async()=>{$('pkBtn').disabled=true;msg('mpk','');
+      const {error}=await db.auth.signInWithPasskey();$('pkBtn').disabled=false;
+      if(error){if(!pkOff(error)&&!/abort|cancel|NotAllowed/i.test(String(error.name||error.message)))msg('mpk',T.pk_fail,'err');return}
+      ls.set('jd_pk','1');await show()});
+    $('pkYes').addEventListener('click',async()=>{$('pkYes').disabled=true;msg('mpk2','');
+      const {error}=await db.auth.registerPasskey();$('pkYes').disabled=false;
+      if(error){if(!pkOff(error))msg('mpk2',T.pk_fail,'err');return}
+      ls.set('jd_pk','1');$('pkYes').hidden=true;$('pkNo').hidden=true;msg('mpk2',T.pk_done,'ok')});
+    $('pkNo').addEventListener('click',()=>{ls.set('jd_pk_no','1');$('pkOffer').hidden=true});}
   show();
 }
 }

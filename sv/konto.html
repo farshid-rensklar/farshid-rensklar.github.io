@@ -65,6 +65,17 @@ document.documentElement.classList.add('js');
 .pick .btn{min-height:54px;font-size:17px;width:100%;justify-content:center}
 .pick .btn.ghost{background:transparent;border:1px solid rgba(201,164,90,.6);color:#E9CC88}
 .back{font-size:15px;text-decoration:none}
+/* Tøj-historik: små billeder pr. ordre (kun egne ordrer, private links) */
+.ords .th{grid-column:1/-1;display:flex;gap:6px;align-items:center;margin-top:4px}
+.ords .th img,.ords .th .ph{width:52px;height:52px;border-radius:8px;object-fit:cover;background:rgba(201,164,90,.12);border:1px solid var(--line);flex:none}
+.ords .th .more{font-size:13px;color:var(--soft)}
+#moreOrds{margin-top:10px}
+/* Face ID / fingeraftryk (passkey) */
+.pk:not([hidden]){display:grid;gap:10px;margin-bottom:6px}
+.pk .btn{width:100%;justify-content:center;min-height:54px;font-size:17px}
+.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:14px;margin:4px 0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+#pkOffer .row{justify-content:flex-start}
 </style>
 
 </head>
@@ -131,10 +142,23 @@ document.documentElement.classList.add('js');
   </nav>
 
 <main id="main">
+<div class="cartbar" id="cartbar" hidden><span id="cartTxt"></span><a href="bestall.html">Fortsätt beställningen →</a><button type="button" id="cartX" aria-label="Stäng">×</button></div>
+<style>.cartbar:not([hidden]){display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;background:#071D32;color:#fff;border-bottom:1px solid rgba(201,164,90,.55);padding:10px max(5vw,18px);font-size:15px}
+.cartbar span{flex:1;min-width:0}.cartbar a{color:#E9CC88;font-weight:600;text-decoration:none;white-space:nowrap}.cartbar button{background:none;border:0;color:#C9D4DF;font-size:22px;line-height:1;padding:2px 4px;cursor:pointer}</style>
+<script>/* Påbegyndt bestilling? Vis «Fortsæt bestillingen» (kurven gemmes på enheden i 30 dage; skjules for resten af besøget med ×) */
+(function(){try{if(sessionStorage.getItem('jd_cart_hide'))return;var c=JSON.parse(localStorage.getItem('jd_cart')||'null');if(!c||!c.items||Date.now()-(c.at||0)>30*864e5)return;
+var n=0;for(var k in c.items)n+=+c.items[k]||0;if(n<1)return;var b=document.getElementById('cartbar');
+document.getElementById('cartTxt').textContent='🧺 '+"Du har {n} st. i varukorgen".replace('{n}',n);b.hidden=false;
+document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionStorage.setItem('jd_cart_hide','1')}catch(e){}}}catch(e){}})();</script>
 
 <div class="top"><div class="in"><h1>Mitt konto</h1><p id="sub">Se dina beställningar, följ din order, få dina personliga rabattkoder och beställ snabbare nästa gång.</p></div></div>
 <div class="page" id="page" aria-live="polite">
   <section class="panel" id="login" hidden>
+    <div class="pk" id="pkIn" hidden>
+      <button class="btn line" type="button" id="pkBtn">🔒 Logga in med Face ID / fingeravtryck</button>
+      <p class="msg" id="mpk" role="status"></p>
+      <div class="or">eller</div>
+    </div>
     <form class="form" id="f1" novalidate>
       <h2 id="f1h">Logga in eller skapa konto</h2>
       <label for="em">E-post<input id="em" type="email" autocomplete="email" inputmode="email" required aria-describedby="newh"></label>
@@ -153,11 +177,18 @@ document.documentElement.classList.add('js');
     <p class="hint">Vi använder bara din e-post för att logga in dig och visa dina beställningar.</p>
   </section>
   <div id="acct" hidden>
+    <section class="panel" id="pkOffer" hidden>
+      <h3>Logga in snabbare nästa gång</h3>
+      <p class="hint" style="margin-top:6px">Använd Face ID eller fingeravtryck i stället för en kod via e-post. Ditt fingeravtryck stannar i din telefon – vi ser det aldrig.</p>
+      <div class="row" style="margin-top:12px"><button class="btn main" type="button" id="pkYes">Slå på</button><button class="link" type="button" id="pkNo">Nej tack</button></div>
+      <p class="msg" id="mpk2" role="status"></p>
+    </section>
     <section class="panel">
       <div class="row"><h2 id="hello"></h2><button class="link" type="button" id="out">Logga ut</button></div>
       <p class="msg ok" id="bag" hidden>✓ Du har en JustDry-påse – du kan beställa &#34;Fyll påsen&#34;.</p>
       <h3 style="margin-top:14px">Mina beställningar</h3>
       <div class="ords" id="ords"></div>
+      <button class="link" type="button" id="moreOrds" hidden>Visa fler</button>
       <a class="btn line" style="margin-top:16px" href="bestall.html">Boka hämtning</a>
     </section>
     <section class="panel">
@@ -273,11 +304,12 @@ document.documentElement.classList.add('js');
 </script>
 
 <script src="../config.js?v=148cbdb4"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
+<!-- Nyere supabase-js her (2.120): kan logge ind med passkey (Face ID / fingeraftryk). Andre sider bruger stadig 2.45 – samme login-session. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script>
 {
-const T={"address": "Adress", "bad_code": "Koden \u00e4r fel eller har g\u00e5tt ut. F\u00f6rs\u00f6k igen.", "bad_email": "Skriv en giltig e-postadress.", "bag": "Du har en JustDry-p\u00e5se \u2013 du kan best\u00e4lla \"Fyll p\u00e5sen\".", "cancelled": "Avbokad", "code": "Kod fr\u00e5n e-postmeddelandet", "cont_btn": "Forts\u00e4tt med e-post", "cont_h": "Logga in eller skapa konto", "email": "E-post", "err": "N\u00e5got gick fel. F\u00f6rs\u00f6k igen om en stund.", "fill_hint": "V\u00e4lkommen! Fyll i dina uppgifter h\u00e4r \u2013 d\u00e5 fylls n\u00e4sta best\u00e4llning i av sig sj\u00e4lv.", "h1": "Mitt konto", "hello": "Hej {name}", "hello_anon": "Du \u00e4r inloggad", "lead": "Se dina best\u00e4llningar, f\u00f6lj din order, f\u00e5 dina personliga rabattkoder och best\u00e4ll snabbare n\u00e4sta g\u00e5ng.", "logout": "Logga ut", "mine": "Din personliga rabatt: {value} \u2013 dras av automatiskt n\u00e4r du best\u00e4ller{until}.", "name": "Namn", "nav": "Mitt konto", "nav_aria": "Logga in / Skapa konto", "nodb": "Inloggning \u00e4r inte aktiverad \u00e4nnu.", "none": "Du har inga best\u00e4llningar med den h\u00e4r e-posten \u00e4nnu.", "offers": "Ja tack till personliga erbjudanden via e-post och sms", "open_mail": "\u00d6ppna {app}", "order_cta": "Boka h\u00e4mtning", "order_no": "Best\u00e4llning nr {id}", "orders_h": "Mina best\u00e4llningar", "phone": "Telefon", "pick_hint": "Inget l\u00f6senord \u2013 vi skickar en kod till din e-post. \u00c4r du ny skapar vi kontot direkt.", "postcode": "Postnummer", "privacy": "Vi anv\u00e4nder bara din e-post f\u00f6r att logga in dig och visa dina best\u00e4llningar.", "profile_h": "Mina uppgifter", "profile_lead": "Sparas s\u00e5 att n\u00e4sta best\u00e4llning fylls i automatiskt.", "resend": "Anv\u00e4nd en annan e-post", "save": "Spara", "saved": "Sparat \u2713", "see": "Visa best\u00e4llning", "send": "Skicka kod", "sending": "Skickar \u2026", "sent": "Vi har skickat en kod till {email}. Titta \u00e4ven i skr\u00e4pposten.", "steps": ["Mottagen", "Bekr\u00e4ftad", "H\u00e4mtad", "Reng\u00f6rs", "Klar", "Levererad"], "until": " (g\u00e4ller till {date})", "verify": "Logga in"},LANG='sv',LOCALE='sv-SE',STATUS_URL="ordre.html";
+const T={"address": "Adress", "bad_code": "Koden \u00e4r fel eller har g\u00e5tt ut. F\u00f6rs\u00f6k igen.", "bad_email": "Skriv en giltig e-postadress.", "bag": "Du har en JustDry-p\u00e5se \u2013 du kan best\u00e4lla \"Fyll p\u00e5sen\".", "cancelled": "Avbokad", "code": "Kod fr\u00e5n e-postmeddelandet", "cont_btn": "Forts\u00e4tt med e-post", "cont_h": "Logga in eller skapa konto", "email": "E-post", "err": "N\u00e5got gick fel. F\u00f6rs\u00f6k igen om en stund.", "fill_hint": "V\u00e4lkommen! Fyll i dina uppgifter h\u00e4r \u2013 d\u00e5 fylls n\u00e4sta best\u00e4llning i av sig sj\u00e4lv.", "g": {"after": "Efter tv\u00e4tt", "cat": {"bag": "P\u00e5se \u2013 tv\u00e4tt \u0026 vik", "coat": "Rock / jacka", "dress": "Kl\u00e4nning / kjol", "home": "T\u00e4cke / hemtextil", "knitwear": "Stickat", "other": "\u00d6vrigt", "shirt": "Skjorta", "suit": "Kostym / kavaj", "trousers": "Byxor"}, "h": "Dina kl\u00e4der", "lead": "Bilder fr\u00e5n upph\u00e4mtningen. De raderas automatiskt 90 dagar efter leverans.", "login": "Logga in p\u00e5 Mitt konto f\u00f6r att se bilder av dina kl\u00e4der.", "login_btn": "Mitt konto", "more": "Visa fler", "pieces": "{n} st.", "st": {"clean": "Reng\u00f6rs", "collected": "H\u00e4mtad", "delivered": "Levererad", "issue": "Vi tittar p\u00e5 det", "ready": "Klar"}}, "h1": "Mitt konto", "hello": "Hej {name}", "hello_anon": "Du \u00e4r inloggad", "lead": "Se dina best\u00e4llningar, f\u00f6lj din order, f\u00e5 dina personliga rabattkoder och best\u00e4ll snabbare n\u00e4sta g\u00e5ng.", "logout": "Logga ut", "mine": "Din personliga rabatt: {value} \u2013 dras av automatiskt n\u00e4r du best\u00e4ller{until}.", "name": "Namn", "nav": "Mitt konto", "nav_aria": "Logga in / Skapa konto", "nodb": "Inloggning \u00e4r inte aktiverad \u00e4nnu.", "none": "Du har inga best\u00e4llningar med den h\u00e4r e-posten \u00e4nnu.", "offers": "Ja tack till personliga erbjudanden via e-post och sms", "open_mail": "\u00d6ppna {app}", "order_cta": "Boka h\u00e4mtning", "order_no": "Best\u00e4llning nr {id}", "orders_h": "Mina best\u00e4llningar", "phone": "Telefon", "pick_hint": "Inget l\u00f6senord \u2013 vi skickar en kod till din e-post. \u00c4r du ny skapar vi kontot direkt.", "pk_btn": "Logga in med Face ID / fingeravtryck", "pk_done": "\u2713 N\u00e4sta g\u00e5ng loggar du in med Face ID / fingeravtryck.", "pk_fail": "Det gick inte. Du kan fortfarande logga in med en kod via e-post.", "pk_h": "Logga in snabbare n\u00e4sta g\u00e5ng", "pk_no": "Nej tack", "pk_or": "eller", "pk_text": "Anv\u00e4nd Face ID eller fingeravtryck i st\u00e4llet f\u00f6r en kod via e-post. Ditt fingeravtryck stannar i din telefon \u2013 vi ser det aldrig.", "pk_yes": "Sl\u00e5 p\u00e5", "postcode": "Postnummer", "privacy": "Vi anv\u00e4nder bara din e-post f\u00f6r att logga in dig och visa dina best\u00e4llningar.", "profile_h": "Mina uppgifter", "profile_lead": "Sparas s\u00e5 att n\u00e4sta best\u00e4llning fylls i automatiskt.", "resend": "Anv\u00e4nd en annan e-post", "save": "Spara", "saved": "Sparat \u2713", "see": "Visa best\u00e4llning", "send": "Skicka kod", "sending": "Skickar \u2026", "sent": "Vi har skickat en kod till {email}. Titta \u00e4ven i skr\u00e4pposten.", "steps": ["Mottagen", "Bekr\u00e4ftad", "H\u00e4mtad", "Reng\u00f6rs", "Klar", "Levererad"], "until": " (g\u00e4ller till {date})", "verify": "Logga in"},LANG='sv',LOCALE='sv-SE',STATUS_URL="ordre.html";
 const $=id=>document.getElementById(id);
 const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -285,7 +317,15 @@ const money=v=>new Intl.NumberFormat(LOCALE,{style:'currency',currency:'DKK',cur
 const day=d=>d?new Date(d+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'short',day:'numeric',month:'long'}):'';
 const STEPS=['ny','bekræftet','hentet','i rens','klar','leveret'];
 const cfg=window.JUSTDRY||{};
-const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
+const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{experimental:{passkey:true}}}):null;
+/* Passkey kun hvor browseren og supabase-js kan det. Slås automatisk fra, hvis Supabase svarer «passkey_disabled». */
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
+const PK_OK=!!(db&&window.PublicKeyCredential&&typeof db.auth.signInWithPasskey==='function'&&typeof db.auth.registerPasskey==='function')&&ls.get('jd_pk_off')!=='1';
+const pkOff=e=>{const c=String(e&&(e.code||e.error_code||e.message)||'');if(/passkey_disabled|not.?enabled/i.test(c)){ls.set('jd_pk_off','1');$('pkIn').hidden=true;$('pkOffer').hidden=true;return true}return false};
+/* Tøj-billeder: private, signerede links (1 time) – kun for kundens egne ordrer */
+const urls=new Map();
+const signed=p=>{if(!urls.has(p))urls.set(p,db.storage.from('garment-intake').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return urls.get(p)};
+let shown=5;
 let email='';
 const why=e=>{const c=e&&(e.code||e.error_code||e.status||e.name);return c?' ('+String(c).slice(0,40)+')':''};/* kort fejlkode så Farshid kan se årsagen på et skærmbillede */
 const msg=(id,t,cls)=>{const e=$(id);e.textContent=t||'';e.className='msg'+(cls?' '+cls:'')};
@@ -304,8 +344,13 @@ async function show(){
   {const k=(r.data.offers||[])[0];$('mine').hidden=!k;if(k){const val=k.kind==='percent'?k.value+' %':money(k.value);
    $('mine').textContent=fill(T.mine,{value:val,until:k.expires?fill(T.until,{date:day(k.expires)}):''})}}
   try{const c={navn:p.name||'',tlf:p.phone||'',adr:p.address||'',post:p.postcode||'',email:p.email||'',has_bag:!!p.has_bag};localStorage.setItem('jd_account',JSON.stringify(c))}catch(e){}
-  $('ords').innerHTML=o.length?o.map(x=>{const i=STEPS.indexOf(x.status),st=x.status==='annulleret'?T.cancelled:(T.steps[i]||x.status);
-    return `<a href="${STATUS_URL}?t=${encodeURIComponent(x.token)}"><b>${esc(fill(T.order_no,{id:x.id}))}</b><span class="st${x.status==='annulleret'?' x':''}">${esc(st)}</span><small>${esc(day(x.pickup_date))}${x.pickup_slot?' · '+esc(LANG==='da'?x.pickup_slot:x.pickup_slot.replace(/\./g,':')):''}</small><small style="justify-self:end">${x.total?esc(money(x.total)):''}</small></a>`}).join(''):`<p class="hint">${esc(T.none)}</p>`;
+  /* Historik: de 5 nyeste, «Vis flere» viser 10 mere ad gangen. Små billeder af tøjet (op til 4) + antal stykker. */
+  $('ords').innerHTML=o.length?o.slice(0,shown).map(x=>{const i=STEPS.indexOf(x.status),st=x.status==='annulleret'?T.cancelled:(T.steps[i]||x.status),th=x.thumbs||[],n=x.pieces||0;
+    return `<a href="${STATUS_URL}?t=${encodeURIComponent(x.token)}"><b>${esc(fill(T.order_no,{id:x.id}))}</b><span class="st${x.status==='annulleret'?' x':''}">${esc(st)}</span><small>${esc(day(x.pickup_date))}${x.pickup_slot?' · '+esc(LANG==='da'?x.pickup_slot:x.pickup_slot.replace(/\./g,':')):''}${n?' · '+esc(fill(T.g.pieces,{n})):''}</small><small style="justify-self:end">${x.total?esc(money(x.total)):''}</small>${th.length?`<span class="th">${th.map(p=>`<img alt="" loading="lazy" data-p="${esc(p)}">`).join('')}${n>th.length?`<span class="more">+${n-th.length}</span>`:''}</span>`:''}</a>`}).join(''):`<p class="hint">${esc(T.none)}</p>`;
+  $('moreOrds').hidden=o.length<=shown;
+  $('ords').querySelectorAll('img[data-p]').forEach(im=>signed(im.dataset.p).then(u=>{if(u)im.src=u;else im.remove()}));
+  /* Tilbyd Face ID / fingeraftryk én gang (Nej tak huskes på denne enhed) */
+  $('pkOffer').hidden=!(PK_OK&&ls.get('jd_pk')!=='1'&&ls.get('jd_pk_no')!=='1');
 }
 
 if(!db){$('off').hidden=false}
@@ -342,6 +387,18 @@ else{
     if(error){msg('m3',T.err+why(error),'err');return}
     msg('m3',T.saved,'ok');await show()});
   $('out').addEventListener('click',async()=>{await db.auth.signOut();try{localStorage.removeItem('jd_account')}catch(e){}$('sub').textContent=T.lead;$('f2').hidden=true;$('f1').hidden=false;await show()});
+  $('moreOrds').addEventListener('click',()=>{shown+=10;show()});
+  /* Passkey: log ind uden kode */
+  if(PK_OK){$('pkIn').hidden=false;if(ls.get('jd_pk')==='1')$('pkBtn').className='btn main';
+    $('pkBtn').addEventListener('click',async()=>{$('pkBtn').disabled=true;msg('mpk','');
+      const {error}=await db.auth.signInWithPasskey();$('pkBtn').disabled=false;
+      if(error){if(!pkOff(error)&&!/abort|cancel|NotAllowed/i.test(String(error.name||error.message)))msg('mpk',T.pk_fail,'err');return}
+      ls.set('jd_pk','1');await show()});
+    $('pkYes').addEventListener('click',async()=>{$('pkYes').disabled=true;msg('mpk2','');
+      const {error}=await db.auth.registerPasskey();$('pkYes').disabled=false;
+      if(error){if(!pkOff(error))msg('mpk2',T.pk_fail,'err');return}
+      ls.set('jd_pk','1');$('pkYes').hidden=true;$('pkNo').hidden=true;msg('mpk2',T.pk_done,'ok')});
+    $('pkNo').addEventListener('click',()=>{ls.set('jd_pk_no','1');$('pkOffer').hidden=true});}
   show();
 }
 }

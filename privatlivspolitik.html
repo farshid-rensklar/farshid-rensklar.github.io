@@ -115,6 +115,14 @@ document.documentElement.classList.add('js');
   </nav>
 
 <main id="main">
+<div class="cartbar" id="cartbar" hidden><span id="cartTxt"></span><a href="bestil.html">Fortsæt bestillingen →</a><button type="button" id="cartX" aria-label="Luk">×</button></div>
+<style>.cartbar:not([hidden]){display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;background:#071D32;color:#fff;border-bottom:1px solid rgba(201,164,90,.55);padding:10px max(5vw,18px);font-size:15px}
+.cartbar span{flex:1;min-width:0}.cartbar a{color:#E9CC88;font-weight:600;text-decoration:none;white-space:nowrap}.cartbar button{background:none;border:0;color:#C9D4DF;font-size:22px;line-height:1;padding:2px 4px;cursor:pointer}</style>
+<script>/* Påbegyndt bestilling? Vis «Fortsæt bestillingen» (kurven gemmes på enheden i 30 dage; skjules for resten af besøget med ×) */
+(function(){try{if(sessionStorage.getItem('jd_cart_hide'))return;var c=JSON.parse(localStorage.getItem('jd_cart')||'null');if(!c||!c.items||Date.now()-(c.at||0)>30*864e5)return;
+var n=0;for(var k in c.items)n+=+c.items[k]||0;if(n<1)return;var b=document.getElementById('cartbar');
+document.getElementById('cartTxt').textContent='🧺 '+"Du har {n} stk. i kurven".replace('{n}',n);b.hidden=false;
+document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionStorage.setItem('jd_cart_hide','1')}catch(e){}}}catch(e){}})();</script>
 
 <article class="legal">
   <h1>Privatlivspolitik</h1>
@@ -125,7 +133,7 @@ document.documentElement.classList.add('js');
   <h2 id="s3">Hvorfor</h2><p>For at kunne hente, behandle og levere dit tøj og tage imod betaling (aftale, GDPR art. 6, stk. 1, litra b), og fordi vi skal bogføre vores salg (retlig forpligtelse, art. 6, stk. 1, litra c). Anmeldelser offentliggør vi kun, hvis du selv sender dem.</p>
   <h2 id="s4">Hvor længe</h2><p>Ordre- og regnskabsoplysninger gemmer vi i 5 år efter udgangen af regnskabsåret, som bogføringsloven kræver. Billeder af dit tøj (fra afhentningen) sletter vi automatisk 90 dage efter levering.</p>
   <h2 id="s5">Hvem ser dem</h2><p>Vores leverandører af hosting og database, betaling (kort/MobilePay) og e-mail behandler oplysningerne på vores vegne og under databehandleraftaler. Det renseri, vi samarbejder med, ser kun dit tøj og ordrenummeret. Vi sælger aldrig dine oplysninger. Skriver du i chatten på hjemmesiden, sendes beskeden til vores AI-leverandør Anthropic, så chatten kan svare. Vi gemmer ikke samtalen – kun hvis du selv beder om at blive kontaktet, sender vi den med dit navn og telefonnummer til vores egen indbakke. Skriver du dig op til at få besked, når vi åbner, gemmer vi kun din e-mail og sletter den, når vi har sendt den ene besked.</p>
-  <h2 id="s6">Min konto</h2><p>Opretter du en konto, gemmer vi din e-mail og de oplysninger, du selv skriver (navn, telefon, adresse). Du logger ind med en engangskode – vi gemmer ingen adgangskode. Kontoen viser kun bestillinger med din e-mail. Skriv til os, hvis du vil have kontoen slettet.</p>
+  <h2 id="s6">Min konto</h2><p>Opretter du en konto, gemmer vi din e-mail og de oplysninger, du selv skriver (navn, telefon, adresse). Du logger ind med en engangskode – vi gemmer ingen adgangskode. Kontoen viser kun bestillinger med din e-mail. Når du er logget ind, kan du se billederne af dit tøj fra afhentningen (indtil de slettes 90 dage efter levering). Vælger du at logge ind med Face ID eller fingeraftryk, gemmer vi kun en offentlig nøgle – dit fingeraftryk forlader aldrig din telefon. Skriv til os, hvis du vil have kontoen slettet.</p>
   <h2 id="s7">Personlige tilbud</h2><p>Kun hvis du selv sætter flueben ved &#34;Ja tak til personlige tilbud&#34;, sender vi dig af og til et tilbud på mail eller SMS (samtykke, GDPR art. 6, stk. 1, litra a). Du kan altid sige nej tak igen – på Min konto, ved at svare på beskeden eller ved at skrive til info@justdry.dk.</p>
   <h2 id="s8">Cookies</h2><p>Vi bruger ingen cookies til sporing eller reklame. Hvis du selv vælger &#34;Husk mine oplysninger&#34; eller skifter sprog, gemmes det kun i din egen browser. Installerer du JustDry som app, gemmer telefonen kun en offline-side og sidens egne filer, så appen åbner hurtigt – ingen oplysninger om dig. Slår du beskeder til på din ordreside, gemmer vi kun telefonens beskedadresse sammen med ordren og sletter den, når ordren er leveret.</p>
   <h2 id="s9">Dine rettigheder</h2><p>Du har ret til indsigt, berigtigelse, sletning, begrænsning, dataportabilitet og til at gøre indsigelse. Skriv til info@justdry.dk.</p>
