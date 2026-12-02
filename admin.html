@@ -170,6 +170,23 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .it-sum{margin:10px 0 0;font-size:15px}.it-sum small{color:var(--soft)}
 .it-save{width:100%;margin-top:10px;border:0;background:var(--tealBtn);color:#fff;min-height:50px}
 .it-save:disabled{opacity:.45;cursor:default}
+/* 📞 Opkald: kundekort (ét klik = én ordre i fuld skærm) */
+.cq{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cq input{font-size:20px;min-height:52px;flex:1;min-width:200px;letter-spacing:.04em}
+.ccust{border:1px solid #C9A45A;display:grid;gap:4px}.ccust h2{font-size:24px;margin:0}.ccust .meta{color:var(--soft);font-size:15px}
+.clist{display:grid;gap:10px;margin-top:12px}.crow{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.crow .when{font-weight:700;font-size:16px}.crow .st{font-size:14px;color:var(--soft)}.crow .amt{font-weight:600;justify-self:end}
+.crow .th{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}.crow .th img{width:46px;height:46px;object-fit:cover;border-radius:6px;background:rgba(201,164,90,.12)}
+.crow .more{grid-column:1/-1;justify-self:start}.flag{display:inline-block;background:rgba(201,164,90,.16);color:#8A6A2B;border:1px solid #C9A45A;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:600;margin:2px 4px 0 0}
+.cov{position:fixed;inset:0;z-index:300;background:rgba(4,14,26,.72);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:12px}
+.cov[hidden]{display:none}.cbox{background:var(--card,#fff);color:inherit;border-radius:16px;width:min(760px,100%);margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative}
+.cbox .ch{position:sticky;top:0;background:#071D32;color:#fff;border-radius:16px 16px 0 0;display:flex;align-items:center;gap:10px;padding:12px 14px;z-index:2}
+.cbox .ch h2{flex:1;margin:0;font-size:20px;color:#fff}.cbox .ch button{background:none;border:1px solid rgba(233,204,136,.6);color:#E9CC88;border-radius:999px;font:600 15px Inter,sans-serif;padding:8px 14px;cursor:pointer;min-height:42px}
+.cbox .ch .x{border:0;font-size:26px;padding:4px 10px;line-height:1}
+.cbody{padding:16px;display:grid;gap:16px}.cbody section{display:grid;gap:6px}.cbody h3{margin:0;font-size:16px;color:#8A6A2B;text-transform:uppercase;letter-spacing:.06em}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.cg figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cg img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:zoom-in;background:rgba(201,164,90,.1)}.cg figcaption{padding:6px 8px;font-size:13.5px;line-height:1.35}
+.cg .ok{color:#1E5B45;font-weight:700}.cg .no{color:#8A6A2B;font-weight:700}.cbody ol{margin:0;padding-left:20px;display:grid;gap:4px}.cbody .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}.cbody .kv b{white-space:nowrap}
+.cbig{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center}.cbig img{max-width:96vw;max-height:92vh;border-radius:8px}
 </style>
 </head>
 <body>
@@ -231,7 +248,7 @@ const PSTAT={unpaid:'ikke betalt',pending:'link sendt',paid:'betalt',refunded:'r
 const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revisor'};
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
-const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['kontor','🧑‍💼 Kontor',1],['ordrer','Ordrer'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','Marketing',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['kundeservice','🎧 Kundeservice',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
+const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['opkald','📞 Opkald'],['kontor','🧑‍💼 Kontor',1],['ordrer','Ordrer'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','Marketing',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['kundeservice','🎧 Kundeservice',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
 
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
@@ -241,7 +258,7 @@ const ui={mk:today().slice(0,7),view:'today',q:'',month:today().slice(0,7),day:t
 if(!SECTIONS.some(s=>s[0]===sec))sec='dashboard';
 const isAdmin=()=>me&&me.role==='admin';
 /* Kundeservice (rolle staff): kun ordrer, ruter, kunder, klager og anmeldelser – ingen omsætning, betalinger, priser, koder eller medarbejdere */
-const STAFF_SEC=['ordrer','rute','kunder','klager','anmeldelser','sikkerhed'];
+const STAFF_SEC=['opkald','ordrer','rute','kunder','klager','anmeldelser','sikkerhed'];
 const canSec=k=>isAdmin()||STAFF_SEC.includes(k);
 const isOffice=()=>me&&['admin','staff'].includes(me.role);
 
@@ -349,6 +366,54 @@ function navHtml(){
 function lbUpdate(){const o=$('lbOut');if(!o)return;const s=$('lbSrc').value,c=($('lbCmp').value||'').trim().toLowerCase().replace(/[^a-z0-9æøå-]+/g,'-').replace(/^-|-$/g,'');
   const med={facebook:'paid',instagram:'paid',google:'cpc',tiktok:'paid',qr:'print',newsletter:'email'}[s]||'referral';
   o.textContent='https://justdry.dk/?utm_source='+s+'&utm_medium='+med+(c?'&utm_campaign='+encodeURIComponent(c):'')}
+/* ---------- 📞 Opkald: kundekort ---------- */
+const FLAGS={late:'Forsinket',missing:'Stykke ikke leveret',complaint:'Åben klage',escalated:'Sendt til chefen',unpaid:'Ikke betalt'};
+const cap=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
+const cday=v=>{if(!v)return '';const d=new Date(String(v).length===10?v+'T12:00:00':v);return d.toLocaleDateString('da-DK',{day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})};
+const ctime=v=>v?new Date(v).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const pieces=x=>(x.garments||[]).length||(x.items||[]).reduce((a,i)=>a+(+i.qty||0),0);
+const cUrls=new Map();const cSign=p=>{if(!cUrls.has(p))cUrls.set(p,db.storage.from('garment-intake').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return cUrls.get(p)};
+const cImgs=root=>root.querySelectorAll('img[data-cp]:not([src])').forEach(im=>cSign(im.dataset.cp).then(u=>{if(u)im.src=u;else im.remove()}));
+async function callFind(q){ui.call={q,busy:true};render();const {data,error}=await db.rpc('customer_card',{p_q:q});
+  ui.call={q,data:error?null:data,err:error?(/JD:input/.test(error.message)?'Skriv mindst 4 cifre.':'Kunne ikke hente: '+error.message):null};render();setTimeout(()=>cImgs($('main')),0)}
+const itemsTxt=a=>(a||[]).filter(i=>+i.qty).map(i=>`${+i.qty} × ${esc(i.name||'')}`).join(', ');
+function callDetail(x){
+  const g=x.garments||[],done=g.filter(z=>z.status==='delivered').length,pay=(x.payments||[]).filter(p=>p.status!=='created'&&p.status!=='expired');
+  const H=[['Bestilt',x.created,'']];(x.history||[]).forEach(e=>H.push([cap(e.status),e.at,e.by]));
+  if(x.on_way_at)H.push(['På vej (SMS)',x.on_way_at,'']);
+  H.sort((a,b)=>new Date(a[1])-new Date(b[1]));
+  return `<div class="cbody">
+  ${(x.flags||[]).length?`<div>${x.flags.map(f=>`<span class="flag">⚠️ ${esc(FLAGS[f]||f)}</span>`).join('')}</div>`:''}
+  <section><h3>👕 Tøjet · ${g.length?`${done} af ${g.length} leveret`:`${pieces(x)} stk.`}</h3>
+    ${g.length?`<div class="cg">${g.map(z=>`<figure>${(z.photos||[]).length?`<img alt="" data-cp="${esc(z.photos[0].path)}" data-big="1">`:''}<figcaption><b>${esc(GCAT[z.category]||z.category)}</b>${z.color?' · '+esc(z.color):''}${z.brand?' · '+esc(z.brand):''}<br>
+      ${z.status==='delivered'?'<span class="ok">✓ Leveret</span>':x.status==='leveret'?'<span class="no">○ Ikke scannet ved levering</span>':esc(cap(z.status))}
+      ${z.condition?`<br>📝 ${esc(z.condition)}`:''}${z.ai?`<br><small>🤖 ${esc(z.ai)}</small>`:''}<br><small>${esc(z.code)}</small></figcaption></figure>`).join('')}</div>`:`<p class="hint">${itemsTxt(x.items)||'Ingen stykker registreret endnu.'}</p>`}</section>
+  <section><h3>🧾 Bestilt</h3><p style="margin:0">${itemsTxt(x.items)||'Tælles ved døren'}</p>
+    ${(x.changes||[]).map(c=>`<p style="margin:0">➕ <b>Ændret ${c.role==='driver'?'ved døren':'af kontoret'}</b> af ${esc(c.by||'?')} · ${esc(ctime(c.at))}: ${itemsTxt(c.before)||'–'} → <b>${itemsTxt(c.after)||'–'}</b>${c.total_before!=null&&c.total_after!=null?` (${kr(c.total_before)} → ${kr(c.total_after)})`:''}</p>`).join('')}</section>
+  <section><h3>📅 Forløb</h3><ol>${H.map(e=>`<li><b>${esc(e[0])}</b> · ${esc(ctime(e[1]))}${e[2]?' · '+esc(e[2]):''}</li>`).join('')}</ol>
+    <div class="kv"><b>Afhentning</b><span>${esc(cday(x.pickup_date))} ${esc(x.pickup_slot||'')}${x.picked_up_at?` · hentet ${esc(ctime(x.picked_up_at))}${x.picked_up_by?' af '+esc(x.picked_up_by):''}`:''}</span>
+    <b>Levering</b><span>${x.delivered_at?`leveret ${esc(ctime(x.delivered_at))}${x.delivered_by?' af '+esc(x.delivered_by):''}`:x.delivery_date?esc(cday(x.delivery_date))+' '+esc(x.delivery_slot||''):'Ikke planlagt endnu'}</span>
+    ${x.delivery_note||x.delivery_photo?`<b>Stillet</b><span>${esc(x.delivery_note||'')}${x.delivery_photo?`<br><img alt="" data-cp="${esc(x.delivery_photo)}" data-big="1" style="width:120px;height:120px;object-fit:cover;border-radius:8px;margin-top:6px">`:''}</span>`:''}</div></section>
+  <section><h3>📍 Adresse og beskeder</h3><div class="kv"><b>Adresse</b><span>${esc(x.address||'')}${x.postcode?', '+esc(x.postcode):''}</span>
+    ${x.note?`<b>Kundens besked</b><span>💬 ${esc(x.note)}</span>`:''}${x.staff_note?`<b>Intern note</b><span>${esc(x.staff_note)}</span>`:''}
+    ${x.want_bag?'<b>Pose</b><span>Ønskede en gratis JustDry-pose</span>':''}${x.expert?'<b>Ekspert</b><span>Pels/skind – særlig behandling</span>':''}</div></section>
+  <section><h3>💳 Betaling</h3><div class="kv"><b>Beløb</b><span>${kr(x.final??x.total)}${x.amount_confirmed?' (talt og bekræftet)':' (foreløbig – tælles ved døren)'}${x.discount?` · rabat ${kr(x.discount)}${x.coupon?' ('+esc(x.coupon)+')':''}`:''}${x.invoice_no?' · faktura '+x.invoice_no:''}</span>
+    <b>Status</b><span>${pay.length?pay.map(p=>`${p.status==='paid'?'✓ Betalt':p.status==='refunded'?'Refunderet':p.status==='partially_refunded'?'Delvist refunderet':esc(p.status)} ${kr(p.amount/100)}${p.method?' med '+esc(p.method==='card'?'kort':p.method):''}${p.paid_at?' · '+esc(ctime(p.paid_at)):''}${p.refunded?' · refunderet '+kr(p.refunded/100):''}${p.receipt&&/^https:/.test(p.receipt)?` · <a href="${esc(p.receipt)}" target="_blank" rel="noopener">kvittering ↗</a>`:''}`).join('<br>'):x.paid?'✓ Betalt'+(x.payment_method?' ('+esc(x.payment_method)+')':''):'Ikke betalt endnu'}</span></div></section>
+  ${(x.complaints||[]).length||(x.escalations||[]).length?`<section><h3>⚠️ Klager og sager</h3>${(x.complaints||[]).map(c=>`<p style="margin:0"><b>${c.kind==='complaint'?'Klage':'Feedback'}</b> · ${esc(ctime(c.at))} · ${c.status==='resolved'?'løst':'åben'}${c.rating?' · '+'★'.repeat(c.rating):''}<br>«${esc(c.message)}»${c.resolution?`<br>→ ${esc(c.resolution)}`:''}</p>`).join('')}
+    ${(x.escalations||[]).map(e=>`<p style="margin:0"><b>Sendt til chefen</b> · ${esc(ctime(e.at))} · ${e.status==='open'?'åben':'afsluttet'}<br>${esc(e.note)}${e.pct?` → ${e.pct} % (${esc(e.code||'')})`:''}${e.result?' · '+esc(e.result):''}</p>`).join('')}</section>`:''}
+  <div><button class="btn line" type="button" data-cgo="${x.id}">Åbn ordren i Ordrer →</button></div></div>`}
+let cOpen=false;
+function callOpen(i){const x=((ui.call||{}).data||{}).orders[i];if(!x)return;let ov=$('callOv');
+  if(!ov){ov=document.createElement('div');ov.id='callOv';ov.className='cov';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');document.body.append(ov);
+    ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-cclose]')){callClose();return}
+      const im=e.target.closest('img[data-big][src]');if(im){const b=document.createElement('div');b.className='cbig';b.innerHTML=`<img alt="" src="${esc(im.src)}">`;b.addEventListener('click',()=>b.remove());document.body.append(b);return}
+      const go2=e.target.closest('[data-cgo]');if(go2){const id=+go2.dataset.cgo;callClose(true);if(D.orders.some(o=>o.id===id))openOrder(id);else toast('Ordren er ældre end listen i Ordrer',true)}})}
+  ov.innerHTML=`<div class="cbox"><div class="ch"><button type="button" data-cclose>‹ Tilbage</button><h2>${esc(x.tracking||'#'+x.id)} · ${esc(cday(x.pickup_date||x.created))}</h2><button class="x" type="button" data-cclose aria-label="Luk">✕</button></div>${callDetail(x)}</div>`;
+  ov.hidden=false;document.body.style.overflow='hidden';cImgs(ov);ov.querySelector('[data-cclose]').focus();
+  if(!cOpen){cOpen=true;try{history.pushState(Object.assign({},history.state||{},{jdCall:1}),'',location.href)}catch(_){}}}
+function callClose(fromPop){const ov=$('callOv');document.querySelectorAll('.cbig').forEach(b=>b.remove());if(ov)ov.hidden=true;document.body.style.overflow='';
+  if(cOpen){cOpen=false;if(!fromPop){try{history.back()}catch(_){}}}}
+addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.querySelector('.cbig');if(b){b.remove();return}if(cOpen)callClose()}});
 let justSent=null,submitting=null; /* formularen der lige er gemt nulstilles; andre beholder det man har skrevet */
 function render(msg=''){
   if(!canSec(sec))sec='ordrer';
@@ -364,6 +429,7 @@ function render(msg=''){
   if(sec==='rute')routeMaps();
   if($('dagsrapport'))loadRep();
   if(sec==='kontor')kMarkRead();
+  if(sec==='opkald'){cImgs($('main'));if(!(ui.call&&ui.call.data)&&$('callQ')&&document.activeElement===document.body)$('callQ').focus()}
   JDItems.attach($('main'),db,async id=>{JDItems.reset(id);const r=await db.from('orders').select('*').eq('id',id).single();if(r.data){const k=D.orders.findIndex(x=>x.id===id);if(k>=0)D.orders[k]=r.data}render()},toast);
 }
 /* "I dag": hvornår hver chauffør startede, sidst var aktiv, sluttede – og hvor de er */
@@ -554,6 +620,25 @@ let kReading=false;
 async function kMarkRead(){if(kReading||!isAdmin())return;const un=D.kr.filter(r=>!r.read_at);if(!un.length)return;kReading=true;
   for(const r of un){const {error}=await db.rpc('kontor_read',{p_id:r.id});if(!error)r.read_at=new Date().toISOString()}kReading=false;$('nav').innerHTML=navHtml()}
 const V={
+opkald(){
+  const c=ui.call||{},d=c.data;
+  let h=`<div class="card"><h1 style="margin:0 0 8px">📞 Opkald</h1><p class="hint" style="margin:0 0 10px">Skriv kundens telefonnummer (eller e-mail), når det ringer – så kommer hele historikken.</p>
+  <form class="cq" id="callF" data-form="call" autocomplete="off"><input id="callQ" name="q" type="tel" inputmode="tel" placeholder="Fx 20 30 40 50" value="${esc(c.q||'')}" aria-label="Telefonnummer eller e-mail"><button class="btn" type="submit">Find kunde</button></form></div>`;
+  if(c.busy)return h+'<p class="hint">Henter …</p>';
+  if(c.err)return h+`<p class="msg">${esc(c.err)}</p>`;
+  if(!d)return h;
+  if(!d.found)return h+`<div class="card"><h2 style="margin:0">Ny kunde</h2><p class="hint">Ingen ordrer med ${esc(d.q)}.</p></div>`;
+  const u=d.customer,o=d.orders||[],nf=o.filter(x=>(x.flags||[]).length).length;
+  h+=`<div class="card ccust"><h2>${esc(u.name)}</h2><div class="meta">📞 ${esc(u.phone||'')}${u.email?' · ✉️ '+esc(u.email):''}</div>
+    <div class="meta">📍 ${esc(u.address||'')}${u.postcode?', '+esc(u.postcode)+' '+esc(u.town||''):''}</div>
+    <div class="meta">${u.orders} ${u.orders===1?'bestilling':'bestillinger'} · kunde siden ${esc(cday(u.since))}${u.spent!=null?' · i alt '+kr(u.spent):''}${u.account?' · har konto':''}${u.has_bag?' · har JustDry-pose':''}${nf?` · <span class="flag">⚠️ ${nf} med problem</span>`:''}</div></div>
+  <div class="clist">${o.map((x,i)=>{const th=[];(x.garments||[]).forEach(g=>{if(g.photos&&g.photos[0]&&th.length<6)th.push(g.photos[0].path)});
+    return `<div class="card crow"><span class="when">${esc(cday(x.pickup_date||x.created))} · ${esc(x.tracking||'#'+x.id)}</span><span class="amt">${kr(x.final??x.total)}</span>
+      <span class="st">${esc(cap(x.status))} · ${pieces(x)} stk.${(x.flags||[]).map(f=>` <span class="flag">⚠️ ${esc(FLAGS[f]||f)}</span>`).join('')}</span><span></span>
+      ${th.length?`<span class="th">${th.map(p=>`<img alt="" data-cp="${esc(p)}">`).join('')}</span>`:''}
+      <button class="btn line sm more" type="button" data-copen="${i}">▾ Flere detaljer</button></div>`}).join('')}</div>`;
+  return h;
+},
 dashboard(){
   const t=today(),m=t.slice(0,7),live=D.orders.filter(o=>o.status!=='annulleret');
   const sum=a=>a.reduce((x,o)=>x+amt(o),0);
@@ -828,7 +913,7 @@ function openNav(){side.classList.add('open');if(!navPushed){try{history.pushSta
 function closeNav(){if(!side.classList.contains('open'))return;side.classList.remove('open');if(navPushed){navPushed=false;try{history.back()}catch(_){}}}
 $('menuBtn').addEventListener('click',e=>{e.stopPropagation();side.classList.contains('open')?closeNav():openNav()});
 document.addEventListener('click',e=>{if(side.classList.contains('open')&&!side.contains(e.target)&&!e.target.closest('#menuBtn')){e.preventDefault();e.stopPropagation();closeNav()}},true);
-window.addEventListener('popstate',e=>{const wasOpen=side.classList.contains('open');navPushed=false;side.classList.remove('open');
+window.addEventListener('popstate',e=>{if(cOpen){callClose(true);return}const wasOpen=side.classList.contains('open');navPushed=false;side.classList.remove('open');
   const st=e.state;let ns,no;if(st&&st.jd){ns=st.sec;no=st.open||null}else{ns=(location.hash||'#dashboard').slice(1)||'dashboard';no=null}
   if(wasOpen&&ns===sec&&no===(ui.open||null))return;  // kun menuen blev lukket
   sec=ns;ui.open=no;if(me)render();window.scrollTo(0,0)});
@@ -866,7 +951,7 @@ main.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.act==='locActive'){const pc=t.closest('tr').dataset.pc;if(await act(()=>db.from('locations').update({active:t.checked}).eq('postcode',pc))){D.locations.find(l=>l.postcode===pc).active=t.checked;render()}else t.checked=!t.checked}
   if(t.dataset.act==='locZone'){const pc=t.closest('tr').dataset.pc,z=t.value.trim();if(!z)return;if(await act(()=>db.from('locations').update({zone:z}).eq('postcode',pc))){D.locations.find(l=>l.postcode===pc).zone=z;toast('Zone gemt')}}
 });
-main.addEventListener('click',async e=>{if(!e.target.closest('form'))submitting=null;
+main.addEventListener('click',async e=>{if(!e.target.closest('form'))submitting=null;{const co=e.target.closest('[data-copen]');if(co){callOpen(+co.dataset.copen);return}}
   const row=e.target.closest('[data-open]');if(row&&(row.tagName==='A'||!e.target.closest('a,button,input,select'))){e.preventDefault();openOrder(+row.dataset.open);return}
   const cust=e.target.closest('[data-search]');if(cust&&!e.target.closest('a,button')){ui.q=cust.dataset.search;$('gsearch').value=ui.q;go('ordrer');ui.q=cust.dataset.search;render();return}
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act;
@@ -970,7 +1055,7 @@ main.addEventListener('click',async e=>{if(!e.target.closest('form'))submitting=
     if(await act(()=>db.rpc('set_staff',{p_uid:tr.dataset.uid,p_role:tr.dataset.role,p_active:true}))){await reloadStaff();render();toast('✓ '+tr.dataset.name+' har adgang igen')}return}
   if(a==='staffDel'){const uid=b.closest('tr').dataset.uid;if(!confirm('Fjern '+staffName(uid)+' som medarbejder?'))return;const r=await act(()=>db.rpc('remove_staff',{p_uid:uid}));if(r){if(r==='deactivated'){toast('Medarbejderen har timer/kørsel, der skal gemmes i 5 år – er derfor deaktiveret i stedet for slettet.');const x=D.staff.find(s=>s.user_id===uid);if(x)x.active=false}else D.staff=D.staff.filter(s=>s.user_id!==uid);render()}}
 });
-main.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.form;submitting=k;const v=n=>(f.elements[n]?.value||'').trim(),btn=f.querySelector('button');
+main.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==='callF'){const q=$('callQ').value.trim();if(q)callFind(q);return}const f=e.target,k=f.dataset.form;submitting=k;const v=n=>(f.elements[n]?.value||'').trim(),btn=f.querySelector('button');
   if(!f.checkValidity()){f.reportValidity();return}
   btn.disabled=true;
   try{
