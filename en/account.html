@@ -135,26 +135,17 @@ document.documentElement.classList.add('js');
 <div class="top"><div class="in"><h1>My account</h1><p id="sub">See your orders, track your order, get your personal discount codes and order faster next time.</p></div></div>
 <div class="page" id="page" aria-live="polite">
   <section class="panel" id="login" hidden>
-    <div class="pick" id="pick">
-      <button class="btn main" type="button" id="go-new">Create account</button>
-      <button class="btn ghost" type="button" id="go-in">Log in</button>
-      <p class="hint" style="text-align:center;margin:4px 0 0">No password – we send a code to your email.</p>
-    </div>
-    <form class="form" id="f1" novalidate hidden>
-      <button class="link back" type="button" id="back1">‹ Back</button>
-      <h2 id="f1h"></h2>
+    <form class="form" id="f1" novalidate>
+      <h2 id="f1h">Log in or create an account</h2>
       <label for="em">Email<input id="em" type="email" autocomplete="email" inputmode="email" required aria-describedby="newh"></label>
-      <div id="newf" class="form" style="margin:0">
-        <label for="nt">Mobile number<input id="nt" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"></label>
-        <div class="r2"><label for="nf">First name<input id="nf" autocomplete="given-name" maxlength="60"></label><label for="nl">Last name<input id="nl" autocomplete="family-name" maxlength="60"></label></div>
-      </div>
-      <p class="hint" id="newh" style="margin:0"></p>
-      <button class="btn main" type="submit" id="b1"></button>
+      <p class="hint" id="newh" style="margin:0">No password – we send a code to your email. If you are new, we create your account right away.</p>
+      <button class="btn main" type="submit" id="b1">Continue with email</button>
       <p class="msg" id="m1" role="status"></p>
     </form>
     <form class="form" id="f2" novalidate hidden>
       <p class="msg ok" id="sent"></p>
-      <label for="otp">Code from the email<input id="otp" class="code-in" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]*" required></label>
+      <a class="btn line" id="openMail" href="#" target="_blank" rel="noopener" hidden></a>
+      <label for="otp">Code from the email<input id="otp" class="code-in" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*" required></label>
       <button class="btn main" type="submit" id="b2">Sign in</button>
       <button class="link" type="button" id="again">Use another email</button>
       <p class="msg" id="m2" role="status"></p>
@@ -286,7 +277,7 @@ document.documentElement.classList.add('js');
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script>
 {
-const T={"address": "Address", "back": "Back", "bad_code": "The code is wrong or has expired. Please try again.", "bad_email": "Please enter a valid email.", "bad_phone": "The mobile number looks wrong. Enter 8 digits, or start with a country code, e.g. +44.", "bag": "You have a JustDry bag \u2013 you can order \"Fill the bag\".", "cancelled": "Cancelled", "code": "Code from the email", "email": "Email", "err": "Something went wrong. Please try again shortly.", "first": "First name", "h1": "My account", "hello": "Hi {name}", "hello_anon": "You are signed in", "in_btn": "Log in", "in_hint": "We send a code to your email \u2013 no password.", "last": "Last name", "lead": "See your orders, track your order, get your personal discount codes and order faster next time.", "logout": "Sign out", "mine": "Your personal discount: {value} \u2013 deducted automatically when you order{until}.", "mobile": "Mobile number", "name": "Name", "nav": "My account", "nav_aria": "Log in / Create account", "need_name": "Please enter your first and last name.", "new_btn": "Create account", "new_hint": "It\u0027s free \u2013 we send a code to your email.", "nodb": "Sign-in is not switched on yet.", "none": "You have no orders with this email yet.", "offers": "Yes please to personal offers by email and text message", "order_cta": "Book a collection", "order_no": "Order no. {id}", "orders_h": "My orders", "phone": "Phone", "pick_hint": "No password \u2013 we send a code to your email.", "postcode": "Postcode", "privacy": "We only use your email to sign you in and show your orders.", "profile_h": "My details", "profile_lead": "Saved so your next order is filled in automatically.", "resend": "Use another email", "save": "Save", "saved": "Saved \u2713", "see": "View order", "send": "Send code", "sending": "Sending \u2026", "sent": "We have sent a code to {email}. Please also check your spam folder.", "steps": ["Received", "Confirmed", "Collected", "Cleaning", "Ready", "Delivered"], "until": " (valid until {date})", "verify": "Sign in"},LANG='en',LOCALE='en-GB',STATUS_URL="ordre.html";
+const T={"address": "Address", "bad_code": "The code is wrong or has expired. Please try again.", "bad_email": "Please enter a valid email.", "bag": "You have a JustDry bag \u2013 you can order \"Fill the bag\".", "cancelled": "Cancelled", "code": "Code from the email", "cont_btn": "Continue with email", "cont_h": "Log in or create an account", "email": "Email", "err": "Something went wrong. Please try again shortly.", "fill_hint": "Welcome! Fill in your details here \u2013 then your next order fills itself in.", "h1": "My account", "hello": "Hi {name}", "hello_anon": "You are signed in", "lead": "See your orders, track your order, get your personal discount codes and order faster next time.", "logout": "Sign out", "mine": "Your personal discount: {value} \u2013 deducted automatically when you order{until}.", "name": "Name", "nav": "My account", "nav_aria": "Log in / Create account", "nodb": "Sign-in is not switched on yet.", "none": "You have no orders with this email yet.", "offers": "Yes please to personal offers by email and text message", "open_mail": "Open {app}", "order_cta": "Book a collection", "order_no": "Order no. {id}", "orders_h": "My orders", "phone": "Phone", "pick_hint": "No password \u2013 we send a code to your email. If you are new, we create your account right away.", "postcode": "Postcode", "privacy": "We only use your email to sign you in and show your orders.", "profile_h": "My details", "profile_lead": "Saved so your next order is filled in automatically.", "resend": "Use another email", "save": "Save", "saved": "Saved \u2713", "see": "View order", "send": "Send code", "sending": "Sending \u2026", "sent": "We have sent a code to {email}. Please also check your spam folder.", "steps": ["Received", "Confirmed", "Collected", "Cleaning", "Ready", "Delivered"], "until": " (valid until {date})", "verify": "Sign in"},LANG='en',LOCALE='en-GB',STATUS_URL="ordre.html";
 const $=id=>document.getElementById(id);
 const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -319,49 +310,43 @@ async function show(){
 
 if(!db){$('off').hidden=false}
 else{
-  /* To veje ind: "Opret konto" (e-mail + mobil + navn) og "Log ind" (kun e-mail). Begge sender en kode – en forkert knap giver aldrig en fejl. */
-  let mode='in';
-  const normPhone=v=>{let s=v.replace(/[\s\-().]/g,'');if(/^00[1-9]/.test(s))s='+'+s.slice(2);if(/^\+45[2-9]\d{7}$/.test(s))return s;if(/^[2-9]\d{7}$/.test(s))return '+45'+s;if(/^\+[1-9]\d{6,14}$/.test(s)&&!/^\+45/.test(s))return s;return null};
-  const open=m=>{mode=m;const n=m==='new';$('pick').hidden=true;$('f2').hidden=true;$('f1').hidden=false;$('newf').hidden=!n;
-    $('f1h').textContent=n?T.new_btn:T.in_btn;$('b1').textContent=n?T.new_btn:T.in_btn;$('newh').textContent=n?T.new_hint:T.in_hint;msg('m1','');$('em').focus()};
-  $('go-new').addEventListener('click',()=>open('new'));
-  $('go-in').addEventListener('click',()=>open('in'));
-  $('back1').addEventListener('click',()=>{$('f1').hidden=true;$('pick').hidden=false;msg('m1','');$('go-new').focus()});
+  /* Én vej ind: kun e-mail → kode. Ny kunde = ny konto automatisk; navn, telefon og adresse udfyldes bagefter under «Mine oplysninger». */
+  /* «Åbn Gmail»: kend kundens mailudbyder ud fra e-mailen – ét tryk til den rigtige indbakke */
+  const MAILAPP=[[/^(gmail|googlemail)\./,'Gmail','https://mail.google.com/mail/u/0/#search/JustDry'],[/^(hotmail|outlook|live|msn)\./,'Outlook','https://outlook.live.com/mail/0/'],
+    [/^(icloud|me|mac)\.com$/,'iCloud Mail','https://www.icloud.com/mail/'],[/^yahoo\./,'Yahoo Mail','https://mail.yahoo.com/']];
+  function mailBtn(addr){const d=String(addr).split('@')[1]||'',hit=MAILAPP.find(x=>x[0].test(d)),a=$('openMail');
+    if(!hit){a.hidden=true;return}a.textContent=fill(T.open_mail,{app:hit[1]});a.href=hit[2];a.hidden=false}
   $('f1').addEventListener('submit',async e=>{e.preventDefault();email=$('em').value.trim().toLowerCase();
-    ['em','nt','nf','nl'].forEach(i=>$(i).removeAttribute('aria-invalid'));
-    const bad=(id,t)=>{msg('m1',t,'err');$(id).setAttribute('aria-invalid','true');$(id).focus()};
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return bad('em',T.bad_email);
-    let pend=null;
-    if(mode==='new'){const ph=normPhone($('nt').value),f=$('nf').value.trim(),l=$('nl').value.trim();
-      if(!ph)return bad('nt',T.bad_phone);
-      if(!f)return bad('nf',T.need_name);if(!l)return bad('nl',T.need_name);
-      pend={name:f+' '+l,phone:ph}}
-    try{pend?sessionStorage.setItem('jd_new',JSON.stringify(pend)):sessionStorage.removeItem('jd_new')}catch(_){}
+    $('em').removeAttribute('aria-invalid');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg('m1',T.bad_email,'err');$('em').setAttribute('aria-invalid','true');$('em').focus();return}
     const lbl=$('b1').textContent;$('b1').disabled=true;$('b1').textContent=T.sending;msg('m1','');
     const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
     $('b1').disabled=false;$('b1').textContent=lbl;
     if(error){msg('m1',T.err+why(error),'err');return}
-    $('f1').hidden=true;$('f2').hidden=false;$('sent').textContent=fill(T.sent,{email});$('otp').value='';$('otp').focus()});
+    $('f1').hidden=true;$('f2').hidden=false;$('sent').textContent=fill(T.sent,{email});mailBtn(email);$('otp').value='';
+    /* bliv på kodefeltet (ingen hop ned til bunden af siden) */
+    $('login').scrollIntoView({block:'start'});$('otp').focus({preventScroll:true})});
   $('again').addEventListener('click',()=>{$('f2').hidden=true;$('f1').hidden=false;msg('m2','');$('em').focus()});
+  $('otp').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10)});
   $('f2').addEventListener('submit',async e=>{e.preventDefault();const token=$('otp').value.replace(/\D/g,'');
     if(token.length<6){msg('m2',T.bad_code,'err');return}
     $('b2').disabled=true;const {error}=await db.auth.verifyOtp({email,token,type:'email'});$('b2').disabled=false;
     if(error){msg('m2',T.bad_code,'err');$('otp').select();return}
     msg('m2','');
-    let pend=null;try{pend=JSON.parse(sessionStorage.getItem('jd_new')||'null');sessionStorage.removeItem('jd_new')}catch(_){}
-    if(pend){const r=await db.rpc('my_account');const p=(r.data&&r.data.profile)||{};
-      await db.rpc('my_profile_save',{p:{name:p.name||pend.name,phone:p.phone||pend.phone,address:p.address||'',postcode:p.postcode||'',offers:!!p.offers_ok}})}
-    await show()});
+    await show();
+    /* Ny kunde: hjælp straks videre til «Mine oplysninger» (navn, telefon, adresse) */
+    if(!$('pn').value.trim()){msg('m3',T.fill_hint,'ok');$('f3').closest('.panel').scrollIntoView({block:'start'});$('pn').focus({preventScroll:true})}});
   $('f3').addEventListener('submit',async e=>{e.preventDefault();const pc=$('pp').value.trim();
     if(pc&&!/^\d{4}$/.test(pc)){msg('m3',T.postcode+'?','err');$('pp').focus();return}
     $('b3').disabled=true;const {error}=await db.rpc('my_profile_save',{p:{name:$('pn').value,phone:$('pt').value,address:$('pa').value,postcode:pc,offers:$('po').checked}});$('b3').disabled=false;
     if(error){msg('m3',T.err+why(error),'err');return}
     msg('m3',T.saved,'ok');await show()});
-  $('out').addEventListener('click',async()=>{await db.auth.signOut();try{localStorage.removeItem('jd_account')}catch(e){}$('sub').textContent=T.lead;$('f2').hidden=true;$('f1').hidden=true;$('pick').hidden=false;await show()});
+  $('out').addEventListener('click',async()=>{await db.auth.signOut();try{localStorage.removeItem('jd_account')}catch(e){}$('sub').textContent=T.lead;$('f2').hidden=true;$('f1').hidden=false;await show()});
   show();
 }
 }
 </script>
 
+<script>/* sidst set på justdry.dk – bruges til logo-intro (kun ved nyt besøg) */try{localStorage.setItem('jd_seen',Date.now())}catch(e){}</script>
 </body>
 </html>
