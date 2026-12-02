@@ -87,7 +87,7 @@ async function drawOrder(){
   const {data}=await db.from('garments').select('garment_code,category,color,status').eq('order_id',packOrder.id).order('id');
   const list=data||[],done=list.filter(g=>['packed','out_for_delivery','delivered'].includes(g.status)).length;
   $('order').hidden=false;
-  $('order').innerHTML=`<h2>Pakker ordre ${esc(packOrder.tracking)} – ${esc(packOrder.customer)}</h2><p style="color:var(--soft);margin-top:4px">${done} af ${list.length} stykker pakket</p><div class="prog"><i style="width:${list.length?done/list.length*100:0}%"></i></div>
+  $('order').innerHTML=`<h2>Pakker ordre ${esc(packOrder.tracking)}</h2><p style="color:var(--soft);margin-top:4px">${done} af ${list.length} stykker pakket</p><div class="prog"><i style="width:${list.length?done/list.length*100:0}%"></i></div>
    <ul>${list.map(g=>{const d=['packed','out_for_delivery','delivered'].includes(g.status);return `<li class="${d?'done':''}"><span>${d?'✓':'○'} ${esc(g.garment_code)} · ${esc(CAT[g.category]||g.category)}${g.color?' · '+esc(g.color):''}</span><span>${esc(STATUS[g.status]||g.status)}</span></li>`}).join('')}</ul>
    ${done===list.length&&list.length?'<p class="result ok" style="margin-top:12px">✓ Ordren er komplet. Sæt den til "klar" i admin, så chaufføren kan køre den ud.</p>':''}
    <button class="big" type="button" id="nextOrder" style="margin-top:12px;width:100%">Færdig – næste ordre</button>`;
@@ -101,14 +101,14 @@ async function onCode(code){
   if(error){show('bad','Fejl: '+esc(error.message));beep(false);return}
   const r=data||{};
   if(!r.ok){beep(false);
-    if(r.reason==='wrong_order')show('bad',`✋ FORKERT ORDRE!<small>${esc(r.code)} tilhører ${esc(r.tracking)} (${esc(r.customer)}) – ikke den ordre du pakker. Læg stykket til side.</small>`);
+    if(r.reason==='wrong_order')show('bad',`✋ FORKERT ORDRE!<small>${esc(r.code)} tilhører ${esc(r.tracking)} – ikke den ordre du pakker. Læg stykket til side.</small>`);
     else if(r.reason==='unknown')show('bad',`Ukendt kode: ${esc(r.code)}<small>Tjek mærket, eller skriv koden igen.</small>`);
     else if(r.reason==='forbidden')show('bad','Du har ikke adgang til at scanne dette.');
     else show('warn',esc(r.reason));
     log.unshift(`✗ ${r.code} – ${r.reason==='wrong_order'?'forkert ordre':r.reason}`);drawLog();return}
   beep(true);
-  if(mode==='packed'&&!packOrder){packOrder={id:r.order_id,tracking:r.tracking,customer:r.customer}}
-  show('ok',`✓ ${esc(r.code)} · ${esc(CAT[r.category]||r.category)}${r.color?' · '+esc(r.color):''}<small>${esc(r.tracking)} · ${esc(r.customer)} · status: ${esc(STATUS[r.status]||r.status)} · ${r.order_done}/${r.order_total} i ordren</small>`);
+  if(mode==='packed'&&!packOrder){packOrder={id:r.order_id,tracking:r.tracking}}
+  show('ok',`✓ ${esc(r.code)} · ${esc(CAT[r.category]||r.category)}${r.color?' · '+esc(r.color):''}<small>${esc(r.tracking)} · status: ${esc(STATUS[r.status]||r.status)} · ${r.order_done}/${r.order_total} i ordren</small>`);
   log.unshift(`✓ ${r.code} – ${STATUS[r.status]||r.status} (${r.tracking})`);drawLog();
   if(mode==='issue')$('note').value='';
   if(mode==='packed')await drawOrder();

@@ -51,16 +51,16 @@ function draw(){
   const f=$('fmt').value;
   if(!rows.length){msg('Ingen registrerede stykker på denne ordre endnu. Chaufføren registrerer tøjet ved afhentning.');return}
   const per=f==='a4'?24:rows.length,pages=[];for(let i=0;i<rows.length;i+=per)pages.push(rows.slice(i,i+per));
-  $('out').innerHTML=pages.map(p=>`<div class="sheet ${f}">${p.map(g=>`<div class="lab">${JDQR.svg(g.garment_code,120)}<div><div class="brand">JustDry</div><div class="code">${esc(g.garment_code)}</div><div class="meta">${esc(g.tracking)} · ${esc(CAT[g.category]||g.category)}${g.color?' · '+esc(g.color):''}<br>${esc(g.first)}</div></div></div>`).join('')}</div>`).join('');
+  $('out').innerHTML=pages.map(p=>`<div class="sheet ${f}">${p.map(g=>`<div class="lab">${JDQR.svg(g.garment_code,120)}<div><div class="brand">JustDry</div><div class="code">${esc(g.garment_code)}</div><div class="meta">${esc(g.tracking)} · ${esc(CAT[g.category]||g.category)}${g.color?' · '+esc(g.color):''}</div></div></div>`).join('')}</div>`).join('');
 }
 async function start(){
   const {data:{session}}=await db.auth.getSession();
   if(!session){msg('Log ind i admin først.');return}
   if(!ids.length){msg('Ingen ordre valgt. Åbn siden fra en ordre i admin.');return}
-  const [{data:g,error},{data:o}]=await Promise.all([db.from('garments').select('garment_code,category,color,order_id').in('order_id',ids).order('order_id').order('id'),db.from('orders').select('id,tracking_code,name').in('id',ids)]);
+  const [{data:g,error},{data:o}]=await Promise.all([db.from('garments').select('garment_code,category,color,order_id').in('order_id',ids).order('order_id').order('id'),db.from('orders').select('id,tracking_code').in('id',ids)]);
   if(error){msg('Kunne ikke hente: '+error.message);return}
-  /* only the customer's first name on the label (privacy) */
-  rows=(g||[]).map(x=>{const or=(o||[]).find(y=>y.id===x.order_id)||{};return {...x,tracking:or.tracking_code||'#'+x.order_id,first:String(or.name||'').split(' ')[0]}});
+  /* intet kundenavn på mærket – renseriet må ikke kende kunden (kun koden) */
+  rows=(g||[]).map(x=>{const or=(o||[]).find(y=>y.id===x.order_id)||{};return {...x,tracking:or.tracking_code||'#'+x.order_id}});
   draw();
 }
 $('fmt').addEventListener('change',draw);$('print').addEventListener('click',()=>window.print());

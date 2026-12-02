@@ -126,6 +126,39 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
 .big{min-height:58px;border-radius:14px;border:0;background:var(--tealBtn);color:#fff;font-weight:800;font-size:18px;width:100%}
 .big.line{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:700}
 .big2{display:grid;gap:10px}
+/* v12.20: tjeklister (ét kort ad gangen), stryg-knap, printer */
+.next .bagbar{background:#E9CC88;color:#071D32;font-weight:800;font-size:19px;text-align:center;border-radius:12px;padding:10px;letter-spacing:.02em}
+.next .twobar{background:rgba(255,255,255,.12);color:#fff;font-weight:700;text-align:center;border-radius:12px;padding:8px}
+html.fl-open,html.fl-open body{overflow:hidden}
+.flow{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column}
+.fl-top{background:var(--navy);color:#fff;padding:12px 14px calc(10px);display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.fl-top b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fl-top span{grid-column:1/-1;font-size:13px;color:#E9CC88;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.fl-top button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;min-height:42px;min-width:46px;font-size:18px}
+.fl-bar{grid-column:1/-1;height:6px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}.fl-bar i{display:block;height:100%;width:0;background:#C9A45A;transition:width .35s}
+.fl-card{flex:1;overflow:auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.fc{width:100%;max-width:560px;display:grid;gap:14px;align-content:start;animation:fcin .25s ease-out}
+@keyframes fcin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.fc h2{font-size:26px;line-height:1.25}.fc p{font-size:18px;color:var(--soft)}.fc .okline{color:var(--tealInk);font-weight:700}.fc .soft{font-size:15px}
+.fc .warn{color:#B7791F;font-weight:700;font-size:16px}.fc.ok{text-align:center;padding-top:12vh}.fc.ok h2{font-size:28px}
+.fc .bignote{font-size:21px;color:var(--ink);background:light-dark(#FFF5D6,#3A3214);border-radius:14px;padding:14px;font-weight:600}
+.fc .code{font:800 26px ui-monospace,Menlo,monospace;color:var(--ink);text-align:center;background:var(--card);border:2px dashed #C9A45A;border-radius:12px;padding:10px}
+.fc .cnt{display:flex;align-items:center;justify-content:center;gap:22px}.fc .cnt b{font-size:56px;min-width:80px;text-align:center}
+.fc .cnt button{width:72px;height:72px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:34px;font-weight:700}
+.fc .cnt button:disabled{opacity:.35}
+.fc .fr{display:grid;gap:6px;font-size:15px;color:var(--soft)}.fc textarea{min-height:80px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;font-size:17px;width:100%}
+.fc .big.gold,.fc label.cam{background:#C9A45A;color:#071D32}
+.fc label.cam{display:flex;align-items:center;justify-content:center;min-height:72px;border-radius:16px;font-size:21px;font-weight:800;cursor:pointer;position:relative}
+.fc label.cam input{position:absolute;width:1px;height:1px;opacity:0}.fc label.cam.busy{opacity:.6}
+.fc .lnk{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:15px;min-height:44px}
+.fc .dlist{list-style:none;padding:0;margin:0}.fc .dlist li{padding:8px 0;border-bottom:1px solid var(--line);color:var(--soft)}.fc .dlist li.ok{color:var(--ink);font-weight:600}
+.sw{--p:0;position:relative;height:74px;border-radius:999px;background:var(--tealBtn);display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden;margin-top:6px}
+.sw::before{content:"";position:absolute;inset:0;background:#1E9E6A;opacity:calc(var(--p));transition:opacity .1s}
+.sw-t{position:relative;color:#fff;font-weight:800;font-size:19px;padding:0 70px;text-align:center;opacity:calc(1 - var(--p))}
+.sw-k{position:absolute;inset-inline-start:5px;top:5px;width:64px;height:64px;border-radius:50%;border:0;background:#fff;color:var(--tealBtn);font-size:28px;font-weight:900;touch-action:none;cursor:grab}
+.sw:not(.drag) .sw-k{transition:transform .25s}
+.sw.off{background:var(--line)}.sw.off .sw-k{color:var(--soft);cursor:not-allowed}.sw.off .sw-t{color:var(--soft)}
+.sw.yes{background:#1E9E6A}
+.bar #prn[aria-pressed=true]{background:#1E9E6A;border-color:#1E9E6A}
 </style>
 </head>
 <body>
@@ -140,7 +173,7 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
   <button type="submit" data-i="login">Log ind</button>
 </form>
 <div id="app" hidden>
-  <div class="bar"><b id="who">JustDry</b><select id="lang" aria-label="Sprog"><option value="da">DA</option><option value="en">EN</option><option value="fa">فا</option></select><button type="button" id="kbtn" data-ia="k_btn" aria-label="Kvittering" style="font-size:18px;padding:0 10px">🧾</button><button type="button" class="pwa-btn" hidden aria-label="Installer app" title="Installer app">📲</button><button type="button" id="reload" aria-label="Opdater">↻</button><button type="button" id="out" data-i="logout">Log ud</button></div>
+  <div class="bar"><b id="who">JustDry</b><select id="lang" aria-label="Sprog"><option value="da">DA</option><option value="en">EN</option><option value="fa">فا</option></select><button type="button" id="prn" data-ia="prn" aria-label="Printer" aria-pressed="false" hidden>🖨</button><button type="button" id="kbtn" data-ia="k_btn" aria-label="Kvittering" style="font-size:18px;padding:0 10px">🧾</button><button type="button" class="pwa-btn" hidden aria-label="Installer app" title="Installer app">📲</button><button type="button" id="reload" aria-label="Opdater">↻</button><button type="button" id="out" data-i="logout">Log ud</button></div>
   <div class="net" id="net" role="status" hidden></div>
   <main>
     <p class="gps" id="gps" hidden></p>
@@ -151,6 +184,10 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
     <div id="list" aria-live="polite"></div>
   </main>
 </div>
+<div class="flow" id="flow" hidden role="dialog" aria-modal="true" aria-labelledby="flWho">
+  <div class="fl-top"><b id="flWho"></b><button type="button" id="flX" data-ia="f_close" aria-label="Luk">✕</button><span id="flStep"></span><div class="fl-bar"><i id="flBar"></i></div></div>
+  <div class="fl-card" id="flCard" aria-live="polite"></div>
+</div>
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn" role="dialog" aria-modal="true"></div></div>
 <input type="file" id="kCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="kImg" accept="image/*" hidden>
@@ -159,12 +196,14 @@ table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px 
 <script src="config.js?v=148cbdb4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
-<script src="assets/js/driver-i18n.js?v=6a393ea5"></script>
+<script src="assets/js/driver-i18n.js?v=165fcc79"></script>
 <script src="assets/js/scanner.js?v=cdaf6406"></script>
 <script src="assets/js/items.js?v=68f08dd8"></script>
 <script src="assets/js/mfa.js?v=7594c997"></script>
+<script src="assets/js/qr.js?v=bf8e6131"></script>
+<script src="assets/js/niimbot.js?v=3ba2a19e"></script>
 <script src="assets/js/route.js?v=da1beae3"></script>
-<script src="assets/js/driver.js?v=5230f199"></script>
+<script src="assets/js/driver.js?v=6b1e5add"></script>
 <script>window.JD_APP=()=>{const T={da:{"ios_title": "Læg appen på din hjemmeskærm", "ios_steps": ["Tryk på Del-knappen (firkanten med pilen op) nederst i Safari.", "Vælg «Føj til hjemmeskærm».", "Tryk «Tilføj». Nu ligger appen blandt dine apps."], "ios_note": "Kan du ikke finde knappen? Åbn siden i Safari.", "ok": "Forstået", "and_title": "Installer appen", "and_steps": ["Tryk på ⋮ (de tre prikker) øverst til højre i Chrome.", "Vælg «Installer app» eller «Føj til startskærm».", "Tryk «Installer». Nu ligger appen blandt dine apps.", "Siger Chrome «allerede installeret»? Så er kunde-appen «JustDry» i vejen: hold fingeren på dens ikon → «Afinstaller», og prøv igen."]},en:{"ios_title":"Add the app to your home screen","ios_steps":["Tap the Share button (the square with the arrow up) at the bottom of Safari.","Choose “Add to Home Screen”.","Tap “Add”. The app is now among your apps."],"ios_note":"Can't find the button? Open the page in Safari.","ok":"Got it","and_title":"Install the app","and_steps":["Tap ⋮ (the three dots) at the top right in Chrome.","Choose “Install app” or “Add to Home screen”.","Tap “Install”. The app is now among your apps.","Chrome says “already installed”? Then the customer app “JustDry” is in the way: hold your finger on its icon → “Uninstall”, and try again."]},fa:{"dir":"rtl","ios_title":"اپ را روی صفحهٔ گوشی بگذار","ios_steps":["پایین Safari روی دکمهٔ اشتراک (مربع با فلش رو به بالا) بزن.","«Add to Home Screen» را انتخاب کن.","«Add» را بزن. حالا اپ بین اپ‌های گوشی است."],"ios_note":"دکمه را پیدا نمی‌کنی؟ صفحه را در Safari باز کن.","ok":"فهمیدم","and_title":"نصب اپ","and_steps":["در Chrome بالا سمت راست روی ⋮ (سه نقطه) بزن.","«Install app» یا «Add to Home screen» را انتخاب کن.","«Install» را بزن. حالا اپ بین اپ‌های گوشی است.","Chrome می‌گوید «already installed»؟ پس اپ مشتری «JustDry» مزاحم است: انگشتت را روی آیکونش نگه دار → «Uninstall» و دوباره امتحان کن."]}};let l='da';try{l=localStorage.getItem('jd_drv_lang')||'da'}catch(e){}return T[l]||T.da};</script>
 <script src="assets/js/pwa.js?v=4918c3da" defer></script>
 </body>
