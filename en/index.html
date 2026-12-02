@@ -719,8 +719,10 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
       sec.addEventListener('pointercancel',()=>{d=null},{capture:true});
       sec.addEventListener('pointerup',e=>{if(d&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<=10)stop();d=null},{capture:true});
       sec.addEventListener('keydown',stop,{capture:true})}
-    /* Farshid 2. dec: scroller kunden, mens trinene er på skærmen, læser hun – så stopper det også for altid */
-    {const moved=()=>{if(!auto)return;const r=box.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)stop()};
+    /* Farshid 2. dec: mens kunden scroller, skifter trinene ikke – guldstregen starter forfra og kører først videre,
+       når siden har stået stille (10 sek. uden bevægelse → næste trin). Kun et tryk stopper det for altid. */
+    {let lastT=0;const moved=()=>{if(!auto||!bar)return;const now=Date.now();if(now-lastT<150)return;lastT=now;
+        const cur=tabs.find(t=>t.getAttribute('aria-selected')==='true')||tabs[0];put(cur)};
       addEventListener('touchmove',moved,{passive:true});addEventListener('wheel',moved,{passive:true})}
     /* alle trin får samme højde, så siden under ikke hopper, når de skifter */
     const ps=tabs.map(t=>document.getElementById(t.getAttribute('aria-controls')));
