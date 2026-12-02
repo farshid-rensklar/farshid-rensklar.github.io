@@ -375,7 +375,7 @@ const pieces=x=>(x.garments||[]).length||(x.items||[]).reduce((a,i)=>a+(+i.qty||
 const cUrls=new Map();const cSign=p=>{if(!cUrls.has(p))cUrls.set(p,db.storage.from('garment-intake').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return cUrls.get(p)};
 const cImgs=root=>root.querySelectorAll('img[data-cp]:not([src])').forEach(im=>cSign(im.dataset.cp).then(u=>{if(u)im.src=u;else im.remove()}));
 async function callFind(q){ui.call={q,busy:true};render();const {data,error}=await db.rpc('customer_card',{p_q:q});
-  ui.call={q,data:error?null:data,err:error?(/JD:input/.test(error.message)?'Skriv mindst 4 cifre.':'Kunne ikke hente: '+error.message):null};render();setTimeout(()=>cImgs($('main')),0)}
+  ui.call={q,data:error?null:data,err:error?(/JD:input/.test(error.message)?'Skriv et telefonnummer (mindst 4 cifre), en e-mail eller en ordrekode.':'Kunne ikke hente: '+error.message):null};render();setTimeout(()=>cImgs($('main')),0)}
 const itemsTxt=a=>(a||[]).filter(i=>+i.qty).map(i=>`${+i.qty} × ${esc(i.name||'')}`).join(', ');
 function callDetail(x){
   const g=x.garments||[],done=g.filter(z=>z.status==='delivered').length,pay=(x.payments||[]).filter(p=>p.status!=='created'&&p.status!=='expired');
@@ -622,8 +622,8 @@ async function kMarkRead(){if(kReading||!isAdmin())return;const un=D.kr.filter(r
 const V={
 opkald(){
   const c=ui.call||{},d=c.data;
-  let h=`<div class="card"><h1 style="margin:0 0 8px">📞 Opkald</h1><p class="hint" style="margin:0 0 10px">Skriv kundens telefonnummer (eller e-mail), når det ringer – så kommer hele historikken.</p>
-  <form class="cq" id="callF" data-form="call" autocomplete="off"><input id="callQ" name="q" type="tel" inputmode="tel" placeholder="Fx 20 30 40 50" value="${esc(c.q||'')}" aria-label="Telefonnummer eller e-mail"><button class="btn" type="submit">Find kunde</button></form></div>`;
+  let h=`<div class="card"><h1 style="margin:0 0 8px">📞 Opkald</h1><p class="hint" style="margin:0 0 10px">Skriv kundens telefonnummer, e-mail eller ordrekode (fx JD-7KQ2XM), når det ringer – så kommer hele historikken.</p>
+  <form class="cq" id="callF" data-form="call" autocomplete="off"><input id="callQ" name="q" type="text" autocapitalize="characters" placeholder="Telefon, e-mail eller JD-kode" value="${esc(c.q||'')}" aria-label="Telefonnummer, e-mail eller ordrekode"><button class="btn" type="submit">Find kunde</button></form></div>`;
   if(c.busy)return h+'<p class="hint">Henter …</p>';
   if(c.err)return h+`<p class="msg">${esc(c.err)}</p>`;
   if(!d)return h;
@@ -854,7 +854,7 @@ klager(){
   <h2 style="margin:18px 0 10px">Løst</h2><div class="stack">${done.slice(0,30).map(card).join('')||'<div class="empty">Ingen endnu.</div>'}</div>`;
 },
 log(){
-  const T={orders:'Ordre',services:'Pris/service',coupons:'Rabatkode',staff:'Medarbejder',locations:'Postnummer',settings:'Indstilling',payments:'Betaling',complaints:'Klage',garments:'Tøjstykke',bilag:'Bilag',faste_udgifter:'Fast udgift',time_entries:'Timer',mileage:'Kørsel',maaned_lukket:'Måned lukket'};
+  const T={customer_card:'📞 Så kundekort for',orders:'Ordre',services:'Pris/service',coupons:'Rabatkode',staff:'Medarbejder',locations:'Postnummer',settings:'Indstilling',payments:'Betaling',complaints:'Klage',garments:'Tøjstykke',bilag:'Bilag',faste_udgifter:'Fast udgift',time_entries:'Timer',mileage:'Kørsel',maaned_lukket:'Måned lukket'};
   const F={status:'Status',staff_note:'Intern note',note:'Note',driver_id:'Chauffør',pickup_date:'Afhentningsdag',pickup_slot:'Afhentningstid',delivery_date:'Leveringsdag',delivery_slot:'Leveringstid',final_amount:'Endeligt beløb',amount_confirmed:'Beløb bekræftet',paid:'Betalt',payment_method:'Betalingsmåde',payment_status:'Betaling',items:'Stykker',total:'I alt',subtotal:'Tøj',discount:'Rabat',address:'Adresse',postcode:'Postnummer',phone:'Telefon',email:'E-mail',name:'Navn',price:'Pris',active:'Aktiv',role:'Rolle',value:'Værdi',visible:'Synlig',resolution:'Løsning',expires:'Udløber',max_uses:'Maks. brug',uses:'Brugt',zone:'Zone',town:'By',category:'Kategori',sort:'Rækkefølge',picked_up_at:'Hentet',delivered_at:'Leveret',picked_up_by:'Hentet af',delivered_by:'Leveret af',on_way_at:'På vej',delivery_note:'Leveret hvor',lat:'Kort (bredde)',lng:'Kort (længde)',started_at:'Start',ended_at:'Slut',paused_at:'Pause',break_min:'Pause (min)',amount:'Beløb',vat:'Moms',supplier:'Leverandør',bilag_date:'Dato',bogfort_at:'Bogført',refunded_at:'Refunderet',paid_by:'Betalt med',km_start:'Start km',km_end:'Slut km',purpose:'Formål'};
   const LANG={da:'dansk',en:'engelsk',de:'tysk',sv:'svensk'};
   const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-/;
