@@ -2,7 +2,7 @@
    Sider: altid fra nettet (så priser, ordrer og login altid er friske); uden net vises offline.html.
    Sidens egne filer under /assets/ (css, js, billeder) gemmes, så appen åbner hurtigt.
    Supabase, config.js og alt fra andre domæner røres aldrig. Ingen cookies, ingen sporing. */
-const V='jd-5e2ae88336',OFF='/offline.html';
+const V='jd-f4ca40c404',OFF='/offline.html';
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V).then(c=>c.addAll([OFF,'/assets/app/icon-192.png'])).then(()=>self.skipWaiting()));
 });

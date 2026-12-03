@@ -42,8 +42,14 @@
     const up=await db.storage.from('garment-intake').upload(path,out,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
     const {error}=await db.rpc('set_pretty_photo',{p_photo:p.id,p_path:path,p_bg:a.bg});if(error)throw error;
     return {ok:true,path,bg:a.bg}}
+  /* MIDLERTIDIG prøve i admin (Medie & Marketing): ét foto ind → pæn version ud, intet gemmes. Fjernes senere. */
+  async function preview(db,file){const fd=new FormData();fd.append('image',await cropStamp(file,false),'p.jpg');fd.append('test','1');
+    const r=await db.functions.invoke('pretty-photo',{body:fd});if(r.error)throw r.error;
+    if(!(r.data instanceof Blob))return {skipped:true,reason:(r.data&&r.data.disabled)?'disabled':'other'};
+    const cut=await blobImg(r.data),a=analyse(cut);if(!(a.coverage>=.03))return {skipped:true,reason:'bad_cut'};
+    return {ok:true,blob:await compose(cut,a),bg:a.bg}}
   /* i baggrunden, én ad gangen – chaufføren venter aldrig */
   let q=Promise.resolve();
   function queue(db,p){q=q.then(()=>make(db,p)).then(r=>{if(r&&r.ok&&window.JDPretty.onDone)window.JDPretty.onDone(r)},e=>console.warn('pretty-photo',e&&e.message||e));return q}
-  window.JDPretty={make,queue,analyse,compose,onDone:null};
+  window.JDPretty={make,queue,preview,analyse,compose,onDone:null};
 })();

@@ -148,6 +148,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .ktxt{white-space:pre-wrap;line-height:1.55;margin:4px 0 8px;overflow-wrap:anywhere}
 .kch{border-top:1px solid var(--line);padding:8px 0}.kch:first-of-type{border-top:0}.kchh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kchh b{margin-right:auto}.kchd summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
 .gph{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.gph>div{display:flex;gap:4px}
+.mtry{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;align-items:flex-end}.mtry figure{margin:0;width:calc(50% - 5px);max-width:320px}.mtry img{width:100%;border-radius:10px;display:block}.mtry figcaption{font-size:13px;color:var(--muted,#666);margin-top:4px}
 .mmed{margin:8px 0 0;border-radius:12px;overflow:hidden;background:#000;max-width:360px}.mmed img,.mmed video{display:block;width:100%;max-height:420px;object-fit:contain}
 .mday{margin:16px 0 0;font-size:15px;text-transform:capitalize}.mup{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding-top:10px}.mup .mmed{width:96px;flex:none;margin:0}
 .klist{list-style:none;padding:0;margin:8px 0 0}.klist li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
@@ -234,7 +235,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/items.js?v=68f08dd8"></script>
 <script src="assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="assets/js/mfa.js?v=7594c997"></script>
-<script src="assets/js/pretty.js?v=6a55ef66"></script>
+<script src="assets/js/pretty.js?v=ffb69ddd"></script>
 <script src="assets/js/route.js?v=da1beae3"></script>
 <script>
 (()=>{
@@ -682,6 +683,9 @@ function medieView(){
    <label class="chk"><input type="checkbox" id="mConsent"> Kunden har givet lov (hvis en kunde, kundens ansigt eller hjem kan ses)</label>
    <div class="tools"><label class="btn">📷 Tag billede/video<input type="file" id="mFileCam" accept="image/*,video/*" capture="environment" hidden></label><label class="btn line">🖼 Vælg fra galleri<input type="file" id="mFile" accept="image/*,video/*" multiple hidden></label></div>
    <p id="mUpOut" class="hint" role="status"></p>${ups.length?`<div class="stack">${ups.map(mUpRow).join('')}</div>`:''}</div>
+  <div class="card" id="mProev" style="margin-top:12px"><h2>📸 Prøv pæne fotos <span class="pill off">midlertidig test</span></h2><p class="hint" style="margin:4px 0 0">Vælg et foto af noget tøj – Photoroom fjerner baggrunden, og JustDry-baggrund vælges efter tøjets farve. Intet gemmes. Bedst: tøjet på gulv, seng eller bøjle (ikke på en stol).</p>
+   <div class="tools"><label class="btn">📷 Tag foto<input type="file" id="mTryCam" accept="image/*" capture="environment" hidden></label><label class="btn line">🖼 Vælg fra galleri<input type="file" id="mTry" accept="image/*" hidden></label></div>
+   <p id="mTryOut" class="hint" role="status"></p><div id="mTryRes" class="mtry"></div></div>
   ${mkF.length?`<div class="card" id="mForslag" style="margin-top:12px"><h2>💡 Marketing-forslag fra rapporterne</h2>${mkF.map(kFor).join('')}</div>`:''}
   ${kanalerCard()}
   <div class="card" id="mArkiv" style="margin-top:12px"><h2>🗂 Arkiv</h2>${done.length?`<details class="ksec"><summary><b>Postet og afvist (${done.length})</b></summary>${done.map(mPost).join('')}</details>`:'<p class="hint">Postede opslag kommer her.</p>'}</div>`}
@@ -1033,6 +1037,13 @@ main.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.act==='base'){try{localStorage.setItem('jd_base',t.value)}catch(_){}}
 });
 main.addEventListener('change',async e=>{const t=e.target;
+  if((t.id==='mTry'||t.id==='mTryCam')&&t.files&&t.files.length){const f=t.files[0];t.value='';const out=$('mTryOut'),res=$('mTryRes');res.textContent='';
+    if(!window.JDPretty){toast('Siden mangler pretty.js – genindlæs',true);return}out.textContent='Photoroom arbejder … (5–15 sek.)';
+    try{const r=await JDPretty.preview(db,f);if(!r.ok){out.textContent=r.reason==='disabled'?'Photoroom er ikke slået til (mangler nøgle).':r.reason==='bad_cut'?'Udklippet så forkert ud – i rigtig drift ville originalen blive brugt.':'Det lykkedes ikke.';return}
+      const u1=URL.createObjectURL(f),u2=URL.createObjectURL(r.blob);out.textContent='✓ Færdig – baggrund: '+({navy:'navy (lyst tøj)',champagne:'champagne (mørkt tøj)',sten:'sten (farvet tøj)'})[r.bg];
+      res.innerHTML=`<figure><img alt="Original" src="${u1}"><figcaption>Original</figcaption></figure><figure><img alt="Pæn version" src="${u2}"><figcaption>Pæn version</figcaption></figure>`;
+      const a=document.createElement('a');a.className='btn line sm';a.href=u2;a.download='justdry-proeve.jpg';a.textContent='⬇ Gem pæn version';res.append(a)}
+    catch(err){out.textContent='Fejl: '+(err.message||err)}return}
   if((t.id==='mFile'||t.id==='mFileCam')&&t.files&&t.files.length){const fs=[...t.files];t.value='';await mUpload(fs);return}
   if(t.id==='lbSrc')lbUpdate();
   if(t.dataset.act==='csort'){ui.csort=t.value;render();return}
