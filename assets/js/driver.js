@@ -345,8 +345,13 @@ async function quickPhoto(id,file,lab,uuid0){const o=orders.find(x=>x.id===id);i
     const up=await db.storage.from('garment-intake').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});if(up.error)throw up.error;
     const {error}=await db.rpc('register_garment',{p_order_id:id,p_uuid:uuid,p_category:pickCat.get(id)||nextCat(o),p_color:'',p_brand:'',p_condition:'',p_photos:[path]});if(error)throw error;
     pickCat.delete(id);toast('✓ '+T('q_saved',{n:docsOf(id).length+1}));autoLabel(id,uuid);await load();
+    prettyLater([path],f,true);
     if(db.functions)db.functions.invoke('describe-garment',{body:{uuid}}).then(r=>{if(r&&r.data&&r.data.ok)load()}).catch(()=>{});
   }catch(err){lab.classList.remove('busy');span.textContent=T('q_cam');toast((isNet(err)?T('q_nonet'):T('save_err')+' '+(err.message||'')),true)}}
+/* 📸 pæn version (v12.29, test) i baggrunden – Photoroom + JustDry-baggrund; originalen er uændret */
+async function prettyLater(paths,blob,stamp){if(!window.JDPretty||!db.functions)return;try{
+  const {data}=await db.from('garment_photos').select('id,storage_path').in('storage_path',paths);
+  for(const r of data||[])JDPretty.queue(db,{id:r.id,path:r.storage_path,blob:paths.length===1?blob:null,stamp})}catch(_){}}
 /* Fotos gøres mindre på telefonen før upload (maks 1600 px, JPEG) */
 function shrink(file,max=1600){return new Promise(res=>{if(!/^image\/(jpeg|png|webp)$/.test(file.type)){res(file);return}
   const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
@@ -367,6 +372,7 @@ async function saveGarment(orderId,btn){
     const {error}=await db.rpc('register_garment',{p_order_id:orderId,p_uuid:st.uuid,p_category:panel.querySelector('.g-cat').value,p_color:panel.querySelector('.g-color').value,p_brand:panel.querySelector('.g-brand').value,p_condition:panel.querySelector('.g-cond').value,p_photos:st.uploaded});
     if(error)throw error;
     const gu=st.uuid;pending.delete(panel);toast(T('saved'));await load();
+    prettyLater(st.uploaded,null,false);
     /* 🤖 beskriv tøjet ud fra fotoene (farve, mærke, pletter) – i baggrunden */
     if(db.functions)db.functions.invoke('describe-garment',{body:{uuid:gu}}).then(r=>{if(r&&r.data&&r.data.ok)load()}).catch(()=>{});
   }catch(err){btn.disabled=false;btn.textContent=T('retry');toast(T('save_err')+' '+(err.message||''),true)}

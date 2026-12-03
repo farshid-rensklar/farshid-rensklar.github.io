@@ -147,6 +147,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .ktxt,.kf h3,.ksum,.kbidi{text-align:start}
 .ktxt{white-space:pre-wrap;line-height:1.55;margin:4px 0 8px;overflow-wrap:anywhere}
 .kch{border-top:1px solid var(--line);padding:8px 0}.kch:first-of-type{border-top:0}.kchh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kchh b{margin-right:auto}.kchd summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.gph{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.gph>div{display:flex;gap:4px}
 .mmed{margin:8px 0 0;border-radius:12px;overflow:hidden;background:#000;max-width:360px}.mmed img,.mmed video{display:block;width:100%;max-height:420px;object-fit:contain}
 .mday{margin:16px 0 0;font-size:15px;text-transform:capitalize}.mup{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding-top:10px}.mup .mmed{width:96px;flex:none;margin:0}
 .klist{list-style:none;padding:0;margin:8px 0 0}.klist li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
@@ -233,6 +234,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/items.js?v=68f08dd8"></script>
 <script src="assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="assets/js/mfa.js?v=7594c997"></script>
+<script src="assets/js/pretty.js?v=6a55ef66"></script>
 <script src="assets/js/route.js?v=da1beae3"></script>
 <script>
 (()=>{
@@ -290,7 +292,7 @@ async function loadAll(){
     db.from('complaints').select('*').order('id',{ascending:false}).limit(1000),
     isAdmin()?db.from('audit_log').select('*').order('id',{ascending:false}).limit(500):Promise.resolve({data:[]}),
     db.from('garments').select('*').order('id').limit(5000),
-    db.from('garment_photos').select('id,garment_id,storage_path,photo_type').limit(20000),
+    db.from('garment_photos').select('id,garment_id,storage_path,photo_type,pretty_path,pretty_bg,pretty_off').limit(20000),
     db.from('settings').select('key,value'),
     db.from('closed_days').select('*').order('day'),
     db.from('ad_spend').select('*'),
@@ -1126,10 +1128,20 @@ main.addEventListener('click',async e=>{if(!e.target.closest('form'))submitting=
   if(a==='refund'){const id=+b.closest('[data-id]').dataset.id;const v=prompt('Beløb der skal refunderes i kr. (tomt = hele beløbet):','');if(v===null)return;if(v!==''&&!(+v>0)){toast('Ugyldigt beløb',true);return}if(!confirm('Refundér '+(v?v+' kr.':'hele beløbet')+' for ordre #'+id+'?'))return;b.disabled=true;try{await fn('refund-payment',v===''?{order_id:id}:{order_id:id,amount_kr:+v});toast('Refusion sendt');await loadAll()}catch(err){toast('Refusion fejlede: '+err.message,true)}b.disabled=false}
   if(a==='showPhotos'){const art=b.closest('[data-id]'),id=+art.dataset.id,box=art.querySelector('.gimgs');b.disabled=true;
     const ps=D.gphotos.filter(p=>D.garments.some(g=>g.id===p.garment_id&&g.order_id===id));box.textContent='';
-    for(const ph of ps){const {data,error}=await db.storage.from('garment-intake').createSignedUrl(ph.storage_path,600);
-      if(error||!data){toast('Foto kunne ikke hentes: '+(error?error.message:''),true);continue}
-      const a2=document.createElement('a');a2.href=data.signedUrl;a2.target='_blank';a2.rel='noopener';const im=document.createElement('img');im.src=data.signedUrl;im.alt='Tøjfoto';im.style.cssText='width:96px;height:96px;object-fit:cover;border-radius:8px';a2.append(im);box.append(a2)}
+    const sign=async pth=>{const {data,error}=await db.storage.from('garment-intake').createSignedUrl(pth,600);if(error||!data){toast('Foto kunne ikke hentes: '+(error?error.message:''),true);return ''}return data.signedUrl};
+    const pic=(u,alt,dim)=>{const a2=document.createElement('a');a2.href=u;a2.target='_blank';a2.rel='noopener';const im=document.createElement('img');im.src=u;im.alt=alt;im.style.cssText='width:96px;height:'+(dim?120:96)+'px;object-fit:cover;border-radius:8px'+(dim?';opacity:.45':'');a2.append(im);return a2};
+    for(const ph of ps){const u=await sign(ph.storage_path);if(!u)continue;const fig=document.createElement('div');fig.className='gph';fig.dataset.ph=ph.id;fig.append(pic(u,'Original (bevis)'));
+      if(ph.pretty_path){const v=await sign(ph.pretty_path);if(v)fig.append(pic(v,'Pæn version',ph.pretty_off));
+        const t=document.createElement('button');t.type='button';t.className='btn line sm';t.dataset.act='prettyOff';t.dataset.v=ph.pretty_off?'0':'1';t.textContent=ph.pretty_off?'Brug pæn':'Brug original';fig.append(t)}
+      else if(window.JDPretty&&isAdmin()){const t=document.createElement('button');t.type='button';t.className='btn line sm';t.dataset.act='prettyMake';t.textContent='📸 Lav pæn (test)';fig.append(t)}
+      box.append(fig)}
     b.disabled=false}
+  if(a==='prettyOff'){const ph=D.gphotos.find(p=>p.id===+b.closest('[data-ph]').dataset.ph),off=b.dataset.v==='1';if(await act(()=>db.rpc('pretty_off',{p_photo:ph.id,p_off:off}))){ph.pretty_off=off;toast(off?'Kunden ser originalen':'Kunden ser den pæne version');b.closest('[data-id]').querySelector('[data-act=showPhotos]').click()}return}
+  if(a==='prettyMake'){const ph=D.gphotos.find(p=>p.id===+b.closest('[data-ph]').dataset.ph);b.disabled=true;b.textContent='Arbejder …';
+    try{const r=await JDPretty.make(db,{id:ph.id,path:ph.storage_path,stamp:true});
+      if(r.ok){ph.pretty_path=r.path;ph.pretty_bg=r.bg;ph.pretty_off=false;toast('✓ Pæn version lavet');b.closest('[data-id]').querySelector('[data-act=showPhotos]').click()}
+      else{toast(r.reason==='disabled'?'Photoroom er ikke slået til endnu (mangler nøgle)':r.reason==='bad_cut'?'Udklippet så forkert ud – originalen bruges':'Det lykkedes ikke',true);b.disabled=false;b.textContent='📸 Lav pæn (test)'}}
+    catch(err){toast('Fejl: '+(err.message||err),true);b.disabled=false;b.textContent='📸 Lav pæn (test)'}return}
   if(a==='saveComplaint'){const c=b.closest('[data-cid]'),id=+c.dataset.cid,st=c.querySelector('[data-f=cstatus]').value,res=c.querySelector('[data-f=resolution]').value.trim()||null;
     const p={status:st,resolution:res,handled_by:me.user_id,resolved_at:st==='resolved'?new Date().toISOString():null};
     if(await act(()=>db.from('complaints').update(p).eq('id',id))){Object.assign(D.complaints.find(x=>x.id===id),p);toast('Gemt');render()}}
