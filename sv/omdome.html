@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recensera JustDry</title>
-<meta name="description" content="Tack för att du valde JustDry. Det tar mindre än en minut, och vi läser varenda recension.">
+<meta name="description" content="Välj var du vill skriva. Det tar under en minut.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JustDry">
 <meta property="og:title" content="Recensera JustDry">
-<meta property="og:description" content="Tack för att du valde JustDry. Det tar mindre än en minut, och vi läser varenda recension.">
+<meta property="og:description" content="Välj var du vill skriva. Det tar under en minut.">
 <meta property="og:locale" content="sv_SE">
 <meta property="og:url" content="https://justdry.dk/sv/omdome.html">
 <meta name="theme-color" content="#0F2A44">
@@ -41,7 +41,7 @@ document.documentElement.classList.add('js');
 .form{display:grid;gap:14px}
 .form label{display:grid;gap:6px;font-weight:600;font-size:15px}
 .form input,.form textarea{font:16px Inter,system-ui,sans-serif;min-height:50px;padding:12px 14px;border-radius:4px;border:1px solid var(--field);background:var(--bg);color:var(--ink);width:100%}
-.form textarea{min-height:120px;resize:vertical}
+.form textarea{min-height:110px;resize:vertical}
 .form input:focus,.form textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(201,164,90,.22)}
 .r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:560px){.r2{grid-template-columns:1fr}}
@@ -52,11 +52,16 @@ document.documentElement.classList.add('js');
 .stars label{cursor:pointer;font-size:44px;line-height:1;color:#D5D9DE;padding:4px;min-width:48px;min-height:48px;display:grid;place-items:center;transition:color .15s,transform .15s}
 .stars input:checked~label,.stars label:hover,.stars label:hover~label{color:#C9A45A}
 .stars input:focus-visible+label{outline:2px solid var(--teal);outline-offset:2px;border-radius:4px}
-.msg{min-height:1.4em;margin:0;font-size:15px;color:var(--soft)}
+.msg{min-height:1.4em;margin:0;font-size:15px;color:var(--soft)}.msg:empty{display:none}
 .msg.ok{color:var(--tealInk);font-weight:600}
-.g{text-align:center}
-.g p{color:var(--soft);margin:0 0 12px}
-.g .btn{display:inline-flex}
+.pick{display:grid;gap:12px}
+.btn.big{min-height:64px;justify-content:flex-start;gap:14px;padding:10px 18px;font-size:17px;text-align:left;width:100%}
+.btn.big .bt{display:grid;gap:2px}.btn.big small{font-size:12.5px;font-weight:600;opacity:.8}
+.btn.line.big{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+.gi{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;flex:0 0 34px}.gi svg{width:20px;height:20px}
+.gi.fb{background:#1877F2}.gi.st{background:transparent;border:1px solid #C9A45A;color:#C9A45A;font-size:18px}
+#rf{margin-top:8px;padding-top:18px;border-top:1px solid var(--line)}
+.picked{min-height:1.3em;margin:6px 0 0;color:#E9CC88;font-weight:600;font-size:15px}
 .back{text-align:center;font-size:15px}
 </style>
 
@@ -124,31 +129,24 @@ document.documentElement.classList.add('js');
   </nav>
 
 <main id="main">
-<div class="cartbar" id="cartbar" hidden><span id="cartTxt"></span><a href="bestall.html">Fortsätt →</a><button type="button" id="cartX" aria-label="Stäng">×</button></div>
-<style>.cartbar:not([hidden]){display:flex;align-items:center;gap:12px;background:#071D32;color:#C9D4DF;border-bottom:1px solid rgba(201,164,90,.45);padding:7px max(5vw,18px);font-size:14px;line-height:1.3;white-space:nowrap}
-.cartbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.cartbar a{color:#E9CC88;font-weight:600;text-decoration:none}.cartbar button{background:none;border:0;color:#8FA3B6;font-size:18px;line-height:1;padding:4px 2px 4px 6px;cursor:pointer}</style>
-<script>/* Påbegyndt bestilling? Vis «Fortsæt bestillingen» (kurven gemmes på enheden i 30 dage; skjules for resten af besøget med ×) */
-(function(){try{if(sessionStorage.getItem('jd_cart_hide')||localStorage.getItem('jd_soon')==='1')return;/* lukket («Vi åbner snart»): ingen bjælke – kurven gemmes stadig */var c=JSON.parse(localStorage.getItem('jd_cart')||'null');if(!c||!c.items||Date.now()-(c.at||0)>30*864e5)return;
-var n=0;for(var k in c.items)n+=+c.items[k]||0;if(n<1)return;var b=document.getElementById('cartbar');
-document.getElementById('cartTxt').textContent="{n} st. i varukorgen".replace('{n}',n);b.hidden=false;
-document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionStorage.setItem('jd_cart_hide','1')}catch(e){}}}catch(e){}})();</script>
 
-<div class="top"><div class="in"><h1>Hur gick det?</h1><p>Tack för att du valde JustDry. Det tar mindre än en minut, och vi läser varenda recension.</p></div></div>
+
+<div class="top"><div class="in"><h1>Hur gick det?</h1><p>Välj var du vill skriva. Det tar under en minut.</p></div></div>
 <div class="page">
-  <div class="panel">
-    <form id="rf" class="form" novalidate>
+  <div class="panel pick">
+    <a class="btn main big" id="glink" href="https://g.page/r/CbQfVWHmEc2UECE/review" target="_blank" rel="noopener"><span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg></span><span class="bt">Recensera oss på Google<small>⭐ Hjälper oss mest</small></span></a>
+    <a class="btn line big" id="fblink" href="https://www.facebook.com/justdry.dk/reviews" target="_blank" rel="noopener"><span class="gi fb" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M15.1 8.3h-2c-.6 0-.9.4-.9 1v1.6h2.9l-.4 3h-2.5V21H9.1v-7.1H6.9v-3h2.2V9c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2z"/></svg></span><span class="bt">Recensera oss på Facebook</span></a>
+    <button class="btn line big" type="button" id="herebtn" aria-expanded="false" aria-controls="rf"><span class="gi st" aria-hidden="true">★</span><span class="bt">Skriv här på sidan</span></button>
+    <form id="rf" class="form" novalidate hidden>
       <fieldset class="stars"><legend>Välj antal stjärnor</legend>
         <div class="row"><input type="radio" name="rr" id="s5" value="5"><label for="s5" aria-label="5 av 5 stjärnor" title="5 av 5 stjärnor">★</label><input type="radio" name="rr" id="s4" value="4"><label for="s4" aria-label="4 av 5 stjärnor" title="4 av 5 stjärnor">★</label><input type="radio" name="rr" id="s3" value="3"><label for="s3" aria-label="3 av 5 stjärnor" title="3 av 5 stjärnor">★</label><input type="radio" name="rr" id="s2" value="2"><label for="s2" aria-label="2 av 5 stjärnor" title="2 av 5 stjärnor">★</label><input type="radio" name="rr" id="s1" value="1"><label for="s1" aria-label="1 av 5 stjärnor" title="1 av 5 stjärnor">★</label></div>
+        <p class="picked" id="picked" aria-live="polite"></p>
       </fieldset>
-      <div class="r2"><label for="rn">Namn<input id="rn" maxlength="80" autocomplete="name"></label><label for="rt">Ort (valfritt)<input id="rt" maxlength="80" autocomplete="address-level2"></label></div>
+      <label for="rn">Förnamn<input id="rn" maxlength="80" autocomplete="given-name"></label>
       <label for="rx">Din upplevelse<textarea id="rx" maxlength="1500"></textarea></label>
       <p id="rmsg" class="msg" role="status"></p>
       <button class="btn main" type="submit">Skicka omdöme</button>
     </form>
-  </div>
-  <div class="panel g">
-    <p>Har du också ett Google-konto? En recension där hjälper oss mycket.</p>
-    <a class="btn" id="glink" href="https://g.page/r/CbQfVWHmEc2UECE/review" target="_blank" rel="noopener">Recensera oss på Google</a>
   </div>
   <p class="back"><a href="index.html">Till startsidan</a></p>
 </div>
@@ -161,8 +159,12 @@ const T={"aria": "{n} av 5 stj\u00e4rnor", "attr": "Omd\u00f6men fr\u00e5n Googl
 const cfg=window.JUSTDRY||{};
 const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
 const $=id=>document.getElementById(id),rmsg=$('rmsg');
+const PICKED=["Tr\u00e5kigt \u2013 ber\u00e4tta vad som gick fel.", "Tack \u2013 vad kan vi g\u00f6ra b\u00e4ttre?", "Tack f\u00f6r din \u00e4rliga \u00e5sikt.", "Tack! Det gl\u00e4der oss.", "Tusen tack! \u2605"];
+const openForm=()=>{$('rf').hidden=false;$('herebtn').setAttribute('aria-expanded','true')};
+$('herebtn').addEventListener('click',()=>{const o=$('rf').hidden;$('rf').hidden=!o;$('herebtn').setAttribute('aria-expanded',String(o));if(o)$('rf').scrollIntoView({behavior:'smooth',block:'start'})});
+document.querySelectorAll('input[name=rr]').forEach(r=>r.addEventListener('change',()=>{$('picked').textContent=PICKED[+r.value-1]||''}));
 const q=new URLSearchParams(location.search).get('s');
-if(q&&/^[1-5]$/.test(q))$('s'+q).checked=true;
+if(q&&/^[1-5]$/.test(q)){openForm();$('s'+q).checked=true;$('picked').textContent=PICKED[+q-1]}
 $('rf').addEventListener('submit',async e=>{
   e.preventDefault();const g=id=>$(id).value.trim();const btn=e.target.querySelector('button');
   const r=document.querySelector('input[name=rr]:checked');
@@ -171,20 +173,17 @@ $('rf').addEventListener('submit',async e=>{
   if(!g('rn')||g('rx').length<3){rmsg.textContent=T.need;return}
   if(!db){rmsg.textContent=T.nodb;return}
   btn.disabled=true;
-  const {error}=await db.rpc('submit_review',{p_name:g('rn'),p_town:g('rt')||null,p_rating:+r.value,p_text:g('rx')});
+  const {error}=await db.rpc('submit_review',{p_name:g('rn'),p_town:null,p_rating:+r.value,p_text:g('rx')});
   btn.disabled=false;
   if(error){rmsg.textContent=T.error;return}
-  e.target.reset();rmsg.textContent=T.ok;rmsg.className='msg ok';
+  e.target.reset();$('picked').textContent='';rmsg.textContent=T.ok;rmsg.className='msg ok';
 });
 }
 </script>
 
 </main>
 
-<div class="scta" id="scta" aria-hidden="true"><a class="spill" href="bestall.html" tabindex="-1" aria-label="Boka hämtning">
-  <span class="sp"><small>Hämtning</small><b id="spDay">I morgon</b></span>
-  <span class="sp sp2"><small>Var</small><b id="spWhere">Ditt postnummer</b></span>
-  <span class="sgo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></a></div>
+
 <footer class="site-f">
   <div class="wrap">
     <a class="logo" href="index.html"><svg class="lm" viewBox="0 0 128 128" aria-hidden="true"><use href="#jdmark"/></svg>JustDry</a>
@@ -198,7 +197,7 @@ $('rf').addEventListener('submit',async e=>{
 </footer>
 <script src="../config.js?v=a06abfeb"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
-<script src="../assets/js/chat.js?v=bde221ab" defer></script>
+
 <script>window.JD_APP={"and_steps": ["Tryck p\u00e5 \u22ee (de tre prickarna) uppe till h\u00f6ger i Chrome.", "V\u00e4lj \u201dInstallera app\u201d eller \u201dL\u00e4gg till p\u00e5 startsk\u00e4rmen\u201d.", "Tryck \u201dInstallera\u201d. Nu finns appen bland dina appar."], "and_title": "Installera appen", "desc": "Kemtv\u00e4tt med h\u00e4mtning och leverans p\u00e5 Nordsj\u00e4lland", "get_app": "H\u00e4mta appen", "install": "Installera appen", "ios_note": "Hittar du inte knappen? \u00d6ppna justdry.dk i Safari.", "ios_steps": ["Tryck p\u00e5 Dela-knappen (rutan med pilen upp\u00e5t) l\u00e4ngst ner i Safari.", "V\u00e4lj \u201dL\u00e4gg till p\u00e5 hemsk\u00e4rmen\u201d.", "Tryck \u201dL\u00e4gg till\u201d. Nu finns JustDry bland dina appar."], "ios_title": "L\u00e4gg JustDry p\u00e5 hemsk\u00e4rmen", "name": "JustDry", "off_text": "Det finns ingen internetanslutning just nu. F\u00f6rs\u00f6k igen om en stund eller ring oss.", "off_title": "Du \u00e4r offline", "ok": "Uppfattat", "retry": "F\u00f6rs\u00f6k igen"};</script>
 <script src="../assets/js/pwa.js?v=4918c3da" defer></script>
 <script>
