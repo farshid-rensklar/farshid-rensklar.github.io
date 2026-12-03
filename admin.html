@@ -187,6 +187,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .cg img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:zoom-in;background:rgba(201,164,90,.1)}.cg figcaption{padding:6px 8px;font-size:13.5px;line-height:1.35}
 .cg .ok{color:#1E5B45;font-weight:700}.cg .no{color:#8A6A2B;font-weight:700}.cbody ol{margin:0;padding-left:20px;display:grid;gap:4px}.cbody .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}.cbody .kv b{white-space:nowrap}
 .cbig{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center}.cbig img{max-width:96vw;max-height:92vh;border-radius:8px}
+.rvp{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.rvp img{width:88px;height:88px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
 </style>
 </head>
 <body>
@@ -373,6 +374,7 @@ const cday=v=>{if(!v)return '';const d=new Date(String(v).length===10?v+'T12:00:
 const ctime=v=>v?new Date(v).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 const pieces=x=>(x.garments||[]).length||(x.items||[]).reduce((a,i)=>a+(+i.qty||0),0);
 const cUrls=new Map();const cSign=p=>{if(!cUrls.has(p))cUrls.set(p,db.storage.from('garment-intake').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return cUrls.get(p)};
+const rpImgs=root=>root.querySelectorAll('img[data-rp]:not([src])').forEach(im=>db.storage.from('review-photos').createSignedUrl(im.dataset.rp,3600).then(r=>{const u=r&&r.data&&r.data.signedUrl;if(u){im.src=u;im.parentNode.href=u}else im.remove()}).catch(()=>im.remove()));
 const cImgs=root=>root.querySelectorAll('img[data-cp]:not([src])').forEach(im=>cSign(im.dataset.cp).then(u=>{if(u)im.src=u;else im.remove()}));
 async function callFind(q){ui.call={q,busy:true};render();const {data,error}=await db.rpc('customer_card',{p_q:q});
   ui.call={q,data:error?null:data,err:error?(/JD:input/.test(error.message)?'Skriv et telefonnummer (mindst 4 cifre), en e-mail eller en ordrekode.':'Kunne ikke hente: '+error.message):null};render();setTimeout(()=>cImgs($('main')),0)}
@@ -429,6 +431,7 @@ function render(msg=''){
   if(sec==='rute')routeMaps();
   if($('dagsrapport'))loadRep();
   if(sec==='kontor')kMarkRead();
+  if(sec==='anmeldelser')rpImgs($('main'));
   if(sec==='opkald'){cImgs($('main'));if(!(ui.call&&ui.call.data)&&$('callQ')&&document.activeElement===document.body)$('callQ').focus()}
   JDItems.attach($('main'),db,async id=>{JDItems.reset(id);const r=await db.from('orders').select('*').eq('id',id).single();if(r.data){const k=D.orders.findIndex(x=>x.id===id);if(k>=0)D.orders[k]=r.data}render()},toast);
 }
@@ -806,7 +809,7 @@ anmeldelser(){
   return head('Anmeldelser','Kun synlige anmeldelser vises på hjemmesiden')+
   `<form class="card form" data-form="review"><label>Navn<input name="name" required></label><label>By<input name="town"></label><label>Stjerner<select name="rating">${[5,4,3,2,1].map(n=>`<option>${n}</option>`).join('')}</select></label><label>Kilde<select name="source"><option value="google">Google</option><option value="facebook">Facebook</option><option value="trustpilot">Trustpilot</option><option value="justdry">JustDry</option></select></label><label style="grid-column:1/-1">Tekst<textarea name="text" required minlength="3"></textarea></label><button class="btn" type="submit">Tilføj anmeldelse</button></form>
   <p class="hint">Tilføj kun rigtige anmeldelser fra rigtige kunder – opdigtede anmeldelser er ulovlige i Danmark.</p>
-  <div class="stack" style="margin-top:12px">${D.reviews.map(r=>`<article class="card" data-rid="${Number(r.id)}"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${esc(r.name)}</b>${r.town?' · '+esc(r.town):''} <span class="stars" aria-label="${Number(r.rating)} stjerner">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span> <span class="pill ${r.visible?'ok':'off'}">${r.visible?'Vises':'Skjult'}</span> <span class="pill off">${esc(r.source)}</span></div><span class="hint" style="margin:0">${esc(new Date(r.created_at).toLocaleDateString('da-DK'))}</span></div><p style="margin-top:6px">${esc(r.text)}</p><div class="tools" style="margin:10px 0 0"><button class="btn sm ${r.visible?'line':''}" type="button" data-act="revToggle">${r.visible?'Skjul':'Vis på hjemmesiden'}</button><button class="btn line sm" type="button" data-act="revAi">🤖 Foreslå svar</button><button class="btn del sm" type="button" data-act="revDel">Slet</button></div></article>`).join('')||'<div class="empty">Ingen anmeldelser endnu.</div>'}</div>`;
+  <div class="stack" style="margin-top:12px">${D.reviews.map(r=>`<article class="card" data-rid="${Number(r.id)}"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${esc(r.name||'Uden navn')}</b>${r.town?' · '+esc(r.town):''} <span class="stars" aria-label="${Number(r.rating)} stjerner">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span> <span class="pill ${r.visible?'ok':'off'}">${r.visible?'Vises':'Skjult'}</span> <span class="pill off">${esc(r.source)}</span></div><span class="hint" style="margin:0">${esc(new Date(r.created_at).toLocaleDateString('da-DK'))}</span></div><p style="margin-top:6px">${esc(r.text)}</p>${(r.photos||[]).length?`<div class="rvp">${r.photos.map(p=>`<a data-rpa="${esc(p)}" target="_blank" rel="noopener"><img data-rp="${esc(p)}" alt="Kundens billede" width="88" height="88"></a>`).join('')}</div>`:''}<div class="tools" style="margin:10px 0 0"><button class="btn sm ${r.visible?'line':''}" type="button" data-act="revToggle">${r.visible?'Skjul':'Vis på hjemmesiden'}</button><button class="btn line sm" type="button" data-act="revAi">🤖 Foreslå svar</button><button class="btn del sm" type="button" data-act="revDel">Slet</button></div></article>`).join('')||'<div class="empty">Ingen anmeldelser endnu.</div>'}</div>`;
 },
 marketing(){
   const SRC={facebook:'Facebook',instagram:'Instagram',google:'Google',bing:'Bing',qr:'QR / folder',flyer:'Folder',newsletter:'Nyhedsbrev',tiktok:'TikTok',x:'X / Twitter',linkedin:'LinkedIn',direct:'Direkte / ukendt'};
@@ -1038,7 +1041,7 @@ main.addEventListener('click',async e=>{if(!e.target.closest('form'))submitting=
     if(!box){box=document.createElement('div');box.className='revAiBox';box.style.marginTop='10px';art.append(box)}
     box.innerHTML=`<label class="hint" style="display:block;margin:0 0 4px">Forslag til svar (ret gerne, før du kopierer)</label><textarea rows="5" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line)">${esc(data.reply)}</textarea><div class="tools" style="margin:8px 0 0"><button class="btn sm" type="button" data-act="revAiCopy">Kopiér</button>${String(r.source).toLowerCase().includes('google')?'<a class="btn line sm" href="https://business.google.com/reviews" target="_blank" rel="noopener">Svar på Google</a>':''}</div>`;return}
   if(a==='revAiCopy'){const t=b.closest('.revAiBox').querySelector('textarea').value;try{await navigator.clipboard.writeText(t);toast('Svaret er kopieret ✓')}catch(e){toast('Markér teksten og kopiér den selv',true)}return}
-  if(a==='revDel'){const id=+b.closest('[data-rid]').dataset.rid;if(!confirm('Slet anmeldelsen?'))return;if(await act(()=>db.from('reviews').delete().eq('id',id))){D.reviews=D.reviews.filter(x=>x.id!==id);render()}}
+  if(a==='revDel'){const id=+b.closest('[data-rid]').dataset.rid,rv=D.reviews.find(x=>x.id===id);if(!confirm('Slet anmeldelsen?'))return;if(await act(()=>db.from('reviews').delete().eq('id',id))){if(rv&&(rv.photos||[]).length)db.storage.from('review-photos').remove(rv.photos).catch(()=>{});D.reviews=D.reviews.filter(x=>x.id!==id);render()}}
   if(a==='staffSave'){const tr=b.closest('tr'),uid=tr.dataset.uid;const role=tr.querySelector('[data-f=role]').value,active=tr.querySelector('[data-f=active]').checked;if(await act(()=>db.rpc('set_staff',{p_uid:uid,p_role:role,p_active:active}))){Object.assign(D.staff.find(s=>s.user_id===uid),{role,active});toast('Gemt');render()}}
   if(a==='gpsCopy'){try{await navigator.clipboard.writeText($('gpsTxt').textContent);toast('Kopieret')}catch(e){toast('Markér teksten og kopiér',true)}return}
   if(a==='todayReload'){const r=await db.rpc('drivers_today');D.today=r.data||[];render();return}
