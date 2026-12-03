@@ -19,7 +19,7 @@
 @media (hover:hover){.jdc-b:hover{background:#D4B26B;transform:translateY(-1px);box-shadow:0 10px 24px rgba(4,16,28,.4),0 1px 3px rgba(4,16,28,.25)}}
 .jdc-b:focus-visible{outline:3px solid #E9CC88;outline-offset:3px}
 .jdc-b svg{width:24px;height:24px;flex:none}
-@media (max-width:760px){.jdc-b{width:56px;padding:0}.jdc-b span{display:none}}
+.jdc-b{width:56px;padding:0}.jdc-b span{display:none} /* altid kun den runde knap (også på computer) */
 @media (max-width:760px){.jdc-b.sm{width:48px;height:48px;min-width:48px;right:10px}.jdc-b.sm svg{width:21px;height:21px}}
 .jdc-b{transition-property:transform,box-shadow,background,bottom,opacity}.jdc-b.scr{opacity:0;transform:scale(.6);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.jdc-b{transition:none}.jdc-b:hover{transform:none}}

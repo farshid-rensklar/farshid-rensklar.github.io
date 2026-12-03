@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=b28eee0a">
+<link rel="stylesheet" href="../assets/site.css?v=ef4afba0">
 <script>
 document.documentElement.classList.add('js');
 /* Keep the visitor's chosen language: if they picked another language earlier and arrive here from outside the site, send them to the same page in that language. */
@@ -160,7 +160,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 </footer>
 <script src="../config.js?v=a06abfeb"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
-<script src="../assets/js/chat.js?v=bde221ab" defer></script>
+<script src="../assets/js/chat.js?v=972f4173" defer></script>
 <script>window.JD_APP={"and_steps": ["Tryck p\u00e5 \u22ee (de tre prickarna) uppe till h\u00f6ger i Chrome.", "V\u00e4lj \u201dInstallera app\u201d eller \u201dL\u00e4gg till p\u00e5 startsk\u00e4rmen\u201d.", "Tryck \u201dInstallera\u201d. Nu finns appen bland dina appar."], "and_title": "Installera appen", "desc": "Kemtv\u00e4tt med h\u00e4mtning och leverans p\u00e5 Nordsj\u00e4lland", "get_app": "H\u00e4mta appen", "install": "Installera appen", "ios_note": "Hittar du inte knappen? \u00d6ppna justdry.dk i Safari.", "ios_steps": ["Tryck p\u00e5 Dela-knappen (rutan med pilen upp\u00e5t) l\u00e4ngst ner i Safari.", "V\u00e4lj \u201dL\u00e4gg till p\u00e5 hemsk\u00e4rmen\u201d.", "Tryck \u201dL\u00e4gg till\u201d. Nu finns JustDry bland dina appar."], "ios_title": "L\u00e4gg JustDry p\u00e5 hemsk\u00e4rmen", "name": "JustDry", "off_text": "Det finns ingen internetanslutning just nu. F\u00f6rs\u00f6k igen om en stund eller ring oss.", "off_title": "Du \u00e4r offline", "ok": "Uppfattat", "retry": "F\u00f6rs\u00f6k igen"};</script>
 <script src="../assets/js/pwa.js?v=4918c3da" defer></script>
 <script>
@@ -181,6 +181,9 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     window.JD_SRC_PARAM='jd_src='+enc;
     const tag=h=>{if(!h||/^(#|tel:|mailto:|[a-z]+:)/i.test(h)||h.includes('jd_src='))return h;const [p,hash]=h.split('#');return p+(p.includes('?')?'&':'?')+'jd_src='+enc+(hash!==undefined?'#'+hash:'')};
     window.JD_TAG=tag;document.querySelectorAll('a[href]').forEach(el=>{const h=el.getAttribute('href');if(h&&!h.startsWith('#'))el.setAttribute('href',tag(h))});
+    /* Pæn adresse: kilden er husket i siden (og i dens links) – fjern den fra adresselinjen, så kunden kun ser justdry.dk/… */
+    try{const u=new URL(location.href);let ch=false;[...u.searchParams.keys()].forEach(k=>{if(k==='jd_src'||k==='gclid'||k==='fbclid'||/^utm_/.test(k)){u.searchParams.delete(k);ch=true}});
+      if(ch)history.replaceState(history.state,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams:'')+u.hash)}catch(_){}
   })();
   const b=document.querySelector('.menu-btn'),m=document.getElementById('mnav'),bg=document.querySelector('.mnav-bg');
   let pushed=false;const unpush=()=>{if(pushed){pushed=false;try{history.back()}catch(_){}}};

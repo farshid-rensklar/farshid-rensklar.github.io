@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=b28eee0a">
+<link rel="stylesheet" href="../assets/site.css?v=ef4afba0">
 <script>
 document.documentElement.classList.add('js');
 /* Keep the visitor's chosen language: if they picked another language earlier and arrive here from outside the site, send them to the same page in that language. */
@@ -42,16 +42,16 @@ document.documentElement.classList.add('js');
    COLOUR and TYPE: dyb navy, elfenben, petrol; Cormorant Garamond + Inter
    LAYOUT: kort navy-top; katalog + formular til venstre, kurv i fast sidekolonne (under hinanden på mobil) */
 .top{background:radial-gradient(120% 100% at 85% 0%,#0F3550 0%,#0A2540 50%,#071D32 100%);color:#fff;padding:clamp(24px,4vw,44px) max(5vw,18px) 60px}
-.top .in{max-width:1200px;margin:0 auto}
+.top .in{max-width:780px;margin:0 auto}
 .top .eyebrow{color:var(--mint)}
 .top h1{font-size:clamp(36px,5.4vw,62px);font-weight:500;margin-top:14px}
 .top h1 em{display:block;color:var(--mint)}
 .top p{color:#C9D4DF;font-size:18px;margin-top:14px;max-width:58ch}
 .ticks{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:22px;color:#DCE4EC;font-size:15px}
 .ticks span{display:flex;gap:8px;align-items:center;white-space:nowrap}
-.page{max-width:1200px;margin:-36px auto 0;padding:0 max(5vw,18px) 70px;display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:24px;row-gap:0;align-items:start;position:relative}
+.page{max-width:calc(780px + 2*max(5vw,18px));margin:-36px auto 0;padding:0 max(5vw,18px) 70px;display:grid;grid-template-columns:minmax(0,1fr);column-gap:24px;row-gap:0;align-items:start;position:relative}
 .page>*{grid-column:1;margin-bottom:24px}.page>#soon,.page>.staffnote{grid-column:1/-1}
-.page>aside.cart{grid-column:2;grid-row:1/span 8}
+.page>aside.cart{grid-column:1;grid-row:auto;order:2}#formPanel{order:3} /* én kolonne som på mobilen – også på computer */
 .opt{font:500 15px Inter,sans-serif;color:var(--soft);white-space:nowrap}
 #catOpen{min-height:46px;margin-top:14px}#whenPanel .r2{margin-top:18px}.cat-open #catOpen{display:none}
 .r2.one{grid-template-columns:1fr}
@@ -79,7 +79,7 @@ body.cart-empty .page>aside.cart{display:none}
 .q button.plus{border-color:var(--tealBtn);color:var(--tealInk)}
 .q button:disabled{opacity:.3;cursor:default}
 .q output{width:26px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
-aside.cart{position:sticky;top:84px}
+aside.cart{position:static}
 .cart h2{font-size:28px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .cart h2 small{font:500 14px Inter,sans-serif;color:var(--soft)}
 .lines{list-style:none;margin:14px 0 0;padding:0;max-height:300px;overflow:auto}
@@ -362,7 +362,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
 </footer>
 <script src="../config.js?v=a06abfeb"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
-<script src="../assets/js/chat.js?v=bde221ab" defer></script>
+<script src="../assets/js/chat.js?v=972f4173" defer></script>
 <script>window.JD_APP={"and_steps": ["Tippen Sie in Chrome oben rechts auf \u22ee (die drei Punkte).", "W\u00e4hlen Sie \u201eApp installieren\u201c oder \u201eZum Startbildschirm hinzuf\u00fcgen\u201c.", "Tippen Sie auf \u201eInstallieren\u201c. Jetzt ist die App bei Ihren Apps."], "and_title": "App installieren", "desc": "Reinigung mit Abholung und Lieferung in Nordseeland", "get_app": "App holen", "install": "App installieren", "ios_note": "Sie finden die Taste nicht? \u00d6ffnen Sie justdry.dk in Safari.", "ios_steps": ["Tippen Sie unten in Safari auf \u201eTeilen\u201c (das Quadrat mit dem Pfeil nach oben).", "W\u00e4hlen Sie \u201eZum Home-Bildschirm\u201c.", "Tippen Sie auf \u201eHinzuf\u00fcgen\u201c. Jetzt ist JustDry bei Ihren Apps."], "ios_title": "JustDry zum Home-Bildschirm hinzuf\u00fcgen", "name": "JustDry", "off_text": "Gerade besteht keine Internetverbindung. Versuchen Sie es gleich noch einmal oder rufen Sie uns an.", "off_title": "Sie sind offline", "ok": "Verstanden", "retry": "Erneut versuchen"};</script>
 <script src="../assets/js/pwa.js?v=4918c3da" defer></script>
 <script>
@@ -383,6 +383,9 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
     window.JD_SRC_PARAM='jd_src='+enc;
     const tag=h=>{if(!h||/^(#|tel:|mailto:|[a-z]+:)/i.test(h)||h.includes('jd_src='))return h;const [p,hash]=h.split('#');return p+(p.includes('?')?'&':'?')+'jd_src='+enc+(hash!==undefined?'#'+hash:'')};
     window.JD_TAG=tag;document.querySelectorAll('a[href]').forEach(el=>{const h=el.getAttribute('href');if(h&&!h.startsWith('#'))el.setAttribute('href',tag(h))});
+    /* Pæn adresse: kilden er husket i siden (og i dens links) – fjern den fra adresselinjen, så kunden kun ser justdry.dk/… */
+    try{const u=new URL(location.href);let ch=false;[...u.searchParams.keys()].forEach(k=>{if(k==='jd_src'||k==='gclid'||k==='fbclid'||/^utm_/.test(k)){u.searchParams.delete(k);ch=true}});
+      if(ch)history.replaceState(history.state,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams:'')+u.hash)}catch(_){}
   })();
   const b=document.querySelector('.menu-btn'),m=document.getElementById('mnav'),bg=document.querySelector('.mnav-bg');
   let pushed=false;const unpush=()=>{if(pushed){pushed=false;try{history.back()}catch(_){}}};

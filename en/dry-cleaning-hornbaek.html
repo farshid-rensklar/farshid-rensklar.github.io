@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=b28eee0a">
+<link rel="stylesheet" href="../assets/site.css?v=ef4afba0">
 <script>
 document.documentElement.classList.add('js');
 /* Keep the visitor's chosen language: if they picked another language earlier and arrive here from outside the site, send them to the same page in that language. */
@@ -59,7 +59,7 @@ td:last-child{text-align:right;white-space:nowrap;font-weight:600;font-variant-n
 .towns{margin-top:18px;font-size:16.5px;line-height:2;color:var(--soft);max-width:70ch}
 .towns a{color:#fff;text-decoration:none;font-weight:500;white-space:nowrap;padding:6px 0}.towns span{color:#C9A45A;padding:0 6px 0 2px}
 .towns a:hover{color:#E9CC88}
-@media(max-width:720px){.steps,.cols{grid-template-columns:1fr}}
+.steps,.cols{grid-template-columns:1fr}
 </style>
 
 </head>
@@ -184,7 +184,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 </footer>
 <script src="../config.js?v=a06abfeb"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
-<script src="../assets/js/chat.js?v=bde221ab" defer></script>
+<script src="../assets/js/chat.js?v=972f4173" defer></script>
 <script>window.JD_APP={"and_steps": ["Tap \u22ee (the three dots) at the top right in Chrome.", "Choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d.", "Tap \u201cInstall\u201d. The app is now among your apps."], "and_title": "Install the app", "desc": "Dry cleaning with pickup and delivery in North Zealand", "get_app": "Get the app", "install": "Install the app", "ios_note": "Can\u0027t find the button? Open justdry.dk in Safari.", "ios_steps": ["Tap the Share button (the square with the arrow up) at the bottom of Safari.", "Choose \u201cAdd to Home Screen\u201d.", "Tap \u201cAdd\u201d. JustDry is now among your apps."], "ios_title": "Add JustDry to your home screen", "name": "JustDry", "off_text": "There is no internet connection right now. Try again in a moment, or give us a call.", "off_title": "You are offline", "ok": "Got it", "retry": "Try again"};</script>
 <script src="../assets/js/pwa.js?v=4918c3da" defer></script>
 <script>
@@ -205,6 +205,9 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     window.JD_SRC_PARAM='jd_src='+enc;
     const tag=h=>{if(!h||/^(#|tel:|mailto:|[a-z]+:)/i.test(h)||h.includes('jd_src='))return h;const [p,hash]=h.split('#');return p+(p.includes('?')?'&':'?')+'jd_src='+enc+(hash!==undefined?'#'+hash:'')};
     window.JD_TAG=tag;document.querySelectorAll('a[href]').forEach(el=>{const h=el.getAttribute('href');if(h&&!h.startsWith('#'))el.setAttribute('href',tag(h))});
+    /* Pæn adresse: kilden er husket i siden (og i dens links) – fjern den fra adresselinjen, så kunden kun ser justdry.dk/… */
+    try{const u=new URL(location.href);let ch=false;[...u.searchParams.keys()].forEach(k=>{if(k==='jd_src'||k==='gclid'||k==='fbclid'||/^utm_/.test(k)){u.searchParams.delete(k);ch=true}});
+      if(ch)history.replaceState(history.state,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams:'')+u.hash)}catch(_){}
   })();
   const b=document.querySelector('.menu-btn'),m=document.getElementById('mnav'),bg=document.querySelector('.mnav-bg');
   let pushed=false;const unpush=()=>{if(pushed){pushed=false;try{history.back()}catch(_){}}};

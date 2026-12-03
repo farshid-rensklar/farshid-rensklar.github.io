@@ -28,14 +28,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=b28eee0a">
+<link rel="stylesheet" href="../assets/site.css?v=ef4afba0">
 <script>
 document.documentElement.classList.add('js');
 /* Keep the visitor's chosen language: if they picked another language earlier and arrive here from outside the site, send them to the same page in that language. */
 (function(){try{var p=localStorage.getItem('jd_lang'),a={"da": "../index.html", "de": "../de/index.html", "en": "../en/index.html", "sv": "index.html"};var same=document.referrer&&new URL(document.referrer).origin===location.origin;if(p&&p!=='sv'&&a[p]&&!same&&!/[?&]lang=/.test(location.search))location.replace(a[p]+location.search+location.hash)}catch(e){}})();
 </script>
 
-<script>/* Logo-intro: kun ved et nyt besøg (ingen side på justdry.dk de sidste 30 min.), aldrig ved "reducer bevægelse" */try{var JS=+localStorage.getItem('jd_seen')||0;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('jd_intro')&&Date.now()-JS>18e5){document.documentElement.classList.add('jd-intro');sessionStorage.setItem('jd_intro','1');var R=document.documentElement,done=function(e){if(!R.classList.contains('jd-intro'))return;if(e&&e.type==='click'){e.preventDefault();e.stopPropagation()}R.classList.remove('jd-intro')};setTimeout(done,2700);/* Har man travlt: ét tryk, scroll eller tast springer intro over */['click','wheel','touchmove','keydown'].forEach(function(t){window.addEventListener(t,done,{capture:true,passive:t!=='click'})})}}catch(e){}</script>
+<script>/* Logo-intro: hver gang man kommer ind udefra (Google, Facebook, et link, eller skriver adressen) – ikke når man går rundt inde på siden, ikke to gange i samme fane, aldrig ved "reducer bevægelse" */try{var RF='';try{RF=document.referrer?new URL(document.referrer).hostname:''}catch(_){}if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('jd_intro')&&RF!==location.hostname){document.documentElement.classList.add('jd-intro');sessionStorage.setItem('jd_intro','1');var R=document.documentElement,done=function(e){if(!R.classList.contains('jd-intro'))return;if(e&&e.type==='click'){e.preventDefault();e.stopPropagation()}R.classList.remove('jd-intro')};setTimeout(done,2700);/* Har man travlt: ét tryk, scroll eller tast springer intro over */['click','touchmove','keydown'].forEach(function(t){window.addEventListener(t,done,{capture:true,passive:t!=='click'})});/* Mac-pegefelt: kun et rigtigt scroll springer over, ikke en let berøring */var W=0;window.addEventListener('wheel',function(e){W+=Math.abs(e.deltaY);if(W>120)done(e)},{capture:true,passive:true})}}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "DryCleaningOrLaundry", "address": {"@type": "PostalAddress", "addressCountry": "DK", "addressLocality": "Helsing\u00f8r", "postalCode": "3000", "streetAddress": "Stjernegade 16F"}, "areaServed": [{"@type": "City", "name": "Nordsj\u00e6lland"}, {"@type": "City", "name": "Aller\u00f8d"}, {"@type": "City", "name": "Birker\u00f8d"}, {"@type": "City", "name": "Farum"}, {"@type": "City", "name": "Fredensborg"}, {"@type": "City", "name": "Frederikssund"}, {"@type": "City", "name": "Frederiksv\u00e6rk"}, {"@type": "City", "name": "Gentofte"}, {"@type": "City", "name": "Helsinge"}, {"@type": "City", "name": "Helsing\u00f8r"}, {"@type": "City", "name": "Hiller\u00f8d"}, {"@type": "City", "name": "H\u00f8rsholm"}, {"@type": "City", "name": "Lyngby"}, {"@type": "City", "name": "Stenl\u00f8se"}], "currenciesAccepted": "DKK", "description": "JustDry \u2013 kemtv\u00e4tt med h\u00e4mtning och leverans i hela Nordsj\u00e4lland, Danmark. Vi h\u00e4mtar dina kl\u00e4der, tar hand om dem och l\u00e4mnar tillbaka dem vid din d\u00f6rr.", "email": "info@justdry.dk", "inLanguage": "sv", "name": "JustDry", "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "closes": "18:00", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "10:00"}], "priceRange": "kr. 35 \u2013 1.200", "telephone": "+45 53 25 67 70", "url": "https://justdry.dk/sv/", "vatID": "DK46637771"}</script>
 <style>
 /* VOICE: rolig, professionel, skandinavisk – få ord, tydelige løfter
@@ -112,7 +112,6 @@ document.documentElement.classList.add('js');
 .city{display:block;position:relative;max-width:900px;margin:0 auto}
 .city img{display:block;width:100%;height:auto}
 @media(max-width:900px){.city img{height:clamp(220px,62vw,300px);object-fit:cover;object-position:58% 60%}}
-@media(min-width:901px){.city img,.lhero img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}.lhero{background:#071D32}}
 .city:before{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:42%;background:linear-gradient(#071D32 0%,rgba(7,29,50,.6) 45%,rgba(7,29,50,0));pointer-events:none}
 .about .grate{margin-top:22px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-size:15px;color:var(--soft)}.about .grate b{font-size:30px;color:#fff;font-family:"Cormorant Garamond",Georgia,serif}.about .stars{color:#E9CC88;font-size:20px;letter-spacing:2px}.about .gl{margin-top:16px}.about .gnote{margin-top:10px;font-size:14px;color:var(--soft);max-width:60ch}
 .pop{width:100%;max-width:560px;border-collapse:collapse;margin-top:26px}.pop td{padding:12px 0;border-bottom:1px solid var(--line)}.pop td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
@@ -252,52 +251,15 @@ html.lbx-on{overflow:hidden}
 .hours td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hours tr.off td{color:var(--soft)}
 .capsub span{display:block}
-@media(max-width:760px){.split,.row2{grid-template-columns:1fr}#omraade .split>div:nth-child(2){order:3}#omraade .areas{order:2;margin-top:0}}
-/* Computer: brug hele bredden – to kolonner i Priser, Område og Om JustDry */
-@media(min-width:900px){
- #priser .pgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto 1fr;column-gap:clamp(40px,6vw,96px);align-items:start}
- #priser .pgrid>h2{grid-column:1;grid-row:1}
- #priser .fee{grid-column:1;grid-row:2;flex-direction:column;gap:12px;margin-top:24px}
- #priser .pop{grid-column:2;grid-row:1/span 3;max-width:none;margin-top:0}
- #priser .allp{grid-column:1;grid-row:3;margin-top:14px}
- #priser .allp[open]{grid-column:1/-1;grid-row:4}
- #omraade .split{grid-template-areas:"a h" "m h";grid-template-rows:auto 1fr;align-items:start;row-gap:8px}
- #omraade .atowns dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
- #omraade .split>div:first-child{grid-area:a}#omraade .split>div:nth-child(2){grid-area:h}
- #omraade .areas{grid-area:m}
- #om .about{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(40px,6vw,96px);align-items:center}
- #om .gcard{border:1px solid rgba(201,164,90,.45);border-radius:4px;padding:32px;text-align:center;background:radial-gradient(120% 120% at 50% 0%,rgba(201,164,90,.10),transparent 60%)}
- #om .gcard .grate{justify-content:center;margin-top:0}
- #om .gcard .gl{margin-top:18px}
-}
-/* Computer (3. dec, Farshids video): én bredde, tekst ved siden af billedet, mindre luft, ingen udtonede kanter */
-@media(min-width:901px){
- .lhero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(36px,4vw,64px);align-items:center;max-width:calc(1200px + 2*max(5vw,18px));margin:0 auto;padding:clamp(32px,4vw,56px) max(5vw,18px);background:#071D32}
- .lhero .frame{grid-column:2;grid-row:1;max-width:none;margin:0;border-radius:6px;overflow:hidden;box-shadow:0 24px 60px -30px rgba(0,0,0,.8)}
- .lhero .lcap{grid-column:1;grid-row:1;text-align:left;padding:0;background:transparent}
- .lhero .lcap h1{font-size:clamp(40px,4.2vw,60px);line-height:1.04}
- .lhero .lcap p{margin-top:18px;font-size:17px}
- .city img,.lhero img{-webkit-mask-image:none;mask-image:none}
- .welcome{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(36px,4vw,64px);align-items:center;max-width:calc(1200px + 2*max(5vw,18px));margin:0 auto;padding:clamp(24px,3vw,40px) max(5vw,18px)}
- .welcome .wwrap{padding:0;max-width:none}
- .welcome .crest{width:72px}
- .welcome .grule{margin:18px auto}
- .welcome h2{font-size:clamp(34px,3.4vw,48px)}
- .welcome .tagline{font-size:clamp(22px,2.2vw,30px);margin-top:10px}
- .city{max-width:none;margin:0;border-radius:6px;overflow:hidden}
- .city:before{display:none}
- .spanel:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:start}
- .spanel h3{grid-column:1/-1}
- .spanel p{grid-column:1;max-width:none}
- .spanel ul{grid-column:2;grid-row:2;margin-top:10px}
- #anmeldelser .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(36px,4vw,64px);align-items:start}
- #anmeldelser .wrap>h2,#anmeldelser .wrap>.lead,#anmeldelser .wrap>.gsum,#anmeldelser .wrap>.rsum{grid-column:1/-1}
- #anmeldelser .rcar{grid-column:1;max-width:none}
- #anmeldelser .revform{grid-column:2;max-width:none;margin-top:30px}
- #anmeldelser .rcar[hidden]+.revform{grid-column:1/-1;max-width:640px}
+.split,.row2{grid-template-columns:1fr}#omraade .split>div:nth-child(2){order:3}#omraade .areas{order:2;margin-top:0}
+/* Computer (3. dec, Farshid): samme rækkefølge som på mobilen – én kolonne i midten, alt kommer ned ad siden */
+@media(min-width:761px){
+ .lhero,.welcome{max-width:780px;margin-left:auto;margin-right:auto}
+ .lhero .frame{border-radius:6px;overflow:hidden}
+ .city{max-width:780px}
 }
 .order{background:var(--navy);color:#fff}
-.order .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.order .wrap{display:grid;grid-template-columns:1fr;gap:clamp(28px,5vw,48px);align-items:center}
 .order .lead{color:#C9D4DF}
 .order ul{list-style:none;padding:0;margin:0;display:grid;gap:14px}
 .order li{display:flex;gap:12px;align-items:flex-start;font-size:17px;color:#E6EEF4}
@@ -663,7 +625,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 </footer>
 <script src="../config.js?v=a06abfeb"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
-<script src="../assets/js/chat.js?v=bde221ab" defer></script>
+<script src="../assets/js/chat.js?v=972f4173" defer></script>
 <script>window.JD_APP={"and_steps": ["Tryck p\u00e5 \u22ee (de tre prickarna) uppe till h\u00f6ger i Chrome.", "V\u00e4lj \u201dInstallera app\u201d eller \u201dL\u00e4gg till p\u00e5 startsk\u00e4rmen\u201d.", "Tryck \u201dInstallera\u201d. Nu finns appen bland dina appar."], "and_title": "Installera appen", "desc": "Kemtv\u00e4tt med h\u00e4mtning och leverans p\u00e5 Nordsj\u00e4lland", "get_app": "H\u00e4mta appen", "install": "Installera appen", "ios_note": "Hittar du inte knappen? \u00d6ppna justdry.dk i Safari.", "ios_steps": ["Tryck p\u00e5 Dela-knappen (rutan med pilen upp\u00e5t) l\u00e4ngst ner i Safari.", "V\u00e4lj \u201dL\u00e4gg till p\u00e5 hemsk\u00e4rmen\u201d.", "Tryck \u201dL\u00e4gg till\u201d. Nu finns JustDry bland dina appar."], "ios_title": "L\u00e4gg JustDry p\u00e5 hemsk\u00e4rmen", "name": "JustDry", "off_text": "Det finns ingen internetanslutning just nu. F\u00f6rs\u00f6k igen om en stund eller ring oss.", "off_title": "Du \u00e4r offline", "ok": "Uppfattat", "retry": "F\u00f6rs\u00f6k igen"};</script>
 <script src="../assets/js/pwa.js?v=4918c3da" defer></script>
 <script>
@@ -684,6 +646,9 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     window.JD_SRC_PARAM='jd_src='+enc;
     const tag=h=>{if(!h||/^(#|tel:|mailto:|[a-z]+:)/i.test(h)||h.includes('jd_src='))return h;const [p,hash]=h.split('#');return p+(p.includes('?')?'&':'?')+'jd_src='+enc+(hash!==undefined?'#'+hash:'')};
     window.JD_TAG=tag;document.querySelectorAll('a[href]').forEach(el=>{const h=el.getAttribute('href');if(h&&!h.startsWith('#'))el.setAttribute('href',tag(h))});
+    /* Pæn adresse: kilden er husket i siden (og i dens links) – fjern den fra adresselinjen, så kunden kun ser justdry.dk/… */
+    try{const u=new URL(location.href);let ch=false;[...u.searchParams.keys()].forEach(k=>{if(k==='jd_src'||k==='gclid'||k==='fbclid'||/^utm_/.test(k)){u.searchParams.delete(k);ch=true}});
+      if(ch)history.replaceState(history.state,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams:'')+u.hash)}catch(_){}
   })();
   const b=document.querySelector('.menu-btn'),m=document.getElementById('mnav'),bg=document.querySelector('.mnav-bg');
   let pushed=false;const unpush=()=>{if(pushed){pushed=false;try{history.back()}catch(_){}}};
