@@ -417,7 +417,8 @@ const kbRate=y=>KB_RATES[y]||KB_RATES[Math.max(...Object.keys(KB_RATES).map(Numb
 const KB_KIND={hjem_renseri:'Hjem → renseri',kunde:'Kunderute',renseri_hjem:'Renseri → hjem'};
 const kmf=v=>num(v).toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
 async function loadKm(){
-  const [s,t]=await Promise.all([db.from('koerebog_steder').select('*'),db.from('koerebog_tur').select('*').order('day').order('seq').limit(20000)]);
+  const [s,t,o]=await Promise.all([db.from('koerebog_steder').select('*'),db.from('koerebog_tur').select('*').order('day').order('seq').limit(20000),db.from('odometer').select('day,kind,km,photo_path,taken_at').order('day').limit(5000)]);
+  D.odo={};(o.data||[]).forEach(x=>{(D.odo[x.day]=D.odo[x.day]||{})[x.kind]=x});
   if(t.error)toast('Kunne ikke hente kørebogen: '+friendly(t.error.message),true);
   D.kbSted={};(s.data||[]).forEach(x=>D.kbSted[x.kind]=x);D.kb=t.data||[];
 }
@@ -438,6 +439,7 @@ async function kbCompute(month){
   if(to<from)return month?'Dagens kørsel beregnes i morgen, når dagen er slut.':'';
   const r=await db.rpc('kb_stops',{p_from:from,p_to:to});if(r.error)return 'Fejl: '+friendly(r.error.message);
   const stops=r.data||[];await JDRoute.fill(db,cfg,stops,40);
+  const od=await db.from('odometer').select('day,kind,km').limit(5000);const ODO={};(od.data||[]).filter(x=>x.day>=from&&x.day<=to).forEach(x=>{(ODO[x.day]=ODO[x.day]||{})[x.kind]=x.km});
   const geo={};stops.filter(JDRoute.has).forEach(s=>geo[s.id]={lat:s.lat,lng:s.lng});stops.forEach(s=>{if(!JDRoute.has(s)&&geo[s.id])Object.assign(s,geo[s.id])});
   const days={};stops.forEach(s=>(days[s.day]=days[s.day]||[]).push(s));
   const lab=s=>[s.address,[s.postcode,s.town].filter(Boolean).join(' ')].filter(Boolean).join(', ');
@@ -451,6 +453,9 @@ async function kbCompute(month){
     const legs=dist.map((k,i)=>{const to=pts[i+1],last=i===dist.length-1,kind=i===0?'hjem_renseri':last?'renseri_hjem':'kunde';
       return {kind,from:pts[i].t,to:to.t,km:Math.round(k*10)/10,order_id:to.stop?to.id:null,
         purpose:kind==='hjem_renseri'?'Kørsel til renseri – start på dagens rute':kind==='renseri_hjem'?'Hjem efter dagens rute':to.stop==='hent'?'Afhentning af tøj hos kunde':to.stop==='lever'?'Levering af renset tøj til kunde':'Aflevering af tøj på renseri'}});
+    /* km-tælleren er sandheden: strækningerne skaleres, så summen = aften − morgen (omveje, lukkede veje) */
+    const o=ODO[d],tot=o&&o.start!=null&&o.end!=null?o.end-o.start:null,sum=legs.reduce((a,l)=>a+l.km,0);
+    if(tot!=null&&tot>=0&&sum>0){const f=tot/sum;let acc=0;legs.forEach((l,i)=>{l.km=i===legs.length-1?Math.max(0,Math.round((tot-acc)*10)/10):Math.round(l.km*f*10)/10;acc+=l.km;l.purpose+=' (justeret efter km-tæller)'})}
     const sv=await db.rpc('kb_save_day',{p_day:d,p_legs:legs});if(sv.error)return 'Fejl: '+friendly(sv.error.message);n++}
   return (n?`✓ Kørsel beregnet for ${n} dag(e).`:'')+(miss?` ${miss} stop mangler adresse på kortet og er ikke med.`:'');
 }
@@ -480,9 +485,10 @@ function kmMonth(m){
   const days=[...new Set(r.map(x=>x.day))];
   return `<div class="head"><div><button class="btn line sm" type="button" data-act="folders">‹ Alle måneder</button><h1 style="margin-top:8px">📁 ${mName(m)}</h1>
     <p>${days.length} ${days.length===1?'dag':'dage'} · <b>${kmf(k)}</b> · godtgørelse ${kr(yy.amt)}${cl?' · <b>Lukket</b>':''}<br>heraf hjem ↔ renseri ${kmf(hr)} (revisor vurderer)</p></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" type="button" data-act="csv" data-v="km">⬇ Download CSV</button>${isAdmin()&&!cl?`<button class="btn line" type="button" data-act="kbcalc" data-v="${m}">↻ Beregn igen</button>`:''}<button class="btn ${cl?'line':''}" type="button" data-act="close" data-v="${m}">${cl?'Genåbn måned':'Luk måned'}</button></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" type="button" data-act="csv" data-v="km">⬇ Kørebog til Excel</button>${isAdmin()&&!cl?`<button class="btn line" type="button" data-act="kbcalc" data-v="${m}">↻ Beregn igen</button>`:''}<button class="btn ${cl?'line':''}" type="button" data-act="close" data-v="${m}">${cl?'Genåbn måned':'Luk måned'}</button></div></div>
   ${ui.kbMsg?`<p class="hint" role="status">${esc(ui.kbMsg)}</p>`:''}
-  ${days.map(d=>{const dr=r.filter(x=>x.day===d);return `<div class="card scroll" style="margin-top:12px"><h2>${new Date(d+'T12:00:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})} · ${kmf(dr.reduce((s,x)=>s+num(x.km),0))}</h2>
+  ${days.map(d=>{const dr=r.filter(x=>x.day===d),od=(D.odo||{})[d]||{};return `<div class="card scroll" style="margin-top:12px"><h2>${new Date(d+'T12:00:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})} · ${kmf(dr.reduce((s,x)=>s+num(x.km),0))}</h2>
+    <p class="hint" style="margin:0 0 8px">🚗 Km-tæller: ${od.start?`<button type="button" class="lnk" data-act="odoimg" data-v="${esc(od.start.photo_path)}">${num(od.start.km).toLocaleString('da-DK')} km 📷</button>`:'<span class="pill new">mangler morgen</span>'} → ${od.end?`<button type="button" class="lnk" data-act="odoimg" data-v="${esc(od.end.photo_path)}">${num(od.end.km).toLocaleString('da-DK')} km 📷</button>`:'<span class="pill new">mangler aften</span>'}${od.start&&od.end?` = <b>${(od.end.km-od.start.km).toLocaleString('da-DK')} km</b>`:''}</p>
     <table class="stackt"><thead><tr><th>Fra</th><th>Til</th><th>Formål</th><th>Ordre</th><th class="n">Km</th></tr></thead><tbody>
     ${dr.map(x=>`<tr><td data-l="Fra">${esc(x.from_txt)}</td><td data-l="Til">${esc(x.to_txt)}</td><td data-l="Formål">${esc(x.purpose)}</td><td data-l="Ordre">${x.order_id?'#'+x.order_id:''}</td><td data-l="Km" class="n">${kmf(x.km)}</td></tr>`).join('')}</tbody></table></div>`}).join('')||'<p class="empty">Ingen kørsel i denne måned endnu.</p>'}`;
 }
@@ -502,7 +508,7 @@ const CSV={
   timer:r=>csvOf(r,[['Medarbejder',x=>x.name],['Dag',x=>x.day],['Start',x=>x.start],['Slut',x=>x.end||''],['Pause (min)',x=>x.break_min],['Arbejdstid (timer)',x=>x.minutes==null?'':(x.minutes/60).toFixed(2).replace('.',',')]]),
   km:(r,m)=>{const bil=D.kbSted&&D.kbSted.bil?D.kbSted.bil.value:'',k=r.reduce((s,x)=>s+num(x.km),0),yy=m&&D.kb?kbYear(+m.slice(0,4))[m]:null,[a,b]=kbRate(+(m||today()).slice(0,4));
     const tot=[{day:'I alt',km:k,purpose:yy?`Godtgørelse ${kr(yy.amt)} (sats ${String(a).replace('.',',')} kr./km op til 20.000 km pr. år, derefter ${String(b).replace('.',',')} kr.)`:''}];
-    return csvOf([...r,...tot],[['Dato',x=>x.day],['Fra',x=>x.from_txt||''],['Til (kørselsmål)',x=>x.to_txt||''],['Erhvervsmæssigt formål',x=>x.purpose||''],['Ordre nr.',x=>x.order_id||''],['Type',x=>KB_KIND[x.kind]||''],['Km',x=>cnum(x.km)],['Bil reg.nr.',()=>bil]])}};
+    return csvOf([...r,...tot],[['Dato',x=>x.day],['Fra',x=>x.from_txt||''],['Til (kørselsmål)',x=>x.to_txt||''],['Erhvervsmæssigt formål',x=>x.purpose||''],['Ordre nr.',x=>x.order_id||''],['Type',x=>KB_KIND[x.kind]||''],['Km',x=>cnum(x.km)],['Km-tæller start',x=>{const o=(D.odo||{})[x.day];return o&&o.start?o.start.km:''}],['Km-tæller slut',x=>{const o=(D.odo||{})[x.day];return o&&o.end?o.end.km:''}],['Bil reg.nr.',()=>bil]])}};
 function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 async function zipFiles(rows,folder){const files=[];for(const b of rows){if(!b.file_path)continue;const u=await signed(b.file_path);if(!u)continue;try{const r=await fetch(u);if(!r.ok)continue;const ext=b.file_path.split('.').pop();
   files.push({name:(folder?b.file_path.slice(0,7)+'/':'')+`${b.bilag_date}_${b.id}_${String(b.supplier||b.category).replace(/[^A-Za-z0-9æøåÆØÅ-]+/g,'-').slice(0,40)}.${ext}`,data:new Uint8Array(await r.arrayBuffer())})}catch(e){}}return files}
@@ -579,9 +585,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='close'){const c=closed(v);if(!c&&!confirm('Luk '+mName(v)+'? Gør det, når momsen for måneden er indberettet.'))return;const {error}=await db.rpc('books_close_month',{p_month:mFirst(v),p_closed:!c});if(error)toast(friendly(error.message),true);else toast(c?'Måneden er åbnet igen':'Måneden er lukket');await load();return}
   if(a==='fastact'){const f=D.faste.find(x=>x.id===+v);const {error}=await db.from('faste_udgifter').update({active:!f.active}).eq('id',+v);if(error)toast(friendly(error.message),true);await load();return}
   if(a==='editt'){ui.edit=+v||null;render();return}
+  if(a==='odoimg'){const {data,error}=await db.storage.from('odometer').createSignedUrl(v,600);if(error||!data){toast('Foto kunne ikke hentes',true);return}window.open(data.signedUrl,'_blank','noopener');return}
   if(a==='openkm'){ui.open=v;ui.month=v;ui.kbMsg='';setHist(true);render();window.scrollTo(0,0);return}
   if(a==='kbcalc'){b.disabled=true;ui.kbMsg='Beregner …';render();ui.kbMsg=await kbCompute(v);await loadKm();render();return}
-  if(a==='csv'){const m=ui.month;let rows=v==='salg'?D.sales:v==='timer'?D.hours:v==='km'?D.kb.filter(x=>x.day.startsWith(ui.open||m)):monthRows(ui.open||m);dl(`justdry-${v}-${ui.open||m}.csv`,new Blob([CSV[v](rows,ui.open||m)],{type:'text/csv;charset=utf-8'}));return}
+  if(a==='csv'){const m=ui.month;let rows=v==='salg'?D.sales:v==='timer'?D.hours:v==='km'?D.kb.filter(x=>x.day.startsWith(ui.open||m)):monthRows(ui.open||m);dl(v==="km"?`Koerebog-${ui.open||m}.csv`:`justdry-${v}-${ui.open||m}.csv`,new Blob([CSV[v](rows,ui.open||m)],{type:'text/csv;charset=utf-8'}));return}
   if(a==='zipm'){b.disabled=true;b.textContent='Pakker …';const rows=monthRows(v);const files=await zipFiles(rows,false);files.push({name:'bilag.csv',data:enc(CSV.bilag(rows))});dl(`justdry-bilag-${v}.zip`,JDZIP.make(files));b.disabled=false;b.textContent='⬇ Download alt (ZIP)';return}
   if(a==='zipy'){const y=+$('byear').value;ui.year=y;const out=$('zipmsg');b.disabled=true;out.textContent='Henter salg, timer og kørsel …';
     const [s,h,k]=await Promise.all([db.rpc('books_sales',{p_from:y+'-01-01',p_to:y+'-12-31'}),db.rpc('books_hours',{p_from:y+'-01-01',p_to:y+'-12-31'}),db.from('koerebog_tur').select('*').order('day').order('seq').limit(20000)]);
