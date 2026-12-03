@@ -63,7 +63,9 @@ body.cart-empty .page>aside.cart{display:none}
 .panel h2{font-size:clamp(28px,3vw,34px)}
 .sub{color:var(--soft);margin-top:6px}
 .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tealBtn);color:var(--onGold);font:700 14px Inter,sans-serif;margin-right:10px;vertical-align:4px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px} /* alle kategorier altid synlige som runde knapper – ingen sidelæns scroll */
+.tabs{display:flex;flex-wrap:nowrap;gap:8px;margin:20px 0 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding-bottom:2px} /* én række runde knapper – stryg sidelæns (som Wolt/Temu) */
+.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none;scroll-snap-align:start}
+@media(max-width:980px){.tabs{margin-right:calc(-1 * clamp(18px,4vw,30px));padding-right:clamp(18px,4vw,30px)}}
 .tabs button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(201,164,90,.45);background:transparent;color:#DCE5EE;font:500 15px/1.2 Inter,sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}
 .tabs button:hover{border-color:#C9A45A}
 .tabs button[aria-pressed=true]{background:#C9A45A;border-color:#C9A45A;color:#071D32}
@@ -137,9 +139,15 @@ form{display:grid;gap:14px;margin-top:20px}
  .mbar[hidden]{display:none}
  .mbar div{flex:1;line-height:1.25}.mbar b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.mbar small{color:#AFBCC9}
  .mbar .btn{min-height:48px}
- body.cart-on{padding-bottom:80px}}
+ body.cart-on{padding-bottom:80px}
+ /* chat-knappen sidder over kurv-bjælken – aldrig oven på «Dine oplysninger» */
+ body.cart-on:not(.mb-off) .jdc-b{bottom:calc(84px + env(safe-area-inset-bottom))!important}}
 @media(max-width:640px){.r2,.trust{grid-template-columns:1fr}.items .p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+.dwrap{position:relative;display:block}
+.dwrap .dshow{position:absolute;left:1px;top:1px;bottom:1px;right:44px;display:flex;align-items:center;padding:0 16px;pointer-events:none;color:var(--ink,#fff);font:16px Inter,system-ui,sans-serif;background:inherit;border-radius:4px}
+.dwrap .dshow:empty{display:none}
+.dwrap input.has-d{color:transparent}.dwrap input.has-d::-webkit-datetime-edit{color:transparent}
 .hint.fix{color:#E9CC88}.hint.fix .linkbtn{color:#E9CC88;font-weight:600}
 body.mb-off .mbar{transform:translateY(120%);opacity:0;pointer-events:none}.mbar{transition:transform .25s,opacity .25s}
 .where .pcheck{display:grid;gap:10px}
@@ -254,7 +262,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
   <section class="panel" id="whenPanel" aria-labelledby="wnh">
     <h2 id="wnh"><span class="num">1</span>Hvornår skal vi hente?</h2>
     <div class="r2">
-        <label class="field" for="dato">Dag for afhentning<input id="dato" form="f" type="date" required aria-describedby="dato-h"><span class="hint" id="dato-h">Vi bringer dit tøj tilbage efter 3–4 hverdage.</span><span class="msg" id="dato-m"></span></label>
+        <label class="field" for="dato">Dag for afhentning<span class="dwrap"><input id="dato" form="f" type="date" required aria-describedby="dato-h dato-v"><span class="dshow" id="dato-v" aria-hidden="true"></span></span><span class="hint" id="dato-h">Vi bringer dit tøj tilbage efter 3–4 hverdage.</span><span class="msg" id="dato-m"></span></label>
         <label class="field" for="tid">Tidsrum<select id="tid" form="f"><option value="10.00–12.00">10.00–12.00</option><option value="12.00–14.00">12.00–14.00</option><option value="14.00–16.00">14.00–16.00</option><option value="16.00–18.00">16.00–18.00</option></select><span class="msg" id="tid-m"></span></label>
     </div>
   </section>
@@ -585,12 +593,15 @@ $('dato').value=firstOpen();
 const SLOT_TXT=[...$('tid').options].map(o=>o.text);const slotTxt=()=>SLOT_TXT[$('tid').selectedIndex]||'';let slotPc=null;
 /* Hele dagen fuld: fortæl kontoret det (kun dag + postnummer – ingen personlige data) */
 const fullSent=new Set();function logFull(d){const pv=$('post').value,pc=/^\d{4}$/.test(pv)?pv:null,k=d+'|'+pc;if(!db||fullSent.has(k))return;fullSent.add(k);db.rpc('log_full',{p_day:d,p_postcode:pc}).then(()=>{},()=>{})}
-async function slots(){if(!db)return;const d=$('dato').value;if(!d)return;
+async function slots(){dShow();if(!db)return;const d=$('dato').value;if(!d)return;
   let r;try{const pv=$('post').value;r=await db.rpc('slot_availability',{d,pc:/^\d{4}$/.test(pv)?pv:null})}catch(_){return}
   if(r.error||!r.data||$('dato').value!==d)return;
-  [...$('tid').options].forEach((o,i)=>{const full=r.data[o.value]===0;o.disabled=full;const n=r.data[o.value];o.text=SLOT_TXT[i]+(full?' – '+T.slot_full:(typeof n==='number'?' · '+(n===1?T.slot_left1:fill(T.slot_left,{n})):''))});
+  [...$('tid').options].forEach((o,i)=>{const full=r.data[o.value]===0;o.disabled=full;const n=r.data[o.value];o.text=SLOT_TXT[i]+(full?' – '+T.slot_full:'') /* intet antal ledige (som Laundryheap/Rinse) – kun «fuldt booket» */});
   if([...$('tid').options].every(o=>o.disabled))logFull(d);
   if($('tid').selectedOptions[0]&&$('tid').selectedOptions[0].disabled){const f=[...$('tid').options].find(o=>!o.disabled);if(f)$('tid').value=f.value}}
+/* «Fredag 4. december» i stedet for 04.12.2026 (selve datovælgeren er telefonens egen) */
+function dShow(){const v=$('dato').value,e=$('dato-v');let t='';if(/^\d{4}-\d{2}-\d{2}$/.test(v)){t=new Date(v+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});t=t.charAt(0).toUpperCase()+t.slice(1)}e.textContent=t;$('dato').classList.toggle('has-d',!!t)}
+$('dato').addEventListener('change',dShow);$('dato').addEventListener('input',dShow);dShow();
 $('dato').addEventListener('change',slots);slots();
 /* Ekstra lukkedage fra kontoret (helligdage kender JDDays selv) */
 if(db)db.rpc('closed_dates',{p_from:$('dato').min,p_to:$('dato').max}).then(r=>{if(r&&r.data){JDDays.addClosed(r.data);if(JDDays.isClosed($('dato').value)){$('dato').value=firstOpen();slots()}}}).catch(()=>{});
