@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=fe0c0b8e">
+<link rel="stylesheet" href="../assets/site.css?v=b28eee0a">
 <script>
 document.documentElement.classList.add('js');
 /* Keep the visitor's chosen language: if they picked another language earlier and arrive here from outside the site, send them to the same page in that language. */
@@ -199,7 +199,15 @@ document.documentElement.classList.add('js');
 .rdots button:before{content:"";width:22px;height:2px;background:var(--line);transition:background .3s}
 .rdots button[aria-current="true"]:before{background:#C9A45A}
 .rcount{font-size:14px;letter-spacing:.12em;color:var(--soft);font-variant-numeric:tabular-nums}.rcount b{color:#E9CC88;font-weight:600}
-.rpics{display:flex;gap:8px;margin:14px 0 4px}.rpics img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
+.rpics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 6px}.rpics[data-n="1"]{grid-template-columns:minmax(0,1fr);max-width:340px}.rpics[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rpics button{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:none;cursor:zoom-in;aspect-ratio:4/3;display:block}.rpics[data-n="1"] button{aspect-ratio:3/2}
+.rpics img{width:100%;height:100%;object-fit:cover;display:block}
+.lbx{position:fixed;inset:0;z-index:200;background:rgba(4,12,22,.94);display:grid;place-items:center;padding:56px 12px}
+.lbx img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;touch-action:pan-y;user-select:none}
+.lbx button{position:absolute;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(7,29,50,.8);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.lbx-x{top:calc(10px + env(safe-area-inset-top));right:12px}.lbx-p{left:10px;top:50%;transform:translateY(-50%)}.lbx-n{right:10px;top:50%;transform:translateY(-50%)}
+.lbx-c{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#C9D4DF;font-size:14px;margin:0}
+html.lbx-on{overflow:hidden}
 .rattr{margin-top:12px;font-size:13px;color:var(--soft)}.rattr a{color:inherit}
 @media(prefers-reduced-motion:reduce){.rslide{transition:none}}
 .revform{margin-top:28px;max-width:640px;border:1px solid var(--line);border-radius:var(--r-md);padding:16px 20px;background:var(--card)}
@@ -567,14 +575,22 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
       </div>
       <p class="rattr" id="rattr" hidden></p>
     </div>
-    <details class="revform"><summary>Write a review</summary>
-      <form id="rf" novalidate>
-        <div class="row2"><label class="field" for="rn">Name<input id="rn" maxlength="80" autocomplete="name"></label><label class="field" for="rt">Town (optional)<input id="rt" maxlength="80"></label></div>
-        <label class="field" for="rr">Stars<select id="rr"><option value="5" aria-label="5 out of 5 stars">★★★★★</option><option value="4" aria-label="4 out of 5 stars">★★★★</option><option value="3" aria-label="3 out of 5 stars">★★★</option><option value="2" aria-label="2 out of 5 stars">★★</option><option value="1" aria-label="1 out of 5 stars">★</option></select></label>
-        <label class="field" for="rx">Your experience<textarea id="rx" maxlength="1500"></textarea></label>
-        <p id="rmsg" role="status" style="color:var(--soft);font-size:14px"></p>
-        <button class="btn main" type="submit">Send review</button>
-      </form>
+    <details class="revform" id="revD"><summary><span id="revSum" data-closed="Write a review" data-open="We&#39;d love to hear what you think">Write a review</span></summary>
+      
+<form id="rf" class="rform" novalidate>
+  <fieldset class="stars"><legend>Choose your rating</legend>
+    <div class="row"><input type="radio" name="rr" id="s5" value="5"><label for="s5" aria-label="5 out of 5 stars" title="5 out of 5 stars">★</label><input type="radio" name="rr" id="s4" value="4"><label for="s4" aria-label="4 out of 5 stars" title="4 out of 5 stars">★</label><input type="radio" name="rr" id="s3" value="3"><label for="s3" aria-label="3 out of 5 stars" title="3 out of 5 stars">★</label><input type="radio" name="rr" id="s2" value="2"><label for="s2" aria-label="2 out of 5 stars" title="2 out of 5 stars">★</label><input type="radio" name="rr" id="s1" value="1"><label for="s1" aria-label="1 out of 5 stars" title="1 out of 5 stars">★</label></div>
+    <p class="picked" id="picked" aria-live="polite"></p>
+  </fieldset>
+  <label for="rx">Tell us about your experience<textarea id="rx" maxlength="1500"></textarea></label>
+  <div class="ph"><span class="phl">Photos (optional, up to 3)</span>
+    <div class="phb"><button class="btn line" type="button" id="camBtn">📷 Take photo</button><button class="btn line" type="button" id="galBtn">🖼 Choose from gallery</button></div>
+    <input type="file" id="camIn" accept="image/*" capture="environment" hidden><input type="file" id="galIn" accept="image/*" multiple hidden>
+    <div class="thumbs" id="thumbs"></div></div>
+  <label for="rn" id="rnWrap" hidden>First name (optional)<input id="rn" maxlength="80" autocomplete="given-name"></label>
+  <p id="rmsg" class="msg" role="status"></p>
+  <button class="btn main" type="submit" id="rsend">Send review</button>
+</form>
     </details>
   </div>
 </section>
@@ -770,18 +786,25 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 }
 </script>
 <script src="../config.js?v=a06abfeb"></script>
+<script src="../assets/js/review.js?v=7b6353df"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" defer onerror="var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';document.head.appendChild(s)"></script>
 <script>
 {
-  const T={"anon": "JustDry customer", "aria": "{n} out of 5 stars", "attr": "Reviews from Google Maps", "error": "Something went wrong. Try again, or write to info@justdry.dk.", "featured": {"_note": "Real Google reviews of Stjerne Skr\u00e6dderi, copied word for word (original Danish text, not Google translations) from screenshots of the shop\u0027s Google Maps page sent by the owner on 27 Nov 2026. Shown in the front-page carousel labelled \u0027Stjerne Skr\u00e6dderi \u00b7 Google\u0027. Name = first name + initial. date = YYYY-MM (from \u0027for X siden\u0027 on that day). Optional \u0027lang\u0027 = original language (default da); text is the original, not Google\u0027s translation.", "reviews": [{"date": "2026-12", "name": "S\u00f8s R.", "rating": 5, "text": "Super god og hurtig betjening."}, {"date": "2026-11", "name": "Martin W.", "rating": 5, "text": "Super service og flot arbejde \ud83e\udd29"}, {"date": "2026-11", "name": "Justina Z.", "rating": 5, "text": "Alt er helt perfekt \u2013 hurtigt og grundigt arbejde samt en rigtig god og venlig service."}, {"date": "2026-11", "name": "Conny G.", "rating": 5, "text": "Super god betjening med et smil, og arbejder er gjort perfekt. En forn\u00f8jelse, kommer gerne igen\ud83d\ude0a"}, {"date": "2026-11", "lang": "en", "name": "Cathinka J.", "rating": 5, "text": "Managed the impossible. Great price too!"}, {"date": "2026-11", "lang": "sv", "name": "Jenny \u00d6.", "rating": 5, "text": "Mycket trevligt och bra service!"}, {"date": "2026-11", "name": "Nassir N.", "rating": 5, "text": "Super god service!"}, {"date": "2026-10", "lang": "sv", "name": "Kim S.", "rating": 5, "text": "Bra och professionellt\nSnap Service"}, {"date": "2026-10", "name": "C K", "rating": 5, "text": "God service !"}, {"date": "2026-09", "name": "Stephanie R.", "rating": 5, "text": "Super service! Og virkelig flot resultat!"}, {"date": "2026-11", "name": "Lotte H.", "rating": 5, "text": "Super flot arbejde. Kan varmt anbefales"}, {"date": "2026-09", "name": "Peer", "rating": 5, "text": "Hurtig behandling fair priser"}, {"date": "2026-11", "name": "Rikke A.", "rating": 5, "text": "Hurtig og god betjening, s\u00e5 5 stjerner herfra \ud83d\udc4d"}, {"date": "2026-10", "name": "Remi H.", "rating": 5, "text": "Super hurtigt betjening og godt stykke arbejde."}, {"date": "2026-11", "name": "Aya S.", "rating": 5, "text": "Waowww, det er virkelig en anbefaling!\ud83e\udd29"}, {"date": "2026-09", "name": "Theresa U.", "rating": 5, "text": "Super service Helt klart anbefaling"}, {"date": "2026-11", "name": "Mona E.", "rating": 5, "text": "Tak for god behandling tak for en fed oplevelse"}, {"date": "2026-09", "name": "Caroline R.", "rating": 5, "text": "Hurtig service, glad og smilende."}, {"date": "2026-10", "name": "Momodou S.", "rating": 5, "text": "Dejligt oplevelse meget god man og forst\u00e5 hans arbejde"}, {"date": "2026-11", "name": "Richard F.", "rating": 5, "text": "Flot arbejde"}, {"date": "2026-11", "name": "Katja D.", "rating": 5, "text": "God hurtig service"}, {"date": "2026-11", "name": "Kristina L.", "rating": 5, "text": "Super og hurtig service"}, {"date": "2026-11", "name": "Beata I.", "rating": 5, "text": "Rigtig godt service. Tak"}, {"date": "2026-11", "name": "\u0422\u0430\u0442\u044c\u044f\u043d\u0430 \u0418.", "rating": 5, "text": "Godt arbejde \ud83d\udc4d"}, {"date": "2026-11", "name": "Imran C.", "rating": 5, "text": "Det var fantastisk"}, {"date": "2026-10", "name": "Christoffer Q.", "rating": 5, "text": "Super service!"}, {"date": "2026-10", "name": "Sarah M.", "rating": 5, "text": "God og hurtig service \ud83d\ude0a"}, {"date": "2026-10", "name": "Steen M.", "rating": 5, "text": "Tak for godt arbejde"}], "url": "https://www.google.com/maps/search/?api=1\u0026query=Stjerne+Skr%C3%A6dderi+Helsing%C3%B8r"}, "h2": "What customers say", "lang": "en", "more": "Read on Google", "need": "Please write your name and a few words about your experience.", "next": "Next review", "nodb": "Thank you! Please send your review to info@justdry.dk.", "ok": "Thank you for your review! It will appear once we have read it.", "pause": "Pause", "play": "Play", "prev": "Previous review", "slide": "Review {n} of {total}", "src_g": "Google", "src_jd": "JustDry customer", "summary": "{rating} \u2605 \u00b7 {total} reviews on Google", "via": "via"};
+  const T={"anon": "JustDry customer", "aria": "{n} out of 5 stars", "attr": "Reviews from Google Maps", "close": "Close", "enlarge": "Show photo in full size", "error": "Something went wrong. Try again, or write to info@justdry.dk.", "featured": {"_note": "Real Google reviews of Stjerne Skr\u00e6dderi, copied word for word (original Danish text, not Google translations) from screenshots of the shop\u0027s Google Maps page sent by the owner on 27 Nov 2026. Shown in the front-page carousel labelled \u0027Stjerne Skr\u00e6dderi \u00b7 Google\u0027. Name = first name + initial. date = YYYY-MM (from \u0027for X siden\u0027 on that day). Optional \u0027lang\u0027 = original language (default da); text is the original, not Google\u0027s translation.", "reviews": [{"date": "2026-12", "name": "S\u00f8s R.", "rating": 5, "text": "Super god og hurtig betjening."}, {"date": "2026-11", "name": "Martin W.", "rating": 5, "text": "Super service og flot arbejde \ud83e\udd29"}, {"date": "2026-11", "name": "Justina Z.", "rating": 5, "text": "Alt er helt perfekt \u2013 hurtigt og grundigt arbejde samt en rigtig god og venlig service."}, {"date": "2026-11", "name": "Conny G.", "rating": 5, "text": "Super god betjening med et smil, og arbejder er gjort perfekt. En forn\u00f8jelse, kommer gerne igen\ud83d\ude0a"}, {"date": "2026-11", "lang": "en", "name": "Cathinka J.", "rating": 5, "text": "Managed the impossible. Great price too!"}, {"date": "2026-11", "lang": "sv", "name": "Jenny \u00d6.", "rating": 5, "text": "Mycket trevligt och bra service!"}, {"date": "2026-11", "name": "Nassir N.", "rating": 5, "text": "Super god service!"}, {"date": "2026-10", "lang": "sv", "name": "Kim S.", "rating": 5, "text": "Bra och professionellt\nSnap Service"}, {"date": "2026-10", "name": "C K", "rating": 5, "text": "God service !"}, {"date": "2026-09", "name": "Stephanie R.", "rating": 5, "text": "Super service! Og virkelig flot resultat!"}, {"date": "2026-11", "name": "Lotte H.", "rating": 5, "text": "Super flot arbejde. Kan varmt anbefales"}, {"date": "2026-09", "name": "Peer", "rating": 5, "text": "Hurtig behandling fair priser"}, {"date": "2026-11", "name": "Rikke A.", "rating": 5, "text": "Hurtig og god betjening, s\u00e5 5 stjerner herfra \ud83d\udc4d"}, {"date": "2026-10", "name": "Remi H.", "rating": 5, "text": "Super hurtigt betjening og godt stykke arbejde."}, {"date": "2026-11", "name": "Aya S.", "rating": 5, "text": "Waowww, det er virkelig en anbefaling!\ud83e\udd29"}, {"date": "2026-09", "name": "Theresa U.", "rating": 5, "text": "Super service Helt klart anbefaling"}, {"date": "2026-11", "name": "Mona E.", "rating": 5, "text": "Tak for god behandling tak for en fed oplevelse"}, {"date": "2026-09", "name": "Caroline R.", "rating": 5, "text": "Hurtig service, glad og smilende."}, {"date": "2026-10", "name": "Momodou S.", "rating": 5, "text": "Dejligt oplevelse meget god man og forst\u00e5 hans arbejde"}, {"date": "2026-11", "name": "Richard F.", "rating": 5, "text": "Flot arbejde"}, {"date": "2026-11", "name": "Katja D.", "rating": 5, "text": "God hurtig service"}, {"date": "2026-11", "name": "Kristina L.", "rating": 5, "text": "Super og hurtig service"}, {"date": "2026-11", "name": "Beata I.", "rating": 5, "text": "Rigtig godt service. Tak"}, {"date": "2026-11", "name": "\u0422\u0430\u0442\u044c\u044f\u043d\u0430 \u0418.", "rating": 5, "text": "Godt arbejde \ud83d\udc4d"}, {"date": "2026-11", "name": "Imran C.", "rating": 5, "text": "Det var fantastisk"}, {"date": "2026-10", "name": "Christoffer Q.", "rating": 5, "text": "Super service!"}, {"date": "2026-10", "name": "Sarah M.", "rating": 5, "text": "God og hurtig service \ud83d\ude0a"}, {"date": "2026-10", "name": "Steen M.", "rating": 5, "text": "Tak for godt arbejde"}], "url": "https://www.google.com/maps/search/?api=1\u0026query=Stjerne+Skr%C3%A6dderi+Helsing%C3%B8r"}, "h2": "What customers say", "lang": "en", "more": "Read on Google", "need": "Please write your name and a few words about your experience.", "next": "Next review", "nodb": "Thank you! Please send your review to info@justdry.dk.", "ok": "Thank you for your review! It will appear once we have read it.", "pause": "Pause", "play": "Play", "pnext": "Next photo", "pprev": "Previous photo", "prev": "Previous review", "slide": "Review {n} of {total}", "src_g": "Google", "src_jd": "JustDry customer", "summary": "{rating} \u2605 \u00b7 {total} reviews on Google", "via": "via"};
   let LOC=[{"postcode": "2765", "town": "Sm\u00f8rum"}, {"postcode": "2800", "town": "Kongens Lyngby"}, {"postcode": "2820", "town": "Gentofte"}, {"postcode": "2830", "town": "Virum"}, {"postcode": "2840", "town": "Holte"}, {"postcode": "2850", "town": "N\u00e6rum"}, {"postcode": "2870", "town": "Dysseg\u00e5rd"}, {"postcode": "2900", "town": "Hellerup"}, {"postcode": "2920", "town": "Charlottenlund"}, {"postcode": "2930", "town": "Klampenborg"}, {"postcode": "2942", "town": "Skodsborg"}, {"postcode": "2950", "town": "Vedb\u00e6k"}, {"postcode": "2960", "town": "Rungsted Kyst"}, {"postcode": "2970", "town": "H\u00f8rsholm"}, {"postcode": "2980", "town": "Kokkedal"}, {"postcode": "2990", "town": "Niv\u00e5"}, {"postcode": "3000", "town": "Helsing\u00f8r"}, {"postcode": "3050", "town": "Humleb\u00e6k"}, {"postcode": "3060", "town": "Esperg\u00e6rde"}, {"postcode": "3070", "town": "Snekkersten"}, {"postcode": "3080", "town": "Tik\u00f8b"}, {"postcode": "3100", "town": "Hornb\u00e6k"}, {"postcode": "3120", "town": "Dronningm\u00f8lle"}, {"postcode": "3140", "town": "\u00c5lsg\u00e5rde"}, {"postcode": "3150", "town": "Helleb\u00e6k"}, {"postcode": "3200", "town": "Helsinge"}, {"postcode": "3210", "town": "Vejby"}, {"postcode": "3220", "town": "Tisvildeleje"}, {"postcode": "3230", "town": "Gr\u00e6sted"}, {"postcode": "3250", "town": "Gilleleje"}, {"postcode": "3300", "town": "Frederiksv\u00e6rk"}, {"postcode": "3310", "town": "\u00d8lsted"}, {"postcode": "3320", "town": "Sk\u00e6vinge"}, {"postcode": "3330", "town": "G\u00f8rl\u00f8se"}, {"postcode": "3360", "town": "Liseleje"}, {"postcode": "3370", "town": "Melby"}, {"postcode": "3390", "town": "Hundested"}, {"postcode": "3400", "town": "Hiller\u00f8d"}, {"postcode": "3450", "town": "Aller\u00f8d"}, {"postcode": "3460", "town": "Birker\u00f8d"}, {"postcode": "3480", "town": "Fredensborg"}, {"postcode": "3490", "town": "Kvistg\u00e5rd"}, {"postcode": "3500", "town": "V\u00e6rl\u00f8se"}, {"postcode": "3520", "town": "Farum"}, {"postcode": "3540", "town": "Lynge"}, {"postcode": "3550", "town": "Slangerup"}, {"postcode": "3600", "town": "Frederikssund"}, {"postcode": "3630", "town": "J\u00e6gerspris"}, {"postcode": "3650", "town": "\u00d8lstykke"}, {"postcode": "3660", "town": "Stenl\u00f8se"}, {"postcode": "3670", "town": "Veks\u00f8 Sj\u00e6lland"}, {"postcode": "4050", "town": "Skibby"}];
-  const revs=document.getElementById('revs'),rmsg=document.getElementById('rmsg'),revSec=document.getElementById('anmeldelser');
+  const revSec=document.getElementById('anmeldelser');
   /* Kommer kunden via linket …/#anmeldelser, åbner vi formularen med det samme */
-  if(location.hash==='#anmeldelser'){revSec.querySelector('details').open=true}
+  const revD=document.getElementById('revD'),revSum=document.getElementById('revSum'),REVF={"already": "You have already left a review \u2013 thank you so much! \ud83d\ude4f", "error": "Something went wrong. Try again, or write to info@justdry.dk.", "need": "Please write a few words about your experience.", "nodb": "Thank you! Please send your review to info@justdry.dk.", "perr": "The photo could not be sent. Try again or send without a photo.", "picked": ["Sorry \u2013 tell us what went wrong.", "Thanks \u2013 what can we do better?", "Thanks for your honest opinion.", "Thanks! We\u0027re glad.", "Thank you so much! \u2605"], "pickerr": "Please choose a star rating.", "rm": "Remove photo", "thanks": "Thank you so much! \ud83d\ude4f", "upl": "Sending \u2026"};
+  /* Åben formular: ny overskrift, og den faste bestil-bjælke + chat-knappen skjules, mens formularen er på skærmen */
+  let revVis=false;const revCls=()=>document.documentElement.classList.toggle('rev-open',revD.open&&revVis);
+  revD.addEventListener('toggle',()=>{revSum.textContent=revD.open?revSum.dataset.open:revSum.dataset.closed;revCls()});
+  if('IntersectionObserver' in window)new IntersectionObserver(e=>{revVis=e[e.length-1].isIntersecting;revCls()}).observe(revD);else revVis=true;
+  if(location.hash==='#anmeldelser'){revD.open=true}
   let db=null;
   window.addEventListener('DOMContentLoaded',()=>{
     const cfg=window.JUSTDRY||{};
     if(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+    if(window.JDReview)JDReview.init({db,S:REVF});
     if(!db){loadReviews();return}
     db.from('locations').select('postcode,town').eq('active',true).then(({data})=>{if(data&&data.length)LOC=data});
     loadReviews();
@@ -811,6 +834,18 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     revSec.querySelector('#revH').textContent=T.h2;document.getElementById('revEmpty').hidden=true;
     buildCarousel(items,gl.length?(g.url||null):(F.length?T.featured.url:null));
   }
+  /* Kundens billeder i fuld skærm: stryg/pile mellem dem, luk med ✕, Esc, tryk udenfor eller telefonens tilbage-knap */
+  function lightbox(U,k){const d=document.createElement('div');d.className='lbx';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+    d.innerHTML='<img alt=""><button type="button" class="lbx-x"></button>'+(U.length>1?'<button type="button" class="lbx-p">‹</button><button type="button" class="lbx-n">›</button><p class="lbx-c"></p>':'');
+    const im=d.querySelector('img'),x=d.querySelector('.lbx-x'),c=d.querySelector('.lbx-c');x.textContent='×';x.setAttribute('aria-label',T.close);
+    const show=i=>{k=(i+U.length)%U.length;im.src=U[k];if(c)c.textContent=(k+1)+' / '+U.length};
+    let pushed=false;const close=()=>{d.remove();document.removeEventListener('keydown',key);window.removeEventListener('popstate',pop);document.documentElement.classList.remove('lbx-on');if(pushed){pushed=false;history.back()}};
+    const pop=()=>{pushed=false;close()};const key=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight')show(k+1);else if(e.key==='ArrowLeft')show(k-1)};
+    x.onclick=close;d.addEventListener('click',e=>{if(e.target===d)close()});
+    if(U.length>1){const p=d.querySelector('.lbx-p'),n=d.querySelector('.lbx-n');p.setAttribute('aria-label',T.pprev);n.setAttribute('aria-label',T.pnext);p.onclick=()=>show(k-1);n.onclick=()=>show(k+1);
+      let x0=null;im.addEventListener('pointerdown',e=>{x0=e.clientX});im.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40)show(k+(dx<0?1:-1))})}
+    document.addEventListener('keydown',key);try{history.pushState({lbx:1},'');pushed=true;window.addEventListener('popstate',pop)}catch(_){}
+    document.documentElement.classList.add('lbx-on');document.body.append(d);show(k);x.focus()}
   function buildCarousel(items,gurl){
     const car=document.getElementById('rcar'),track=document.getElementById('rtrack'),dots=document.getElementById('rdots');
     const slides=items.map((it,i)=>{const s=document.createElement('figure');s.className='rslide';s.setAttribute('role','group');s.setAttribute('aria-roledescription','slide');s.setAttribute('aria-label',fillT(T.slide,{n:i+1,total:items.length}));
@@ -823,9 +858,9 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
       if(it.url){const a=document.createElement('a');a.href=it.url;a.target='_blank';a.rel='noopener nofollow';a.textContent=it.name;nm.append(a)}else nm.textContent=it.name;
       tx.append(nm,[it.sub,it.src].filter(Boolean).join(' · '));who.append(av,tx);
       s.append(q,st,bq);
-      if(it.pics&&it.pics.length&&db){const pw=document.createElement('div');pw.className='rpics';s.append(pw);
-        it.pics.slice(0,3).forEach(pth=>db.storage.from('review-photos').createSignedUrl(pth,3600).then(({data})=>{if(!data||!data.signedUrl)return;
-          const a=document.createElement('a');a.href=data.signedUrl;a.target='_blank';a.rel='noopener';const im=document.createElement('img');im.src=data.signedUrl;im.alt='';im.loading='lazy';a.append(im);pw.append(a)}).catch(()=>{}))}
+      if(it.pics&&it.pics.length&&db){const pw=document.createElement('div');pw.className='rpics';s.append(pw);const P=it.pics.slice(0,3);
+        Promise.all(P.map(pth=>db.storage.from('review-photos').createSignedUrl(pth,3600).then(({data})=>data&&data.signedUrl).catch(()=>null))).then(U=>{U=U.filter(Boolean);if(!U.length){pw.remove();return}
+          pw.dataset.n=U.length;U.forEach((u,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',T.enlarge);const im=document.createElement('img');im.src=u;im.alt='';im.loading='lazy';b.append(im);b.onclick=()=>lightbox(U,k);pw.append(b)})})}
       s.append(who);s.inert=true;track.append(s);return s});
     const many=items.length>8;let cnt=null;
     if(many){cnt=document.createElement('span');cnt.className='rcount';cnt.setAttribute('aria-hidden','true');dots.append(cnt)}
@@ -850,16 +885,6 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     if(slides.length<2)car.querySelector('.rctl').hidden=true;
     go(0,false);restart();
   }
-  document.getElementById('rf').addEventListener('submit',async e=>{
-    e.preventDefault();const g=id=>document.getElementById(id).value.trim();const btn=e.target.querySelector('button');
-    if(!g('rn')||g('rx').length<3){rmsg.textContent=T.need;return}
-    if(!db){rmsg.textContent=T.nodb;return}
-    btn.disabled=true;
-    const {error}=await db.rpc('submit_review',{p_name:g('rn'),p_town:g('rt')||null,p_rating:+g('rr'),p_text:g('rx')});
-    btn.disabled=false;
-    if(error){rmsg.textContent=T.error;return}
-    e.target.reset();rmsg.textContent=T.ok;
-  });
 }
 </script>
 

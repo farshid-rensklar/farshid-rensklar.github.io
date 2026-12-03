@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=fe0c0b8e">
+<link rel="stylesheet" href="assets/site.css?v=b28eee0a">
 <script>
 document.documentElement.classList.add('js');
 /* Keep the visitor's chosen language: if they picked another language earlier and arrive here from outside the site, send them to the same page in that language. */
@@ -38,22 +38,6 @@ document.documentElement.classList.add('js');
 .top p{color:#C9D4DF;margin-top:8px}
 .page{max-width:620px;margin:-36px auto 0;padding:0 max(5vw,18px) 70px;display:grid;gap:18px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(18px,3vw,30px);box-shadow:var(--shadow)}
-.form{display:grid;gap:14px}
-.form label{display:grid;gap:6px;font-weight:600;font-size:15px}
-.form input,.form textarea{font:16px Inter,system-ui,sans-serif;min-height:50px;padding:12px 14px;border-radius:4px;border:1px solid var(--field);background:var(--bg);color:var(--ink);width:100%}
-.form textarea{min-height:110px;resize:vertical}
-.form input:focus,.form textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(201,164,90,.22)}
-.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-@media(max-width:560px){.r2{grid-template-columns:1fr}}
-.stars{border:0;padding:0;margin:0;text-align:center}
-.stars legend{font-weight:600;font-size:15px;margin:0 auto 6px}
-.stars .row{display:inline-flex;flex-direction:row-reverse;gap:4px}
-.stars input{position:absolute;opacity:0;width:1px;height:1px}
-.stars label{cursor:pointer;font-size:44px;line-height:1;color:#D5D9DE;padding:4px;min-width:48px;min-height:48px;display:grid;place-items:center;transition:color .15s,transform .15s}
-.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:#C9A45A}
-.stars input:focus-visible+label{outline:2px solid var(--teal);outline-offset:2px;border-radius:4px}
-.msg{min-height:1.4em;margin:0;font-size:15px;color:var(--soft)}.msg:empty{display:none}
-.msg.ok{color:var(--tealInk);font-weight:600}
 .pick{display:grid;gap:12px}
 .btn.big{min-height:64px;justify-content:flex-start;gap:14px;padding:10px 18px;font-size:17px;text-align:left;width:100%}
 .btn.big .bt{display:grid;gap:2px}.btn.big small{font-size:12.5px;font-weight:600;opacity:.8}
@@ -61,11 +45,8 @@ document.documentElement.classList.add('js');
 .gi{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;flex:0 0 34px}.gi svg{width:20px;height:20px}
 .gi.fb{background:#1877F2}.gi.st{background:transparent;border:1px solid #C9A45A;color:#C9A45A;font-size:18px}
 #rf{margin-top:8px;padding-top:18px;border-top:1px solid var(--line)}
-.ph{display:grid;gap:8px}.phl{font-weight:600;font-size:15px}.phb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.phb .btn{min-height:50px;font-size:15px;padding:0 10px;color:#fff;border-color:rgba(255,255,255,.45);background:transparent}
-.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs:empty{display:none}.thumbs div{position:relative;width:84px;height:84px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
-.thumbs button{position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(4,14,26,.75);color:#fff;font-size:16px;line-height:1;cursor:pointer}
-.picked{min-height:1.3em;margin:6px 0 0;color:#E9CC88;font-weight:600;font-size:15px}
 .back{text-align:center;font-size:15px}
+#already{margin:4px 0 0;font-size:16px;color:var(--tealInk);font-weight:600;text-align:center}
 </style>
 
 </head>
@@ -140,66 +121,41 @@ document.documentElement.classList.add('js');
     <a class="btn main big" id="glink" href="https://g.page/r/CbQfVWHmEc2UECE/review" target="_blank" rel="noopener"><span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg></span><span class="bt">Anmeld os på Google</span></a>
     <a class="btn line big" id="fblink" href="https://www.facebook.com/justdry.dk/reviews" target="_blank" rel="noopener"><span class="gi fb" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M15.1 8.3h-2c-.6 0-.9.4-.9 1v1.6h2.9l-.4 3h-2.5V21H9.1v-7.1H6.9v-3h2.2V9c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2z"/></svg></span><span class="bt">Anmeld os på Facebook</span></a>
     <button class="btn line big" type="button" id="herebtn" aria-expanded="false" aria-controls="rf"><span class="gi st" aria-hidden="true">★</span><span class="bt">Skriv her på siden</span></button>
-    <form id="rf" class="form" novalidate hidden>
-      <fieldset class="stars"><legend>Vælg antal stjerner</legend>
-        <div class="row"><input type="radio" name="rr" id="s5" value="5"><label for="s5" aria-label="5 ud af 5 stjerner" title="5 ud af 5 stjerner">★</label><input type="radio" name="rr" id="s4" value="4"><label for="s4" aria-label="4 ud af 5 stjerner" title="4 ud af 5 stjerner">★</label><input type="radio" name="rr" id="s3" value="3"><label for="s3" aria-label="3 ud af 5 stjerner" title="3 ud af 5 stjerner">★</label><input type="radio" name="rr" id="s2" value="2"><label for="s2" aria-label="2 ud af 5 stjerner" title="2 ud af 5 stjerner">★</label><input type="radio" name="rr" id="s1" value="1"><label for="s1" aria-label="1 ud af 5 stjerner" title="1 ud af 5 stjerner">★</label></div>
-        <p class="picked" id="picked" aria-live="polite"></p>
-      </fieldset>
-      <label for="rn">Fornavn (valgfrit)<input id="rn" maxlength="80" autocomplete="given-name"></label>
-      <label for="rx">Din oplevelse<textarea id="rx" maxlength="1500"></textarea></label>
-      <div class="ph"><span class="phl">Billeder (valgfrit, op til 3)</span>
-        <div class="phb"><button class="btn line" type="button" id="camBtn">📷 Tag billede</button><button class="btn line" type="button" id="galBtn">🖼 Vælg fra galleri</button></div>
-        <input type="file" id="camIn" accept="image/*" capture="environment" hidden><input type="file" id="galIn" accept="image/*" multiple hidden>
-        <div class="thumbs" id="thumbs"></div></div>
-      <p id="rmsg" class="msg" role="status"></p>
-      <button class="btn main" type="submit">Send anmeldelse</button>
-    </form>
+    
+<form id="rf" class="rform" novalidate hidden>
+  <fieldset class="stars"><legend>Vælg antal stjerner</legend>
+    <div class="row"><input type="radio" name="rr" id="s5" value="5"><label for="s5" aria-label="5 ud af 5 stjerner" title="5 ud af 5 stjerner">★</label><input type="radio" name="rr" id="s4" value="4"><label for="s4" aria-label="4 ud af 5 stjerner" title="4 ud af 5 stjerner">★</label><input type="radio" name="rr" id="s3" value="3"><label for="s3" aria-label="3 ud af 5 stjerner" title="3 ud af 5 stjerner">★</label><input type="radio" name="rr" id="s2" value="2"><label for="s2" aria-label="2 ud af 5 stjerner" title="2 ud af 5 stjerner">★</label><input type="radio" name="rr" id="s1" value="1"><label for="s1" aria-label="1 ud af 5 stjerner" title="1 ud af 5 stjerner">★</label></div>
+    <p class="picked" id="picked" aria-live="polite"></p>
+  </fieldset>
+  <label for="rx">Fortæl os om din oplevelse<textarea id="rx" maxlength="1500"></textarea></label>
+  <div class="ph"><span class="phl">Billeder (valgfrit, op til 3)</span>
+    <div class="phb"><button class="btn line" type="button" id="camBtn">📷 Tag billede</button><button class="btn line" type="button" id="galBtn">🖼 Vælg fra galleri</button></div>
+    <input type="file" id="camIn" accept="image/*" capture="environment" hidden><input type="file" id="galIn" accept="image/*" multiple hidden>
+    <div class="thumbs" id="thumbs"></div></div>
+  <label for="rn" id="rnWrap" hidden>Fornavn (valgfrit)<input id="rn" maxlength="80" autocomplete="given-name"></label>
+  <p id="rmsg" class="msg" role="status"></p>
+  <button class="btn main" type="submit" id="rsend">Send anmeldelse</button>
+</form>
+    <p id="already" hidden>Du har allerede givet en anmeldelse – tusind tak! 🙏</p>
   </div>
   <p class="back"><a href="index.html">Til forsiden</a></p>
 </div>
 <script src="config.js?v=a06abfeb"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
+<script src="assets/js/review.js?v=7b6353df"></script>
 <script>
 {
-const T={"anon": "Kunde hos JustDry", "aria": "{n} ud af 5 stjerner", "attr": "Anmeldelser fra Google Maps", "error": "Noget gik galt. Pr\u00f8v igen, eller skriv til info@justdry.dk.", "featured": {"_note": "Real Google reviews of Stjerne Skr\u00e6dderi, copied word for word (original Danish text, not Google translations) from screenshots of the shop\u0027s Google Maps page sent by the owner on 27 Nov 2026. Shown in the front-page carousel labelled \u0027Stjerne Skr\u00e6dderi \u00b7 Google\u0027. Name = first name + initial. date = YYYY-MM (from \u0027for X siden\u0027 on that day). Optional \u0027lang\u0027 = original language (default da); text is the original, not Google\u0027s translation.", "reviews": [{"date": "2026-12", "name": "S\u00f8s R.", "rating": 5, "text": "Super god og hurtig betjening."}, {"date": "2026-11", "name": "Martin W.", "rating": 5, "text": "Super service og flot arbejde \ud83e\udd29"}, {"date": "2026-11", "name": "Justina Z.", "rating": 5, "text": "Alt er helt perfekt \u2013 hurtigt og grundigt arbejde samt en rigtig god og venlig service."}, {"date": "2026-11", "name": "Conny G.", "rating": 5, "text": "Super god betjening med et smil, og arbejder er gjort perfekt. En forn\u00f8jelse, kommer gerne igen\ud83d\ude0a"}, {"date": "2026-11", "lang": "en", "name": "Cathinka J.", "rating": 5, "text": "Managed the impossible. Great price too!"}, {"date": "2026-11", "lang": "sv", "name": "Jenny \u00d6.", "rating": 5, "text": "Mycket trevligt och bra service!"}, {"date": "2026-11", "name": "Nassir N.", "rating": 5, "text": "Super god service!"}, {"date": "2026-10", "lang": "sv", "name": "Kim S.", "rating": 5, "text": "Bra och professionellt\nSnap Service"}, {"date": "2026-10", "name": "C K", "rating": 5, "text": "God service !"}, {"date": "2026-09", "name": "Stephanie R.", "rating": 5, "text": "Super service! Og virkelig flot resultat!"}, {"date": "2026-11", "name": "Lotte H.", "rating": 5, "text": "Super flot arbejde. Kan varmt anbefales"}, {"date": "2026-09", "name": "Peer", "rating": 5, "text": "Hurtig behandling fair priser"}, {"date": "2026-11", "name": "Rikke A.", "rating": 5, "text": "Hurtig og god betjening, s\u00e5 5 stjerner herfra \ud83d\udc4d"}, {"date": "2026-10", "name": "Remi H.", "rating": 5, "text": "Super hurtigt betjening og godt stykke arbejde."}, {"date": "2026-11", "name": "Aya S.", "rating": 5, "text": "Waowww, det er virkelig en anbefaling!\ud83e\udd29"}, {"date": "2026-09", "name": "Theresa U.", "rating": 5, "text": "Super service Helt klart anbefaling"}, {"date": "2026-11", "name": "Mona E.", "rating": 5, "text": "Tak for god behandling tak for en fed oplevelse"}, {"date": "2026-09", "name": "Caroline R.", "rating": 5, "text": "Hurtig service, glad og smilende."}, {"date": "2026-10", "name": "Momodou S.", "rating": 5, "text": "Dejligt oplevelse meget god man og forst\u00e5 hans arbejde"}, {"date": "2026-11", "name": "Richard F.", "rating": 5, "text": "Flot arbejde"}, {"date": "2026-11", "name": "Katja D.", "rating": 5, "text": "God hurtig service"}, {"date": "2026-11", "name": "Kristina L.", "rating": 5, "text": "Super og hurtig service"}, {"date": "2026-11", "name": "Beata I.", "rating": 5, "text": "Rigtig godt service. Tak"}, {"date": "2026-11", "name": "\u0422\u0430\u0442\u044c\u044f\u043d\u0430 \u0418.", "rating": 5, "text": "Godt arbejde \ud83d\udc4d"}, {"date": "2026-11", "name": "Imran C.", "rating": 5, "text": "Det var fantastisk"}, {"date": "2026-10", "name": "Christoffer Q.", "rating": 5, "text": "Super service!"}, {"date": "2026-10", "name": "Sarah M.", "rating": 5, "text": "God og hurtig service \ud83d\ude0a"}, {"date": "2026-10", "name": "Steen M.", "rating": 5, "text": "Tak for godt arbejde"}], "url": "https://www.google.com/maps/search/?api=1\u0026query=Stjerne+Skr%C3%A6dderi+Helsing%C3%B8r"}, "h2": "Det siger kunderne", "lang": "da", "more": "L\u00e6s p\u00e5 Google", "need": "Skriv venligst dit navn og et par ord om din oplevelse.", "next": "N\u00e6ste anmeldelse", "nodb": "Tak! Send gerne din anmeldelse til info@justdry.dk.", "ok": "Tak for din anmeldelse! Den vises, n\u00e5r vi har kigget p\u00e5 den.", "pause": "Pause", "play": "Afspil", "prev": "Forrige anmeldelse", "slide": "Anmeldelse {n} af {total}", "src_g": "Google", "src_jd": "JustDry-kunde", "summary": "{rating} \u2605 \u00b7 {total} anmeldelser p\u00e5 Google", "via": "via"},PICK="V\u00e6lg venligst antal stjerner.";
+const S={"already": "Du har allerede givet en anmeldelse \u2013 tusind tak! \ud83d\ude4f", "error": "Noget gik galt. Pr\u00f8v igen, eller skriv til info@justdry.dk.", "need": "Skriv venligst et par ord om din oplevelse.", "nodb": "Tak! Send gerne din anmeldelse til info@justdry.dk.", "perr": "Billedet kunne ikke sendes. Pr\u00f8v igen eller send uden billede.", "picked": ["\u00d8v \u2013 fort\u00e6l os hvad der gik galt.", "Tak \u2013 hvad kan vi g\u00f8re bedre?", "Tak for din \u00e6rlige mening.", "Tak! Det gl\u00e6der os.", "Tusind tak! \u2605"], "pickerr": "V\u00e6lg venligst antal stjerner.", "rm": "Fjern billede", "thanks": "Tusind tak! \ud83d\ude4f", "upl": "Sender \u2026"};
 const cfg=window.JUSTDRY||{};
 const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
-const $=id=>document.getElementById(id),rmsg=$('rmsg');
-const PICKED=["\u00d8v \u2013 fort\u00e6l os hvad der gik galt.", "Tak \u2013 hvad kan vi g\u00f8re bedre?", "Tak for din \u00e6rlige mening.", "Tak! Det gl\u00e6der os.", "Tusind tak! \u2605"],RP={"need": "Skriv venligst et par ord om din oplevelse.", "perr": "Billedet kunne ikke sendes. Pr\u00f8v igen eller send uden billede.", "rm": "Fjern billede", "thanks": "Tusind tak! \ud83d\ude4f", "upl": "Sender \u2026"};
-/* Billeder: maks. 3, gøres mindre på telefonen (1600 px) og gemmes som ny jpeg – så forsvinder GPS/EXIF */
-const pics=[];
-const shrink=f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
-  c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u});
-const drawPics=()=>{const t=$('thumbs');t.innerHTML='';pics.forEach((p,i)=>{const d=document.createElement('div'),im=document.createElement('img'),x=document.createElement('button');
-  im.src=p.url;im.alt='';x.type='button';x.textContent='×';x.setAttribute('aria-label',RP.rm);x.onclick=()=>{URL.revokeObjectURL(p.url);pics.splice(i,1);drawPics()};d.append(im,x);t.append(d)});
-  $('camBtn').disabled=$('galBtn').disabled=pics.length>=3};
-const addPics=async e=>{for(const f of [...e.target.files]){if(pics.length>=3)break;if(!/^image\//.test(f.type))continue;const b=await shrink(f);if(b&&b.size<=3145728)pics.push({blob:b,url:URL.createObjectURL(b)})}e.target.value='';drawPics()};
-$('camBtn').addEventListener('click',()=>$('camIn').click());$('galBtn').addEventListener('click',()=>$('galIn').click());
-$('camIn').addEventListener('change',addPics);$('galIn').addEventListener('change',addPics);
+const $=id=>document.getElementById(id),qs=new URLSearchParams(location.search);
+const done=()=>{$('rf').hidden=true;$('herebtn').hidden=true;$('already').hidden=false};
+JDReview.init({db,S,token:qs.get('o'),onDone:done,links:[[$('glink'),'google'],[$('fblink'),'facebook']]});
 const openForm=()=>{$('rf').hidden=false;$('herebtn').setAttribute('aria-expanded','true')};
 $('herebtn').addEventListener('click',()=>{const o=$('rf').hidden;$('rf').hidden=!o;$('herebtn').setAttribute('aria-expanded',String(o));if(o)$('rf').scrollIntoView({behavior:'smooth',block:'start'})});
-document.querySelectorAll('input[name=rr]').forEach(r=>r.addEventListener('change',()=>{$('picked').textContent=PICKED[+r.value-1]||''}));
-const q=new URLSearchParams(location.search).get('s');
-if(q&&/^[1-5]$/.test(q)){openForm();$('s'+q).checked=true;$('picked').textContent=PICKED[+q-1]}
-$('rf').addEventListener('submit',async e=>{
-  e.preventDefault();const g=id=>$(id).value.trim();const btn=e.target.querySelector('button');
-  const r=document.querySelector('input[name=rr]:checked');
-  rmsg.className='msg';
-  if(!r){rmsg.textContent=PICK;return}
-  if(g('rx').length<3){rmsg.textContent=RP.need;$('rx').focus();return}
-  if(!db){rmsg.textContent=T.nodb;return}
-  btn.disabled=true;const old=btn.textContent;
-  const paths=[];
-  if(pics.length){btn.textContent=RP.upl;const dir=(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
-    for(let i=0;i<pics.length;i++){const path=dir+'/'+(i+1)+'.jpg';const {error:ue}=await db.storage.from('review-photos').upload(path,pics[i].blob,{contentType:'image/jpeg',upsert:false});
-      if(ue){btn.disabled=false;btn.textContent=old;rmsg.textContent=RP.perr;return}paths.push(path)}}
-  btn.textContent=old;
-  const {error}=await db.rpc('submit_review',{p_photos:paths,p_name:g('rn'),p_town:null,p_rating:+r.value,p_text:g('rx')});
-  btn.disabled=false;
-  if(error){rmsg.textContent=T.error;return}
-  e.target.reset();$('picked').textContent='';pics.splice(0).forEach(p=>URL.revokeObjectURL(p.url));drawPics();rmsg.textContent=RP.thanks;rmsg.className='msg ok';
-});
+const q=qs.get('s');
+if(q&&/^[1-5]$/.test(q)){openForm();$('s'+q).checked=true;$('picked').textContent=S.picked[+q-1]}
 }
 </script>
 

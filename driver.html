@@ -143,6 +143,7 @@ html.fl-open,html.fl-open body{overflow:hidden}
 .fc .bignote{font-size:21px;color:var(--ink);background:light-dark(#FFF5D6,#3A3214);border-radius:14px;padding:14px;font-weight:600}
 .fc .code{font:800 26px ui-monospace,Menlo,monospace;color:var(--ink);text-align:center;background:var(--card);border:2px dashed #C9A45A;border-radius:12px;padding:10px}
 .fc .cnt{display:flex;align-items:center;justify-content:center;gap:22px}.fc .cnt b{font-size:56px;min-width:80px;text-align:center}
+.fc .revqr{display:grid;place-items:center;margin:6px 0 4px}.fc .revqr svg{width:min(72vw,260px);height:auto;border-radius:12px;background:#fff;padding:6px}
 .fc .cnt button{width:72px;height:72px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:34px;font-weight:700}
 .fc .cnt button:disabled{opacity:.35}
 .fc .fr{display:grid;gap:6px;font-size:15px;color:var(--soft)}.fc textarea{min-height:80px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;font-size:17px;width:100%}
@@ -196,14 +197,14 @@ html.fl-open,html.fl-open body{overflow:hidden}
 <script src="config.js?v=a06abfeb"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
-<script src="assets/js/driver-i18n.js?v=165fcc79"></script>
+<script src="assets/js/driver-i18n.js?v=b717ce94"></script>
 <script src="assets/js/scanner.js?v=cdaf6406"></script>
 <script src="assets/js/items.js?v=68f08dd8"></script>
 <script src="assets/js/mfa.js?v=7594c997"></script>
 <script src="assets/js/qr.js?v=bf8e6131"></script>
 <script src="assets/js/niimbot.js?v=3ba2a19e"></script>
 <script src="assets/js/route.js?v=da1beae3"></script>
-<script src="assets/js/driver.js?v=6b1e5add"></script>
+<script src="assets/js/driver.js?v=ba10e19d"></script>
 <script>window.JD_APP=()=>{const T={da:{"ios_title": "Læg appen på din hjemmeskærm", "ios_steps": ["Tryk på Del-knappen (firkanten med pilen op) nederst i Safari.", "Vælg «Føj til hjemmeskærm».", "Tryk «Tilføj». Nu ligger appen blandt dine apps."], "ios_note": "Kan du ikke finde knappen? Åbn siden i Safari.", "ok": "Forstået", "and_title": "Installer appen", "and_steps": ["Tryk på ⋮ (de tre prikker) øverst til højre i Chrome.", "Vælg «Installer app» eller «Føj til startskærm».", "Tryk «Installer». Nu ligger appen blandt dine apps.", "Siger Chrome «allerede installeret»? Så er kunde-appen «JustDry» i vejen: hold fingeren på dens ikon → «Afinstaller», og prøv igen."]},en:{"ios_title":"Add the app to your home screen","ios_steps":["Tap the Share button (the square with the arrow up) at the bottom of Safari.","Choose “Add to Home Screen”.","Tap “Add”. The app is now among your apps."],"ios_note":"Can't find the button? Open the page in Safari.","ok":"Got it","and_title":"Install the app","and_steps":["Tap ⋮ (the three dots) at the top right in Chrome.","Choose “Install app” or “Add to Home screen”.","Tap “Install”. The app is now among your apps.","Chrome says “already installed”? Then the customer app “JustDry” is in the way: hold your finger on its icon → “Uninstall”, and try again."]},fa:{"dir":"rtl","ios_title":"اپ را روی صفحهٔ گوشی بگذار","ios_steps":["پایین Safari روی دکمهٔ اشتراک (مربع با فلش رو به بالا) بزن.","«Add to Home Screen» را انتخاب کن.","«Add» را بزن. حالا اپ بین اپ‌های گوشی است."],"ios_note":"دکمه را پیدا نمی‌کنی؟ صفحه را در Safari باز کن.","ok":"فهمیدم","and_title":"نصب اپ","and_steps":["در Chrome بالا سمت راست روی ⋮ (سه نقطه) بزن.","«Install app» یا «Add to Home screen» را انتخاب کن.","«Install» را بزن. حالا اپ بین اپ‌های گوشی است.","Chrome می‌گوید «already installed»؟ پس اپ مشتری «JustDry» مزاحم است: انگشتت را روی آیکونش نگه دار → «Uninstall» و دوباره امتحان کن."]}};let l='da';try{l=localStorage.getItem('jd_drv_lang')||'da'}catch(e){}return T[l]||T.da};</script>
 <script src="assets/js/pwa.js?v=4918c3da" defer></script>
 </body>

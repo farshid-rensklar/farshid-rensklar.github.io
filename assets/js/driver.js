@@ -93,8 +93,14 @@ async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må
     const gp=g.data&&g.data.length?await db.from('garment_photos').select('garment_id').in('garment_id',g.data.map(x=>x.id)):{data:[]};
     if(seq!==loadSeq)return;
     garments=(g.data||[]).map(x=>({...x,photos:(gp.data||[]).filter(p=>p.garment_id===x.id).length}))}
+  // «Spørg om anmeldelse»: serveren afgør hvem (1. og 3. levering, aldrig hvis kunden har anmeldt)
+  const dIds=orders.filter(x=>x.delivery_date===today()&&['klar','leveret'].includes(x.status)).map(x=>x.id);
+  if(dIds.length&&navigator.onLine){let r=null;try{r=await db.rpc('driver_review_due',{p_ids:dIds})}catch(e){}if(seq!==loadSeq)return;
+    if(r&&!r.error&&Array.isArray(r.data)){revDue={};r.data.forEach(x=>{revDue[x.id]=x.token})}}
   draw();drawNext();drawWork();flowRender();prnBtn();
 }
+let revDue={};
+const revUrl=o=>{const P={da:'anmeld.html',en:'en/review.html',de:'de/bewerten.html',sv:'sv/omdome.html'};return 'https://justdry.dk/'+(P[o.lang]||P.da)+'?o='+encodeURIComponent(revDue[o.id])};
 const CATS=()=>T('cat');
 const docsOf=id=>garments.filter(g=>g.order_id===id&&g.photos>0);
 const allOf=id=>garments.filter(g=>g.order_id===id);
@@ -194,7 +200,8 @@ function stopSteps(ids){const s=fsGet(),os=ids.map(i=>orders.find(o=>o.id===i)).
   const note=o=>{const t=String(o.note||'').trim();if(t&&!seen.has(t)){seen.add(t);S.push({k:o.id+':note',t:'note',o})}};
   os.forEach(note);
   dels.forEach(o=>{if(allOf(o.id).length)S.push({k:o.id+':scan',t:'scan',o,done:allOf(o.id).every(g=>g.status==='delivered')});
-    S.push({k:o.id+':hand',t:'hand',o,done:o.status==='leveret'})});
+    S.push({k:o.id+':hand',t:'hand',o,done:o.status==='leveret'});
+    if(revDue[o.id])S.push({k:o.id+':review',t:'review',o,done:!!s.sw[o.id+':review']})});
   picks.forEach(o=>{if(dels.length)S.push({k:o.id+':dirty',t:'dirty',o});
     if(o.want_bag)S.push({k:o.id+':bag',t:'bag',o});
     S.push({k:o.id+':count',t:'count',o},{k:o.id+':labels',t:'labels',o},{k:o.id+':photo',t:'photo',o,done:picked(o)||docsOf(o.id).length>=needOf(o)},{k:o.id+':done',t:'done',o,done:picked(o)})});
@@ -252,6 +259,7 @@ function card(x){const o=x.o,s=fsGet();
   case 'done':return `<h2>${esc(T('s_done_h'))}</h2><p>${esc(T('s_done_p',{n:docsOf(o.id).length}))}</p>${swHtml(x.k,T('s_done_sw'))}`;
   case 'scan':{const all=allOf(o.id),d=all.filter(g=>g.status==='delivered').length;
     return `<h2>${esc(T('s_scan_h',{d,n:all.length}))}</h2><ul class="dlist">${scanList(o)}</ul><div class="dscan"></div><p class="dres" role="alert"></p>`}
+  case 'review':return `<h2>${esc(T('s_rev_h'))}</h2><div class="revqr">${window.JDQR?JDQR.svg(revUrl(o),240):''}</div><p>${esc(T('s_rev_p'))}</p>${swHtml(x.k,T('s_rev_sw'))}<button type="button" class="lnk" id="fRevSkip">${esc(T('s_rev_skip'))}</button>`;
   case 'hand':return `<h2>${esc(T('s_hand_h'))}</h2><div class="big2"><button class="big" type="button" id="fSelf">${esc(T('d_self'))}</button><button class="big line" type="button" id="fOther">${esc(T('d_other'))}</button></div>`;
   }return ''}
 function wire(x){const C=$('flCard'),o=x.o;
@@ -272,6 +280,7 @@ function wire(x){const C=$('flCard'),o=x.o;
     if(error){r.textContent=T('err')+' '+error.message;return}
     if(!data.ok){if(navigator.vibrate)navigator.vibrate([200,100,200]);r.textContent=data.reason==='wrong_order'?T('wrong_order',{c:data.code,t:data.tracking}):data.reason==='not_packed'?T('not_packed',{c:data.code}):data.reason==='unknown'?T('unknown',{c:data.code}):T('not_allowed');return}
     r.textContent='';if(navigator.vibrate)navigator.vibrate(40);toast('✓ '+data.code+' ('+data.order_done+'/'+data.order_total+')');await load()},{label:T('scan_label'),autofocus:false});
+  if(x.t==='review'){$('fRevSkip').onclick=async()=>{const s=fsGet();s.sw[x.k]=1;fsSave(s);await rpc('driver_review_asked',{p_order:o.id,p_asked:false},{queue:true});flowRender()}}
   if(x.t==='hand'){$('fSelf').onclick=async e=>{e.target.disabled=true;await mark(o.id,'delivered')};$('fOther').onclick=()=>deliverSheet(o.id)}
   const sw=C.querySelector('.sw:not(.off)');if(sw)swipe(sw,()=>confirmStep(x))}
 async function confirmStep(x){const o=x.o,s=fsGet();
@@ -279,6 +288,7 @@ async function confirmStep(x){const o=x.o,s=fsGet();
     if(c<exp){const why=($('fWhy')&&$('fWhy').value||'').trim();if(why.length<3){toast(T('s_cnt_rneed'),true);flowRender();return}
       await rpc('driver_flag',{p_order:o.id,p_note:`Kunden gav ${c} af ${exp} bestilte stykker. Grund: ${why}`},{queue:true});toast(T('t_flag'))}
     s.cnt[o.id]=c}
+  if(x.t==='review'){s.sw[x.k]=1;fsSave(s);rpc('driver_review_asked',{p_order:o.id,p_asked:true},{queue:true});if(navigator.vibrate)navigator.vibrate(40);flowRender();return}
   if(x.t==='done'){s.sw[x.k]=1;fsSave(s);if(!(await mark(o.id,'picked_up'))){delete s.sw[x.k];fsSave(s)}flowRender();return}
   s.sw[x.k]=1;fsSave(s);if(navigator.vibrate)navigator.vibrate(40);flowRender()}
 function skipSheet(k,o){sheet(`<h2>${esc(T('s_skip_h'))}</h2><label>${esc(T('s_cnt_reason'))}<textarea id="skWhy" maxlength="300"></textarea></label>
