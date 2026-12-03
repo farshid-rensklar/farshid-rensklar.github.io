@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=fb225d06">
+<link rel="stylesheet" href="../assets/site.css?v=fe0c0b8e">
 <script>
 document.documentElement.classList.add('js');
 /* Keep the visitor's chosen language: if they picked another language earlier and arrive here from outside the site, send them to the same page in that language. */
@@ -79,7 +79,9 @@ document.documentElement.classList.add('js');
 /* Log ind som Temu: husket konto, valg, e-mail med domæne-knapper, adgangskode */
 .lv:not([hidden]){display:grid;gap:12px}.lv h2{margin:0}
 .btn.wide{width:100%;justify-content:center;min-height:54px;font-size:17px;gap:10px}
-.gbtn{background:#fff;color:#1F1F1F;border:1px solid #DADCE0}.gbtn svg{width:20px;height:20px}
+.gbtn{min-height:56px;font-size:17px;gap:12px}.gbtn .gi{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;flex:0 0 30px}.gbtn svg{width:18px;height:18px}
+#vOpts .btn.line{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}#vOpts .btn.line:hover{border-color:#fff}
+.lk.one{justify-content:center;margin-top:2px}
 .me{display:grid;justify-items:center;gap:4px;text-align:center;margin:4px 0 8px}
 .me .av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#0F3550;border:2px solid #C9A45A;color:#E9CC88;font:600 30px "Cormorant Garamond",Georgia,serif}
 .me b{font-size:18px;margin-top:6px}.me span:last-child{color:var(--soft);font-size:15px}
@@ -180,10 +182,11 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     <!-- 2) Vælg hvordan -->
     <div class="lv" id="vOpts" hidden>
       <h2>Logga in eller skapa konto</h2>
-      <button class="btn wide gbtn" type="button" id="gBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>Fortsätt med Google</button>
+      <button class="btn main wide gbtn" type="button" id="gBtn" hidden><span class="gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg></span>Fortsätt med Google</button>
       <button class="btn line wide" type="button" id="pkBtn" hidden>🔒 Logga in med Face ID / fingeravtryck</button>
-      <button class="btn main wide" type="button" id="emBtn">✉ Fortsätt med e-post</button>
+      <button class="btn line wide" type="button" id="emBtn">✉ Fortsätt med e-post</button>
       <p class="msg" id="mpk" role="status"></p>
+      <p class="lk one"><button class="link" type="button" id="optTrouble">Problem att logga in?</button></p>
     </div>
     <!-- 3) E-mail -->
     <form class="form lv" id="f1" novalidate hidden>
@@ -216,7 +219,6 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
       <button class="link" type="button" id="again">‹ Tillbaka</button>
       <p class="msg" id="m2" role="status"></p>
     </form>
-    <p class="hint">Vi använder bara din e-post för att logga in dig och visa dina beställningar.</p>
   </section>
   <div id="acct" hidden>
     <section class="panel" id="pwOffer" hidden>
@@ -388,7 +390,7 @@ const pkOff=e=>{const c=String(e&&(e.code||e.error_code||e.message)||'');if(/pas
 const urls=new Map();
 const signed=p=>{if(!urls.has(p))urls.set(p,db.storage.from('garment-intake').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return urls.get(p)};
 let shown=5;
-let email='',lvCur=null,forgotMode=false,lvStart=()=>{};
+let email='',lvCur=null,forgotMode=false,codeMode=false,lvStart=()=>{};
 const why=e=>{const c=e&&(e.code||e.error_code||e.status||e.name);return c?' ('+String(c).slice(0,40)+')':''};/* kort fejlkode så Farshid kan se årsagen på et skærmbillede */
 const msg=(id,t,cls)=>{const e=$(id);e.textContent=t||'';e.className='msg'+(cls?' '+cls:'')};
 
@@ -400,9 +402,10 @@ async function show(){
   const p=r.data.profile||{},o=r.data.orders||[];
   $('login').hidden=true;$('acct').hidden=false;lvCur=null;
   /* husk kontoen på denne enhed (som Temu) – så er det ét tryk næste gang */
-  if(p.email)ls.set('jd_last',JSON.stringify({email:p.email,name:p.name||''}));
+  const U=data.session.user||{},G=(U.identities||[]).some(i=>i.provider==='google')||((U.app_metadata||{}).providers||[]).includes('google');
+  if(p.email){let via=ls.get('jd_via');if(!via){try{via=(JSON.parse(ls.get('jd_last')||'null')||{}).via}catch(_){}}ls.set('jd_last',JSON.stringify({email:p.email,name:p.name||'',via:via||(G?'google':'email')}))}
   /* tilbyd en adgangskode, hvis kunden kom ind med en kode og ikke har valgt én (eller lige har glemt den) */
-  $('pwOffer').hidden=!(p.email&&(forgotMode||(ls.get('jd_pw:'+p.email)!=='1'&&ls.get('jd_pw_no:'+p.email)!=='1')));
+  $('pwOffer').hidden=!(p.email&&(forgotMode||!G&&(ls.get('jd_pw:'+p.email)!=='1'&&ls.get('jd_pw_no:'+p.email)!=='1')));
   $('pwOfferH').textContent=forgotMode?T.new_pw_h:T.set_pw_h;$('newUser').value=p.email||'';
   $('hello').textContent=p.name?fill(T.hello,{name:p.name.split(' ')[0]}):T.hello_anon;
   $('bag').hidden=!p.has_bag;
@@ -434,18 +437,21 @@ else{
   /* bed telefonen gemme adgangskoden (Samsung Pass / Google) – også når siden ikke skifter adresse */
   const keep=(id,pw)=>{try{if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)navigator.credentials.store(new PasswordCredential({id,password:pw,name:id})).catch(()=>{})}catch(_){}};
   const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-  const mask=e=>{const [u,d]=String(e).split('@');if(!d)return e;const a=u.slice(0,2),b=u.length>4?u.slice(-2):'';return a.charAt(0).toUpperCase()+a.slice(1)+'**'+b+'@'+d};
+  const mask=e=>{const [u,d]=String(e).split('@');if(!d)return e;const a=u.slice(0,2),b=u.length>4?u.slice(-2):'';return a+'**'+b+'@'+d};
   const last=()=>{try{return JSON.parse(ls.get('jd_last')||'null')}catch(_){return null}};
   const VIEWS=['vMe','vOpts','f1','fPw','f2'];
   function lv(v,focus){lvCur=v;VIEWS.forEach(k=>{$(k).hidden=k!==v});['m1','mPw','m2','mpk'].forEach(k=>msg(k,''));if(focus){const f=$(focus);if(f)f.focus({preventScroll:true})}}
   lvStart=()=>{const L=last();if(L&&L.email){email=L.email;$('meAv').textContent=(L.name||L.email).trim().charAt(0).toUpperCase();$('meName').textContent=L.name?L.name.split(' ')[0]:'';$('meMail').textContent=mask(L.email);lv('vMe')}else lv('vOpts')};
   $('gBtn').hidden=!cfg.googleLogin;
-  $('gBtn').addEventListener('click',()=>db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}}));
-  $('meGo').addEventListener('click',()=>toPw(email));
+  const goGoogle=()=>{ls.set('jd_via','google');return db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}})};
+  $('gBtn').addEventListener('click',goGoogle);
+  /* sidst logget ind med Google → [Log ind] går direkte til Google (ingen adgangskode) */
+  $('meGo').addEventListener('click',()=>{const L=last();if(cfg.googleLogin&&L&&L.via==='google')goGoogle();else toPw(email)});
   $('meOther').addEventListener('click',()=>lv('vOpts'));
   $('meForget').addEventListener('click',()=>{try{localStorage.removeItem('jd_last')}catch(_){}email='';lv('vOpts')});
   $('meTrouble').addEventListener('click',()=>sendCode(email,false));
-  $('emBtn').addEventListener('click',()=>{$('em').value=email||'';chips();lv('f1','em')});
+  $('emBtn').addEventListener('click',()=>{codeMode=false;$('em').value=email||'';chips();lv('f1','em')});
+  $('optTrouble').addEventListener('click',()=>{codeMode=true;$('em').value=email||'';chips();lv('f1','em')});
   document.querySelectorAll('[data-lback]').forEach(b=>b.addEventListener('click',lvStart));
   /* e-mail: domæne-knapper (@gmail.com …) og forslag, når man har skrevet «@» */
   function chips(){const v=$('em').value.trim(),at=v.indexOf('@'),c=$('chips'),sg=$('sug');
@@ -459,13 +465,13 @@ else{
     /* kendt på denne enhed → «Velkommen tilbage, Ida!» (som Temu) */
     {const L=last(),known=!!(L&&L.email===email);$('pwMe').hidden=!known;if(known){const n=(L.name||'').trim().split(' ')[0];$('pwAv').textContent=(n||email).charAt(0).toUpperCase();$('pwHi').textContent=n?fill(T.welcome_back,{name:n}):T.welcome_back0}}$('pwMail').textContent=email;$('pwUser').value=email;$('pw').value='';$('pw').type='password';$('eye').setAttribute('aria-pressed','false');lv('fPw','pw')}
   $('f1').addEventListener('submit',e=>{e.preventDefault();const v=$('em').value.trim().toLowerCase();$('em').removeAttribute('aria-invalid');
-    if(!okMail(v)){msg('m1',T.bad_email,'err');$('em').setAttribute('aria-invalid','true');$('em').focus();return}toPw(v)});
+    if(!okMail(v)){msg('m1',T.bad_email,'err');$('em').setAttribute('aria-invalid','true');$('em').focus();return}if(codeMode){codeMode=false;sendCode(v,false)}else toPw(v)});
   $('pwChange').addEventListener('click',()=>{$('em').value=email;chips();lv('f1','em')});
   $('eye').addEventListener('click',()=>{const on=$('pw').type==='password';$('pw').type=on?'text':'password';$('eye').setAttribute('aria-pressed',String(on))});
   $('fPw').addEventListener('submit',async e=>{e.preventDefault();const pw=$('pw').value;if(!pw){$('pw').focus();return}
     $('bPw').disabled=true;const {error}=await db.auth.signInWithPassword({email,password:pw});$('bPw').disabled=false;
     if(error){msg('mPw',/invalid|credentials/i.test(error.message||'')?T.pw_wrong:T.err+why(error),'err');$('pw').select();return}
-    ls.set('jd_pw:'+email,'1');forgotMode=false;keep(email,pw);await show()});
+    ls.set('jd_pw:'+email,'1');ls.set('jd_via','email');forgotMode=false;keep(email,pw);await show()});
   $('codeBtn').addEventListener('click',()=>sendCode(email,false));
   $('forgot').addEventListener('click',()=>sendCode(email,true));
   async function sendCode(addr,forgot){email=String(addr||'').trim().toLowerCase();if(!okMail(email)){$('em').value='';chips();lv('f1','em');return}
@@ -480,7 +486,7 @@ else{
     if(token.length<6){msg('m2',T.bad_code,'err');return}
     $('b2').disabled=true;const {error}=await db.auth.verifyOtp({email,token,type:'email'});$('b2').disabled=false;
     if(error){msg('m2',T.bad_code,'err');$('otp').select();return}
-    msg('m2','');
+    msg('m2','');ls.set('jd_via','email');
     await show();
     /* glemt adgangskode: gå direkte til «Vælg en ny adgangskode» */
     if(forgotMode){$('pwOffer').scrollIntoView({block:'start'});$('npw').focus({preventScroll:true});return}

@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=fb225d06">
+<link rel="stylesheet" href="../assets/site.css?v=fe0c0b8e">
 <script>
 document.documentElement.classList.add('js');
 /* Keep the visitor's chosen language: if they picked another language earlier and arrive here from outside the site, send them to the same page in that language. */
@@ -242,11 +242,12 @@ document.documentElement.classList.add('js');
 @media(max-width:760px){.split,.row2{grid-template-columns:1fr}#omraade .split>div:nth-child(2){order:3}#omraade .areas{order:2;margin-top:0}}
 /* Computer: brug hele bredden – to kolonner i Priser, Område og Om JustDry */
 @media(min-width:900px){
- #priser .pgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;column-gap:clamp(40px,6vw,96px);align-items:start}
+ #priser .pgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto 1fr;column-gap:clamp(40px,6vw,96px);align-items:start}
  #priser .pgrid>h2{grid-column:1;grid-row:1}
  #priser .fee{grid-column:1;grid-row:2;flex-direction:column;gap:12px;margin-top:24px}
- #priser .pop{grid-column:2;grid-row:1/span 2;max-width:none;margin-top:0}
- #priser .allp{grid-column:1/-1}
+ #priser .pop{grid-column:2;grid-row:1/span 3;max-width:none;margin-top:0}
+ #priser .allp{grid-column:1;grid-row:3;margin-top:14px}
+ #priser .allp[open]{grid-column:1/-1;grid-row:4}
  #omraade .split{grid-template-areas:"a h" "m h";grid-template-rows:auto 1fr;align-items:start;row-gap:8px}
  #omraade .atowns dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
  #omraade .split>div:first-child{grid-area:a}#omraade .split>div:nth-child(2){grid-area:h}
@@ -255,6 +256,32 @@ document.documentElement.classList.add('js');
  #om .gcard{border:1px solid rgba(201,164,90,.45);border-radius:4px;padding:32px;text-align:center;background:radial-gradient(120% 120% at 50% 0%,rgba(201,164,90,.10),transparent 60%)}
  #om .gcard .grate{justify-content:center;margin-top:0}
  #om .gcard .gl{margin-top:18px}
+}
+/* Computer (3. dec, Farshids video): én bredde, tekst ved siden af billedet, mindre luft, ingen udtonede kanter */
+@media(min-width:901px){
+ .lhero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(36px,4vw,64px);align-items:center;max-width:calc(1200px + 2*max(5vw,18px));margin:0 auto;padding:clamp(32px,4vw,56px) max(5vw,18px);background:#071D32}
+ .lhero .frame{grid-column:2;grid-row:1;max-width:none;margin:0;border-radius:6px;overflow:hidden;box-shadow:0 24px 60px -30px rgba(0,0,0,.8)}
+ .lhero .lcap{grid-column:1;grid-row:1;text-align:left;padding:0;background:transparent}
+ .lhero .lcap h1{font-size:clamp(40px,4.2vw,60px);line-height:1.04}
+ .lhero .lcap p{margin-top:18px;font-size:17px}
+ .city img,.lhero img{-webkit-mask-image:none;mask-image:none}
+ .welcome{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(36px,4vw,64px);align-items:center;max-width:calc(1200px + 2*max(5vw,18px));margin:0 auto;padding:clamp(24px,3vw,40px) max(5vw,18px)}
+ .welcome .wwrap{padding:0;max-width:none}
+ .welcome .crest{width:72px}
+ .welcome .grule{margin:18px auto}
+ .welcome h2{font-size:clamp(34px,3.4vw,48px)}
+ .welcome .tagline{font-size:clamp(22px,2.2vw,30px);margin-top:10px}
+ .city{max-width:none;margin:0;border-radius:6px;overflow:hidden}
+ .city:before{display:none}
+ .spanel:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:start}
+ .spanel h3{grid-column:1/-1}
+ .spanel p{grid-column:1;max-width:none}
+ .spanel ul{grid-column:2;grid-row:2;margin-top:10px}
+ #anmeldelser .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(36px,4vw,64px);align-items:start}
+ #anmeldelser .wrap>h2,#anmeldelser .wrap>.lead,#anmeldelser .wrap>.gsum{grid-column:1/-1}
+ #anmeldelser .rcar{grid-column:1;max-width:none}
+ #anmeldelser .revform{grid-column:2;max-width:none;margin-top:30px}
+ #anmeldelser .rcar[hidden]+.revform{grid-column:1/-1;max-width:640px}
 }
 .order{background:var(--navy);color:#fff}
 .order .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
@@ -576,9 +603,9 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 </section>
 
 <section class="band reveal" id="faq">
-  <div class="wrap" style="max-width:860px">
+  <div class="wrap">
     <h2>Fragen</h2>
-    <div style="margin-top:28px">
+    <div style="margin-top:28px;max-width:860px">
       <details class="q"><summary>Wie lange dauert es?</summary><p>In der Regel erhalten Sie Ihre Kleidung nach 3–4 Werktagen zurück. Pelz, Leder und Schneiderarbeiten können etwas länger dauern. Eilig? Schreiben Sie es bei der Buchung dazu.</p></details>
       <details class="q"><summary>Wann bezahle ich?</summary><p>Erst wenn wir Ihre Kleidung abgeholt, gezählt und geprüft haben. Sie erhalten eine Übersicht über jedes Stück und den Preis und zahlen mit MobilePay oder Karte.</p></details>
       
