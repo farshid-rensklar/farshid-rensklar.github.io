@@ -44,7 +44,7 @@ main{max-width:900px;margin:0 auto;padding:18px 16px 80px;display:grid;gap:16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:52px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
 .chips button[aria-pressed=true]{background:var(--gold);color:#071D32;border-color:var(--gold)}
 .lbl{color:var(--soft);font-size:18px;margin:2px 0 8px}
-.shot{display:flex;gap:10px;flex-wrap:wrap}.shot img{width:130px;height:165px;object-fit:cover;border-radius:14px;border:2px solid var(--gold)}
+.shot{display:flex;gap:10px;flex-wrap:wrap}.shot img{width:130px;height:165px;object-fit:cover;border-radius:14px;border:2px solid var(--gold);display:block}.sh{position:relative}.rmx{position:absolute;top:-8px;left:-8px;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:var(--bad);color:#fff;font-weight:800;font-size:18px;cursor:pointer}
 .cam{width:130px;height:165px;border-radius:14px;border:2px dashed #5E83A4;display:grid;place-items:center;text-align:center;color:var(--soft);cursor:pointer;font-weight:600;padding:8px}
 .in{width:100%;min-height:58px;border-radius:12px;border:1.5px solid #5E83A4;background:#051626;padding:0 14px;font-size:22px}
 .items .it{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}.it img{width:60px;height:76px;object-fit:cover;border-radius:10px}
@@ -180,7 +180,7 @@ note(){const d=draft,sv=SVC[d.service],P=d.pages;
   <div class="two"><button class="btn line" data-act="nskip">${d.service==='rens'?'رد کن – بدون یادداشت':'بدون یادداشت'}</button><button class="btn" data-act="nnext">بعدی ← عکس 📷</button></div>`},
 new(){const d=draft,c=d.cur,sv=SVC[d.service];
   return `<div class="card"><h2 style="font-size:22px">${sv[0]} ${sv[1]} – لباس ${fa(d.items.length+1)}</h2><p class="lbl">عکس بگیر. اگه چند تا مثل هم هست، تعداد رو بزن.</p>
-  <div class="shot">${c.photo?`<img src="${c.photoUrl}" alt="">`:''}<div class="cam" data-act="photo">📷<br>${c.photo?'عکس دوباره':'عکس بگیر'}</div></div></div>
+  <div class="shot">${c.photo?`<div class="sh"><img src="${c.photoUrl}" alt=""><button type="button" class="rmx" data-rmx="-1" aria-label="پاک کن">✕</button></div>`:''}${(c.extras||[]).map((x,i)=>`<div class="sh"><img src="${x.url}" alt=""><button type="button" class="rmx" data-rmx="${i}" aria-label="پاک کن">✕</button></div>`).join('')}<div class="cam" data-act="photo">📷<br>${c.photo?'عکس بیشتر':'عکس بگیر'}</div></div></div>
   <div class="card"><p class="lbl">تعداد (چند تا؟)</p><div class="chips">${[1,2,3,4,5,6,8,10].map(n=>`<button type="button" data-qty="${n}" aria-pressed="${c.qty===n}">${fa(n)}</button>`).join('')}</div></div>
   ${d.items.length?`<div class="card items"><p class="lbl">لباس‌های قبلی</p>${d.items.map(i=>`<div class="it">${i.photoUrl?`<img src="${i.photoUrl}" alt="">`:''}<b>${i.qty>1?fa(i.qty)+' × ':''}${esc(faK(i.kind))}</b></div>`).join('')}</div>`:''}
   <p class="msg" id="nmsg"></p>
@@ -216,7 +216,7 @@ find(){return `<button class="btn" data-go="gal" style="min-height:76px;font-siz
   <p class="lbl" style="margin-top:8px">مثلاً ۶۷۹۰ یا Mette</p></div><div id="fres" style="display:grid;gap:10px"></div>`},
 scan(){return `<div class="card"><h2 style="font-size:22px;margin-bottom:10px">اسکن برچسب</h2><div id="scn"></div></div>`},
 res(){const o=found,it=itsOf(o),s=ST[o.status]||[o.status,'#555'],online=o.source==='online',fin=['udleveret','leveret'].includes(o.status),det=rsFrom!=='scan';
-  const ph=it.filter(i=>i.photo_path),canReady=['hentet','i_arbejde'].includes(o.status);
+  const ph=it.flatMap(i=>[i.photo_path,...(i.extra_paths||[])]).filter(Boolean).map(photo_path=>({photo_path})),canReady=['hentet','i_arbejde'].includes(o.status);
   let act='';
   if(fin)act=`<div class="alert" style="background:#55606E;font-size:22px;text-align:center">✓ تحویل داده شده${o.done_at?' – '+esc(fmtDT(o.done_at)):''}</div>`;
   else if(rsAsk==='ready')act=`<div class="card ask"><p>${online?'آماده شد؟ (سفارش سایته – SMS نمی‌ره، فرشید می‌بره)':o.sms_klar_at?'SMS قبلاً رفته. فقط «آماده» بشه؟':'مطمئنی؟ SMS «لباست آماده‌ست» برای مشتری می‌ره.'}</p>
@@ -261,13 +261,16 @@ function noteBlobs(){return Promise.all(draft.pages.filter(p=>p.strokes.some(s=>
 async function saveOrder(){const d=draft;const notes=[];for(const bl of await noteBlobs()){if(!bl)continue;const path='sk/'+uuid()+'.png';const up=await db.storage.from('skraedder').upload(path,bl,{contentType:'image/png'});if(!(up&&up.error))notes.push(path)}
   const r=await db.from('sk_orders').insert({source:'butik',status:'i_arbejde',service:d.service,name:d.cust.name,phone:d.cust.phone,paid:!!d.cpay,note_paths:notes}).select();
   if(r.error||!r.data||!r.data[0])return null;const o=r.data[0];orders.unshift(o);
-  for(const i of d.items){let path=null;if(i.photo){path='sk/'+uuid()+'.jpg';const up=await db.storage.from('skraedder').upload(path,i.photo,{contentType:'image/jpeg'});if(up&&up.error)path=null}
-    const ri=await db.from('sk_items').insert({order_id:o.id,kind:i.kind,task:i.task,qty:i.qty,price:0,photo_path:path}).select();(ri.data||[]).forEach(x=>items.push(x))}
+  const upl=async bl=>{const pth='sk/'+uuid()+'.jpg';const up=await db.storage.from('skraedder').upload(pth,bl,{contentType:'image/jpeg'});return up&&up.error?null:pth};
+  for(const i of d.items){const path=i.photo?await upl(i.photo):null,ex=[];for(const x of (i.extras||[])){const q2=await upl(x.blob);if(q2)ex.push(q2)}
+    const ri=await db.from('sk_items').insert({order_id:o.id,kind:i.kind,task:i.task,qty:i.qty,price:0,photo_path:path,extra_paths:ex}).select();(ri.data||[]).forEach(x=>items.push(x))}
   return o}
 function curOk(){const c=draft.cur;if(!c.photo){$('nmsg').textContent='اول عکس بگیر 📷';return false}return true}
 async function shrink(f){try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch(e){return f}}
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
-$('cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!draft)return;const b=await shrink(f);draft.cur.photo=b;draft.cur.photoUrl=URL.createObjectURL(b);show('new')};
+$('cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!draft)return;const b=await shrink(f),u=URL.createObjectURL(b),c=draft.cur;
+  /* v12.42: ubegrænset antal fotos pr. stykke – første = photo_path, resten = extra_paths */
+  if(!c.photo){c.photo=b;c.photoUrl=u}else{(c.extras=c.extras||[]).push({blob:b,url:u})}show('new')};
 async function onCode(v){v=String(v||'').trim();let o=null;
   const tk=/[?&]t=([0-9a-f]{32})/i.exec(v);if(tk){const T=tk[1].toLowerCase();o=orders.find(x=>x.public_token===T);if(!o){await load();o=orders.find(x=>x.public_token===T)}if(!o){const r=await db.from('sk_orders').select('*').eq('public_token',T).limit(1);o=r.data&&r.data[0];if(o){orders.push(o);const ri=await db.from('sk_items').select('*').eq('order_id',o.id);(ri.data||[]).forEach(i=>items.push(i))}}if(!o){snd(0);toast('پیدا نشد – دوباره امتحان کن');return}snd(1);found=o;rsFrom='scan';rsAsk=null;show('res');return}
   const m=/SK-?(\d{3,6})/i.exec(v);if(m)o=orders.find(x=>x.code==='SK-'+m[1]);
@@ -317,6 +320,7 @@ $('main').addEventListener('click',async e=>{const g=e.target.closest('[data-go]
   const tl=e.target.closest('[data-tool]');if(tl){draft.tool=tl.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===tl));return}
   const pgb=e.target.closest('[data-page]');if(pgb){draft.page=+pgb.dataset.page;show('note');return}
   const ni=e.target.closest('img.nimg');if(ni&&ni.src){const o=document.createElement('div');o.className='lbx';o.innerHTML=`<img src="${ni.src}" alt="">`;o.onclick=()=>o.remove();document.body.append(o);return}
+  const rx=e.target.closest('[data-rmx]');if(rx){const c=draft.cur,n=+rx.dataset.rmx;if(!confirm('این عکس پاک بشه؟'))return;if(n<0){const nx=(c.extras||[]).shift();c.photo=nx?nx.blob:null;c.photoUrl=nx?nx.url:null}else c.extras.splice(n,1);show('new');return}
   const k=e.target.closest('[data-kind]');if(k){draft.cur.kind=k.dataset.kind;show('new');return}
   const t=e.target.closest('[data-task]');if(t){draft.cur.task=t.dataset.task;show('new');return}
   const cm=e.target.closest('[data-cm]');if(cm){draft.cur.cm=draft.cur.cm===+cm.dataset.cm?null:+cm.dataset.cm;show('new');return}

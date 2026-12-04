@@ -95,9 +95,9 @@ async function go(){
   const S={work:d.service==='rens'?['Dit tøj er til rens','Vi sender en SMS, når det er renset og klar.']:['Dit tøj er hos skrædderen','Vi sender en SMS, når det er klar.'],klar:['Klar til afhentning','Kom forbi i vores åbningstider – husk kvitteringen.'],done:['Udleveret','Tak fordi du valgte Stjerne Skrædderi.']}[d.state]||['',''];
   $('st').className='st '+d.state;$('sth').textContent=S[0];$('stp').textContent=S[1];
   $('code').textContent=d.code+' · '+(d.service==='rens'?'Rens':'Ændring')+' · Indleveret '+date(d.created);
-  const it=d.items||[],ph=it.filter(i=>i.photo);
+  const it=d.items||[],ph=it.flatMap(i=>[i.photo,...(i.extras||[])].filter(Boolean).map((u,k)=>({u,i,k})));
   $('gal').className='gal'+(ph.length===1?' one':'');
-  $('gal').innerHTML=ph.map(i=>`<figure><img src="${esc(i.photo)}" alt="${esc(i.kind)}" loading="lazy"><figcaption><b>${esc(i.kind)}</b> · ${esc(what(i))}</figcaption></figure>`).join('');
+  $('gal').innerHTML=ph.map(x=>`<figure><img src="${esc(x.u)}" alt="${esc(x.i.kind)}" loading="lazy">${x.k?'':`<figcaption><b>${esc(x.i.kind)}</b> · ${esc(what(x.i))}</figcaption>`}</figure>`).join('');
   $('gal').hidden=!ph.length;
   $('list').innerHTML=it.map(i=>`<li><span>${esc(i.kind)} · ${esc(what(i))}</span><b>${i.qty} stk.</b></li>`).join('');
   show('ord')}
