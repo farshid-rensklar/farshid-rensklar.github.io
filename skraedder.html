@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Vazirmatn,Int
 h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 18px;background:#051626;border-bottom:1px solid var(--line)}
-.bar b{flex:1;font-size:21px}.bar button{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.bar b{flex:1;font-size:21px}.pst{min-height:48px;padding:0 14px;border-radius:12px;border:0;font-weight:800;cursor:pointer}.bar button{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer}
 main{max-width:900px;margin:0 auto;padding:18px 16px 80px;display:grid;gap:16px}
 .big4{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.big4 .bb{grid-column:span 2}.big4 .bb.g{grid-column:span 3}
 .fnd{width:100%;min-height:72px;border-radius:16px;border:2px solid var(--gold);background:#051626;padding:0 18px;font-size:28px}
@@ -37,13 +37,13 @@ main{max-width:900px;margin:0 auto;padding:18px 16px 80px;display:grid;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.row:last-child{border:0}
 .row img,.row .np{width:56px;height:70px;object-fit:cover;border-radius:10px;background:#051626;flex:none}
-.chip{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.chip{font-size:17px;font-weight:700;border-radius:99px;padding:4px 12px;white-space:nowrap}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;border-radius:16px;border:0;background:var(--gold);color:#071D32;font-weight:800;font-size:20px;cursor:pointer;width:100%;padding:0 16px;text-align:center}
 .btn.ok{background:var(--ok);color:#fff}.btn.line{background:transparent;border:1.5px solid var(--line);color:var(--ink)}.btn:disabled{opacity:.5}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:52px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
 .chips button[aria-pressed=true]{background:var(--gold);color:#071D32;border-color:var(--gold)}
-.lbl{color:var(--soft);font-size:15px;margin:2px 0 8px}
+.lbl{color:var(--soft);font-size:18px;margin:2px 0 8px}
 .shot{display:flex;gap:10px;flex-wrap:wrap}.shot img{width:130px;height:165px;object-fit:cover;border-radius:14px;border:2px solid var(--gold)}
 .cam{width:130px;height:165px;border-radius:14px;border:2px dashed #5E83A4;display:grid;place-items:center;text-align:center;color:var(--soft);cursor:pointer;font-weight:600;padding:8px}
 .in{width:100%;min-height:58px;border-radius:12px;border:1.5px solid #5E83A4;background:#051626;padding:0 14px;font-size:22px}
@@ -62,12 +62,13 @@ main{max-width:900px;margin:0 auto;padding:18px 16px 80px;display:grid;gap:16px}
 .ph2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ph2 img{width:90px;height:112px;object-fit:cover;border-radius:10px}
 .alert{background:var(--ok);color:#fff;border-radius:14px;padding:12px 16px;font-weight:800}
 .alert.bad{background:var(--bad)}
-.jds{display:grid;gap:10px}.jds-l{display:grid;gap:6px;color:var(--soft);font-size:15px}
+.jds{display:grid;gap:10px}.jds-l{display:grid;gap:6px;color:var(--soft);font-size:18px}
 .jds-in{min-height:60px;border-radius:12px;border:2px solid #5E83A4;background:#051626;padding:0 14px;font:600 22px ui-monospace,Menlo,monospace;direction:ltr}
 .jds-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jds-row button,.jds-stop{min-height:58px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:700;cursor:pointer}
 .jds-ok{background:var(--gold)!important;color:#071D32;border-color:var(--gold)!important}.jds-video{display:grid;gap:8px}.jds-video video{width:100%;max-height:50vh;border-radius:12px;background:#000;object-fit:cover}
 .login{max-width:420px;margin:40px auto;display:grid;gap:12px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#121A33;color:#fff;padding:12px 20px;border-radius:99px;font-weight:600;z-index:20}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#121A33;color:#fff;padding:14px 24px;border-radius:99px;font-weight:700;font-size:20px;z-index:20;max-width:92vw;text-align:center}
+.pbig{min-height:110px;font-size:24px}.pnow{text-align:center;font-size:26px;font-weight:800;line-height:1.5}.pnow small{display:block;font-size:19px;color:var(--soft);font-weight:600}
 </style>
 </head>
 <body>
@@ -80,7 +81,7 @@ main{max-width:900px;margin:0 auto;padding:18px 16px 80px;display:grid;gap:16px}
   <p class="msg" id="lmsg" role="alert"></p>
 </div>
 <div id="app" hidden>
-  <div class="bar"><b id="title">استیرنه خیاطی</b><button type="button" id="home" hidden>خانه</button><button type="button" id="out">خروج</button></div>
+  <div class="bar"><b id="title">استیرنه خیاطی</b><button type="button" id="pst" class="pst" hidden></button><button type="button" id="home" hidden>خانه</button><button type="button" id="out">خروج</button></div>
   <main id="main"></main>
 </div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
@@ -97,8 +98,19 @@ const cfg=window.JUSTDRY_CONFIG||window.JUSTDRY||{},$=id=>document.getElementByI
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3000)};
+/* v12.39: lyd + vibration som kvittering (far behøver ikke læse skærmen): ok = to lyse toner, fejl = to dybe */
+let actx=null;function snd(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
+  (ok?[[880,0],[1320,.14]]:[[230,0],[170,.24]]).forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'sine':'square';o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(ok?.3:.15,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.2);o.connect(g);g.connect(actx.destination);o.start(t+d);o.stop(t+d+.22)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(ok?90:[220,120,220])}catch(e){}}
+/* v12.39: skærmen må ikke slukke fra «ny ordre» (far måler, tager foto …) til SMS'en er sendt + 1 minut */
+let wl=null,wlWant=false,wlT=null;
+async function keepOn(){wlWant=true;clearTimeout(wlT);wlT=null;try{if(!wl&&navigator.wakeLock&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+function letOff(ms){clearTimeout(wlT);wlT=setTimeout(()=>{wlT=null;wlWant=false;try{wl&&wl.release()}catch(e){}wl=null},ms)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wlWant)keepOn()});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* Danske værdier gemmes (Admin viser dansk) – far ser persisk */
-const KINDS=[['Bukser','شلوار'],['Jeans','جین'],['Jakke','کت'],['Frakke','پالتو'],['Dunjakke','کاپشن'],['Jakkesæt','کت‌وشلوار'],['Kjole','پیراهن زنانه'],['Skjorte','پیراهن'],['Taske','کیف'],['Læder/pels','چرم / پوست'],['Sko','کفش'],['Gardin','پرده'],['Møbel/pude','مبل / کوسن'],['Andet','دیگر']];
+const KINDS=[['Tøj','لباس'],['Bukser','شلوار'],['Jeans','جین'],['Jakke','کت'],['Frakke','پالتو'],['Dunjakke','کاپشن'],['Jakkesæt','کت‌وشلوار'],['Kjole','پیراهن زنانه'],['Skjorte','پیراهن'],['Taske','کیف'],['Læder/pels','چرم / پوست'],['Sko','کفش'],['Gardin','پرده'],['Møbel/pude','مبل / کوسن'],['Andet','دیگر']];
 const RKINDS=[['Jakke','کت'],['Bukser','شلوار'],['Skjorte','پیراهن'],['Kjole','پیراهن زنانه'],['Jakkesæt','کت‌وشلوار'],['Frakke','پالتو'],['Dunjakke','کاپشن'],['Dyne','لحاف'],['Pude','بالش'],['Gardin','پرده'],['Tæppe','پتو / فرش'],['Andet','دیگر']];
 const TASKS=[['Forkorte – original kant','کوتاه – لبه‌ی اصلی'],['Forkorte – almindelig kant','کوتاه – لبه‌ی ساده'],['Forlænge','بلند'],['Indsnævre','تنگ'],['Udvide','گشاد'],['Ny lynlås 1-vejs','زیپ یک‌طرفه'],['Ny lynlås 2-vejs','زیپ دوطرفه'],['Lapning af hul','وصله‌ی سوراخ'],['Nyt for','آستر نو'],['Knapper','دکمه'],['Ærmer kortere','آستین کوتاه'],['Reparation','تعمیر'],['Restaurering','ترمیم کامل']];
 const faK=v=>(KINDS.concat(RKINDS).find(x=>x[0]===v)||[,v])[1],faT=v=>v==='Rens'?'لباسشویی':v==='Ændring'?'خیاطی (یادداشت)':(TASKS.find(x=>x[0]===v)||[,v])[1];
@@ -135,16 +147,16 @@ const KIOSK=['cust','thanks'];
 function show(v){view=v;if(scanCtl&&v!=='scan'){try{scanCtl.stop&&scanCtl.stop()}catch(e){}}
   const k=KIOSK.includes(v);$('app').classList.toggle('kiosk',k);document.documentElement.lang=k?'da':'fa';document.documentElement.dir=k?'ltr':'rtl';
   if(k)try{history.pushState({sk:v},'')}catch(e){}
-  $('home').hidden=v==='home';$('main').innerHTML=V[v]();if(v==='note')setupPad();if(v==='find'){const q=$('fq');q.oninput=()=>{$('fres').innerHTML=findHtml(q.value);fillImgs()};setTimeout(()=>{const x=$('fq');x&&x.focus()},50)}if(v==='scan')scanCtl=JDScan.attach($('scn'),onCode,{label:'برچسب رو جلوی دوربین بگیر یا شماره رو بنویس'});fillImgs();window.scrollTo(0,0)}
+  $('home').hidden=v==='home';pst();if(v==='home'&&wlWant&&!wlT)letOff(60000);$('main').innerHTML=V[v]();if(v==='note')setupPad();if(v==='find'){const q=$('fq');q.oninput=()=>{$('fres').innerHTML=findHtml(q.value);fillImgs()};setTimeout(()=>{const x=$('fq');x&&x.focus()},50)}if(v==='scan')scanCtl=JDScan.attach($('scn'),onCode,{label:'برچسب رو جلوی دوربین بگیر یا شماره رو بنویس'});fillImgs();window.scrollTo(0,0)}
 window.addEventListener('popstate',()=>{if(KIOSK.includes(view))try{history.pushState({sk:view},'')}catch(e){}});
 const itsOf=o=>items.filter(i=>i.order_id===o.id);
 const svcChip=o=>{const v=SVC[o.service]||SVC.skraedder;return `<span class="chip" style="background:${o.service==='rens'?'#1F6F8B':'#6B4FA0'}">${v[0]} ${v[1]}</span>`};
 const payChip=o=>`<span class="chip" style="background:${o.paid?'#1E9E6A':'#C4362B'}">${o.paid?'✓ پرداخت شده':'✗ پرداخت نشده'}</span>`;
 const itTxt=i=>esc(faK(i.kind))+(i.task==='Rens'?'':' · '+esc(faT(i.task)));
-const rowHtml=o=>{const it=itsOf(o),f=it[0],s=ST[o.status]||[o.status,'#555'];return `<div class="row" data-o="${o.id}">${f&&f.photo_path?`<img data-p="${esc(f.photo_path)}" alt="">`:'<span class="np"></span>'}<div style="flex:1"><b>${(SVC[o.service]||SVC.skraedder)[0]} ${it.map(itTxt).join('، ')||'—'}</b><div style="color:var(--soft);font-size:15px"><span dir="ltr">${esc(o.code)}</span> · ${esc(o.name)}${o.source==='online'?' · online':''}</div></div>${o.labels_printed||['udleveret','leveret','annulleret'].includes(o.status)?'':'<span class="chip" style="background:#C98A12">🏷 برچسب چاپ نشده</span>'}${o.paid?'':'<span class="chip" style="background:#C4362B">پول نداده</span>'}<span class="chip" style="background:${s[1]}">${s[0]}</span></div>`};
+const rowHtml=o=>{const it=itsOf(o),f=it[0],s=ST[o.status]||[o.status,'#555'];return `<div class="row" data-o="${o.id}">${f&&f.photo_path?`<img data-p="${esc(f.photo_path)}" alt="">`:'<span class="np"></span>'}<div style="flex:1"><b>${(SVC[o.service]||SVC.skraedder)[0]} ${it.map(itTxt).join('، ')||'—'}</b><div style="color:var(--soft);font-size:18px"><span dir="ltr">${esc(o.code)}</span> · ${esc(o.name)}${o.source==='online'?' · online':''}</div></div>${o.labels_printed||['udleveret','leveret','annulleret'].includes(o.status)?'':'<span class="chip" style="background:#C98A12">🏷 برچسب چاپ نشده</span>'}${o.paid?'':'<span class="chip" style="background:#C4362B">پول نداده</span>'}<span class="chip" style="background:${s[1]}">${s[0]}</span></div>`};
 const V={
 home(){const act=orders.filter(o=>['hentet','i_arbejde','klar'].includes(o.status));
-  return `<div class="big4"><button class="bb g" data-go="new" data-svc="skraedder"><i>✂️</i>خیاطی</button><button class="bb g" data-go="new" data-svc="rens"><i>🧺</i>لباسشویی</button><button class="bb" data-go="scan"><i>▦</i>اسکن</button><button class="bb" data-go="find"><i>🔍</i>پیدا کن</button><button class="bb" data-go="list"><i>☰</i>کارهای امروز</button></div>
+  return `${pOk()?'':'<button class="btn bad pbig" data-act="pconn">🖨 پرینتر وصل نیست – اینجا بزن تا وصل شه</button>'}<div class="big4"><button class="bb g" data-go="new" data-svc="skraedder"><i>✂️</i>خیاطی</button><button class="bb g" data-go="new" data-svc="rens"><i>🧺</i>لباسشویی</button><button class="bb" data-go="scan"><i>▦</i>اسکن</button><button class="bb" data-go="find"><i>🔍</i>پیدا کن</button><button class="bb" data-go="list"><i>☰</i>کارهای امروز</button></div>
   <div class="card"><h2 style="font-size:20px;margin-bottom:6px">در مغازه (${fa(act.length)})</h2>${act.length?act.slice(0,8).map(rowHtml).join(''):'<p style="color:var(--soft)">کاری نیست 👌</p>'}</div>`},
 list(){const g=[['i_arbejde','در حال کار'],['hentet','از سایت – تازه آمده'],['klar','آماده – منتظر مشتری']];
   return g.map(([k,n])=>{const L=orders.filter(o=>o.status===k);return `<div class="card"><h2 style="font-size:20px;margin-bottom:6px">${n} (${fa(L.length)})</h2>${L.length?L.map(rowHtml).join(''):'<p style="color:var(--soft)">—</p>'}</div>`}).join('')},
@@ -154,14 +166,13 @@ note(){const d=draft,sv=SVC[d.service],P=d.pages;
   <div class="tools"><button type="button" data-tool="pen" aria-pressed="${d.tool!=='eraser'}">✏️ قلم</button><button type="button" data-tool="eraser" aria-pressed="${d.tool==='eraser'}">🧽 پاک‌کن</button><button type="button" data-act="nundo">↶ برگشت</button><button type="button" data-act="nclear">🗑 پاک کردن صفحه</button></div>
   <div class="tools">${P.map((_,i)=>`<button type="button" data-page="${i}" aria-pressed="${d.page===i}">صفحه ${fa(i+1)}</button>`).join('')}${P.length<6?'<button type="button" data-act="npage">+ صفحه</button>':''}</div></div>
   <div class="two"><button class="btn line" data-act="nskip">${d.service==='rens'?'رد کن – بدون یادداشت':'بدون یادداشت'}</button><button class="btn" data-act="nnext">بعدی ← عکس 📷</button></div>`},
-new(){const d=draft,c=d.cur,rens=d.service==='rens',K=rens?RKINDS:KINDS,sv=SVC[d.service];
-  return `<div class="card"><h2 style="font-size:22px">${sv[0]} ${sv[1]} – لباس ${fa(d.items.length+1)}</h2><p class="lbl">اول عکس، بعد نوع لباس</p>
+new(){const d=draft,c=d.cur,sv=SVC[d.service];
+  return `<div class="card"><h2 style="font-size:22px">${sv[0]} ${sv[1]} – لباس ${fa(d.items.length+1)}</h2><p class="lbl">عکس بگیر. اگه چند تا مثل هم هست، تعداد رو بزن.</p>
   <div class="shot">${c.photo?`<img src="${c.photoUrl}" alt="">`:''}<div class="cam" data-act="photo">📷<br>${c.photo?'عکس دوباره':'عکس بگیر'}</div></div></div>
-  <div class="card"><p class="lbl">نوع لباس</p><div class="chips">${K.map(([v,f])=>`<button type="button" data-kind="${esc(v)}" aria-pressed="${c.kind===v}">${f}</button>`).join('')}</div></div>
-  <div class="card"><p class="lbl">تعداد</p><div class="chips">${[1,2,3,4,5,6,8,10].map(n=>`<button type="button" data-qty="${n}" aria-pressed="${c.qty===n}">${fa(n)}</button>`).join('')}</div></div>
+  <div class="card"><p class="lbl">تعداد (چند تا؟)</p><div class="chips">${[1,2,3,4,5,6,8,10].map(n=>`<button type="button" data-qty="${n}" aria-pressed="${c.qty===n}">${fa(n)}</button>`).join('')}</div></div>
   ${d.items.length?`<div class="card items"><p class="lbl">لباس‌های قبلی</p>${d.items.map(i=>`<div class="it">${i.photoUrl?`<img src="${i.photoUrl}" alt="">`:''}<b>${i.qty>1?fa(i.qty)+' × ':''}${esc(faK(i.kind))}</b></div>`).join('')}</div>`:''}
   <p class="msg" id="nmsg"></p>
-  ${noteCount()?`<button class="btn line" data-act="tonote" style="min-height:50px;font-size:17px">✏️ یادداشت (${fa(noteCount())} صفحه) – دیدن / تغییر</button>`:''}
+  ${noteCount()?`<button class="btn line" data-act="tonote" style="min-height:56px;font-size:19px">✏️ یادداشت (${fa(noteCount())} صفحه) – دیدن / تغییر</button>`:''}
   <div class="two"><button class="btn line" data-act="more">+ لباس بعدی</button><button class="btn" data-act="tocust">بده دست مشتری ←</button></div>`},
 cust(){const c=draft.cust||{};return `<div class="cust"><h2>Velkommen!</h2><p>Skriv dit navn og mobilnummer – så sender vi en SMS, når dit tøj er klar.</p>
   <label for="cn">Navn</label><input class="in" id="cn" autocomplete="off" autocapitalize="words" value="${esc(c.name||'')}">
@@ -173,18 +184,22 @@ thanks(){return `<div class="cust" style="text-align:center;padding:40px 22px"><
 confirm(){const d=draft,c=d.cust,n=d.items.reduce((a,i)=>a+i.qty,0),sv=SVC[d.service];
   return `<div class="card"><h2 style="font-size:22px">${sv[0]} ${sv[1]} · ${fa(n)} تکه</h2>
   <p style="font-size:24px;font-weight:800;margin-top:10px">${esc(c.name)}</p><p dir="ltr" style="text-align:right;font-size:22px">${esc(c.phone.replace(/(\d{2})(?=\d)/g,'$1 '))}</p>
-  <button class="btn line" data-act="recust" style="min-height:48px;margin-top:10px;font-size:16px">اسم یا شماره اشتباهه؟ دوباره بده دست مشتری</button></div>
+  <button class="btn line" data-act="recust" style="min-height:54px;margin-top:10px;font-size:18px">اسم یا شماره اشتباهه؟ دوباره بده دست مشتری</button></div>
   <div class="card"><p class="lbl">پول</p><div class="two pay"><button class="btn ${d.paid===true?'ok':'line'}" data-pay="1">✓ پرداخت شد</button><button class="btn ${d.paid===false?'bad':'line'}" data-pay="0">✗ هنوز نداده</button></div></div>
   <div class="card">${d.sms===null?'<p style="color:var(--soft)">SMS در حال رفتن…</p>':smsState(d.order,'modtaget','SMS به مشتری: لباست رو گرفتیم')}</div>
   <p class="msg" id="fmsg"></p>
   <button class="btn ok" data-act="save" style="min-height:80px;font-size:24px">✓ ثبت و چاپ</button>`},
-kvit(){const o=found,n=itsOf(o).reduce((a,i)=>a+i.qty,0);return `<div class="card" style="text-align:center"><div class="alert">✓ ثبت شد</div><div class="big" style="margin-top:12px">${esc(o.code)}</div><p style="margin-top:8px">${esc(o.name)} · ${payChip(o)}</p></div>
-  <div class="card"><p class="step"><em>۱</em>🧾 رسید رو بده به مشتری</p><p style="color:var(--soft);margin-top:6px">اگه همین الان پول میده، با صندوق حساب کن.</p>
-  <button class="btn line" data-act="kvit" data-o="${o.id}" style="margin-top:10px;min-height:54px">🧾 چاپ رسید دوباره</button></div>
-  <div class="card"><p class="step"><em>۲</em>بعد: برچسب لباس‌ها</p>
-  <button class="btn" data-act="labels" data-o="${o.id}" style="margin-top:10px;min-height:80px;font-size:24px">🏷 حالا برچسب لباس‌ها (${fa(n)})</button></div>`},
+kvit(){const o=found,n=itsOf(o).reduce((a,i)=>a+i.qty,0),sup=window.JDPrint&&JDPrint.supported();
+  const head=`<div class="card" style="text-align:center"><div class="alert">✓ ثبت شد</div><div class="big" style="margin-top:12px">${esc(o.code)}</div><p style="margin-top:8px">${esc(o.name)} · ${payChip(o)}</p></div>`;
+  if(!sup)return head+`<div class="card"><p class="step"><em>۱</em>🧾 رسید رو بده به مشتری</p><button class="btn" data-act="kvit" data-o="${o.id}" style="margin-top:10px">🧾 چاپ رسید</button></div>
+  <div class="card"><p class="step"><em>۲</em>برچسب لباس‌ها</p><button class="btn" data-act="labels" data-o="${o.id}" style="margin-top:10px;min-height:80px;font-size:24px">🏷 برچسب لباس‌ها (${fa(n)})</button></div>`;
+  if(pph==='kvit')return head+'<div class="card pnow">🖨 رسید داره چاپ می‌شه…</div>';
+  if(pph==='gap')return head+'<div class="card pnow">🧾 رسید رو بکن و بده به مشتری<small>برچسب‌ها الان خودشون چاپ می‌شن…</small></div>';
+  if(pph==='labels')return head+`<div class="card pnow">🏷 برچسب‌ها داره چاپ می‌شه (${fa(n)})…</div>`;
+  if(!pOk())return head+`<button class="btn bad pbig" data-act="pconn" data-o="${o.id}">🖨 پرینتر وصل نیست – اینجا بزن<br>بعد خودش رسید و برچسب‌ها رو چاپ می‌کنه</button>`;
+  return head+`<button class="btn pbig" data-act="pall" data-o="${o.id}">🖨 چاپ رسید و برچسب‌ها</button>`},
 done(){const o=found;return `<div class="card" style="text-align:center"><div class="alert">✓ تمام شد</div><div class="big" style="margin-top:12px">${esc(o.code)}</div><p style="margin-top:8px">${esc(o.name)} · ${payChip(o)}</p></div>
-  <p style="color:var(--soft);font-size:16px">برچسب‌ها رو به لباس‌ها بزن و آویزون کن. وقتی کار تموم شد: اسکن ← «آماده شد».</p>
+  <p style="color:var(--soft);font-size:19px">برچسب‌ها رو به لباس‌ها بزن و آویزون کن. وقتی کار تموم شد: اسکن ← «آماده شد».</p>
   ${o.sms_modtaget_at?'':smsBtn(o,'modtaget','SMS به مشتری: لباست رو گرفتیم')}
   <div class="two"><button class="btn line" data-act="print" data-o="${o.id}">🏷 برچسب دوباره</button><button class="btn line" data-act="kvit" data-o="${o.id}">🧾 رسید دوباره</button></div>
   <button class="btn line" data-go="home">خانه</button>`},
@@ -207,7 +222,7 @@ res(){const o=found,it=itsOf(o),s=ST[o.status]||[o.status,'#555'];
   ${o.status==='klar'&&o.source==='online'?'<p class="card">این سفارش از سایته – بذارش کنار، فرشید می‌بره.</p>':''}
   <div class="two"><button class="btn line" data-act="print" data-o="${o.id}">🏷 برچسب دوباره</button><button class="btn line" data-act="kvit" data-o="${o.id}">🧾 رسید دوباره</button></div><button class="btn line" data-go="scan">اسکن بعدی</button>`}
 };
-const DEF={skraedder:{kind:'Bukser',task:'Ændring',qty:1},rens:{kind:'Jakke',task:'Rens',qty:1}};
+const DEF={skraedder:{kind:'Tøj',task:'Ændring',qty:1},rens:{kind:'Tøj',task:'Rens',qty:1}};
 function newDraft(svc){svc=svc==='rens'?'rens':'skraedder';draft={service:svc,items:[],cur:{...DEF[svc]},cust:{},paid:null,pages:[{strokes:[]}],page:0,tool:'pen',order:null,sms:null}}
 /* ✏️ håndskrevet note (pen/S Pen/finger) – strøg gemmes som 0..1-koordinater, så de kan tegnes igen i alle størrelser */
 const NOTE_RATIO=1.3;let nc=null;
@@ -244,9 +259,9 @@ async function onCode(v){v=String(v||'').trim();let o=null;
   if(!o&&/^[0-9a-f-]{36}$/i.test(v)){const it=items.find(i=>i.code.toLowerCase()===v.toLowerCase());if(it)o=orders.find(x=>x.id===it.order_id)}
   if(!o){await load();if(m)o=orders.find(x=>x.code==='SK-'+m[1]);if(!o&&/^[0-9a-f-]{36}$/i.test(v)){const it=items.find(i=>i.code.toLowerCase()===v.toLowerCase());if(it)o=orders.find(x=>x.id===it.order_id)}}
   if(!o){const r=await db.from('sk_orders').select('*').eq('code',m?'SK-'+m[1]:v.toUpperCase()).limit(1);o=r.data&&r.data[0];if(o&&!orders.some(x=>x.id===o.id)){orders.push(o);const ri=await db.from('sk_items').select('*').eq('order_id',o.id);(ri.data||[]).forEach(i=>items.push(i))}}
-  if(!o){toast('پیدا نشد – دوباره امتحان کن');return}
-  found=o;show('res')}
-async function upd(id,patch,msg,next){const {data,error}=await db.from('sk_orders').update(patch).eq('id',id).select();if(error){toast('خطا: '+error.message);return false}const i=orders.findIndex(o=>o.id===id);if(data&&data[0]){if(i>=0)orders[i]=data[0];found=data[0]}toast(msg);show(next||'res');return true}
+  if(!o){snd(0);toast('پیدا نشد – دوباره امتحان کن');return}
+  snd(1);found=o;show('res')}
+async function upd(id,patch,msg,next){const {data,error}=await db.from('sk_orders').update(patch).eq('id',id).select();if(error){snd(0);toast('خطا: '+error.message);return false}snd(1);const i=orders.findIndex(o=>o.id===id);if(data&&data[0]){if(i>=0)orders[i]=data[0];found=data[0]}toast(msg);show(next||'res');return true}
 function labelsFor(o){const it=itsOf(o),tot=it.reduce((a,i)=>a+i.qty,0);let n=0;return it.flatMap(i=>Array.from({length:i.qty},()=>({code:i.code,text:o.code+' '+(++n)+'/'+tot,sub:(o.service==='rens'?'Rens · ':'')+i.kind,brand:'Stjerne'})))}
 async function print(o,auto){const L=labelsFor(o);
   if(window.JDPrint&&JDPrint.supported()){try{if(!JDPrint.connected()){if(auto)return false;await JDPrint.connect()}await JDPrint.print(L);toast('چاپ شد ✓');return true}catch(e){if(auto)return false;toast('پرینتر وصل نشد – چاپ معمولی');}}
@@ -254,6 +269,21 @@ async function print(o,auto){const L=labelsFor(o);
   const w=window.open('','_blank');if(!w){toast('اجازه‌ی پنجره‌ی جدید رو بده');return false}
   w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(o.code)}</title><style>body{font:12px system-ui;margin:0}.lab{width:62mm;height:29mm;display:grid;grid-template-columns:24mm 1fr;gap:2mm;align-items:center;padding:1.5mm 2mm;page-break-after:always;overflow:hidden}.lab svg{width:24mm;height:24mm}.b{font:italic 700 11pt Georgia}.c{font:700 11pt monospace}@page{size:62mm 29mm;margin:0}</style>${L.map(l=>`<div class="lab">${JDQR.svg(l.code,100)}<div><div class="b">Stjerne Skrædderi</div><div class="c">${esc(l.text)}</div><div>${esc(l.sub)}</div></div></div>`).join('')}<script>onload=()=>print()<\/script>`);w.document.close();return true}
 const kvitUrl=o=>location.origin+'/skr.html?t='+o.public_token;
+/* v12.39: ÉN handling – først kundens kvittering, kort pause (far river den af), så tøjmærkerne */
+let pph=null,pbusy=false;const GAP=(()=>{try{return localStorage.getItem('jd_fake_printer')==='1'?300:4000}catch(e){return 4000}})();
+const pOk=()=>!(window.JDPrint&&JDPrint.supported())||JDPrint.connected();
+async function printAll(o){if(pbusy)return;pbusy=true;try{
+  pph='kvit';show('kvit');await JDPrint.print([kvitFor(o)]);snd(1);
+  pph='gap';show('kvit');await sleep(GAP);
+  pph='labels';show('kvit');await JDPrint.print(labelsFor(o));
+  const {data}=await db.from('sk_orders').update({labels_printed:true}).eq('id',o.id).select();if(data&&data[0]){Object.assign(o,data[0]);found=o}
+  pph=null;snd(1);show('done')}
+  catch(e){pph=null;snd(0);toast('چاپ نشد – پرینتر روشنه؟');if(view==='kvit')show('kvit')}finally{pbusy=false}}
+async function pConnect(){try{await JDPrint.connect();snd(1);toast('🖨 پرینتر وصل شد ✓');return true}catch(e){snd(0);toast('پرینتر وصل نشد – روشنه؟ دوباره بزن');return false}}
+function pst(){const b=$('pst');if(!b)return;const sup=window.JDPrint&&JDPrint.supported();b.hidden=!sup;if(!sup)return;const on=JDPrint.connected();
+  b.style.background=on?'var(--ok)':'var(--bad)';b.style.color='#fff';b.textContent=on?'🖨 ✓':'🖨 وصل نیست';b.title=on?'پرینتر وصل است':'بزن تا پرینتر وصل شه'}
+if(window.JDPrint&&JDPrint.onChange)JDPrint.onChange(()=>{pst();if(!pbusy&&(view==='home'||view==='kvit'))show(view)});
+$('pst').onclick=async()=>{if(JDPrint.connected())return;if(await pConnect()&&view==='kvit'&&found&&!found.labels_printed)printAll(found)};
 function kvitFor(o){const it=itsOf(o),n=it.reduce((a,i)=>a+i.qty,0),kinds=[...new Set(it.map(i=>i.kind))].join(', ');
   return {kind:'kvit',code:kvitUrl(o),no:o.code,line1:(o.service==='rens'?'Rens':'Ændring')+' · '+n+' stk.',line2:kinds.length>26?kinds.slice(0,25)+'…':kinds,paid:!!o.paid,date:new Date(o.created_at).toLocaleDateString('da-DK')}}
 async function printKvit(o,auto){const k=kvitFor(o);
@@ -263,9 +293,9 @@ async function printKvit(o,auto){const k=kvitFor(o);
 function findHtml(q){q=String(q||'').trim().toLowerCase();const d=q.replace(/\D/g,'');if(q.length<2&&d.length<2)return '<p style="color:var(--soft);text-align:center">بنویس…</p>';
   const L=orders.filter(o=>o.status!=='annulleret'&&((d.length>=2&&o.phone.includes(d))||(q.replace(/[\d\s]/g,'').length>=2&&o.name.toLowerCase().includes(q))||o.code.toLowerCase().includes(q))).slice(0,20);
   if(!L.length)return '<p style="color:var(--soft);text-align:center;font-size:20px">چیزی پیدا نشد</p>';
-  return L.map(o=>{const it=itsOf(o),f=it.find(i=>i.photo_path),s=ST[o.status]||[o.status,'#555'];return `<button type="button" class="fc" data-fo="${o.id}">${f?`<img data-p="${esc(f.photo_path)}" alt="">`:'<span class="np"></span>'}<div style="flex:1"><b>${esc(o.name)}</b><div dir="ltr" style="text-align:right;color:var(--soft);font-size:18px">${esc(o.phone)} · ${esc(o.code)}</div><div style="margin-top:4px">${(SVC[o.service]||SVC.skraedder)[0]} ${it.map(itTxt).join('، ')}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="background:${s[1]}">${s[0]}</span>${payChip(o)}</div><div style="color:var(--soft);font-size:14px;margin-top:4px">${new Date(o.created_at).toLocaleDateString('fa-IR')}</div></div></button>`}).join('')}
+  return L.map(o=>{const it=itsOf(o),f=it.find(i=>i.photo_path),s=ST[o.status]||[o.status,'#555'];return `<button type="button" class="fc" data-fo="${o.id}">${f?`<img data-p="${esc(f.photo_path)}" alt="">`:'<span class="np"></span>'}<div style="flex:1"><b>${esc(o.name)}</b><div dir="ltr" style="text-align:right;color:var(--soft);font-size:18px">${esc(o.phone)} · ${esc(o.code)}</div><div style="margin-top:4px">${(SVC[o.service]||SVC.skraedder)[0]} ${it.map(itTxt).join('، ')}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="background:${s[1]}">${s[0]}</span>${payChip(o)}</div><div style="color:var(--soft);font-size:17px;margin-top:4px">${new Date(o.created_at).toLocaleDateString('fa-IR')}</div></div></button>`}).join('')}
 const cleanPhone=v=>String(v||'').replace(/\D/g,'').replace(/^(0045|45)(?=\d{8}$)/,'');
-$('main').addEventListener('click',async e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='new'){newDraft(g.dataset.svc);show('note');return}if(g.dataset.go==='list'||g.dataset.go==='home')await load();show(g.dataset.go);return}
+$('main').addEventListener('click',async e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='new'){newDraft(g.dataset.svc);keepOn();show('note');return}if(g.dataset.go==='list'||g.dataset.go==='home')await load();show(g.dataset.go);return}
   const r=e.target.closest('.row[data-o]');if(r){found=orders.find(o=>o.id===+r.dataset.o);if(found)show('res');return}
   const tl=e.target.closest('[data-tool]');if(tl){draft.tool=tl.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===tl));return}
   const pgb=e.target.closest('[data-page]');if(pgb){draft.page=+pgb.dataset.page;show('note');return}
@@ -289,8 +319,8 @@ $('main').addEventListener('click',async e=>{const g=e.target.closest('[data-go]
   if(a==='custdone'){const name=$('cn').value.trim().replace(/\s+/g,' ').slice(0,80),ph=cleanPhone($('cp').value);
     if(!name){$('cmsg').textContent='Skriv dit navn.';return}if(ph.length!==8){$('cmsg').textContent='Mobilnummeret skal være 8 cifre.';$('cp').classList.remove('good');return}
     const oldPhone=draft.cust.phone;draft.cust={name,phone:ph};b.disabled=true;b.textContent='Gemmer …';
-    if(!draft.order){const o=await saveOrder();if(!o){b.disabled=false;b.textContent='Færdig';$('cmsg').textContent='Noget gik galt – prøv igen.';return}draft.order=o;draft.sms=null;show('thanks');
-      autoSms(o,'modtaget').then(ok=>{draft&&(draft.sms=ok);if(view==='confirm')show('confirm')});return}
+    if(!draft.order){const o=await saveOrder();if(!o){b.disabled=false;b.textContent='Færdig';$('cmsg').textContent='Noget gik galt – prøv igen.';snd(0);return}draft.order=o;draft.sms=null;show('thanks');
+      autoSms(o,'modtaget').then(ok=>{draft&&(draft.sms=ok);if(ok)snd(1);letOff(60000);if(view==='confirm')show('confirm')});return}
     const {data}=await db.from('sk_orders').update({name,phone:ph}).eq('id',draft.order.id).select();if(data&&data[0]){Object.assign(draft.order,data[0])}
     show('thanks');if(oldPhone!==ph){draft.sms=null;autoSms(draft.order,'modtaget',true).then(ok=>{draft&&(draft.sms=ok);if(view==='confirm')show('confirm')})}return}
   if(a==='father'){show('confirm');return}
@@ -298,13 +328,15 @@ $('main').addEventListener('click',async e=>{const g=e.target.closest('[data-go]
   if(a==='save'){if(draft.paid===null){$('fmsg').textContent='پول رو داده یا نه؟ یکی رو بزن.';return}
     b.disabled=true;b.textContent='صبر کن …';const o=draft.order;
     const {data,error}=await db.from('sk_orders').update({paid:draft.paid}).eq('id',o.id).select();
-    if(error){b.disabled=false;b.textContent='✓ ثبت و چاپ';$('fmsg').textContent='خطا – دوباره بزن.';return}
-    if(data&&data[0])Object.assign(o,data[0]);draft=null;found=o;show('kvit');printKvit(o,true);return}
+    if(error){b.disabled=false;b.textContent='✓ ثبت و چاپ';$('fmsg').textContent='خطا – دوباره بزن.';snd(0);return}
+    if(data&&data[0])Object.assign(o,data[0]);draft=null;found=o;pph=null;show('kvit');if(pOk()&&window.JDPrint&&JDPrint.supported())printAll(o);return}
+  if(a==='pconn'){b.disabled=true;const ok=await pConnect();b.disabled=false;if(ok&&view==='kvit'&&found)printAll(found);else if(view==='home')show('home');return}
+  if(a==='pall'){const o=orders.find(x=>x.id===+b.dataset.o);if(o)printAll(o);return}
   if(a==='kvit'){const o=orders.find(x=>x.id===+b.dataset.o);if(o)printKvit(o);return}
   if(a==='labels'){const o=orders.find(x=>x.id===+b.dataset.o);if(!o)return;b.disabled=true;const ok=await print(o);if(ok!==false){const {data}=await db.from('sk_orders').update({labels_printed:true}).eq('id',o.id).select();if(data&&data[0]){Object.assign(o,data[0]);found=o}}else{b.disabled=false;return}show('done');return}
   if(a==='print'){const o=orders.find(x=>x.id===+b.dataset.o);if(o)print(o);return}
   if(a==='paynow'){b.disabled=true;await upd(+b.dataset.o,{paid:true},'✓ پرداخت شد');return}
-  if(a==='ready'){b.disabled=true;if(await upd(+b.dataset.o,{status:'klar'},'✓ آماده شد')){const o=found;if(await autoSms(o,'klar')){toast('✓ آماده شد – SMS رفت');if(view==='res')show('res')}}return}
+  if(a==='ready'){b.disabled=true;if(await upd(+b.dataset.o,{status:'klar'},'✓ آماده شد')){const o=found;if(await autoSms(o,'klar')){snd(1);toast('✓ آماده شد – SMS رفت');if(view==='res')show('res')}}return}
   if(a==='handed'){const o=orders.find(x=>x.id===+b.dataset.o);if(o&&!o.paid&&!confirm('پول رو نداده! اول پول رو بگیر. تحویل بدی؟'))return;if(!confirm('لباس رو با عکس مقایسه کردی؟'))return;b.disabled=true;await upd(+b.dataset.o,{status:'udleveret'},'✓ تحویل داده شد','home');return}
 });
 document.addEventListener('input',e=>{if(e.target.id==='cp'){e.target.classList.toggle('good',cleanPhone(e.target.value).length===8)}});
