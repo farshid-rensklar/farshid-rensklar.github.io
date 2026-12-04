@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F6F2EA">
+<title>Dit tøj – Stjerne Skrædderi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* v12.37: kundens kvittering fra Stjerne Skrædderi (QR → skr.html?t=<token>). Ingen navn/telefon/betaling. */
+:root{--bg:#F6F2EA;--card:#fff;--ink:#1E1A16;--soft:#6B6258;--line:#E4DCCF;--navy:#071D32;--gold:#C9A45A;--gold2:#E9CC88;--ok:#1E7A52;--wait:#A66A0A}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:14px}
+.brand{text-align:center;padding:6px 0 2px}.brand b{display:block;font:italic 600 34px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em}
+.brand span{color:var(--soft);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.st{display:flex;gap:12px;align-items:center}.st i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--wait)}
+.st.klar i{background:var(--ok);box-shadow:0 0 0 5px rgba(30,122,82,.15)}.st h1{margin:0;font-size:20px;line-height:1.25}
+.st p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.code{font:700 13px Inter;color:var(--soft);letter-spacing:.06em;margin-top:10px}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.gal figure{margin:0;flex:0 0 82%;scroll-snap-align:center}.gal img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;background:#EEE7DB;display:block}
+.gal figcaption{font-size:14px;margin-top:6px;color:var(--soft)}.gal figcaption b{color:var(--ink)}
+.gal.one figure{flex-basis:100%}
+.list{margin:10px 0 0;padding:0;list-style:none}.list li{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.jd{background:var(--navy);color:#fff;border-radius:18px;padding:18px;display:grid;gap:8px;position:relative;overflow:hidden}
+.jd .t{display:flex;align-items:center;gap:10px;font:600 13px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(201,164,90,.7);animation:p 1.8s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(201,164,90,.7)}70%{box-shadow:0 0 0 12px rgba(201,164,90,0)}100%{box-shadow:0 0 0 0 rgba(201,164,90,0)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.jd h2{margin:0;font:italic 600 28px/1.1 "Cormorant Garamond",Georgia,serif}.jd p{margin:0;color:#C9D3DD;font-size:15px}
+.jd a{justify-self:start;margin-top:4px;background:var(--gold);color:var(--navy);text-decoration:none;font-weight:700;padding:12px 18px;border-radius:99px}
+.info{display:grid;gap:10px}.info a.b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.addr{color:var(--soft);font-size:15px;text-align:center}
+.msg{text-align:center;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><b>Stjerne Skrædderi</b><span>Skrædder &amp; rens · Helsingør</span></div>
+  <div id="load" class="card msg">Henter …</div>
+  <div id="bad" class="card msg" hidden><h1 style="font-size:20px;color:var(--ink);margin:0 0 6px">Vi kan ikke finde ordren</h1>Tjek at du har scannet koden på din kvittering – eller ring til os.</div>
+  <div id="ended" class="card msg" hidden><h1 style="font-size:20px;color:var(--ink);margin:0 0 6px">Ordren er afsluttet</h1>Tak fordi du valgte Stjerne Skrædderi. <span id="ecode"></span></div>
+  <section id="ord" hidden style="display:grid;gap:14px">
+    <div class="card"><div class="st" id="st"><i></i><div><h1 id="sth"></h1><p id="stp"></p></div></div><div class="code" id="code"></div></div>
+    <div class="card"><div class="gal" id="gal"></div><ul class="list" id="list"></ul></div>
+  </section>
+  <div class="jd" id="jd">
+    <div class="t"><span class="dot"></span>Rens? JustDry</div>
+    <h2>Vi henter og bringer dit tøj</h2>
+    <p>JustDry er Stjerne Skrædderis søster: renseri med afhentning og levering ved døren i hele Nordsjælland.</p>
+    <a href="https://justdry.dk/?jd_src=stjerne~qr~kvittering">Se JustDry →</a>
+  </div>
+  <div class="info">
+    <p class="addr">Stjernegade 16F · 3000 Helsingør</p>
+    <div class="two"><a class="b" href="tel:+4553269540">📞 Ring</a><a class="b" href="https://www.google.com/maps/search/?api=1&query=Stjerne+Skr%C3%A6dderi+Stjernegade+16F+3000+Helsing%C3%B8r" target="_blank" rel="noopener">📍 Kort &amp; åbningstider</a></div>
+  </div>
+</main>
+<script src="config.js?v=869500f5"></script>
+<script>
+{
+const cfg=window.JUSTDRY_CONFIG||window.JUSTDRY||{},$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=(new URLSearchParams(location.search).get('t')||'').toLowerCase();
+try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+const show=id=>{['load','bad','ended','ord'].forEach(x=>$(x).hidden=x!==id)};
+const date=s=>{try{return new Date(s).toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'})}catch(e){return ''}};
+const what=i=>i.task==='Rens'?'Rens':i.task;
+async function go(){
+  if(!/^[0-9a-f]{32}$/.test(t)||!cfg.supabaseUrl){show('bad');return}
+  let d=null;try{const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/sk-public',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey||''},body:JSON.stringify({t})});d=await r.json()}catch(e){}
+  if(!d||!d.ok){show('bad');return}
+  if(d.ended){$('ecode').textContent='('+d.code+')';show('ended');return}
+  const S={work:['Dit tøj er hos skrædderen',d.service==='rens'?'Vi sender en SMS, når dit tøj er renset og klar.':'Vi sender en SMS, når dit tøj er klar.'],klar:['Klar til afhentning','Kom forbi i vores åbningstider – husk kvitteringen.'],done:['Udleveret','Tak fordi du valgte Stjerne Skrædderi.']}[d.state]||['',''];
+  $('st').className='st '+d.state;$('sth').textContent=S[0];$('stp').textContent=S[1];
+  $('code').textContent=d.code+' · '+(d.service==='rens'?'Rens':'Ændring')+' · Indleveret '+date(d.created);
+  const it=d.items||[],ph=it.filter(i=>i.photo);
+  $('gal').className='gal'+(ph.length===1?' one':'');
+  $('gal').innerHTML=ph.map(i=>`<figure><img src="${esc(i.photo)}" alt="${esc(i.kind)}" loading="lazy"><figcaption><b>${esc(i.kind)}</b> · ${esc(what(i))}</figcaption></figure>`).join('');
+  $('gal').hidden=!ph.length;
+  $('list').innerHTML=it.map(i=>`<li><span>${esc(i.kind)} · ${esc(what(i))}</span><b>${i.qty} stk.</b></li>`).join('');
+  show('ord')}
+go();
+}
+</script>
+</body>
+</html>
