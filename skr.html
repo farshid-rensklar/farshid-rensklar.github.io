@@ -76,7 +76,7 @@ async function go(){
   let d=null;try{const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/sk-public',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey||''},body:JSON.stringify({t})});d=await r.json()}catch(e){}
   if(!d||!d.ok){show('bad');return}
   if(d.ended){$('ecode').textContent='('+d.code+')';show('ended');return}
-  const S={work:['Dit tøj er hos skrædderen',d.service==='rens'?'Vi sender en SMS, når dit tøj er renset og klar.':'Vi sender en SMS, når dit tøj er klar.'],klar:['Klar til afhentning','Kom forbi i vores åbningstider – husk kvitteringen.'],done:['Udleveret','Tak fordi du valgte Stjerne Skrædderi.']}[d.state]||['',''];
+  const S={work:d.service==='rens'?['Dit tøj er til rens','Vi sender en SMS, når det er renset og klar.']:['Dit tøj er hos skrædderen','Vi sender en SMS, når det er klar.'],klar:['Klar til afhentning','Kom forbi i vores åbningstider – husk kvitteringen.'],done:['Udleveret','Tak fordi du valgte Stjerne Skrædderi.']}[d.state]||['',''];
   $('st').className='st '+d.state;$('sth').textContent=S[0];$('stp').textContent=S[1];
   $('code').textContent=d.code+' · '+(d.service==='rens'?'Rens':'Ændring')+' · Indleveret '+date(d.created);
   const it=d.items||[],ph=it.filter(i=>i.photo);

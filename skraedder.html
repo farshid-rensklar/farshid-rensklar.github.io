@@ -26,7 +26,11 @@ main{max-width:900px;margin:0 auto;padding:18px 16px 80px;display:grid;gap:16px}
 .fc{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;cursor:pointer;width:100%;text-align:inherit}
 .fc img,.fc .np{width:110px;height:138px;object-fit:cover;border-radius:12px;background:#051626;flex:none}.fc b{font-size:22px;display:block}
 .step{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:800}.step em{font-style:normal;background:var(--gold);color:#071D32;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;flex:none}
-.kiosk .bar{display:none}.btn.bad{background:var(--bad);color:#fff}a.btn{text-decoration:none}
+.kiosk .bar{display:none}
+.pad{background:#fff;border-radius:14px;overflow:hidden;touch-action:none;border:2px solid var(--gold)}.pad canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tools button{min-height:54px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:700}.tools button[aria-pressed=true]{background:var(--gold);color:#071D32;border-color:var(--gold)}
+.notes{display:flex;gap:10px;flex-wrap:wrap}.notes img{width:100%;max-width:420px;background:#fff;border-radius:12px;cursor:zoom-in}
+.lbx{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:30;display:grid;place-items:center;padding:10px}.lbx img{max-width:100%;max-height:100%;background:#fff;border-radius:10px}.btn.bad{background:var(--bad);color:#fff}a.btn{text-decoration:none}
 .bb{min-height:150px;border-radius:20px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;align-content:center;gap:8px;font-weight:800;font-size:21px;cursor:pointer;padding:12px}
 .bb i{font-style:normal;font-size:44px;color:var(--gold2)}.bb.g{background:var(--gold);color:#071D32;border-color:var(--gold)}.bb.g i{color:#071D32}
 @media(max-width:520px){.big4{grid-template-columns:minmax(0,1fr)}.big4 .bb,.big4 .bb.g{grid-column:auto}.bb{min-height:96px;grid-auto-flow:column}}
@@ -97,14 +101,19 @@ const toast=m=>{const t=document.createElement('div');t.className='toast';t.text
 const KINDS=[['Bukser','شلوار'],['Jeans','جین'],['Jakke','کت'],['Frakke','پالتو'],['Dunjakke','کاپشن'],['Jakkesæt','کت‌وشلوار'],['Kjole','پیراهن زنانه'],['Skjorte','پیراهن'],['Taske','کیف'],['Læder/pels','چرم / پوست'],['Sko','کفش'],['Gardin','پرده'],['Møbel/pude','مبل / کوسن'],['Andet','دیگر']];
 const RKINDS=[['Jakke','کت'],['Bukser','شلوار'],['Skjorte','پیراهن'],['Kjole','پیراهن زنانه'],['Jakkesæt','کت‌وشلوار'],['Frakke','پالتو'],['Dunjakke','کاپشن'],['Dyne','لحاف'],['Pude','بالش'],['Gardin','پرده'],['Tæppe','پتو / فرش'],['Andet','دیگر']];
 const TASKS=[['Forkorte – original kant','کوتاه – لبه‌ی اصلی'],['Forkorte – almindelig kant','کوتاه – لبه‌ی ساده'],['Forlænge','بلند'],['Indsnævre','تنگ'],['Udvide','گشاد'],['Ny lynlås 1-vejs','زیپ یک‌طرفه'],['Ny lynlås 2-vejs','زیپ دوطرفه'],['Lapning af hul','وصله‌ی سوراخ'],['Nyt for','آستر نو'],['Knapper','دکمه'],['Ærmer kortere','آستین کوتاه'],['Reparation','تعمیر'],['Restaurering','ترمیم کامل']];
-const faK=v=>(KINDS.concat(RKINDS).find(x=>x[0]===v)||[,v])[1],faT=v=>v==='Rens'?'لباسشویی':(TASKS.find(x=>x[0]===v)||[,v])[1];
+const faK=v=>(KINDS.concat(RKINDS).find(x=>x[0]===v)||[,v])[1],faT=v=>v==='Rens'?'لباسشویی':v==='Ændring'?'خیاطی (یادداشت)':(TASKS.find(x=>x[0]===v)||[,v])[1];
 const ST={afventer:['منتظر تأیید','#C98A12'],tider_sendt:['منتظر مشتری','#2C5070'],bekraeftet:['باید گرفته شود','#2C5070'],hentet:['از سایت – آمد','#6B4FA0'],i_arbejde:['در حال کار','#C98A12'],klar:['آماده','#1E9E6A'],udleveret:['تحویل شد','#55606E'],leveret:['تحویل شد','#55606E'],annulleret:['لغو','#8A2A22']};
 const SVC={skraedder:['✂️','خیاطی'],rens:['🧺','لباسشویی']};
 /* SMS fra tabletten (sms:-link med færdig dansk tekst) – automatisk SMS kommer senere */
 const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+/* samme tekster som Edge Function sk-sms (GatewayAPI). Uden nøgle → SMS-knap (sms:-link) som reserve */
 const smsText=(o,k)=>k==='klar'
-  ?`Hej ${first(o.name)}, dit tøj (${o.code}) er klar til afhentning hos Stjerne Skrædderi, Stjernegade 16F, Helsingør – i vores åbningstider. Venlig hilsen Stjerne Skrædderi`
-  :`Hej ${first(o.name)}, vi har modtaget dit tøj til ${o.service==='rens'?'rens':'ændring'} (${o.code}). Du får en SMS, når det er klar til afhentning. Venlig hilsen Stjerne Skrædderi`;
+  ?`Hej ${first(o.name)}, dit tøj (${o.code}) er klar til afhentning i vores åbningstider. Venlig hilsen Stjerne Skrædderi, Stjernegade 16F`
+  :`Tak fordi du valgte os. Vi har modtaget dit tøj (${o.code}), og du får en SMS, når det er klar til afhentning. Venlig hilsen Stjerne Skrædderi`;
+async function autoSms(o,kind,force){try{const {data:{session}}=await db.auth.getSession();
+  const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/sk-sms',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify({order_id:o.id,kind,force:!!force})});
+  const j=await r.json().catch(()=>({}));if(j&&j.ok){o[kind==='klar'?'sms_klar_at':'sms_modtaget_at']=o[kind==='klar'?'sms_klar_at':'sms_modtaget_at']||new Date().toISOString();return true}return false}catch(e){return false}}
+const smsState=(o,k,t)=>o[k==='klar'?'sms_klar_at':'sms_modtaget_at']?`<div class="alert">✓ SMS به مشتری رفت</div>`:smsBtn(o,k,t);
 const smsHref=(o,k)=>'sms:+45'+o.phone+'?body='+encodeURIComponent(smsText(o,k));
 const smsBtn=(o,k,t)=>`<a class="btn ok" data-sms="${k}" href="${esc(smsHref(o,k))}">📱 ${t}</a>`;
 if(!cfg.supabaseUrl||!window.supabase){document.body.textContent='config mangler';}
@@ -120,13 +129,13 @@ async function load(){const [a,b]=await Promise.all([db.from('sk_orders').select
   orders=a.data||[];const ids=new Set(orders.map(o=>o.id));items=(b.data||[]).filter(i=>ids.has(i.order_id))}
 $('lbtn').onclick=async()=>{$('lmsg').textContent='';const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lmsg').textContent='ایمیل یا رمز اشتباه است.';return}start()};
 $('out').onclick=async()=>{await db.auth.signOut();location.reload()};
-$('home').onclick=()=>{if(['new','confirm'].includes(view)){if(!confirm('سفارش ذخیره نشده. برگردی؟'))return}show('home')};
+$('home').onclick=()=>{if(['note','new'].includes(view)){if(!confirm('سفارش ذخیره نشده. برگردی؟'))return}show('home')};
 /* Kundens skærme (cust/thanks): ingen persisk, ingen topbjælke, tilbage-knappen virker ikke */
 const KIOSK=['cust','thanks'];
 function show(v){view=v;if(scanCtl&&v!=='scan'){try{scanCtl.stop&&scanCtl.stop()}catch(e){}}
   const k=KIOSK.includes(v);$('app').classList.toggle('kiosk',k);document.documentElement.lang=k?'da':'fa';document.documentElement.dir=k?'ltr':'rtl';
   if(k)try{history.pushState({sk:v},'')}catch(e){}
-  $('home').hidden=v==='home';$('main').innerHTML=V[v]();if(v==='find'){const q=$('fq');q.oninput=()=>{$('fres').innerHTML=findHtml(q.value);fillImgs()};setTimeout(()=>{const x=$('fq');x&&x.focus()},50)}if(v==='scan')scanCtl=JDScan.attach($('scn'),onCode,{label:'برچسب رو جلوی دوربین بگیر یا شماره رو بنویس'});fillImgs();window.scrollTo(0,0)}
+  $('home').hidden=v==='home';$('main').innerHTML=V[v]();if(v==='note')setupPad();if(v==='find'){const q=$('fq');q.oninput=()=>{$('fres').innerHTML=findHtml(q.value);fillImgs()};setTimeout(()=>{const x=$('fq');x&&x.focus()},50)}if(v==='scan')scanCtl=JDScan.attach($('scn'),onCode,{label:'برچسب رو جلوی دوربین بگیر یا شماره رو بنویس'});fillImgs();window.scrollTo(0,0)}
 window.addEventListener('popstate',()=>{if(KIOSK.includes(view))try{history.pushState({sk:view},'')}catch(e){}});
 const itsOf=o=>items.filter(i=>i.order_id===o.id);
 const svcChip=o=>{const v=SVC[o.service]||SVC.skraedder;return `<span class="chip" style="background:${o.service==='rens'?'#1F6F8B':'#6B4FA0'}">${v[0]} ${v[1]}</span>`};
@@ -139,15 +148,20 @@ home(){const act=orders.filter(o=>['hentet','i_arbejde','klar'].includes(o.statu
   <div class="card"><h2 style="font-size:20px;margin-bottom:6px">در مغازه (${fa(act.length)})</h2>${act.length?act.slice(0,8).map(rowHtml).join(''):'<p style="color:var(--soft)">کاری نیست 👌</p>'}</div>`},
 list(){const g=[['i_arbejde','در حال کار'],['hentet','از سایت – تازه آمده'],['klar','آماده – منتظر مشتری']];
   return g.map(([k,n])=>{const L=orders.filter(o=>o.status===k);return `<div class="card"><h2 style="font-size:20px;margin-bottom:6px">${n} (${fa(L.length)})</h2>${L.length?L.map(rowHtml).join(''):'<p style="color:var(--soft)">—</p>'}</div>`}).join('')},
+note(){const d=draft,sv=SVC[d.service],P=d.pages;
+  return `<div class="card"><h2 style="font-size:22px">${sv[0]} ${sv[1]} – ✏️ مشتری چی می‌خواد؟</h2><p class="lbl">با قلم بنویس، هر جور راحتی. مثلاً «پاچه ۳ سانت کوتاه، کمر ۲ سانت»</p>
+  <div class="pad"><canvas id="nc"></canvas></div>
+  <div class="tools"><button type="button" data-tool="pen" aria-pressed="${d.tool!=='eraser'}">✏️ قلم</button><button type="button" data-tool="eraser" aria-pressed="${d.tool==='eraser'}">🧽 پاک‌کن</button><button type="button" data-act="nundo">↶ برگشت</button><button type="button" data-act="nclear">🗑 پاک کردن صفحه</button></div>
+  <div class="tools">${P.map((_,i)=>`<button type="button" data-page="${i}" aria-pressed="${d.page===i}">صفحه ${fa(i+1)}</button>`).join('')}${P.length<6?'<button type="button" data-act="npage">+ صفحه</button>':''}</div></div>
+  <div class="two"><button class="btn line" data-act="nskip">${d.service==='rens'?'رد کن – بدون یادداشت':'بدون یادداشت'}</button><button class="btn" data-act="nnext">بعدی ← عکس 📷</button></div>`},
 new(){const d=draft,c=d.cur,rens=d.service==='rens',K=rens?RKINDS:KINDS,sv=SVC[d.service];
-  return `<div class="card"><h2 style="font-size:22px">${sv[0]} ${sv[1]} – لباس ${fa(d.items.length+1)}</h2><p class="lbl">اول عکس، بعد نوع لباس${rens?'':' و کار'}</p>
+  return `<div class="card"><h2 style="font-size:22px">${sv[0]} ${sv[1]} – لباس ${fa(d.items.length+1)}</h2><p class="lbl">اول عکس، بعد نوع لباس</p>
   <div class="shot">${c.photo?`<img src="${c.photoUrl}" alt="">`:''}<div class="cam" data-act="photo">📷<br>${c.photo?'عکس دوباره':'عکس بگیر'}</div></div></div>
   <div class="card"><p class="lbl">نوع لباس</p><div class="chips">${K.map(([v,f])=>`<button type="button" data-kind="${esc(v)}" aria-pressed="${c.kind===v}">${f}</button>`).join('')}</div></div>
-  ${rens?'':`<div class="card"><p class="lbl">کار</p><div class="chips">${TASKS.map(([v,f])=>`<button type="button" data-task="${esc(v)}" aria-pressed="${c.task===v}">${f}</button>`).join('')}</div>
-  <p class="lbl" style="margin-top:12px">چند سانت؟ (اگر لازم است)</p><div class="chips">${[1,2,3,4,5,6,8,10].map(n=>`<button type="button" data-cm="${n}" aria-pressed="${c.cm===n}">${fa(n)} سانت</button>`).join('')}</div></div>`}
   <div class="card"><p class="lbl">تعداد</p><div class="chips">${[1,2,3,4,5,6,8,10].map(n=>`<button type="button" data-qty="${n}" aria-pressed="${c.qty===n}">${fa(n)}</button>`).join('')}</div></div>
-  ${d.items.length?`<div class="card items"><p class="lbl">لباس‌های قبلی</p>${d.items.map(i=>`<div class="it">${i.photoUrl?`<img src="${i.photoUrl}" alt="">`:''}<b>${i.qty>1?fa(i.qty)+' × ':''}${esc(faK(i.kind))}${rens?'':' · '+esc(faT(i.task))}${i.cm?' · '+fa(i.cm)+' سانت':''}</b></div>`).join('')}</div>`:''}
+  ${d.items.length?`<div class="card items"><p class="lbl">لباس‌های قبلی</p>${d.items.map(i=>`<div class="it">${i.photoUrl?`<img src="${i.photoUrl}" alt="">`:''}<b>${i.qty>1?fa(i.qty)+' × ':''}${esc(faK(i.kind))}</b></div>`).join('')}</div>`:''}
   <p class="msg" id="nmsg"></p>
+  ${noteCount()?`<button class="btn line" data-act="tonote" style="min-height:50px;font-size:17px">✏️ یادداشت (${fa(noteCount())} صفحه) – دیدن / تغییر</button>`:''}
   <div class="two"><button class="btn line" data-act="more">+ لباس بعدی</button><button class="btn" data-act="tocust">بده دست مشتری ←</button></div>`},
 cust(){const c=draft.cust||{};return `<div class="cust"><h2>Velkommen!</h2><p>Skriv dit navn og mobilnummer – så sender vi en SMS, når dit tøj er klar.</p>
   <label for="cn">Navn</label><input class="in" id="cn" autocomplete="off" autocapitalize="words" value="${esc(c.name||'')}">
@@ -161,6 +175,7 @@ confirm(){const d=draft,c=d.cust,n=d.items.reduce((a,i)=>a+i.qty,0),sv=SVC[d.ser
   <p style="font-size:24px;font-weight:800;margin-top:10px">${esc(c.name)}</p><p dir="ltr" style="text-align:right;font-size:22px">${esc(c.phone.replace(/(\d{2})(?=\d)/g,'$1 '))}</p>
   <button class="btn line" data-act="recust" style="min-height:48px;margin-top:10px;font-size:16px">اسم یا شماره اشتباهه؟ دوباره بده دست مشتری</button></div>
   <div class="card"><p class="lbl">پول</p><div class="two pay"><button class="btn ${d.paid===true?'ok':'line'}" data-pay="1">✓ پرداخت شد</button><button class="btn ${d.paid===false?'bad':'line'}" data-pay="0">✗ هنوز نداده</button></div></div>
+  <div class="card">${d.sms===null?'<p style="color:var(--soft)">SMS در حال رفتن…</p>':smsState(d.order,'modtaget','SMS به مشتری: لباست رو گرفتیم')}</div>
   <p class="msg" id="fmsg"></p>
   <button class="btn ok" data-act="save" style="min-height:80px;font-size:24px">✓ ثبت و چاپ</button>`},
 kvit(){const o=found,n=itsOf(o).reduce((a,i)=>a+i.qty,0);return `<div class="card" style="text-align:center"><div class="alert">✓ ثبت شد</div><div class="big" style="margin-top:12px">${esc(o.code)}</div><p style="margin-top:8px">${esc(o.name)} · ${payChip(o)}</p></div>
@@ -170,7 +185,7 @@ kvit(){const o=found,n=itsOf(o).reduce((a,i)=>a+i.qty,0);return `<div class="car
   <button class="btn" data-act="labels" data-o="${o.id}" style="margin-top:10px;min-height:80px;font-size:24px">🏷 حالا برچسب لباس‌ها (${fa(n)})</button></div>`},
 done(){const o=found;return `<div class="card" style="text-align:center"><div class="alert">✓ تمام شد</div><div class="big" style="margin-top:12px">${esc(o.code)}</div><p style="margin-top:8px">${esc(o.name)} · ${payChip(o)}</p></div>
   <p style="color:var(--soft);font-size:16px">برچسب‌ها رو به لباس‌ها بزن و آویزون کن. وقتی کار تموم شد: اسکن ← «آماده شد».</p>
-  ${smsBtn(o,'modtaget','SMS به مشتری: لباست رو گرفتیم')}
+  ${o.sms_modtaget_at?'':smsBtn(o,'modtaget','SMS به مشتری: لباست رو گرفتیم')}
   <div class="two"><button class="btn line" data-act="print" data-o="${o.id}">🏷 برچسب دوباره</button><button class="btn line" data-act="kvit" data-o="${o.id}">🧾 رسید دوباره</button></div>
   <button class="btn line" data-go="home">خانه</button>`},
 find(){return `<div class="card"><h2 style="font-size:22px;margin-bottom:10px">🔍 پیدا کن</h2>
@@ -185,14 +200,40 @@ res(){const o=found,it=itsOf(o),s=ST[o.status]||[o.status,'#555'];
   <p style="margin-top:10px;font-size:20px">${esc(o.name)} · <span dir="ltr">${esc(o.phone)}</span></p>
   <p style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${svcChip(o)}<span class="chip" style="background:${s[1]}">${s[0]}</span>${o.source==='online'?'<span class="chip" style="background:#2C5070">سایت – فرشید می‌بره</span>':''}</p>
   <div class="ph2">${it.slice(1).filter(i=>i.photo_path).map(i=>`<img data-p="${esc(i.photo_path)}" alt="">`).join('')}</div></div></div>
+  ${(o.note_paths||[]).length?`<div class="card"><p class="lbl">✏️ یادداشت تو</p><div class="notes">${o.note_paths.map(p=>`<img class="nimg" data-p="${esc(p)}" alt="یادداشت">`).join('')}</div></div>`:''}
   <div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span style="font-size:22px;font-weight:800;flex:1">${o.paid?'✅ پول رو داده':'❌ پول رو نداده'}</span>${o.paid?'':`<button class="btn ok" data-act="paynow" data-o="${o.id}" style="width:auto">الان پرداخت کرد</button>`}</div>
   ${['hentet','i_arbejde'].includes(o.status)?`<button class="btn ok" data-act="ready" data-o="${o.id}">✓ آماده شد</button>`:''}
-  ${o.status==='klar'&&o.source==='butik'?smsBtn(o,'klar','SMS به مشتری: آماده است')+`<button class="btn ok" data-act="handed" data-o="${o.id}">✓ تحویل مشتری داده شد</button>`:''}
+  ${o.status==='klar'&&o.source==='butik'?smsState(o,'klar','SMS به مشتری: آماده است')+`<button class="btn ok" data-act="handed" data-o="${o.id}">✓ تحویل مشتری داده شد</button>`:''}
   ${o.status==='klar'&&o.source==='online'?'<p class="card">این سفارش از سایته – بذارش کنار، فرشید می‌بره.</p>':''}
   <div class="two"><button class="btn line" data-act="print" data-o="${o.id}">🏷 برچسب دوباره</button><button class="btn line" data-act="kvit" data-o="${o.id}">🧾 رسید دوباره</button></div><button class="btn line" data-go="scan">اسکن بعدی</button>`}
 };
-const DEF={skraedder:{kind:'Bukser',task:'Forkorte – original kant',qty:1},rens:{kind:'Jakke',task:'Rens',qty:1}};
-function newDraft(svc){svc=svc==='rens'?'rens':'skraedder';draft={service:svc,items:[],cur:{...DEF[svc]},cust:{},paid:null}}
+const DEF={skraedder:{kind:'Bukser',task:'Ændring',qty:1},rens:{kind:'Jakke',task:'Rens',qty:1}};
+function newDraft(svc){svc=svc==='rens'?'rens':'skraedder';draft={service:svc,items:[],cur:{...DEF[svc]},cust:{},paid:null,pages:[{strokes:[]}],page:0,tool:'pen',order:null,sms:null}}
+/* ✏️ håndskrevet note (pen/S Pen/finger) – strøg gemmes som 0..1-koordinater, så de kan tegnes igen i alle størrelser */
+const NOTE_RATIO=1.3;let nc=null;
+const noteCount=()=>draft?draft.pages.filter(p=>p.strokes.some(s=>!s.er)).length:0;
+function drawStroke(x,s,W,H){if(s.pts.length<1)return;x.strokeStyle=s.er?'#fff':'#0B1A2C';x.lineCap='round';x.lineJoin='round';
+  for(let i=1;i<s.pts.length;i++){const a=s.pts[i-1],b=s.pts[i];x.lineWidth=(s.er?28:2.2+3.2*(b[2]||.5))*W/700;x.beginPath();x.moveTo(a[0]*W,a[1]*H);x.lineTo(b[0]*W,b[1]*H);x.stroke()}
+  if(s.pts.length===1&&!s.er){const a=s.pts[0];x.fillStyle='#0B1A2C';x.beginPath();x.arc(a[0]*W,a[1]*H,2.5*W/700,0,7);x.fill()}}
+function paint(c,page,lines){const x=c.getContext('2d'),W=c.width,H=c.height;x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  if(lines){x.strokeStyle='#E7EEF5';x.lineWidth=Math.max(1,W/700);for(let y=H/13;y<H;y+=H/13){x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}}
+  page.strokes.forEach(s=>drawStroke(x,s,W,H))}
+function setupPad(){const c=$('nc');if(!c)return;const r=c.parentElement.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.round(r.width),h=Math.round(Math.min(window.innerHeight*.62,w*NOTE_RATIO));c.style.height=h+'px';c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
+  const pg=()=>draft.pages[draft.page];paint(c,pg(),true);let cur=null,penSeen=false;
+  const pt=e=>{const b=c.getBoundingClientRect();return [(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height,e.pointerType==='pen'?(e.pressure||.5):.5]};
+  c.onpointerdown=e=>{if(e.pointerType==='pen')penSeen=true;if(penSeen&&e.pointerType==='touch')return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}
+    cur={er:draft.tool==='eraser'||e.button===5||(e.buttons&32)>0,pts:[pt(e)]};pg().strokes.push(cur);paint(c,pg(),true)};
+  c.onpointermove=e=>{if(!cur)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];const x=c.getContext('2d');
+    for(const q of ev){const p=pt(q),a=cur.pts[cur.pts.length-1];cur.pts.push(p);drawStroke(x,{er:cur.er,pts:[a,p]},c.width,c.height)}};
+  c.onpointerup=c.onpointercancel=()=>{cur=null};nc=c}
+function noteBlobs(){return Promise.all(draft.pages.filter(p=>p.strokes.some(s=>!s.er)).map(p=>{const c=document.createElement('canvas');c.width=1000;c.height=Math.round(1000*NOTE_RATIO);paint(c,p,false);return new Promise(r=>c.toBlob(r,'image/png'))}))}
+async function saveOrder(){const d=draft;const notes=[];for(const bl of await noteBlobs()){if(!bl)continue;const path='sk/'+uuid()+'.png';const up=await db.storage.from('skraedder').upload(path,bl,{contentType:'image/png'});if(!(up&&up.error))notes.push(path)}
+  const r=await db.from('sk_orders').insert({source:'butik',status:'i_arbejde',service:d.service,name:d.cust.name,phone:d.cust.phone,paid:false,note_paths:notes}).select();
+  if(r.error||!r.data||!r.data[0])return null;const o=r.data[0];orders.unshift(o);
+  for(const i of d.items){let path=null;if(i.photo){path='sk/'+uuid()+'.jpg';const up=await db.storage.from('skraedder').upload(path,i.photo,{contentType:'image/jpeg'});if(up&&up.error)path=null}
+    const ri=await db.from('sk_items').insert({order_id:o.id,kind:i.kind,task:i.task,qty:i.qty,price:0,photo_path:path}).select();(ri.data||[]).forEach(x=>items.push(x))}
+  return o}
 function curOk(){const c=draft.cur;if(!c.photo){$('nmsg').textContent='اول عکس بگیر 📷';return false}return true}
 async function shrink(f){try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch(e){return f}}
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
@@ -224,8 +265,11 @@ function findHtml(q){q=String(q||'').trim().toLowerCase();const d=q.replace(/\D/
   if(!L.length)return '<p style="color:var(--soft);text-align:center;font-size:20px">چیزی پیدا نشد</p>';
   return L.map(o=>{const it=itsOf(o),f=it.find(i=>i.photo_path),s=ST[o.status]||[o.status,'#555'];return `<button type="button" class="fc" data-fo="${o.id}">${f?`<img data-p="${esc(f.photo_path)}" alt="">`:'<span class="np"></span>'}<div style="flex:1"><b>${esc(o.name)}</b><div dir="ltr" style="text-align:right;color:var(--soft);font-size:18px">${esc(o.phone)} · ${esc(o.code)}</div><div style="margin-top:4px">${(SVC[o.service]||SVC.skraedder)[0]} ${it.map(itTxt).join('، ')}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="background:${s[1]}">${s[0]}</span>${payChip(o)}</div><div style="color:var(--soft);font-size:14px;margin-top:4px">${new Date(o.created_at).toLocaleDateString('fa-IR')}</div></div></button>`}).join('')}
 const cleanPhone=v=>String(v||'').replace(/\D/g,'').replace(/^(0045|45)(?=\d{8}$)/,'');
-$('main').addEventListener('click',async e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='new')newDraft(g.dataset.svc);if(g.dataset.go==='list'||g.dataset.go==='home')await load();show(g.dataset.go);return}
+$('main').addEventListener('click',async e=>{const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='new'){newDraft(g.dataset.svc);show('note');return}if(g.dataset.go==='list'||g.dataset.go==='home')await load();show(g.dataset.go);return}
   const r=e.target.closest('.row[data-o]');if(r){found=orders.find(o=>o.id===+r.dataset.o);if(found)show('res');return}
+  const tl=e.target.closest('[data-tool]');if(tl){draft.tool=tl.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===tl));return}
+  const pgb=e.target.closest('[data-page]');if(pgb){draft.page=+pgb.dataset.page;show('note');return}
+  const ni=e.target.closest('img.nimg');if(ni&&ni.src){const o=document.createElement('div');o.className='lbx';o.innerHTML=`<img src="${ni.src}" alt="">`;o.onclick=()=>o.remove();document.body.append(o);return}
   const k=e.target.closest('[data-kind]');if(k){draft.cur.kind=k.dataset.kind;show('new');return}
   const t=e.target.closest('[data-task]');if(t){draft.cur.task=t.dataset.task;show('new');return}
   const cm=e.target.closest('[data-cm]');if(cm){draft.cur.cm=draft.cur.cm===+cm.dataset.cm?null:+cm.dataset.cm;show('new');return}
@@ -234,26 +278,33 @@ $('main').addEventListener('click',async e=>{const g=e.target.closest('[data-go]
   const pa=e.target.closest('[data-pay]');if(pa){draft.paid=pa.dataset.pay==='1';show('confirm');return}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='photo'){$('cam').click();return}
+  if(a==='nundo'){const st=draft.pages[draft.page].strokes;st.pop();if(nc)paint(nc,draft.pages[draft.page],true);return}
+  if(a==='nclear'){if(draft.pages[draft.page].strokes.length&&!confirm('همه‌ی این صفحه پاک بشه؟'))return;draft.pages[draft.page].strokes=[];if(nc)paint(nc,draft.pages[draft.page],true);return}
+  if(a==='npage'){draft.pages.push({strokes:[]});draft.page=draft.pages.length-1;show('note');return}
+  if(a==='nskip'){if(noteCount()&&!confirm('یادداشت پاک بشه؟'))return;draft.pages=[{strokes:[]}];draft.page=0;show('new');return}
+  if(a==='nnext'){show('new');setTimeout(()=>{if(!draft.cur.photo&&!draft.items.length)$('cam').click()},150);return}
+  if(a==='tonote'){if(draft.cur.photo){draft.items.push(draft.cur);draft.cur={...DEF[draft.service],kind:draft.cur.kind}}show('note');return}
   if(a==='more'){if(!curOk())return;draft.items.push(draft.cur);draft.cur={...DEF[draft.service],kind:draft.cur.kind,task:draft.cur.task};show('new');return}
   if(a==='tocust'){if(draft.cur.photo){draft.items.push(draft.cur);draft.cur={...DEF[draft.service]}}if(!draft.items.length){curOk();return}show('cust');setTimeout(()=>{const x=$('cn');x&&x.focus()},50);return}
   if(a==='custdone'){const name=$('cn').value.trim().replace(/\s+/g,' ').slice(0,80),ph=cleanPhone($('cp').value);
     if(!name){$('cmsg').textContent='Skriv dit navn.';return}if(ph.length!==8){$('cmsg').textContent='Mobilnummeret skal være 8 cifre.';$('cp').classList.remove('good');return}
-    draft.cust={name,phone:ph};show('thanks');return}
+    const oldPhone=draft.cust.phone;draft.cust={name,phone:ph};b.disabled=true;b.textContent='Gemmer …';
+    if(!draft.order){const o=await saveOrder();if(!o){b.disabled=false;b.textContent='Færdig';$('cmsg').textContent='Noget gik galt – prøv igen.';return}draft.order=o;draft.sms=null;show('thanks');
+      autoSms(o,'modtaget').then(ok=>{draft&&(draft.sms=ok);if(view==='confirm')show('confirm')});return}
+    const {data}=await db.from('sk_orders').update({name,phone:ph}).eq('id',draft.order.id).select();if(data&&data[0]){Object.assign(draft.order,data[0])}
+    show('thanks');if(oldPhone!==ph){draft.sms=null;autoSms(draft.order,'modtaget',true).then(ok=>{draft&&(draft.sms=ok);if(view==='confirm')show('confirm')})}return}
   if(a==='father'){show('confirm');return}
   if(a==='recust'){show('cust');return}
   if(a==='save'){if(draft.paid===null){$('fmsg').textContent='پول رو داده یا نه؟ یکی رو بزن.';return}
-    b.disabled=true;b.textContent='صبر کن …';
-    const r=await db.from('sk_orders').insert({source:'butik',status:'i_arbejde',service:draft.service,name:draft.cust.name,phone:draft.cust.phone,paid:draft.paid}).select();
-    if(r.error||!r.data||!r.data[0]){b.disabled=false;b.textContent='✓ ثبت و چاپ';$('fmsg').textContent='خطا – دوباره بزن.';return}
-    const o=r.data[0];orders.unshift(o);
-    for(const i of draft.items){let path=null;if(i.photo){path='sk/'+uuid()+'.jpg';const up=await db.storage.from('skraedder').upload(path,i.photo,{contentType:'image/jpeg'});if(up&&up.error)path=null}
-      const ri=await db.from('sk_items').insert({order_id:o.id,kind:i.kind,task:i.task,qty:i.qty,price:0,detail:i.cm?i.cm+' cm':null,photo_path:path}).select();(ri.data||[]).forEach(x=>items.push(x))}
-    draft=null;found=o;show('kvit');printKvit(o,true);return}
+    b.disabled=true;b.textContent='صبر کن …';const o=draft.order;
+    const {data,error}=await db.from('sk_orders').update({paid:draft.paid}).eq('id',o.id).select();
+    if(error){b.disabled=false;b.textContent='✓ ثبت و چاپ';$('fmsg').textContent='خطا – دوباره بزن.';return}
+    if(data&&data[0])Object.assign(o,data[0]);draft=null;found=o;show('kvit');printKvit(o,true);return}
   if(a==='kvit'){const o=orders.find(x=>x.id===+b.dataset.o);if(o)printKvit(o);return}
   if(a==='labels'){const o=orders.find(x=>x.id===+b.dataset.o);if(!o)return;b.disabled=true;const ok=await print(o);if(ok!==false){const {data}=await db.from('sk_orders').update({labels_printed:true}).eq('id',o.id).select();if(data&&data[0]){Object.assign(o,data[0]);found=o}}else{b.disabled=false;return}show('done');return}
   if(a==='print'){const o=orders.find(x=>x.id===+b.dataset.o);if(o)print(o);return}
   if(a==='paynow'){b.disabled=true;await upd(+b.dataset.o,{paid:true},'✓ پرداخت شد');return}
-  if(a==='ready'){b.disabled=true;await upd(+b.dataset.o,{status:'klar'},'✓ آماده شد – حالا SMS بفرست');return}
+  if(a==='ready'){b.disabled=true;if(await upd(+b.dataset.o,{status:'klar'},'✓ آماده شد')){const o=found;if(await autoSms(o,'klar')){toast('✓ آماده شد – SMS رفت');if(view==='res')show('res')}}return}
   if(a==='handed'){const o=orders.find(x=>x.id===+b.dataset.o);if(o&&!o.paid&&!confirm('پول رو نداده! اول پول رو بگیر. تحویل بدی؟'))return;if(!confirm('لباس رو با عکس مقایسه کردی؟'))return;b.disabled=true;await upd(+b.dataset.o,{status:'udleveret'},'✓ تحویل داده شد','home');return}
 });
 document.addEventListener('input',e=>{if(e.target.id==='cp'){e.target.classList.toggle('good',cleanPhone(e.target.value).length===8)}});
