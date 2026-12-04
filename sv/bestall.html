@@ -545,7 +545,7 @@ $('soonF').addEventListener('submit',async e=>{
   e.preventDefault();const m=$('soonM'),em=$('soonE').value.trim();m.className='smsg';
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)||!$('soonC').checked){m.textContent=T.soon.err;m.classList.add('bad');return}
   const b=e.submitter||$('soonF').querySelector('button');b.disabled=true;
-  let res;try{res=db?await db.rpc('join_waitlist',{p_email:em,p_lang:LANG}):{error:1}}catch(_){res={error:1}}
+  let res;try{const A=window.JD_ATTR,src=A?[A.source,A.medium,A.campaign].filter(Boolean).join(' / ').slice(0,120):null;res=db?await db.rpc('join_waitlist',{p_email:em,p_lang:LANG,p_src:src}):{error:1}}catch(_){res={error:1}}
   b.disabled=false;
   if(res.error){m.textContent=T.soon.fail;m.classList.add('bad');return}
   m.textContent=T.soon.ok;m.classList.add('ok');$('soonE').value='';$('soonC').checked=false;
