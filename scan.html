@@ -108,7 +108,7 @@ async function onCode(code){
     log.unshift(`✗ ${r.code} – ${r.reason==='wrong_order'?'forkert ordre':r.reason}`);drawLog();return}
   beep(true);
   if(mode==='packed'&&!packOrder){packOrder={id:r.order_id,tracking:r.tracking}}
-  show('ok',`✓ ${esc(r.code)} · ${esc(CAT[r.category]||r.category)}${r.color?' · '+esc(r.color):''}<small>${esc(r.tracking)} · status: ${esc(STATUS[r.status]||r.status)} · ${r.order_done}/${r.order_total} i ordren</small>`);
+  show('ok',`✓ ${esc(r.code)} · ${esc(CAT[r.category]||r.category)}${r.color?' · '+esc(r.color):''}${r.ff?'<b style="display:block;margin-top:6px;font-size:20px">🌿 VASK UDEN PARFUME</b>':''}<small>${esc(r.tracking)} · status: ${esc(STATUS[r.status]||r.status)} · ${r.order_done}/${r.order_total} i ordren</small>`);
   log.unshift(`✓ ${r.code} – ${STATUS[r.status]||r.status} (${r.tracking})`);drawLog();
   if(mode==='issue')$('note').value='';
   if(mode==='packed')await drawOrder();

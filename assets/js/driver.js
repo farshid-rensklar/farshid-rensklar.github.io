@@ -75,7 +75,7 @@ async function start(){
 let loadSeq=0;
 async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må ikke overskrive en nyere
   // RLS: en chauffør får kun ordrer, hvor driver_id = sit eget id
-  let q=db.from('orders').select('id,tracking_code,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,expert,donate,want_bag,items,total,coupon_code,paid,payment_status,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
+  let q=db.from('orders').select('id,tracking_code,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,expert,donate,want_bag,fragrance_free,items,total,coupon_code,paid,payment_status,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
   if(me.role!=='driver')q=q.eq('driver_id',me.user_id);
   const [o,l,sv]=await Promise.all([q,db.from('locations').select('postcode,town,zone'),db.from('services').select('id,code,name,price,category,sort').eq('active',true).order('sort')]);
   if(seq!==loadSeq)return;
@@ -97,11 +97,14 @@ async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må
   const dIds=orders.filter(x=>x.delivery_date===today()&&['klar','leveret'].includes(x.status)).map(x=>x.id);
   if(dIds.length&&navigator.onLine){let r=null;try{r=await db.rpc('driver_review_due',{p_ids:dIds})}catch(e){}if(seq!==loadSeq)return;
     if(r&&!r.error&&Array.isArray(r.data)){revDue={};r.data.forEach(x=>{revDue[x.id]=x.token})}}
+  // 🔍 ting fra lommerne (hentet hos kunden – afleveres med det rene tøj, når kunden ikke var hjemme)
+  pockets={};if(ids.length){try{const pk=await db.from('pocket_finds').select('order_id,photos,handed,returned_at').in('order_id',ids);if(seq!==loadSeq)return;(pk.data||[]).forEach(x=>pockets[x.order_id]=x)}catch(e){}}
   // 🚗 dagens km-tæller (morgen/aften)
   try{const od=await db.from('odometer').select('kind,km').eq('day',today());if(seq!==loadSeq)return;if(!od.error){odo={};(od.data||[]).forEach(x=>odo[x.kind]=x.km)}}catch(e){}
   draw();drawNext();drawWork();flowRender();prnBtn();
 }
 let odo={};
+let pockets={};
 let revDue={};
 const revUrl=o=>{const P={da:'anmeld.html',en:'en/review.html',de:'de/bewerten.html',sv:'sv/omdome.html'};return 'https://justdry.dk/'+(P[o.lang]||P.da)+'?o='+encodeURIComponent(revDue[o.id])};
 const CATS=()=>T('cat');
@@ -211,11 +214,12 @@ function stopSteps(ids){const s=fsGet(),os=ids.map(i=>orders.find(o=>o.id===i)).
   const note=o=>{const t=String(o.note||'').trim();if(t&&!seen.has(t)){seen.add(t);S.push({k:o.id+':note',t:'note',o})}};
   os.forEach(note);
   dels.forEach(o=>{if(allOf(o.id).length)S.push({k:o.id+':scan',t:'scan',o,done:allOf(o.id).every(g=>g.status==='delivered')});
+    const pk=pockets[o.id];if(pk&&!pk.returned_at)S.push({k:o.id+':pret',t:'pret',o,done:false});
     S.push({k:o.id+':hand',t:'hand',o,done:o.status==='leveret'});
     if(revDue[o.id])S.push({k:o.id+':review',t:'review',o,done:!!s.sw[o.id+':review']})});
   picks.forEach(o=>{if(dels.length)S.push({k:o.id+':dirty',t:'dirty',o});
     if(o.want_bag)S.push({k:o.id+':bag',t:'bag',o});
-    S.push({k:o.id+':count',t:'count',o},{k:o.id+':labels',t:'labels',o},{k:o.id+':photo',t:'photo',o,done:picked(o)||docsOf(o.id).length>=needOf(o)},{k:o.id+':done',t:'done',o,done:picked(o)})});
+    S.push({k:o.id+':count',t:'count',o},{k:o.id+':labels',t:'labels',o},{k:o.id+':photo',t:'photo',o,done:picked(o)||docsOf(o.id).length>=needOf(o)},{k:o.id+':pocket',t:'pocket',o,done:picked(o)||!!pockets[o.id]||!!s.sw[o.id+':pocket']},{k:o.id+':done',t:'done',o,done:picked(o)})});
   // datastyrede trin (foto, scan, aflevering, færdig) er klaret, når databasen siger det; de andre, når de er strøget
   const closed=o=>flow.kind[o.id]==='pick'?picked(o):o.status==='leveret';
   return S.map(x=>({...x,done:x.done!=null?x.done:(!!s.sw[x.k]||closed(x.o))}))}
@@ -275,6 +279,12 @@ function card(x){const o=x.o,s=fsGet();
       <div class="qcats">${Object.entries(CATS()).map(([c,v])=>`<button type="button" class="qc" data-fqcat="${c}" aria-pressed="${c===cur}">${esc(v)}</button>`).join('')}</div>
       <label class="cam big gold"><span>${esc(T('q_cam'))}</span><input class="fq-photo" type="file" accept="image/*" capture="environment" data-u="${esc(u)}"></label>
       <button type="button" class="lnk" id="fFix">${esc(T('s_ph_fix'))}</button>`}
+  case 'pocket':{const P=(s.pk||{})[o.id]||[],found=flow.pkt&&flow.pkt[o.id];
+    if(!found)return `<h2>${esc(T('s_pk_h'))}</h2><p>${esc(T('s_pk_p'))}</p><div class="big2"><button class="big line" type="button" id="fPkNo">${esc(T('s_pk_no'))}</button><button class="big gold" type="button" id="fPkYes">${esc(T('s_pk_yes'))}</button></div>`;
+    return `<h2>${esc(T('s_pk_h'))}</h2>${P.length?`<p class="okline">${esc(T('s_pk_n',{n:P.length}))}</p>`:`<p>${esc(T('s_pk_photo'))}</p>`}
+      ${P.length<4?`<label class="cam big${P.length?' line':' gold'}"><span>${esc(T(P.length?'s_pk_more':'q_cam'))}</span><input class="fpk" type="file" accept="image/*" capture="environment"></label>`:''}
+      ${P.length?`<div class="big2"><button class="big" type="button" id="fPkGiven">${esc(T('s_pk_given'))}</button><button class="big line" type="button" id="fPkKept">${esc(T('s_pk_kept'))}</button></div>`:''}`}
+  case 'pret':return `<h2>${esc(T('s_pr_h'))}</h2><p class="warn">${esc(T('s_pr_p',{n:(pockets[o.id].photos||[]).length}))}</p>${swHtml(x.k,T('s_pr_sw'))}`;
   case 'done':return `<h2>${esc(T('s_done_h'))}</h2><p>${esc(T('s_done_p',{n:docsOf(o.id).length}))}</p>${swHtml(x.k,T('s_done_sw'))}`;
   case 'scan':{const all=allOf(o.id),d=all.filter(g=>g.status==='delivered').length;
     return `<h2>${esc(T('s_scan_h',{d,n:all.length}))}</h2><ul class="dlist">${scanList(o)}</ul><div class="dscan"></div><p class="dres" role="alert"></p>`}
@@ -306,6 +316,18 @@ function wire(x){const C=$('flCard'),o=x.o;
     if(!data.ok){if(navigator.vibrate)navigator.vibrate([200,100,200]);r.textContent=data.reason==='wrong_order'?T('wrong_order',{c:data.code,t:data.tracking}):data.reason==='not_packed'?T('not_packed',{c:data.code}):data.reason==='unknown'?T('unknown',{c:data.code}):T('not_allowed');return}
     r.textContent='';if(navigator.vibrate)navigator.vibrate(40);toast('✓ '+data.code+' ('+data.order_done+'/'+data.order_total+')');await load()},{label:T('scan_label'),autofocus:false});
   if(x.t==='review'){$('fRevSkip').onclick=async()=>{const s=fsGet();s.sw[x.k]=1;fsSave(s);await rpc('driver_review_asked',{p_order:o.id,p_asked:false},{queue:true});flowRender()}}
+  if(x.t==='pocket'){const yes=$('fPkYes'),no=$('fPkNo');
+    if(no)no.onclick=()=>{const s=fsGet();s.sw[x.k]=1;fsSave(s);if(navigator.vibrate)navigator.vibrate(40);flowRender()};
+    if(yes)yes.onclick=()=>{flow.pkt=flow.pkt||{};flow.pkt[o.id]=1;flowRender()};
+    const inp=C.querySelector('.fpk');if(inp)inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;const lab=inp.closest('.cam'),span=lab.querySelector('span');lab.classList.add('busy');span.textContent=T('uploading');
+      try{const b=await shrink(f),u=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)),path=o.id+'/lomme/'+u+'.jpg';
+        const up=await db.storage.from('garment-intake').upload(path,b,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
+        const s=fsGet();s.pk=s.pk||{};s.pk[o.id]=(s.pk[o.id]||[]).concat(path);fsSave(s);flowRender()}
+      catch(err){lab.classList.remove('busy');span.textContent=T('q_cam');toast(isNet(err)?T('q_nonet'):T('save_err'),true)}};
+    const done=async handed=>{const s=fsGet(),P=(s.pk||{})[o.id]||[];if(!P.length)return;
+      const {error}=await db.rpc('driver_pocket',{p_order:o.id,p_paths:P,p_handed:handed});if(error){toast(T('save_err')+' '+error.message,true);return}
+      pockets[o.id]={order_id:o.id,photos:P,handed,returned_at:handed?new Date().toISOString():null};delete s.pk[o.id];fsSave(s);if(navigator.vibrate)navigator.vibrate(40);toast(T(handed?'s_pk_ok_given':'s_pk_ok_kept'));flowRender()};
+    const g=$('fPkGiven'),k=$('fPkKept');if(g)g.onclick=()=>done(true);if(k)k.onclick=()=>done(false)}
   if(x.t==='hand'){$('fSelf').onclick=async e=>{e.target.disabled=true;await mark(o.id,'delivered')};$('fOther').onclick=()=>deliverSheet(o.id)}
   const sw=C.querySelector('.sw:not(.off)');if(sw)swipe(sw,()=>confirmStep(x))}
 async function confirmStep(x){const o=x.o,s=fsGet();
@@ -313,6 +335,8 @@ async function confirmStep(x){const o=x.o,s=fsGet();
     if(c<exp){const why=($('fWhy')&&$('fWhy').value||'').trim();if(why.length<3){toast(T('s_cnt_rneed'),true);flowRender();return}
       await rpc('driver_flag',{p_order:o.id,p_note:`Kunden gav ${c} af ${exp} bestilte stykker. Grund: ${why}`},{queue:true});toast(T('t_flag'))}
     s.cnt[o.id]=c}
+  if(x.t==='pret'){const {error}=await db.rpc('driver_pocket_returned',{p_order:o.id});if(error){toast(T('save_err')+' '+error.message,true);flowRender();return}
+    if(pockets[o.id])pockets[o.id].returned_at=new Date().toISOString();if(navigator.vibrate)navigator.vibrate(40);flowRender();return}
   if(x.t==='review'){s.sw[x.k]=1;fsSave(s);rpc('driver_review_asked',{p_order:o.id,p_asked:true},{queue:true});if(navigator.vibrate)navigator.vibrate(40);flowRender();return}
   if(x.t==='done'){s.sw[x.k]=1;fsSave(s);if(!(await mark(o.id,'picked_up'))){delete s.sw[x.k];fsSave(s)}flowRender();return}
   s.sw[x.k]=1;fsSave(s);if(navigator.vibrate)navigator.vibrate(40);flowRender()}
@@ -439,7 +463,7 @@ function draw(){
     return zh+`<article class="stop ${done?'done':''}" data-id="${Number(o.id)}">
       <span class="t">${done?'':`<b class="sn">${++n}</b> `}<bdi dir="ltr">${esc(when||'')}</bdi></span> · #${Number(o.id)}
       <h2>${esc(o.name)}</h2><p>${esc(addr(o))}</p>
-      ${o.note?`<p class="note">${esc(o.note)}</p>`:''}${o.expert?`<p class="note">${esc(T('expert'))}</p>`:''}${o.donate?`<p class="note">${esc(T('donate'))}</p>`:''}${o.want_bag&&!o.picked_up_at?`<p class="note"><b>${esc(T('bring_bag'))}</b></p>`:''}
+      ${o.note?`<p class="note">${esc(o.note)}</p>`:''}${o.expert?`<p class="note">${esc(T('expert'))}</p>`:''}${o.donate?`<p class="note">${esc(T('donate'))}</p>`:''}${o.want_bag&&!o.picked_up_at?`<p class="note"><b>${esc(T('bring_bag'))}</b></p>`:''}${o.fragrance_free?`<p class="note ff">${esc(T('ff_badge'))}</p>`:''}${!isP&&pockets[o.id]&&!pockets[o.id].returned_at?`<p class="note"><b>${esc(T('pk_badge'))}</b></p>`:''}
       <div class="acts"><a href="tel:${esc(o.phone)}">${esc(T('ring'))}</a><a href="${esc(mapUrl(o))}" target="_blank" rel="noopener">${esc(T('map'))}</a>
       ${done?`<p style="grid-column:1/-1;text-align:center;color:var(--soft)">✓ ${esc(T(isP?'picked':'delivered'))} ${at?esc(tm(at)):''}${isP?' · '+docsOf(o.id).length+' '+esc(T('reg_count')):''}</p>`:`<button class="go" type="button" data-a="${isP?'picked_up':'delivered'}" ${isP&&docsOf(o.id).length<needOf(o)?`disabled title="${esc(T('reg_first'))}"`:''}${!isP&&allOf(o.id).some(g=>g.status!=='delivered')?`disabled title="${esc(T('scan_first'))}"`:''}>${esc(T(isP?'mark_pick':'mark_del'))}</button>`}</div>
       ${isP&&['ny','bekræftet','hentet'].includes(o.status)&&!o.paid?JDItems.html(o,services,{addOnly:true}):''}
