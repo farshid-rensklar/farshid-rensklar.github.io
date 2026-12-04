@@ -38,6 +38,12 @@ main{max-width:560px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .addr{color:var(--soft);font-size:15px;text-align:center}
 .msg{text-align:center;color:var(--soft)}
+.tak{text-align:center;display:grid;gap:10px}.tak h2{margin:0;font:italic 600 26px/1.15 "Cormorant Garamond",Georgia,serif}.tak p{margin:0;color:var(--soft)}
+.hours{width:100%;border-collapse:collapse;font-size:15px}.hours td{padding:6px 0;border-top:1px solid var(--line)}.hours td:last-child{text-align:right;font-weight:600}
+.soc{display:grid;gap:10px}.soc a{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
+.soc a i{font-style:normal;width:28px;text-align:center;font-size:20px}.soc a.g{border-color:var(--gold);background:#FBF6EA}
+.sig{text-align:center;color:var(--soft);font-size:15px}.sig b{display:block;color:var(--ink);font:italic 600 22px "Cormorant Garamond",Georgia,serif}
+
 </style>
 </head>
 <body>
@@ -50,6 +56,15 @@ main{max-width:560px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:14px}
     <div class="card"><div class="st" id="st"><i></i><div><h1 id="sth"></h1><p id="stp"></p></div></div><div class="code" id="code"></div></div>
     <div class="card"><div class="gal" id="gal"></div><ul class="list" id="list"></ul></div>
   </section>
+  <div class="card tak"><h2>Tusind tak, fordi du har valgt Stjerne Skrædderi</h2><p>Vi sætter stor pris på din tillid. Dit tøj bliver gennemgået og kontrolleret, før du får det tilbage.</p></div>
+  <div class="card"><p style="margin:0 0 6px;font-weight:700">Åbningstider</p>
+    <table class="hours"><tr><td>Mandag–fredag</td><td>10.00–18.00</td></tr><tr><td>Lørdag</td><td>10.00–16.00</td></tr><tr><td>Søndag</td><td>Lukket</td></tr></table></div>
+  <div class="soc">
+    <a class="g" href="https://www.google.com/maps/search/?api=1&query=Stjerne+Skr%C3%A6dderi+Helsing%C3%B8r" target="_blank" rel="noopener"><i>⭐</i>Se vores kunders anmeldelser på Google</a>
+    <a href="https://www.facebook.com/share/1Mt9ZDwkC2/" target="_blank" rel="noopener"><i>f</i>Følg os på Facebook</a>
+    <a href="https://www.instagram.com/stjerne_skraedderi/" target="_blank" rel="noopener"><i>◎</i>Følg os på Instagram</a>
+    <a href="https://stjerneskraedderi.dk" target="_blank" rel="noopener"><i>🌐</i>stjerneskraedderi.dk</a>
+  </div>
   <div class="jd" id="jd">
     <div class="t"><span class="dot"></span>Rens? JustDry</div>
     <h2>Vi henter og bringer dit tøj</h2>
@@ -57,9 +72,10 @@ main{max-width:560px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:14px}
     <a href="https://justdry.dk/?jd_src=stjerne~qr~kvittering">Se JustDry →</a>
   </div>
   <div class="info">
-    <p class="addr">Stjernegade 16F · 3000 Helsingør</p>
+    <p class="addr">📍 Stjernegade 16F, 3000 Helsingør<br>📞 53 26 95 40</p>
     <div class="two"><a class="b" href="tel:+4553269540">📞 Ring</a><a class="b" href="https://www.google.com/maps/search/?api=1&query=Stjerne+Skr%C3%A6dderi+Stjernegade+16F+3000+Helsing%C3%B8r" target="_blank" rel="noopener">📍 Kort</a></div>
   </div>
+  <p class="sig">Vi glæder os til at se dig.<b>Shahvali Heydari</b>Stjerne Skrædderi – Helsingør</p>
 </main>
 <script src="config.js?v=869500f5"></script>
 <script>
