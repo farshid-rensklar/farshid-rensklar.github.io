@@ -1,0 +1,159 @@
+/* ✂️ Skrædderi – Stjerne Skrædderi i Admin (v12.34). Kun admin. Intet vises på justdry.dk.
+   Ordrer fra butikken og online: godkend tid / 3 tidsforslag → hentet → hos far → klar → udleveret/leveret.
+   SMS sendes (indtil SMS-tjeneste) fra telefonens egen SMS-app med færdig tekst (sms:-link). */
+(function(){
+const SK={};let C=null;
+const S={tab:'ordrer',f:'aktive',open:null,orders:[],items:[],loaded:false,loading:false,err:'',sug:{},urls:new Map(),month:new Date().toISOString().slice(0,7),rows:1};
+const ST={afventer:'Skal godkendes',tider_sendt:'Venter på kunden',bekraeftet:'Skal hentes',hentet:'Hentet – til far',i_arbejde:'Hos far',klar:'Klar',udleveret:'Udleveret',leveret:'Leveret',annulleret:'Annulleret'};
+const COL={afventer:'#C98A12',tider_sendt:'#2C5070',bekraeftet:'#2C5070',hentet:'#6B4FA0',i_arbejde:'#6B4FA0',klar:'#1E9E6A',udleveret:'#55606E',leveret:'#55606E',annulleret:'#8A2A22'};
+const KINDS=['Bukser','Jeans','Jakke','Frakke','Dunjakke','Jakkesæt','Kjole','Skjorte','Taske','Læder/pels','Sko','Gardin','Møbel/pude','Andet'];
+const TASKS=['Forkorte – original kant','Forkorte – almindelig kant','Forlænge','Indsnævre','Udvide','Ny lynlås 1-vejs','Ny lynlås 2-vejs','Lapning af hul','Nyt for','Knapper','Ærmer kortere','Reparation','Restaurering'];
+const SLOTS=['10.00–12.00','12.00–14.00','14.00–16.00','17.00–19.00'];
+const FILTERS=[['aktive','Aktive'],['afventer','Skal godkendes'],['tider_sendt','Venter på kunden'],['bekraeftet','Skal hentes'],['far','Hos far'],['klar','Klar'],['slut','Afsluttet']];
+const e=s=>C.esc(s),kr=n=>(+n||0).toLocaleString('da-DK')+' kr.';
+const fn=n=>String(n||'').trim().split(/\s+/)[0];
+const dk=d=>{if(!d)return'';const x=new Date(d+'T12:00:00');return x.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})};
+const set=k=>{const r=C.settings().find(x=>x.key===k);return r?r.value:''};
+function greet(){const n=new Date(),m=n.getMonth()+1,d=n.getDate();if(m===12&&d>=18&&d<=26)return' Glædelig jul!';if((m===12&&d>=27)||(m===1&&d<=2))return' Godt nytår!';if(n.getDay()===5)return' Rigtig god weekend!';return''}
+const SIGN=' Venlig hilsen Stjerne Skrædderi, Stjernegade 16F, Helsingør, tlf. 53 26 95 40';
+function items(o){return S.items.filter(i=>i.order_id===o.id)}
+function nItems(o){return items(o).reduce((a,i)=>a+i.qty,0)}
+function txt(o,kind){const n=fn(o.name),it=nItems(o);
+  if(kind==='modtaget')return `Tak, ${n}! Vi har modtaget ${it} stk. tøj (${o.code}). Vi sender en SMS, når det er klar.${SIGN}`;
+  if(kind==='bekraeftet')return `Hej ${n}, tak for din bestilling (${o.code}). Vi henter dit tøj ${dk(o.pickup_date)} kl. ${o.pickup_slot||''}.${greet()}${SIGN}`;
+  if(kind==='tider'||kind==='levtider'){const off=(o.offers||[]).map((x,i)=>`${i+1}) ${dk(x.date)} kl. ${x.slot}`).join('  ');
+    return kind==='tider'?`Hej ${n}, tak for din bestilling (${o.code}). ${o.wish_date?`Vi kan desværre ikke komme ${dk(o.wish_date)}${o.wish_slot?' kl. '+o.wish_slot:''}. `:''}Vi kan hente: ${off}. Svar med 1, 2 eller 3.${greet()}${SIGN}`
+      :`Hej ${n}, dit tøj (${o.code}) er klar. Vi kan komme med det: ${off}. Svar med 1, 2 eller 3.${greet()}${SIGN}`}
+  if(kind==='klar')return `Hej ${n}, dit tøj (${o.code}) er klar til afhentning hos Stjerne Skrædderi, Stjernegade 16F, Helsingør. Du er velkommen i vores åbningstid: man–fre 10–18, lør 10–16.${greet()} Venlig hilsen Stjerne Skrædderi`;
+  if(kind==='levering')return `Hej ${n}, vi kommer med dit tøj (${o.code}) ${dk(o.delivery_date)} kl. ${o.delivery_slot||''}.${greet()}${SIGN}`;
+  return ''}
+function smsBtn(o,kind,label){const t=txt(o,kind);return `<a class="btn sm" href="sms:+45${e(o.phone)}?body=${encodeURIComponent(t)}">📱 ${e(label||'Send SMS')}</a> <button class="btn line sm" type="button" data-sk="copy" data-t="${e(t)}">Kopiér tekst</button>${o.email?` <a class="btn line sm" href="mailto:${e(o.email)}?subject=${encodeURIComponent('Stjerne Skrædderi – '+o.code)}&body=${encodeURIComponent(t)}">✉ Mail</a>`:''}<p class="hint" style="margin:6px 0 0;white-space:pre-wrap">${e(t)}</p>`}
+
+async function load(){if(S.loading)return;S.loading=true;S.err='';
+  const [a,b]=await Promise.all([C.db.from('sk_orders').select('*').order('id',{ascending:false}).limit(2000),C.db.from('sk_items').select('*').order('id').limit(10000)]);
+  S.loading=false;if(a.error||b.error){S.err=C.friendly((a.error||b.error).message);}else{S.orders=a.data||[];S.items=b.data||[];S.loaded=true}
+  C.rerender()}
+SK.init=c=>{C=c};
+SK.reset=()=>{S.loaded=false};
+
+function tabs(){return `<div class="skt">${[['ordrer','Ordrer'],['ny','+ Ny ordre'],['oekonomi','Økonomi'],['kanaler','Kanaler & opgaver']].map(([k,n])=>`<button type="button" class="${S.tab===k?'on':''}" data-sk="tab" data-v="${k}">${n}</button>`).join('')}</div>`}
+const CSS=`<style>.skt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.skt button,.skf button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:inherit;font-weight:600;cursor:pointer}.skt button.on{background:#C9A45A;color:#071D32;border-color:#C9A45A}.skf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.skf button{min-height:34px;font-size:13.5px}.skf button.on{background:var(--tealBtn);color:#fff;border-color:var(--tealBtn)}.sko{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card)}.sko h3{margin:0;font-size:17px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.skc{font-size:12px;font-weight:700;color:#fff;border-radius:99px;padding:2px 9px}.skm{color:var(--soft);font-size:14px;margin:4px 0}.ski{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.ski img,.ski .np{width:56px;height:68px;object-fit:cover;border-radius:8px;background:#0C2A45;flex:none;display:grid;place-items:center;font-size:11px;color:#7F93A8}.ska{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sks{display:grid;gap:6px;margin-top:8px}.sks label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}.skrow{display:grid;grid-template-columns:1.1fr 1.4fr .6fr .8fr;gap:6px;margin-bottom:6px}.skrow input[type=file]{grid-column:1/-1;font-size:13px}@media(max-width:600px){.skrow{grid-template-columns:1fr 1fr}}.skg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.skg div{background:var(--tint);border-radius:12px;padding:12px}.skg b{display:block;font-size:22px}.skrad label,form[data-skform=new]>label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}.skrad input,form[data-skform=new]>label input,.sktodo input,.sks input{width:20px!important;height:20px!important;min-height:0!important;flex:none;margin:0}.sktodo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}</style>`;
+
+SK.html=()=>{if(!S.loaded&&!S.loading)load();
+  const head=`${CSS}<div class="card"><h2 style="margin:0 0 4px">✂️ Stjerne Skrædderi</h2><p class="hint" style="margin:0 0 12px">Kun i Admin – kunderne på justdry.dk ser intet herfra.</p>${tabs()}`;
+  if(S.err)return head+`<p class="msg err">Kunne ikke hente: ${e(S.err)}</p></div>`;
+  if(!S.loaded)return head+'<p class="hint">Henter …</p></div>';
+  return head+(S.tab==='ny'?newForm():S.tab==='oekonomi'?econ():S.tab==='kanaler'?chan():list())+'</div>'};
+
+function inF(o){const s=o.status;return S.f==='aktive'?!['udleveret','leveret','annulleret'].includes(s):S.f==='far'?['hentet','i_arbejde'].includes(s):S.f==='slut'?['udleveret','leveret','annulleret'].includes(s):s===S.f}
+function list(){const cnt=k=>S.orders.filter(o=>{const f=S.f;S.f=k;const r=inF(o);S.f=f;return r}).length;
+  const L=S.orders.filter(inF);
+  return `<div class="skf">${FILTERS.map(([k,n])=>`<button type="button" class="${S.f===k?'on':''}" data-sk="f" data-v="${k}">${n} (${cnt(k)})</button>`).join('')}</div>`+
+   (L.length?L.map(card).join(''):'<p class="hint">Ingen ordrer her endnu. Tryk «+ Ny ordre», når en kunde kommer ind i butikken.</p>')}
+function card(o){const it=items(o),open=S.open===o.id;
+  return `<div class="sko" id="sk${o.id}"><h3><span>${e(o.code)}</span><span>${e(o.name)}</span><span class="skc" style="background:${COL[o.status]}">${e(ST[o.status])}</span><span class="skc" style="background:${o.source==='online'?'#2C5070':'#55606E'}">${o.source==='online'?'Online':'Butik'}</span>${o.also_rens?'<span class="skc" style="background:#0C2A45;border:1px solid #C9A45A">+ rens JustDry</span>':''}${o.paid?'<span class="skc" style="background:#1E9E6A">Betalt</span>':''}</h3>
+   <p class="skm">${nItems(o)} stk. · <b>${kr(o.total)}</b>${o.city||o.postcode?` · ${e(o.postcode||'')} ${e(o.city||'')}`:''}${o.wish_date&&o.status==='afventer'?` · ønsker ${e(dk(o.wish_date))} ${e(o.wish_slot||'')}`:''}${o.pickup_date&&['bekraeftet'].includes(o.status)?` · henter ${e(dk(o.pickup_date))} ${e(o.pickup_slot||'')}`:''}${o.delivery_date&&o.status==='klar'?` · levering ${e(dk(o.delivery_date))} ${e(o.delivery_slot||'')}`:''}</p>
+   ${it.map(i=>`<div class="ski">${i.photo_path?`<img data-skp="${e(i.photo_path)}" alt="">`:'<span class="np">intet foto</span>'}<div><b>${i.qty>1?i.qty+' × ':''}${e(i.kind)}</b> – ${e(i.task)}${i.detail?`<br><span class="hint">${e(i.detail)}</span>`:''}</div><span style="margin-left:auto;white-space:nowrap">${kr(i.price*i.qty)}</span></div>`).join('')}
+   ${open?detail(o):`<div class="ska"><button class="btn sm" type="button" data-sk="open" data-id="${o.id}">Åbn ›</button>${quick(o)}</div>`}</div>`}
+function quick(o){const b=(a,l,cls='line')=>`<button class="btn ${cls} sm" type="button" data-sk="${a}" data-id="${o.id}">${l}</button>`;
+  return {afventer:o.wish_date?b('acceptWish','✓ Godkend kundens tid'):'',bekraeftet:b('st','✓ Hentet','')+'',hentet:b('st','→ Givet til far',''),i_arbejde:b('st','✓ Klar',''),klar:o.source==='butik'?b('st','✓ Udleveret',''):b('st','✓ Leveret','')}[o.status]||''}
+function detail(o){const id=o.id,b=(a,l,cls='line',x='')=>`<button class="btn ${cls} sm" type="button" data-sk="${a}" data-id="${id}" ${x}>${l}</button>`,sg=S.sug[id];
+  let h='<div style="margin-top:10px">';
+  if(o.status==='afventer'){
+    h+=`<div class="ska">${o.wish_date?b('acceptWish','✓ Godkend kundens tid ('+dk(o.wish_date)+')',''):''}${b('suggest','📅 Foreslå 3 tider')}</div>`;
+    if(sg)h+=sugBox(o,sg,'sendOffers','Send de valgte tider');
+    h+=manual(o,'pickup')}
+  if(o.status==='tider_sendt'){h+=`<p class="skm">Sendt til kunden – tryk på den tid, kunden valgte:</p><div class="ska">${(o.offers||[]).map((x,i)=>`<button class="btn sm" type="button" data-sk="chose" data-id="${id}" data-i="${i}">${i+1}) ${e(dk(x.date))} ${e(x.slot)}</button>`).join('')}</div>${smsBtn(o,'tider','Send tiderne igen')}${manual(o,'pickup')}`}
+  if(o.status==='bekraeftet')h+=`<div class="ska">${b('st','✓ Hentet','')}</div>${smsBtn(o,'bekraeftet','SMS: vi henter')}`;
+  if(o.status==='hentet')h+=`<div class="ska">${b('st','→ Givet til far','')}</div>`;
+  if(o.status==='i_arbejde')h+=`<div class="ska">${b('st','✓ Klar','')}</div>${o.source==='butik'?smsBtn(o,'modtaget','SMS: vi har modtaget tøjet'):''}`;
+  if(o.status==='klar'){if(o.source==='butik')h+=`${smsBtn(o,'klar','SMS: klar til afhentning')}<div class="ska">${b('st','✓ Udleveret (tjek billedet!)','')}</div>`;
+    else{h+=`<div class="ska">${b('suggestDel','📅 Foreslå 3 leveringstider')}</div>`;if(sg)h+=sugBox(o,sg,'sendDel','Send leveringstiderne');
+      if((o.offers||[]).length&&o.offers[0].kind==='delivery')h+=`<p class="skm">Kunden valgte:</p><div class="ska">${o.offers.map((x,i)=>`<button class="btn line sm" type="button" data-sk="choseDel" data-id="${id}" data-i="${i}">${i+1}) ${e(dk(x.date))} ${e(x.slot)}</button>`).join('')}</div>${smsBtn(o,'levtider','Send leveringstiderne')}`;
+      if(o.delivery_date)h+=smsBtn(o,'levering','SMS: vi kommer med tøjet');
+      h+=manual(o,'delivery')+`<div class="ska">${b('st','✓ Leveret','')}</div>`}}
+  h+=`<div class="ska" style="border-top:1px solid var(--line);padding-top:10px">${b('labels','🏷 Print mærker')}${b('paid',o.paid?'Marker som ikke betalt':'✓ Betalt')}${!['udleveret','leveret','annulleret'].includes(o.status)?b('cancel','Annullér'):''}${b('close','Luk')}</div>
+   <p class="skm">📞 ${e(o.phone)}${o.email?' · '+e(o.email):''}${o.address?' · '+e(o.address):''}${o.note?`<br>Note: ${e(o.note)}`:''}<br>Fars andel: ${kr(o.tailor_cost)} · Oprettet ${e(new Date(o.created_at).toLocaleString('da-DK'))}</p></div>`;
+  return h}
+function sugBox(o,sg,act,label){if(!sg.length)return `<p class="hint">Ingen ture i nærheden de næste 14 dage – vælg en tid selv herunder.</p>`;
+  return `<div class="sks">${sg.map((x,i)=>`<label><input type="checkbox" data-skc="${o.id}" value="${i}" checked> <b>${e(dk(x.date))} kl. ${e(x.slot)}</b> <span class="hint">${x.same?x.same+' stop i samme postnr.':''}${x.same&&x.near?' + ':''}${x.near?x.near+' i nærheden':''}</span></label>`).join('')}</div><div class="ska"><button class="btn sm" type="button" data-sk="${act}" data-id="${o.id}">${e(label)}</button></div>`}
+function manual(o,kind){return `<details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Vælg tid selv</summary><form data-skform="${kind}" data-id="${o.id}" class="ska"><input type="date" name="d" required style="min-height:40px"><select name="s" style="min-height:40px">${SLOTS.map(s=>`<option>${s}</option>`).join('')}</select><button class="btn sm" type="submit">Gem ${kind==='pickup'?'afhentning':'levering'}</button></form></details>`}
+
+function newForm(){const row=i=>`<div class="skrow"><select name="kind${i}">${KINDS.map(k=>`<option>${k}</option>`).join('')}</select><select name="task${i}">${TASKS.map(k=>`<option>${k}</option>`).join('')}</select><input name="qty${i}" type="number" min="1" max="50" value="1" aria-label="Antal"><input name="price${i}" type="number" min="0" step="1" placeholder="Pris kr." aria-label="Pris"><input name="detail${i}" placeholder="Detalje, fx 3 cm, sort tråd" style="grid-column:1/-1"><input name="photo${i}" type="file" accept="image/*" capture="environment"></div>`;
+  return `<form data-skform="new" class="grid" style="gap:10px">
+   <div class="ska skrad"><label><input type="radio" name="source" value="butik" checked> Butik (kunden står her)</label><label><input type="radio" name="source" value="online"> Online / telefon</label></div>
+   <h3 style="margin:6px 0 0">Tøjet</h3>${Array.from({length:S.rows},(_,i)=>row(i)).join('')}
+   <div><button class="btn line sm" type="button" data-sk="addrow">+ Et stykke mere</button></div>
+   <h3 style="margin:6px 0 0">Kunden</h3>
+   <input name="name" required maxlength="80" placeholder="Fornavn og efternavn" autocomplete="off">
+   <input name="phone" required inputmode="numeric" placeholder="Mobil (8 cifre)" autocomplete="off">
+   <input name="email" type="email" placeholder="E-mail (valgfri)">
+   <input name="address" placeholder="Adresse (kun online)"><div class="ska"><input name="postcode" inputmode="numeric" maxlength="4" placeholder="Postnr." style="width:110px"><input name="city" placeholder="By"></div>
+   <div class="ska"><label>Ønsket dag <input type="date" name="wish_date"></label><select name="wish_slot"><option value="">Tidsrum</option>${SLOTS.map(s=>`<option>${s}</option>`).join('')}</select></div>
+   <input name="tailor_cost" type="number" min="0" placeholder="Fars andel kr. (valgfri)">
+   <label><input type="checkbox" name="also_rens"> Skal også renses hos JustDry</label>
+   <textarea name="note" maxlength="1000" placeholder="Note (valgfri)"></textarea>
+   <button class="btn" type="submit">Gem ordre</button><p class="hint" id="skMsg"></p></form>`}
+
+function econ(){const m=S.month,O=S.orders.filter(o=>o.status!=='annulleret'&&(o.done_at||o.created_at).slice(0,7)===m),done=O.filter(o=>['udleveret','leveret'].includes(o.status));
+  const tot=done.reduce((a,o)=>a+o.total,0),far=done.reduce((a,o)=>a+o.tailor_cost,0),open=O.filter(o=>!['udleveret','leveret'].includes(o.status));
+  return `<div class="ska" style="margin-bottom:10px"><label>Måned <input type="month" value="${e(m)}" data-skmonth></label></div><div class="skg"><div><b>${done.length}</b>afsluttede ordrer</div><div><b>${kr(tot)}</b>omsætning</div><div><b>${kr(far)}</b>til Stjerne Skrædderi</div><div><b>${kr(tot-far)}</b>til dig (kørsel + tillæg)</div><div><b>${open.length}</b>i gang</div><div><b>${done.filter(o=>!o.paid).length}</b>ikke betalt</div></div>
+   <p class="hint" style="margin-top:10px">Tallene tæller ordrer, der er udleveret/leveret i måneden. Fars andel skrives på ordren («Fars andel kr.»).</p>`}
+
+const TODO=[['adm_google','Far gør Farshid til administrator på Google-profilen (Stjerne Skrædderi)'],['adm_fb','Far gør Farshid til administrator på Facebook-siden'],['adm_ig','Instagram: få adgang eller opret konto'],['domain','Find ud af, hvor stjerneskraedderi.dk er registreret (og login)'],['tablet','Køb tablet til butikken (Android)'],['printer','Køb labelprinter til butikken (Niimbot B1)'],['sms','SMS-konto (fx GatewayAPI) til automatiske beskeder'],['prices','Fars prisliste (alle ydelser)'],['photos','Fars originale før/efter-billeder (fra hans telefon)']];
+function chan(){let t={};try{t=JSON.parse(set('sk_todo')||'{}')}catch(x){}
+  const L=[['google','Google-profil (link)'],['facebook','Facebook-side'],['instagram','Instagram'],['web','Hjemmeside']];
+  return `<h3>Kanaler</h3><form data-skform="chan" class="grid" style="gap:8px">${L.map(([k,n])=>`<label>${n}<input name="${k}" value="${e(set('sk_channel_'+k))}" placeholder="https://…"></label>${set('sk_channel_'+k)?`<a class="hint" href="${e(set('sk_channel_'+k))}" target="_blank" rel="noopener">Åbn ↗</a>`:''}`).join('')}<button class="btn sm" type="submit">Gem links</button></form>
+   <p class="hint" style="margin-top:8px">Når du er administrator på fars Google-profil, svarer Claude på hans anmeldelser på samme måde som for JustDry (5★ selv, 1–3★ som forslag i Kontor).</p>
+   <h3 style="margin-top:16px">Opgaver før start</h3><div class="sktodo">${TODO.map(([k,n])=>`<label><input type="checkbox" data-sktodo="${k}" ${t[k]?'checked':''}> <span>${e(n)}</span></label>`).join('')}</div>
+   <h3 style="margin-top:16px">Opslag</h3><p class="hint">Læg fars billeder i 🎬 Medie & Marketing med noten «Skrædderi» – så skriver Claude opslag til hans Facebook/Instagram, som du godkender.</p>`}
+
+async function photoBlob(f){try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch(x){return f}}
+async function upd(id,patch,msg){const {data,error}=await C.db.from('sk_orders').update(patch).eq('id',id).select();if(error){C.toast('Fejl: '+C.friendly(error.message),true);return false}const i=S.orders.findIndex(o=>o.id===id);if(i>=0&&data&&data[0])S.orders[i]=data[0];if(msg)C.toast(msg);C.rerender();return true}
+const NEXT={bekraeftet:'hentet',hentet:'i_arbejde',i_arbejde:'klar'};
+function labels(o){const it=items(o),w=window.open('','_blank');if(!w){C.toast('Tillad pop-up for at printe',true);return}
+  let n=0;const tot=it.reduce((a,i)=>a+i.qty,0);
+  const L=it.flatMap(i=>Array.from({length:i.qty},()=>{n++;return `<div class="lab">${window.JDQR?JDQR.svg(i.code,100):''}<div><div class="b">Stjerne Skrædderi</div><div class="c">${e(o.code)} · ${n}/${tot}</div><div>${e(i.kind)} · ${e(i.task)}</div>${i.detail?`<div>${e(i.detail)}</div>`:''}<div>Ind: ${e(new Date(o.created_at).toLocaleDateString('da-DK'))} · ${o.source==='butik'?'Butik':'Online'}</div></div></div>`}));
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${e(o.code)}</title><style>body{font:12px system-ui;margin:0}.lab{width:62mm;height:29mm;display:grid;grid-template-columns:24mm 1fr;gap:2mm;align-items:center;padding:1.5mm 2mm;page-break-after:always;overflow:hidden}.lab svg{width:24mm;height:24mm}.b{font:italic 700 11pt Georgia}.c{font:700 11pt monospace}@page{size:62mm 29mm;margin:0}</style>${L.join('')}<script>onload=()=>print()<\/script>`);w.document.close()}
+
+SK.after=root=>{root.querySelectorAll('img[data-skp]:not([src])').forEach(im=>{const p=im.dataset.skp;if(!S.urls.has(p))S.urls.set(p,C.db.storage.from('skraedder').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));S.urls.get(p).then(u=>{if(u){im.src=u;im.onclick=()=>window.open(u,'_blank')}})});
+  const mo=root.querySelector('[data-skmonth]');if(mo)mo.onchange=()=>{S.month=mo.value;C.rerender()};
+  root.querySelectorAll('[data-sktodo]').forEach(cb=>cb.onchange=async()=>{let t={};try{t=JSON.parse(set('sk_todo')||'{}')}catch(x){}if(cb.checked)t[cb.dataset.sktodo]=1;else delete t[cb.dataset.sktodo];const v=JSON.stringify(t);const {error}=await C.db.from('settings').upsert([{key:'sk_todo',value:v}]);if(error){C.toast('Fejl: '+C.friendly(error.message),true);return}C.setSetting('sk_todo',v)});
+  root.querySelectorAll('form[data-skform]').forEach(f=>f.onsubmit=async ev=>{ev.preventDefault();const k=f.dataset.skform,id=+f.dataset.id,F=new FormData(f);
+    if(k==='pickup'||k==='delivery'){const d=F.get('d'),s=F.get('s');if(!d)return;await upd(id,k==='pickup'?{pickup_date:d,pickup_slot:s,status:'bekraeftet'}:{delivery_date:d,delivery_slot:s},k==='pickup'?'Afhentning gemt – send SMS til kunden':'Levering gemt');return}
+    if(k==='chan'){const rows=['google','facebook','instagram','web'].map(x=>({key:'sk_channel_'+x,value:String(F.get(x)||'').trim().slice(0,200)}));const {error}=await C.db.from('settings').upsert(rows);if(error){C.toast('Fejl: '+C.friendly(error.message),true);return}rows.forEach(r=>C.setSetting(r.key,r.value));C.toast('Gemt');C.rerender();return}
+    if(k==='new'){const btn=f.querySelector('button[type=submit]'),msg=f.querySelector('#skMsg');const phone=String(F.get('phone')||'').replace(/\D/g,'').replace(/^(0045|45)(?=\d{8}$)/,'');
+      if(phone.length!==8){msg.textContent='Mobilnummeret skal være 8 cifre.';return}
+      const src=F.get('source'),rows=[];for(let i=0;i<S.rows;i++)rows.push({kind:F.get('kind'+i),task:F.get('task'+i),qty:Math.max(1,+F.get('qty'+i)||1),price:Math.max(0,Math.round(+F.get('price'+i)||0)),detail:String(F.get('detail'+i)||'').trim().slice(0,300)||null,file:F.get('photo'+i)});
+      const total=rows.reduce((a,r)=>a+r.price*r.qty,0);btn.disabled=true;msg.textContent='Gemmer …';
+      const pc=String(F.get('postcode')||'').trim();
+      const o={source:src,status:src==='butik'?'i_arbejde':'afventer',name:String(F.get('name')).trim(),phone,email:String(F.get('email')||'').trim()||null,address:String(F.get('address')||'').trim()||null,postcode:/^\d{4}$/.test(pc)?pc:null,city:String(F.get('city')||'').trim()||null,wish_date:F.get('wish_date')||null,wish_slot:F.get('wish_slot')||null,tailor_cost:Math.max(0,Math.round(+F.get('tailor_cost')||0)),also_rens:!!F.get('also_rens'),note:String(F.get('note')||'').trim()||null,total};
+      const r=await C.db.from('sk_orders').insert(o).select();if(r.error||!r.data||!r.data[0]){btn.disabled=false;msg.textContent='Fejl: '+C.friendly((r.error||{}).message||'');return}
+      const ord=r.data[0],its=[];
+      for(const x of rows){let path=null;if(x.file&&x.file.size){const b=await photoBlob(x.file);path='sk/'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(16).padStart(8,'0')+'-0000-4000-8000-'+Math.random().toString(16).slice(2,14).padEnd(12,'0'))+'.jpg';const up=await C.db.storage.from('skraedder').upload(path,b,{contentType:'image/jpeg'});if(up&&up.error){path=null;C.toast('Foto kunne ikke gemmes',true)}}
+        its.push({order_id:ord.id,kind:x.kind,task:x.task,qty:x.qty,price:x.price,detail:x.detail,photo_path:path})}
+      let bad=null;for(const it of its){const ri=await C.db.from('sk_items').insert(it).select();if(ri.error)bad=ri.error;else(ri.data||[]).forEach(i=>S.items.push(i))}if(bad)C.toast('Fejl: '+C.friendly(bad.message),true);
+      S.orders.unshift(ord);S.rows=1;S.tab='ordrer';S.f='aktive';S.open=ord.id;C.toast(`✓ ${ord.code} gemt`);C.rerender();return}
+  })};
+
+SK.click=async b=>{const a=b.dataset.sk,id=+b.dataset.id,o=S.orders.find(x=>x.id===id);
+  if(a==='tab'){S.tab=b.dataset.v;C.rerender();return}
+  if(a==='f'){S.f=b.dataset.v;C.rerender();return}
+  if(a==='addrow'){S.rows=Math.min(15,S.rows+1);C.rerender();return}
+  if(a==='open'){S.open=id;C.rerender();return}
+  if(a==='close'){S.open=null;C.rerender();return}
+  if(a==='copy'){try{await navigator.clipboard.writeText(b.dataset.t);C.toast('Kopieret')}catch(x){C.toast('Kunne ikke kopiere',true)}return}
+  if(!o)return;
+  if(a==='acceptWish'){await upd(id,{pickup_date:o.wish_date,pickup_slot:o.wish_slot,status:'bekraeftet'},'Godkendt – send SMS til kunden');S.open=id;C.rerender();return}
+  if(a==='suggest'||a==='suggestDel'){if(!o.postcode){C.toast('Ordren mangler postnummer',true);return}b.disabled=true;const {data,error}=await C.db.rpc('sk_suggest',{p_postcode:o.postcode,p_kind:a==='suggest'?'pickup':'delivery'});b.disabled=false;if(error){C.toast('Fejl: '+C.friendly(error.message),true);return}S.sug[id]=data||[];S.open=id;C.rerender();return}
+  if(a==='sendOffers'||a==='sendDel'){const sg=S.sug[id]||[],pick=[...document.querySelectorAll(`[data-skc="${id}"]:checked`)].map(x=>sg[+x.value]).filter(Boolean);if(!pick.length){C.toast('Vælg mindst én tid',true);return}
+    const kind=a==='sendOffers'?'pickup':'delivery';await upd(id,{offers:pick.map(x=>({date:x.date,slot:x.slot,kind})),...(kind==='pickup'?{status:'tider_sendt'}:{})},'Gemt – tryk «Send SMS»');delete S.sug[id];S.open=id;C.rerender();return}
+  if(a==='chose'){const x=(o.offers||[])[+b.dataset.i];if(x)await upd(id,{pickup_date:x.date,pickup_slot:x.slot,status:'bekraeftet'},'Tid valgt – send bekræftelse');return}
+  if(a==='choseDel'){const x=(o.offers||[])[+b.dataset.i];if(x)await upd(id,{delivery_date:x.date,delivery_slot:x.slot},'Leveringstid gemt – send SMS');return}
+  if(a==='st'){const to=NEXT[o.status]||(o.status==='klar'?(o.source==='butik'?'udleveret':'leveret'):null);if(to)await upd(id,{status:to},'✓ '+ST[to]);return}
+  if(a==='paid'){await upd(id,{paid:!o.paid},o.paid?'Ikke betalt':'✓ Betalt');return}
+  if(a==='cancel'){if(!confirm('Annullér '+o.code+'?'))return;await upd(id,{status:'annulleret'},'Annulleret');return}
+  if(a==='labels'){labels(o);return}
+};
+window.JDSK=SK;
+})();
