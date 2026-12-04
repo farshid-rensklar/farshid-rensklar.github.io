@@ -238,7 +238,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/pretty.js?v=ffb69ddd"></script>
 <script src="assets/js/route.js?v=da1beae3"></script>
 <script src="assets/js/qr.js?v=bf8e6131"></script>
-<script src="assets/js/skraedder-admin.js?v=8b1d8c3f"></script>
+<script src="assets/js/skraedder-admin.js?v=18b1af63"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -254,14 +254,14 @@ const STATUS=['ny','bekræftet','hentet','i rens','klar','leveret','annulleret']
 const SLOTS=['10.00–12.00','12.00–14.00','14.00–16.00','16.00–18.00'];
 const PAY=[['','– vælg –'],['mobilepay','MobilePay'],['kort','Kort'],['kontant','Kontant'],['faktura','Faktura']];
 const PSTAT={unpaid:'ikke betalt',pending:'link sendt',paid:'betalt',refunded:'refunderet',partially_refunded:'delvist refunderet',failed:'fejlet'};
-const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revisor'};
+const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revisor',skraedder:'Skrædder (butik)'};
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
 const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['opkald','📞 Opkald'],['kontor','🧑‍💼 Kontor',1],['medie','🎬 Medie & Marketing',1],['skraedderi','✂️ Skrædderi',1],['ordrer','Ordrer'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','📊 Kilder & annoncer',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['kundeservice','🎧 Kundeservice',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
 
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-JDSK.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),settings:()=>D.settings,setSetting:(k,v)=>{const x=D.settings.find(z=>z.key===k);if(x)x.value=v;else D.settings.push({key:k,value:v})},rerender:()=>{if(sec==='skraedderi')render()}});
+JDSK.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),settings:()=>D.settings,setSetting:(k,v)=>{const x=D.settings.find(z=>z.key===k);if(x)x.value=v;else D.settings.push({key:k,value:v})},rerender:()=>{if(sec==='skraedderi')render()},invites:()=>invites('skraedder')});
 const D={kr:[],kf:[],wait:[],esc:[],mails:[],today:[],slist:[],custs:[],spend:[],closed:[],settings:[],orders:[],staff:[],services:[],coupons:[],reviews:[],locations:[],payments:[],complaints:[],audit:[],garments:[],gphotos:[]};
 let me=null,sec=(location.hash||'#dashboard').slice(1);
 const ui={mk:today().slice(0,7),view:'today',q:'',month:today().slice(0,7),day:today(),routeDay:today(),routeType:'pickup',zone:'',rep:today().slice(0,7),open:null};
@@ -281,6 +281,7 @@ async function start(){
   if(!me){$('lmsg').textContent='Din bruger er ikke tilføjet som medarbejder.';await db.auth.signOut();$('login').hidden=false;$('app').hidden=true;return}
   if(me.role==='driver'){location.replace('driver.html');return}
   if(me.role==='revisor'){location.replace('regnskab.html');return}
+  if(me.role==='skraedder'){location.replace('skraedder.html');return}
   $('login').hidden=true;$('app').hidden=false;$('who').innerHTML=esc(me.name)+'<small>'+esc(ROLES[me.role])+'</small>';
   await loadAll();
 }
@@ -341,6 +342,7 @@ function invites(role){
   const all=(D.slist||[]).filter(s=>s.role===role),L=all.filter(s=>s.active),F=all.filter(s=>!s.active);
   const st=s=>s.has_password?'<span class="pill ok">Aktiv</span>':'<span class="pill new">Inviteret – venter</span>';
   const t={driver:{h:'Chauffører',sub:'Inviter en chauffør. Personen får en e-mail, vælger sin egen adgangskode og ser kun sine egne stop: adresse, telefon, tøj, rute og arbejdstid. Chaufføren kan sende kvitteringer til Regnskab, men ikke se dem.',page:'driver.html',old:'chauffører'},
+    skraedder:{h:'Fars tablet (Stjerne Skrædderi)',sub:'Inviter far (eller den der står i butikken). Personen logger ind på tabletten og ser kun skrædder-ordrer: ny kunde med foto, scan og «klar». Ingen adgang til JustDry.',page:'skraedder.html',old:'skræddere'},
     revisor:{h:'Revisor',sub:'Inviter din revisor. Revisoren ser kun Regnskab: salg uden kundedata, bilag, timer og kørsel – kan markere bilag som bogført og lukke måneder.',page:'regnskab.html',old:'revisorer'},
     staff:{h:'Kundeservice',sub:'Inviter en kundeservice-medarbejder. Personen ser kun: Ordrer (seneste 60 dage og kommende), Ruter & chauffører (hvor chaufføren er i dag), Kunder, Klager og Anmeldelser. Ingen omsætning, betalinger, priser, rabatkoder, medarbejdere eller regnskab.',page:'admin.html',old:'kundeservice-medarbejdere'}}[role];
   const ph=s=>(D.staff.find(x=>x.user_id===s.user_id)||{}).phone||'';

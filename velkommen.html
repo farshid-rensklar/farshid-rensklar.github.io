@@ -90,7 +90,7 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();const a=$('p1').va
   m.className='msg ok';m.textContent=t('ok');
   const {data:st}=await db.from('staff').select('role,active').eq('user_id',session.user.id);
   const r=(st||[]).find(x=>x.active);
-  location.replace(!r?'min-konto.html':r.role==='revisor'?'regnskab.html':r.role==='driver'?'driver.html':'admin.html');
+  location.replace(!r?'min-konto.html':r.role==='revisor'?'regnskab.html':r.role==='driver'?'driver.html':r.role==='skraedder'?'skraedder.html':'admin.html');
 });
 })();
 </script>

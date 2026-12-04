@@ -18,8 +18,8 @@
     const q=200;
     if(window.JDQR){try{const im=await svgImg(window.JDQR.svg(l.code,q));x.drawImage(im,12,(H-q)/2,q,q)}catch(e){}}
     const tx=12+q+10,tw=W-tx-8;x.textBaseline='top';
-    x.font='italic 700 30px Georgia,"Times New Roman",serif';x.fillText('JustDry',tx,22,tw);
-    const parts=String(l.code).split('-'),head=parts.length>2?parts.slice(0,2).join('-'):String(l.code),tail=parts.length>2?parts.slice(2).join('-'):'';
+    x.font='italic 700 30px Georgia,"Times New Roman",serif';x.fillText(l.brand||'JustDry',tx,22,tw);
+    const parts=String(l.text||l.code).split('-'),head=parts.length>2?parts.slice(0,2).join('-'):String(l.text||l.code),tail=parts.length>2?parts.slice(2).join('-'):'';
     x.font='700 24px ui-monospace,Menlo,Consolas,monospace';x.fillText(head,tx,74,tw);if(tail){x.font='800 30px ui-monospace,Menlo,Consolas,monospace';x.fillText(tail,tx,104,tw)}
     if(l.sub){x.font='700 24px Arial,sans-serif';x.fillText(String(l.sub),tx,170,tw)}
     return c}
