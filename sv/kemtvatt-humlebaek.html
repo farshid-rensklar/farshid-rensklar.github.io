@@ -59,6 +59,10 @@ td:last-child{text-align:right;white-space:nowrap;font-weight:600;font-variant-n
 .towns{margin-top:18px;font-size:16.5px;line-height:2;color:var(--soft);max-width:70ch}
 .towns a{color:#fff;text-decoration:none;font-weight:500;white-space:nowrap;padding:6px 0}.towns span{color:#C9A45A;padding:0 6px 0 2px}
 .towns a:hover{color:#E9CC88}
+.tlist{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.tlist li{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tlist b{font-weight:600}.tlist span{color:var(--soft);font-variant-numeric:tabular-nums}
+.tlist a{text-decoration:none}.tlist a:hover b{text-decoration:underline}
 .steps,.cols{grid-template-columns:1fr}
 </style>
 
@@ -149,6 +153,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     <div class="steps"><div><b>Boka online</b><p>Välj dina kläder och en dag som passar dig.</p></div><div><b>Vi hämtar</b><p>Vi kommer till din adress i Humlebæk inom den valda tiden.</p></div><div><b>Vi levererar</b><p>Rena, pressade kläder tillbaka till din dörr.</p></div></div>
   </div>
 </section>
+
 <section class="band alt">
   <div class="in cols">
     <div>
@@ -160,7 +165,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     <div>
       <h2>Områden vi täcker</h2>
       <p class="lead">Alla orter och postnummer vi täcker.</p>
-      <p class="towns"><a href="kemtvatt-allerod-med-omnejd.html">Allerød</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-birkerod-med-omnejd.html">Birkerød</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-farum-med-omnejd.html">Farum</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-fredensborg-med-omnejd.html">Fredensborg</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-frederikssund-med-omnejd.html">Frederikssund</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-frederiksvaerk-med-omnejd.html">Frederiksværk</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-gentofte-med-omnejd.html">Gentofte</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-helsinge-med-omnejd.html">Helsinge</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-helsingor-med-omnejd.html">Helsingør</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-hillerod-med-omnejd.html">Hillerød</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-horsholm-med-omnejd.html">Hørsholm</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-lyngby-med-omnejd.html">Lyngby</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-stenlose-med-omnejd.html">Stenløse</a></p>
+      <p class="towns"><a href="kemtvatt-allerod.html">Allerød</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-birkerod-med-omnejd.html">Birkerød</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-farum-med-omnejd.html">Farum</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-fredensborg.html">Fredensborg</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-frederikssund.html">Frederikssund</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-frederiksvaerk-med-omnejd.html">Frederiksværk</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-gentofte-med-omnejd.html">Gentofte</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-helsinge-med-omnejd.html">Helsinge</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-helsingor.html">Helsingør</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-hillerod.html">Hillerød</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-horsholm.html">Hørsholm</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-lyngby-med-omnejd.html">Lyngby</a><span aria-hidden="true">&nbsp;·</span> <a href="kemtvatt-stenlose-med-omnejd.html">Stenløse</a></p>
     </div>
   </div>
 </section>
