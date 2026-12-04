@@ -91,7 +91,7 @@ main{max-width:900px;margin:0 auto;padding:18px 16px 80px;display:grid;gap:16px}
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <script src="assets/js/qr.js?v=bf8e6131"></script>
 <script src="assets/js/scanner.js?v=cdaf6406"></script>
-<script src="assets/js/niimbot.js?v=dead6d20"></script>
+<script src="assets/js/niimbot.js?v=307b9f0f"></script>
 <script>
 {
 const cfg=window.JUSTDRY_CONFIG||window.JUSTDRY||{},$=id=>document.getElementById(id);
@@ -262,7 +262,7 @@ async function onCode(v){v=String(v||'').trim();let o=null;
   if(!o){snd(0);toast('پیدا نشد – دوباره امتحان کن');return}
   snd(1);found=o;show('res')}
 async function upd(id,patch,msg,next){const {data,error}=await db.from('sk_orders').update(patch).eq('id',id).select();if(error){snd(0);toast('خطا: '+error.message);return false}snd(1);const i=orders.findIndex(o=>o.id===id);if(data&&data[0]){if(i>=0)orders[i]=data[0];found=data[0]}toast(msg);show(next||'res');return true}
-function labelsFor(o){const it=itsOf(o),tot=it.reduce((a,i)=>a+i.qty,0);let n=0;return it.flatMap(i=>Array.from({length:i.qty},()=>({code:i.code,text:o.code+' '+(++n)+'/'+tot,sub:(o.service==='rens'?'Rens · ':'')+i.kind,brand:'Stjerne'})))}
+function labelsFor(o){const it=itsOf(o),tot=it.reduce((a,i)=>a+i.qty,0);let n=0;return it.flatMap(i=>Array.from({length:i.qty},()=>(++n,{kind:'sk',code:i.code,n:n+'/'+tot,no:o.code,text:o.code+' '+n+'/'+tot,sub:o.service==='rens'?'Rens':'Ændring',brand:'Stjerne'})))}
 async function print(o,auto){const L=labelsFor(o);
   if(window.JDPrint&&JDPrint.supported()){try{if(!JDPrint.connected()){if(auto)return false;await JDPrint.connect()}await JDPrint.print(L);toast('چاپ شد ✓');return true}catch(e){if(auto)return false;toast('پرینتر وصل نشد – چاپ معمولی');}}
   if(auto)return false;
@@ -284,8 +284,8 @@ function pst(){const b=$('pst');if(!b)return;const sup=window.JDPrint&&JDPrint.s
   b.style.background=on?'var(--ok)':'var(--bad)';b.style.color='#fff';b.textContent=on?'🖨 ✓':'🖨 وصل نیست';b.title=on?'پرینتر وصل است':'بزن تا پرینتر وصل شه'}
 if(window.JDPrint&&JDPrint.onChange)JDPrint.onChange(()=>{pst();if(!pbusy&&(view==='home'||view==='kvit'))show(view)});
 $('pst').onclick=async()=>{if(JDPrint.connected())return;if(await pConnect()&&view==='kvit'&&found&&!found.labels_printed)printAll(found)};
-function kvitFor(o){const it=itsOf(o),n=it.reduce((a,i)=>a+i.qty,0),kinds=[...new Set(it.map(i=>i.kind))].join(', ');
-  return {kind:'kvit',code:kvitUrl(o),no:o.code,line1:(o.service==='rens'?'Rens':'Ændring')+' · '+n+' stk.',line2:kinds.length>26?kinds.slice(0,25)+'…':kinds,paid:!!o.paid,date:new Date(o.created_at).toLocaleDateString('da-DK')}}
+function kvitFor(o){const it=itsOf(o),n=it.reduce((a,i)=>a+i.qty,0);
+  return {kind:'kvit',code:kvitUrl(o),no:o.code,line1:(o.service==='rens'?'Rens':'Ændring')+' · '+n+' stk.',line2:'',paid:!!o.paid,date:new Date(o.created_at).toLocaleDateString('da-DK')}}
 async function printKvit(o,auto){const k=kvitFor(o);
   if(window.JDPrint&&JDPrint.supported()){try{if(!JDPrint.connected()){if(auto)return false;await JDPrint.connect()}await JDPrint.print([k]);toast('رسید چاپ شد ✓');return true}catch(e){if(auto)return false;toast('پرینتر وصل نشد – چاپ معمولی')}}
   if(auto)return false;const w=window.open('','_blank');if(!w){toast('اجازه‌ی پنجره‌ی جدید رو بده');return false}
