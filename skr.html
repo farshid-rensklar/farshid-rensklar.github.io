@@ -104,7 +104,7 @@ async function go(){
   $('gal').className='gal'+(ph.length===1?' one':'');
   $('gal').innerHTML=ph.map(x=>`<figure><img src="${esc(x.u)}" alt="${esc(x.i.kind)}" loading="lazy">${x.k?'':`<figcaption><b>${esc(x.i.kind)}</b> · ${esc(what(x.i))}</figcaption>`}</figure>`).join('');
   $('gal').hidden=!ph.length;
-  if(d.state==='offer'&&Array.isArray(d.offers)){$('offer').hidden=false;$('opr').textContent=(d.total||0).toLocaleString('da-DK')+' kr.';
+  if(d.state==='offer'&&Array.isArray(d.offers)){$('offer').hidden=false;$('opr').textContent=(d.total||0).toLocaleString('da-DK')+' kr.';document.querySelectorAll('.odrv').forEach(x=>x.remove());if(d.drive_fee>0){const w=(d.total-d.drive_fee).toLocaleString('da-DK'),k=(+d.drive_fee).toLocaleString('da-DK');$('opr').insertAdjacentHTML('afterend',`<p class="odrv" style="margin:-4px 0 10px;color:var(--soft)">Arbejde ${w} kr. + kørsel ${k} kr.</p>`)}
     $('obtn').innerHTML=d.offers.map((x,i)=>`<button type="button" data-i="${i}">${esc(day(x.date))} kl. ${esc(x.slot||'')}</button>`).join('');
     $('obtn').onclick=async e=>{const b=e.target.closest('button[data-i]');if(!b)return;if(!confirm('Vil du godkende prisen og vælge '+b.textContent+'?'))return;
       $('obtn').querySelectorAll('button').forEach(x=>x.disabled=true);let r=null;
