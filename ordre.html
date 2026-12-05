@@ -83,6 +83,8 @@ document.documentElement.classList.add('js');
 .trk b{display:block;font:600 16px Inter,sans-serif;color:var(--soft)}
 .trk li.ok b{color:var(--ink)}.trk li.now b{color:#2E9E5B}
 .trk small{display:block;font-size:13.5px;color:var(--soft);margin-top:2px}
+/* v12.44: «Få besked på telefonen» øverst og tydeligt (gratis i stedet for flere SMS) */
+#pushBox .push{border:2px solid var(--teal)}
 /* «Dit tøj»: hvert stykke med billede og status – kun for den indloggede ejer */
 .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin-top:14px}
 .gl figure{margin:0;display:grid;gap:6px}
@@ -337,13 +339,20 @@ function empty(msg){sub.textContent=msg;page.setAttribute('aria-busy','false');p
 /* v12.43: grøn tidslinje. Modtaget → Hentet → Renses → Klar → Leveret (Bekræftet sker automatisk ved bestilling). */
 const when=t=>{if(!t)return '';const d=new Date(t);return cap(d.toLocaleDateString(LOCALE,{weekday:'short',day:'numeric',month:'short'}))+' · '+d.toLocaleTimeString(LOCALE,{hour:'2-digit',minute:'2-digit'})};
 function track(o,idx){const tm=o.times||{},K=['created','confirmed','picked_up','cleaning','ready','delivered'],SHOW=[0,2,3,4,5];
-  const at=Math.max(0,idx);let cur=SHOW.findIndex(i=>i>at);if(cur<0)cur=SHOW.length;
-  return `<ol class="trk">${SHOW.map((i,n)=>{const ok=i<=at,now=n===cur;
-    const sub=ok?when(tm[K[i]]):now&&i===2&&o.on_way?T.on_way:'';
+  /* nuværende trin pulserer (med tid), tidligere trin = ✓, senere = grå. Leveret = alt ✓. På vej → «Hentet» pulserer. */
+  const at=Math.max(0,idx),done=o.status==='leveret';let cur=-1;SHOW.forEach((i,n)=>{if(i<=at)cur=n});
+  const onway=!done&&cur===0&&o.on_way;if(onway)cur=1;
+  return `<ol class="trk">${SHOW.map((i,n)=>{const ok=done||n<cur,now=!done&&n===cur;
+    const sub=onway&&now?T.on_way:(ok||now)?when(tm[K[i]]):'';
     return `<li class="${ok?'ok':''}${now?' now':''}"${now?' aria-current="step"':''}><i aria-hidden="true"></i><div><b>${esc(T.steps[i])}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></li>`}).join('')}</ol>`}
 let SVC=[];
+/* v12.44: linket fra SMS'en (&k=) logger kunden ind på Min konto på denne telefon for altid – derefter fjernes k fra adresselinjen */
+async function linkLogin(){const k=q.get('k');if(!k||!db||!token||!/^[0-9a-f]{32}$/.test(k))return;
+  try{const {data}=await db.rpc('link_login',{p_token:token,p_key:k});if(data&&data.session)localStorage.setItem('jd_ps',data.session)}catch(_){}
+  try{q.delete('k');history.replaceState(null,'',location.pathname+'?'+q.toString())}catch(_){}}
 async function load(note){
   if(!db){empty(T.nodb);return}
+  await linkLogin();
   if(!token||!UUID.test(token)){empty(T.lookup_h);return}
   const [{data,error},svc]=await Promise.all([db.rpc('get_order_public',{p_token:token}),db.from('services').select('id,code,name,names,active')]);
   if(error||!data){empty(T.notfound);return}
@@ -386,6 +395,7 @@ async function load(note){
   page.setAttribute('aria-busy','false');
   page.innerHTML=`
   ${note?`<p class="alert ok" role="status">${esc(note)}</p>`:''}
+  <div id="pushBox" hidden></div>
   <section class="panel">
     <h2>${esc(cap(day(o.pickup_date)))}</h2>
     ${o.on_way&&!cancelled?`<p class="alert ok onway" role="status" style="margin:10px 0 0">${esc(T.on_way)}</p>`:''}${o.delivery_note&&o.status==='leveret'?`<p style="margin:10px 0 0;color:var(--soft)">${esc(T.left_at.replace('{note}',o.delivery_note))}</p>`:''}
@@ -396,7 +406,6 @@ async function load(note){
     </div>
     <p style="margin:14px 0 0;font-size:13px;color:var(--soft)">${esc(T.tracking)}: <span class="code" style="font-size:13px;margin:0;padding:3px 7px">${esc(o.tracking||'#'+o.id)}</span></p>
   </section>
-  <div id="pushBox" hidden></div>
   ${change}
   <section class="panel">
     <h2>${esc(T.items)}</h2>
