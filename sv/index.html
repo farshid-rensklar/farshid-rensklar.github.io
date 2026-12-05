@@ -251,6 +251,7 @@ html.lbx-on{overflow:hidden}
 .hours td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hours tr.off td{color:var(--soft)}
 .capsub span{display:block}
+.capeco{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:12px 0 0;font:500 12.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#E9CC88}.capeco span{white-space:nowrap}.capeco span:before{content:"✓";margin-right:6px;color:#C9A45A}
 .split,.row2{grid-template-columns:1fr}#omraade .split>div:nth-child(2){order:3}#omraade .areas{order:2;margin-top:0}
 /* Computer (3. dec, Farshid): samme rækkefølge som på mobilen – én kolonne i midten, alt kommer ned ad siden */
 @media(min-width:761px){
@@ -364,6 +365,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
   <div class="lcap">
     <h1 id="heroTitle">Kemtvätt med hämtning och leverans</h1>
     <p class="capsub"><span>Gratis hämtning över 500 DKK</span><span>Hela Nordsjälland</span></p>
+    <p class="capeco"><span>Svanenmärkt kemtvätt</span><span>Parfymfri</span><span>Allergivänlig</span></p>
   </div>
 </section>
 
@@ -601,6 +603,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
       <details class="q"><summary>Vad händer om något skadas eller försvinner?</summary><p>Vi fotograferar och registrerar varje plagg vid hämtningen – så vi vet exakt vad vi har fått. Om något skadas eller försvinner av vårt vållande ersätter vi dig utifrån plaggets värde, med hänsyn till ålder och slitage. Läs mer i villkoren.</p></details>
       <details class="q"><summary>Kan jag ändra eller avboka min beställning?</summary><p>Ja. Med länken i din beställning kan du flytta tiden eller avboka kostnadsfritt tills vi har hämtat dina kläder.</p></details>
       <details class="q"><summary>Rengör ni päls, skinn och mocka?</summary><p>Ja – familjen bakom JustDry har många års erfarenhet av päls och läder. Beskriv plagget i din beställning så bedömer vi det och ger dig ett pris innan vi börjar.</p></details>
+      <details class="q"><summary>Är tvätten miljövänlig och parfymfri?</summary><p>Ja. Vi använder en Svanenmärkt kemtvätt, och allt rengörs utan parfym – bra för allergiker och känslig hud.</p></details>
       
     </div>
   </div>
