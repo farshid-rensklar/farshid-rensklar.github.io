@@ -38,6 +38,9 @@ main{max-width:560px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .addr{color:var(--soft);font-size:15px;text-align:center}
 .msg{text-align:center;color:var(--soft)}
+.offer .op{margin:0;color:var(--soft);font-size:13px;letter-spacing:.12em;text-transform:uppercase}.offer .pr{margin:2px 0 10px;font:italic 600 34px/1 "Cormorant Garamond",Georgia,serif}
+.obtn{display:grid;gap:10px}.obtn button{min-height:56px;border-radius:12px;border:1.5px solid var(--gold);background:#FBF6EA;color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}.obtn button:disabled{opacity:.5}
+.st.offer i,.st.request i{background:var(--gold)}.st.booked i{background:var(--ok)}
 .tak{text-align:center;display:grid;gap:10px}.tak h2{margin:0;font:italic 600 26px/1.15 "Cormorant Garamond",Georgia,serif}.tak p{margin:0;color:var(--soft)}
 .hours{width:100%;border-collapse:collapse;font-size:15px}.hours td{padding:6px 0;border-top:1px solid var(--line)}.hours td:last-child{text-align:right;font-weight:600}
 .soc{display:grid;gap:10px}.soc a{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-weight:600}
@@ -54,6 +57,7 @@ main{max-width:560px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:14px}
   <div id="ended" class="card msg" hidden><h1 style="font-size:20px;color:var(--ink);margin:0 0 6px">Ordren er afsluttet</h1>Tak fordi du valgte Stjerne Skrædderi. <span id="ecode"></span></div>
   <section id="ord" hidden style="display:grid;gap:14px">
     <div class="card"><div class="st" id="st"><i></i><div><h1 id="sth"></h1><p id="stp"></p></div></div><div class="code" id="code"></div></div>
+    <div class="card offer" id="offer" hidden><p class="op">Fast pris</p><p class="pr" id="opr"></p><p style="margin:0 0 10px;color:var(--soft)">Vælg den dag, der passer dig – så henter vi dit tøj:</p><div class="obtn" id="obtn"></div><p class="msg" id="omsg" style="margin-top:8px"></p></div>
     <div class="card"><div class="gal" id="gal"></div><ul class="list" id="list"></ul></div>
   </section>
   <div class="card tak"><h2>Tusind tak, fordi du har valgt Stjerne Skrædderi</h2><p>Vi sætter stor pris på din tillid. Dit tøj bliver gennemgået og kontrolleret, før du får det tilbage.</p></div>
@@ -92,13 +96,21 @@ async function go(){
   let d=null;try{const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/sk-public',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey||''},body:JSON.stringify({t})});d=await r.json()}catch(e){}
   if(!d||!d.ok){show('bad');return}
   if(d.ended){$('ecode').textContent='('+d.code+')';show('ended');return}
-  const S={work:d.service==='rens'?['Dit tøj er til rens','Vi sender en SMS, når det er renset og klar.']:['Dit tøj er hos skrædderen','Vi sender en SMS, når det er klar.'],klar:['Klar til afhentning','Kom forbi i vores åbningstider – husk kvitteringen.'],done:['Udleveret','Tak fordi du valgte Stjerne Skrædderi.']}[d.state]||['',''];
+  const day=s=>{try{const x=new Date(s+'T12:00:00');const v=x.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});return v.charAt(0).toUpperCase()+v.slice(1)}catch(e){return s}};
+  const S={request:['Vi har modtaget din forespørgsel','Du får en SMS med fast pris og dag for afhentning.'],offer:['Vælg dag for afhentning','Prisen er fast – tryk på den dag, der passer dig.'],booked:['Afhentning aftalt',d.pickup_date?day(d.pickup_date)+(d.pickup_slot?' kl. '+d.pickup_slot:''):''],work:d.service==='rens'?['Dit tøj er til rens','Vi sender en SMS, når det er renset og klar.']:['Dit tøj er hos skrædderen','Vi sender en SMS, når det er klar.'],klar:['Klar til afhentning','Kom forbi i vores åbningstider – husk kvitteringen.'],done:['Udleveret','Tak fordi du valgte Stjerne Skrædderi.']}[d.state]||['',''];
   $('st').className='st '+d.state;$('sth').textContent=S[0];$('stp').textContent=S[1];
-  $('code').textContent=d.code+' · '+(d.service==='rens'?'Rens':'Ændring')+' · Indleveret '+date(d.created);
+  $('code').textContent=d.code+' · '+(d.service==='rens'?'Rens':'Ændring')+(['request','offer','booked'].includes(d.state)?' · Forespørgsel '+date(d.created):' · Indleveret '+date(d.created));
   const it=d.items||[],ph=it.flatMap(i=>[i.photo,...(i.extras||[])].filter(Boolean).map((u,k)=>({u,i,k})));
   $('gal').className='gal'+(ph.length===1?' one':'');
   $('gal').innerHTML=ph.map(x=>`<figure><img src="${esc(x.u)}" alt="${esc(x.i.kind)}" loading="lazy">${x.k?'':`<figcaption><b>${esc(x.i.kind)}</b> · ${esc(what(x.i))}</figcaption>`}</figure>`).join('');
   $('gal').hidden=!ph.length;
+  if(d.state==='offer'&&Array.isArray(d.offers)){$('offer').hidden=false;$('opr').textContent=(d.total||0).toLocaleString('da-DK')+' kr.';
+    $('obtn').innerHTML=d.offers.map((x,i)=>`<button type="button" data-i="${i}">${esc(day(x.date))} kl. ${esc(x.slot||'')}</button>`).join('');
+    $('obtn').onclick=async e=>{const b=e.target.closest('button[data-i]');if(!b)return;if(!confirm('Vil du godkende prisen og vælge '+b.textContent+'?'))return;
+      $('obtn').querySelectorAll('button').forEach(x=>x.disabled=true);let r=null;
+      try{const q=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/sk-public',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey||''},body:JSON.stringify({t,accept:+b.dataset.i})});r=await q.json()}catch(x){}
+      if(r&&r.ok){$('offer').hidden=true;$('st').className='st booked';$('sth').textContent='Tak! Afhentning aftalt';$('stp').textContent=day(r.date)+(r.slot?' kl. '+r.slot:'')+' – vi ses.'}
+      else{$('omsg').textContent='Det lykkedes ikke. Ring til os på 53 26 95 40.';$('obtn').querySelectorAll('button').forEach(x=>x.disabled=false)}}}
   $('list').innerHTML=it.map(i=>`<li><span>${esc(i.kind)} · ${esc(what(i))}</span><b>${i.qty} stk.</b></li>`).join('');
   show('ord')}
 go();

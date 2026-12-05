@@ -153,7 +153,8 @@ async function start(){const {data:{session}}=await db.auth.getSession();if(!ses
 async function cleanup(){return;try{const d=new Date().toISOString().slice(0,10);if(localStorage.getItem('sk_clean')===d)return;const {data:{session}}=await db.auth.getSession();
   const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/sk-cleanup',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+(session?session.access_token:'')},body:'{}'});if(r.ok)localStorage.setItem('sk_clean',d)}catch(e){}}
 async function load(){const [a,b]=await Promise.all([db.from('sk_orders').select('*').order('id',{ascending:false}).limit(400),db.from('sk_items').select('*').order('id',{ascending:false}).limit(3000)]);
-  orders=a.data||[];const ids=new Set(orders.map(o=>o.id));items=(b.data||[]).filter(i=>ids.has(i.order_id))}
+  /* v12.48: online-forespørgsler ses først, når Farshid har godkendt og kunden har valgt tid */
+  orders=(a.data||[]).filter(o=>!(o.source==='online'&&['afventer','tider_sendt'].includes(o.status)));const ids=new Set(orders.map(o=>o.id));items=(b.data||[]).filter(i=>ids.has(i.order_id))}
 $('lbtn').onclick=async()=>{$('lmsg').textContent='';const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lmsg').textContent='ایمیل یا رمز اشتباه است.';return}start()};
 $('out').onclick=async()=>{await db.auth.signOut();location.reload()};
 $('home').onclick=()=>{if(['note','new'].includes(view)){if(!confirm('سفارش ذخیره نشده. برگردی؟'))return}show('home')};
