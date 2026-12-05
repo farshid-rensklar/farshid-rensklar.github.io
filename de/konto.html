@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mein Konto – JustDry</title>
-<meta name="description" content="Sehen Sie Ihre Bestellungen, verfolgen Sie Ihren Auftrag, erhalten Sie persönliche Rabattcodes und bestellen Sie beim nächsten Mal schneller.">
+<meta name="description" content="Alle Ihre Bestellungen – nur mit Ihrer Handynummer. Kein Passwort.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JustDry">
 <meta property="og:title" content="Mein Konto – JustDry">
-<meta property="og:description" content="Sehen Sie Ihre Bestellungen, verfolgen Sie Ihren Auftrag, erhalten Sie persönliche Rabattcodes und bestellen Sie beim nächsten Mal schneller.">
+<meta property="og:description" content="Alle Ihre Bestellungen – nur mit Ihrer Handynummer. Kein Passwort.">
 <meta property="og:locale" content="de_DE">
 <meta property="og:url" content="https://justdry.dk/de/konto.html">
 <meta name="theme-color" content="#0F2A44">
@@ -31,7 +31,7 @@ document.documentElement.classList.add('js');
 </script>
 
 <style>
-/* Kundekonto: login med e-mail-kode (ingen adgangskode), egne bestillinger og gemte oplysninger */
+/* v12.43 Min konto uden konto: mobilnummer → 6-cifret SMS-kode → alle bestillinger. Ingen e-mail, ingen adgangskode. */
 .top{background:radial-gradient(120% 100% at 85% 0%,#0F3550 0%,#0A2540 50%,#071D32 100%);color:#fff;padding:clamp(28px,5vw,52px) max(5vw,18px) 64px}
 .top .in{max-width:760px;margin:0 auto}
 .top h1{font-size:clamp(36px,5vw,56px);font-weight:500}
@@ -58,43 +58,11 @@ document.documentElement.classList.add('js');
 .ords small{color:var(--soft)}
 .ords .st{justify-self:end;font-weight:600;color:var(--tealInk);font-size:14px}
 .ords .st.x{color:var(--err)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .hint{color:var(--soft);font-size:14px;margin:10px 0 0}
-#acct:not([hidden]){display:grid;gap:18px}
-.pick:not([hidden]){display:grid;gap:12px}
-.pick .btn{min-height:54px;font-size:17px;width:100%;justify-content:center}
-.pick .btn.ghost{background:transparent;border:1px solid rgba(201,164,90,.6);color:#E9CC88}
-.back{font-size:15px;text-decoration:none}
-/* Tøj-historik: små billeder pr. ordre (kun egne ordrer, private links) */
-.ords .th{grid-column:1/-1;display:flex;gap:6px;align-items:center;margin-top:4px}
-.ords .th img,.ords .th .ph{width:52px;height:52px;border-radius:8px;object-fit:cover;background:rgba(201,164,90,.12);border:1px solid var(--line);flex:none}
-.ords .th .more{font-size:13px;color:var(--soft)}
-#moreOrds{margin-top:10px}
-/* Face ID / fingeraftryk (passkey) */
-.pk:not([hidden]){display:grid;gap:10px;margin-bottom:6px}
-.pk .btn{width:100%;justify-content:center;min-height:54px;font-size:17px}
-.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:14px;margin:4px 0}
-.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
-#pkOffer .row{justify-content:flex-start}
-/* Log ind som Temu: husket konto, valg, e-mail med domæne-knapper, adgangskode */
 .lv:not([hidden]){display:grid;gap:12px}.lv h2{margin:0}
-.btn.wide{width:100%;justify-content:center;min-height:54px;font-size:17px;gap:10px}
-.gbtn{min-height:56px;font-size:17px;gap:12px}.gbtn .gi{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;flex:0 0 30px}.gbtn svg{width:18px;height:18px}
-#vOpts .btn.line{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}#vOpts .btn.line:hover{border-color:#fff}
-.lk.one{justify-content:center;margin-top:2px}
-.me{display:grid;justify-items:center;gap:4px;text-align:center;margin:4px 0 8px}
-.me .av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#0F3550;border:2px solid #C9A45A;color:#E9CC88;font:600 30px "Cormorant Garamond",Georgia,serif}
-.me b{font-size:18px;margin-top:6px}.me span:last-child{color:var(--soft);font-size:15px}
-.lk{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 0;font-size:14px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:-4px}.chips button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:36px}
-.sug{list-style:none;margin:-8px 0 0;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--bg)}.sug li button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:16px Inter,sans-serif;padding:11px 14px;cursor:pointer}.sug li+li{border-top:1px solid var(--line)}
-.who{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0;font-weight:600}
-.pwrow{position:relative;display:block}.pwrow input{padding-right:52px}.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;width:44px;height:44px;cursor:pointer;color:var(--soft)}.eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}.eye[aria-pressed=true]{color:#C9A45A}
-.vh{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;overflow:hidden}
+.btn.wide{width:100%;justify-content:center;min-height:54px;font-size:17px}
 .outrow{text-align:center;margin:6px 0 0}.outrow .link{color:var(--soft);font-size:14px}
-.cdlg{position:fixed;inset:0;z-index:300;background:rgba(4,14,26,.7);display:grid;place-items:center;padding:20px}.cdlg[hidden]{display:none}
-.cbx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:360px;width:100%;box-shadow:var(--shadow)}.cbx p{margin:0 0 16px;font-size:17px;font-weight:600;text-align:center}.cbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cbt .btn{justify-content:center}
-.revask{width:100%;margin-top:14px;min-height:52px}
+#acct:not([hidden]){display:grid;gap:18px}
 </style>
 
 </head>
@@ -170,101 +138,37 @@ var n=0;for(var k in c.items)n+=+c.items[k]||0;if(n<1)return;var b=document.getE
 document.getElementById('cartTxt').textContent="{n} St\u00fcck im Warenkorb".replace('{n}',n);b.hidden=false;
 document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionStorage.setItem('jd_cart_hide','1')}catch(e){}}}catch(e){}})();</script>
 
-<div class="top"><div class="in"><h1>Mein Konto</h1><p id="sub">Sehen Sie Ihre Bestellungen, verfolgen Sie Ihren Auftrag, erhalten Sie persönliche Rabattcodes und bestellen Sie beim nächsten Mal schneller.</p></div></div>
+<div class="top"><div class="in"><h1>Mein Konto</h1><p id="sub">Alle Ihre Bestellungen – nur mit Ihrer Handynummer. Kein Passwort.</p></div></div>
 <div class="page" id="page" aria-live="polite">
   <section class="panel" id="login" hidden>
-    <!-- 1) Husket konto på denne enhed (som Temu): ét tryk -->
-    <div class="lv" id="vMe" hidden>
-      <div class="me"><span class="av" id="meAv" aria-hidden="true"></span><b id="meName"></b><span id="meMail"></span></div>
-      <button class="btn main wide" type="button" id="meGo">Anmelden</button>
-      <button class="btn line wide" type="button" id="meOther">Mit einem anderen Konto anmelden</button>
-      <p class="lk"><button class="link" type="button" id="meForget">Konto von diesem Gerät entfernen</button><button class="link" type="button" id="meTrouble">Probleme bei der Anmeldung?</button></p>
-    </div>
-    <!-- 2) Vælg hvordan -->
-    <div class="lv" id="vOpts" hidden>
-      <h2>Anmelden oder Konto erstellen</h2>
-      <button class="btn main wide gbtn" type="button" id="gBtn" hidden><span class="gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg></span>Weiter mit Google</button>
-      <button class="btn line wide" type="button" id="pkBtn" hidden>🔒 Mit Face ID / Fingerabdruck anmelden</button>
-      <button class="btn line wide" type="button" id="emBtn">✉ Weiter mit E-Mail</button>
-      <p class="msg" id="mpk" role="status"></p>
-      <p class="lk one"><button class="link" type="button" id="optTrouble">Probleme bei der Anmeldung?</button></p>
-    </div>
-    <!-- 3) E-mail -->
-    <form class="form lv" id="f1" novalidate hidden>
-      <h2 id="f1h">Anmelden oder Konto erstellen</h2>
-      <label for="em">E-Mail<input id="em" type="email" autocomplete="username email" inputmode="email" autocapitalize="off" spellcheck="false" required aria-describedby="newh"></label>
-      <ul class="sug" id="sug" hidden></ul>
-      <div class="chips" id="chips"></div>
-      <p class="hint" id="newh" style="margin:0">Neukunde? Geben Sie Ihre E-Mail ein – wir legen Ihr Konto sofort an.</p>
-      <button class="btn main" type="submit" id="b1">Weiter</button>
+    <form class="form lv" id="f1" novalidate>
+      <h2>Mit Ihrer Handynummer anmelden</h2>
+      <p class="hint" style="margin:0">Kein Konto und kein Passwort. Wir senden einen Code per SMS an die Nummer, mit der Sie bestellt haben.</p>
+      <label for="ph">Handynummer<input id="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required></label>
+      <button class="btn main wide" type="submit" id="b1">Code senden</button>
       <p class="msg" id="m1" role="status"></p>
-      <button class="link" type="button" data-lback>‹ Zurück</button>
     </form>
-    <!-- 4) Adgangskode (telefonens adgangskode-manager udfylder den) -->
-    <form class="form lv" id="fPw" novalidate hidden>
-      <div class="me" id="pwMe" hidden><span class="av" id="pwAv" aria-hidden="true"></span><b id="pwHi"></b></div>
-      <p class="who"><span id="pwMail"></span><button class="link" type="button" id="pwChange">Ändern</button></p>
-      <input id="pwUser" name="username" type="email" autocomplete="username" tabindex="-1" aria-hidden="true" class="vh">
-      <label for="pw">Passwort<span class="pwrow"><input id="pw" name="password" type="password" autocomplete="current-password" required><button class="eye" type="button" id="eye" aria-label="Passwort anzeigen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
-      <button class="link" type="button" id="forgot" style="justify-self:end">Passwort vergessen?</button>
-      <button class="btn main" type="submit" id="bPw">Anmelden</button>
-      <button class="btn line" type="button" id="codeBtn">Mit einem Code per E-Mail anmelden</button>
-      <p class="msg" id="mPw" role="status"></p>
-    </form>
-    <!-- 5) Kode fra e-mailen -->
     <form class="form lv" id="f2" novalidate hidden>
-      <p class="msg ok" id="sent"></p>
-      <a class="btn line" id="openMail" href="#" target="_blank" rel="noopener" hidden></a>
-      <label for="otp">Code aus der E-Mail<input id="otp" class="code-in" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*" required></label>
-      <button class="btn main" type="submit" id="b2">Anmelden</button>
-      <button class="link" type="button" id="again">‹ Zurück</button>
+      <p class="msg ok" id="sent" style="margin:0">Wenn es zu der Nummer eine Bestellung gibt, bekommen Sie gleich eine SMS mit einem Code.</p>
+      <label for="code">Code aus der SMS<input id="code" class="code-in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
+      <button class="btn main wide" type="submit" id="b2">Anmelden</button>
       <p class="msg" id="m2" role="status"></p>
+      <button class="link" type="button" id="other">Andere Nummer verwenden</button>
     </form>
+    <p class="hint">Sie können auch jederzeit den Link aus Ihrer SMS verwenden.</p>
+    <p class="hint">Wir nutzen Ihre Handynummer nur, um den Code zu senden und Ihre Bestellungen zu zeigen.</p>
   </section>
   <div id="acct" hidden>
-    <section class="panel" id="pwOffer" hidden>
-      <h3 id="pwOfferH">Passwort wählen</h3>
-      <p class="hint" style="margin-top:6px">Dann dauert die Anmeldung nächstes Mal nur einen Augenblick – Ihr Telefon kann es sich merken.</p>
-      <form class="form" id="fNew" novalidate>
-        <input id="newUser" name="username" type="email" autocomplete="username" tabindex="-1" aria-hidden="true" class="vh">
-        <label for="npw">Neues Passwort (mindestens 8 Zeichen)<input id="npw" name="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
-        <div class="row" style="justify-content:flex-start"><button class="btn main" type="submit" id="bNew">Passwort speichern</button><button class="link" type="button" id="noPw">Nicht jetzt</button></div>
-        <p class="msg" id="mNew" role="status"></p>
-      </form>
-    </section>
-    <section class="panel" id="pkOffer" hidden>
-      <h3>Nächstes Mal schneller anmelden</h3>
-      <p class="hint" style="margin-top:6px">Nutzen Sie Face ID oder Ihren Fingerabdruck statt eines Codes per E-Mail. Ihr Fingerabdruck bleibt auf Ihrem Telefon – wir sehen ihn nie.</p>
-      <div class="row" style="margin-top:12px"><button class="btn main" type="button" id="pkYes">Aktivieren</button><button class="link" type="button" id="pkNo">Nein danke</button></div>
-      <p class="msg" id="mpk2" role="status"></p>
+    <section class="panel">
+      <h2 id="hi"></h2>
+      <a class="btn main wide" href="bestellen.html" style="margin-top:14px">Abholung buchen</a>
     </section>
     <section class="panel">
-      <h2 id="hello"></h2>
-      <p class="msg ok" id="bag" hidden>✓ Sie haben einen JustDry-Beutel – Sie können &#34;Beutel füllen&#34; bestellen.</p>
-      <a class="btn main revask" id="revAsk" href="bewerten.html" hidden>★ Ihre Meinung ist uns sehr wichtig</a>
-      <h3 style="margin-top:14px">Meine Bestellungen</h3>
+      <h2>Meine Bestellungen</h2>
       <div class="ords" id="ords"></div>
-      <button class="link" type="button" id="moreOrds" hidden>Mehr anzeigen</button>
-      <a class="btn line" style="margin-top:16px" href="bestellen.html">Abholung buchen</a>
-    </section>
-    <section class="panel">
-      <p id="mine" hidden style="margin:0 0 14px;padding:12px 14px;border:1px solid #C9A45A;border-radius:12px;color:#E9CC88"></p>
-      <h2>Meine Angaben</h2>
-      <p class="hint" style="margin-top:4px">Wird gespeichert, damit Ihre nächste Bestellung automatisch ausgefüllt wird.</p>
-      <form class="form" id="f3" novalidate>
-        <div class="r2"><label for="pn">Name<input id="pn" autocomplete="name" maxlength="120"></label>
-        <label for="pt">Telefon<input id="pt" type="tel" autocomplete="tel" maxlength="40"></label></div>
-        <div class="r2"><label for="pa">Adresse<input id="pa" autocomplete="street-address" maxlength="300"></label>
-        <label for="pp">Postleitzahl<input id="pp" inputmode="numeric" autocomplete="postal-code" maxlength="4"></label></div>
-        <label for="po" style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="po" type="checkbox" style="width:20px;height:20px;min-height:0;margin-top:2px;flex:none"> <span>Ja, persönliche Angebote per E-Mail und SMS</span></label>
-        <button class="btn main" type="submit" id="b3">Speichern</button>
-        <p class="msg" id="m3" role="status"></p>
-      </form>
     </section>
     <p class="outrow"><button class="link" type="button" id="out">Abmelden</button></p>
   </div>
-  <div class="cdlg" id="outDlg" hidden role="dialog" aria-modal="true" aria-labelledby="outQ"><div class="cbx"><p id="outQ">Möchten Sie sich wirklich abmelden?</p><div class="cbt"><button class="btn line" type="button" id="outNo">Abbrechen</button><button class="btn main" type="button" id="outYes">Abmelden</button></div></div></div>
-  <section class="panel" id="off" hidden><p>Die Anmeldung ist noch nicht aktiviert.</p></section>
 </div>
 
 </main>
@@ -371,168 +275,55 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 </script>
 
 <script src="../config.js?v=869500f5"></script>
-<!-- Nyere supabase-js her (2.120): kan logge ind med passkey (Face ID / fingeraftryk). Andre sider bruger stadig 2.45 – samme login-session. -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
-<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <script>
 {
-const T={"address": "Adresse", "back": "Zur\u00fcck", "bad_code": "Der Code ist falsch oder abgelaufen. Bitte erneut versuchen.", "bad_email": "Bitte eine g\u00fcltige E-Mail eingeben.", "bag": "Sie haben einen JustDry-Beutel \u2013 Sie k\u00f6nnen \"Beutel f\u00fcllen\" bestellen.", "cancel": "Abbrechen", "cancelled": "Storniert", "change": "\u00c4ndern", "code": "Code aus der E-Mail", "code_login": "Mit einem Code per E-Mail anmelden", "cont": "Weiter", "cont_btn": "Weiter mit E-Mail", "cont_h": "Anmelden oder Konto erstellen", "email": "E-Mail", "err": "Etwas ist schiefgelaufen. Bitte gleich noch einmal versuchen.", "fill_hint": "Willkommen! Tragen Sie hier Ihre Daten ein \u2013 dann f\u00fcllt sich die n\u00e4chste Bestellung von selbst aus.", "forget_acc": "Konto von diesem Ger\u00e4t entfernen", "forgot": "Passwort vergessen?", "g": {"after": "Nach der Reinigung", "cat": {"bag": "Beutel \u2013 Waschen \u0026 Falten", "coat": "Mantel / Jacke", "dress": "Kleid / Rock", "home": "Bettdecke / Heimtextilien", "knitwear": "Strick", "other": "Sonstiges", "shirt": "Hemd", "suit": "Anzug / Blazer", "trousers": "Hose"}, "h": "Ihre Kleidung", "lead": "Fotos von der Abholung. Sie werden 90 Tage nach der Lieferung automatisch gel\u00f6scht.", "login": "Melden Sie sich bei Mein Konto an, um Fotos Ihrer Kleidung zu sehen.", "login_btn": "Mein Konto", "more": "Mehr anzeigen", "pieces": "{n} St\u00fcck", "st": {"clean": "In Reinigung", "collected": "Abgeholt", "delivered": "Geliefert", "issue": "Wir sehen es uns an", "ready": "Fertig"}}, "google": "Weiter mit Google", "h1": "Mein Konto", "hello": "Hallo {name}", "hello_anon": "Sie sind angemeldet", "lead": "Sehen Sie Ihre Bestellungen, verfolgen Sie Ihren Auftrag, erhalten Sie pers\u00f6nliche Rabattcodes und bestellen Sie beim n\u00e4chsten Mal schneller.", "login": "Anmelden", "logout": "Abmelden", "logout_q": "M\u00f6chten Sie sich wirklich abmelden?", "mine": "Ihr pers\u00f6nlicher Rabatt: {value} \u2013 wird bei der Bestellung automatisch abgezogen{until}.", "name": "Name", "nav": "Mein Konto", "nav_aria": "Anmelden / Konto erstellen", "new_pw": "Neues Passwort (mindestens 8 Zeichen)", "new_pw_h": "Neues Passwort w\u00e4hlen", "nodb": "Die Anmeldung ist noch nicht aktiviert.", "none": "Mit dieser E-Mail gibt es noch keine Bestellungen.", "not_now": "Nicht jetzt", "offers": "Ja, pers\u00f6nliche Angebote per E-Mail und SMS", "open_mail": "{app} \u00f6ffnen", "order_cta": "Abholung buchen", "order_no": "Bestellnr. {id}", "orders_h": "Meine Bestellungen", "other_acc": "Mit einem anderen Konto anmelden", "phone": "Telefon", "pick_hint": "Neukunde? Geben Sie Ihre E-Mail ein \u2013 wir legen Ihr Konto sofort an.", "pk_btn": "Mit Face ID / Fingerabdruck anmelden", "pk_done": "\u2713 N\u00e4chstes Mal melden Sie sich mit Face ID / Fingerabdruck an.", "pk_fail": "Das hat nicht geklappt. Sie k\u00f6nnen sich weiterhin mit einem Code per E-Mail anmelden.", "pk_h": "N\u00e4chstes Mal schneller anmelden", "pk_no": "Nein danke", "pk_or": "oder", "pk_text": "Nutzen Sie Face ID oder Ihren Fingerabdruck statt eines Codes per E-Mail. Ihr Fingerabdruck bleibt auf Ihrem Telefon \u2013 wir sehen ihn nie.", "pk_yes": "Aktivieren", "postcode": "Postleitzahl", "privacy": "Wir verwenden Ihre E-Mail nur zur Anmeldung und um Ihre Bestellungen anzuzeigen.", "profile_h": "Meine Angaben", "profile_lead": "Wird gespeichert, damit Ihre n\u00e4chste Bestellung automatisch ausgef\u00fcllt wird.", "pw": "Passwort", "pw_saved": "\u2713 Passwort gespeichert.", "pw_short": "Das Passwort muss mindestens 8 Zeichen haben.", "pw_wrong": "Falsches Passwort. Noch kein Passwort? Melden Sie sich mit einem Code per E-Mail an.", "resend": "Andere E-Mail verwenden", "rev_btn": "Ihre Meinung ist uns sehr wichtig", "save": "Speichern", "save_pw": "Passwort speichern", "saved": "Gespeichert \u2713", "see": "Bestellung ansehen", "send": "Code senden", "sending": "Wird gesendet \u2026", "sent": "Wir haben einen Code an {email} gesendet. Bitte pr\u00fcfen Sie auch den Spam-Ordner.", "set_pw_h": "Passwort w\u00e4hlen", "set_pw_text": "Dann dauert die Anmeldung n\u00e4chstes Mal nur einen Augenblick \u2013 Ihr Telefon kann es sich merken.", "show_pw": "Passwort anzeigen", "steps": ["Eingegangen", "Best\u00e4tigt", "Abgeholt", "In Reinigung", "Fertig", "Geliefert"], "trouble": "Probleme bei der Anmeldung?", "until": " (g\u00fcltig bis {date})", "verify": "Anmelden", "welcome_back": "Willkommen zur\u00fcck, {name}!", "welcome_back0": "Willkommen zur\u00fcck!", "with_email": "Weiter mit E-Mail"},LANG='de',LOCALE='de-DE',STATUS_URL="ordre.html",REVIEW_URL="bewerten.html";
+const T={"address": "Adresse", "back": "Zur\u00fcck", "bad_code": "Der Code ist falsch oder abgelaufen. Bitte erneut versuchen.", "bad_email": "Bitte eine g\u00fcltige E-Mail eingeben.", "bag": "Sie haben einen JustDry-Beutel \u2013 Sie k\u00f6nnen \"Beutel f\u00fcllen\" bestellen.", "cancel": "Abbrechen", "cancelled": "Storniert", "change": "\u00c4ndern", "code": "Code aus der E-Mail", "code_login": "Mit einem Code per E-Mail anmelden", "cont": "Weiter", "cont_btn": "Weiter mit E-Mail", "cont_h": "Anmelden oder Konto erstellen", "email": "E-Mail", "err": "Etwas ist schiefgelaufen. Bitte gleich noch einmal versuchen.", "fill_hint": "Willkommen! Tragen Sie hier Ihre Daten ein \u2013 dann f\u00fcllt sich die n\u00e4chste Bestellung von selbst aus.", "forget_acc": "Konto von diesem Ger\u00e4t entfernen", "forgot": "Passwort vergessen?", "g": {"after": "Nach der Reinigung", "cat": {"bag": "Beutel \u2013 Waschen \u0026 Falten", "coat": "Mantel / Jacke", "dress": "Kleid / Rock", "home": "Bettdecke / Heimtextilien", "knitwear": "Strick", "other": "Sonstiges", "shirt": "Hemd", "suit": "Anzug / Blazer", "trousers": "Hose"}, "h": "Ihre Kleidung", "lead": "Fotos von der Abholung. Sie werden 90 Tage nach der Lieferung automatisch gel\u00f6scht.", "login": "Melden Sie sich bei Mein Konto an, um Fotos Ihrer Kleidung zu sehen.", "login_btn": "Mein Konto", "more": "Mehr anzeigen", "pieces": "{n} St\u00fcck", "st": {"clean": "In Reinigung", "collected": "Abgeholt", "delivered": "Geliefert", "issue": "Wir sehen es uns an", "ready": "Fertig"}}, "google": "Weiter mit Google", "h1": "Mein Konto", "hello": "Hallo {name}", "hello_anon": "Sie sind angemeldet", "lead": "Alle Ihre Bestellungen \u2013 nur mit Ihrer Handynummer. Kein Passwort.", "login": "Anmelden", "logout": "Abmelden", "logout_q": "M\u00f6chten Sie sich wirklich abmelden?", "mine": "Ihr pers\u00f6nlicher Rabatt: {value} \u2013 wird bei der Bestellung automatisch abgezogen{until}.", "name": "Name", "nav": "Mein Konto", "nav_aria": "Anmelden / Konto erstellen", "new_pw": "Neues Passwort (mindestens 8 Zeichen)", "new_pw_h": "Neues Passwort w\u00e4hlen", "nodb": "Die Anmeldung ist noch nicht aktiviert.", "none": "Mit dieser E-Mail gibt es noch keine Bestellungen.", "not_now": "Nicht jetzt", "offers": "Ja, pers\u00f6nliche Angebote per E-Mail und SMS", "open_mail": "{app} \u00f6ffnen", "order_cta": "Abholung buchen", "order_no": "Bestellnr. {id}", "orders_h": "Meine Bestellungen", "other_acc": "Mit einem anderen Konto anmelden", "ph": "Handynummer", "ph_bad": "Bitte geben Sie eine g\u00fcltige Handynummer ein.", "ph_code": "Code aus der SMS", "ph_h": "Mit Ihrer Handynummer anmelden", "ph_lead": "Kein Konto und kein Passwort. Wir senden einen Code per SMS an die Nummer, mit der Sie bestellt haben.", "ph_link": "Sie k\u00f6nnen auch jederzeit den Link aus Ihrer SMS verwenden.", "ph_login": "Anmelden", "ph_none": "Zu dieser Nummer gibt es noch keine Bestellungen.", "ph_off": "Die Anmeldung per SMS ist noch nicht ge\u00f6ffnet. Nutzen Sie den Link aus Ihrer SMS oder E-Mail.", "ph_other": "Andere Nummer verwenden", "ph_rate": "Zu viele Versuche. Bitte in 15 Minuten erneut versuchen.", "ph_send": "Code senden", "ph_sent": "Wenn es zu der Nummer eine Bestellung gibt, bekommen Sie gleich eine SMS mit einem Code.", "phone": "Telefon", "pick_hint": "Neukunde? Geben Sie Ihre E-Mail ein \u2013 wir legen Ihr Konto sofort an.", "pieces": "{n} Stk.", "pk_btn": "Mit Face ID / Fingerabdruck anmelden", "pk_done": "\u2713 N\u00e4chstes Mal melden Sie sich mit Face ID / Fingerabdruck an.", "pk_fail": "Das hat nicht geklappt. Sie k\u00f6nnen sich weiterhin mit einem Code per E-Mail anmelden.", "pk_h": "N\u00e4chstes Mal schneller anmelden", "pk_no": "Nein danke", "pk_or": "oder", "pk_text": "Nutzen Sie Face ID oder Ihren Fingerabdruck statt eines Codes per E-Mail. Ihr Fingerabdruck bleibt auf Ihrem Telefon \u2013 wir sehen ihn nie.", "pk_yes": "Aktivieren", "postcode": "Postleitzahl", "privacy": "Wir nutzen Ihre Handynummer nur, um den Code zu senden und Ihre Bestellungen zu zeigen.", "profile_h": "Meine Angaben", "profile_lead": "Wird gespeichert, damit Ihre n\u00e4chste Bestellung automatisch ausgef\u00fcllt wird.", "pw": "Passwort", "pw_saved": "\u2713 Passwort gespeichert.", "pw_short": "Das Passwort muss mindestens 8 Zeichen haben.", "pw_wrong": "Falsches Passwort. Noch kein Passwort? Melden Sie sich mit einem Code per E-Mail an.", "resend": "Andere E-Mail verwenden", "rev_btn": "Ihre Meinung ist uns sehr wichtig", "save": "Speichern", "save_pw": "Passwort speichern", "saved": "Gespeichert \u2713", "see": "Bestellung ansehen", "send": "Code senden", "sending": "Wird gesendet \u2026", "sent": "Wir haben einen Code an {email} gesendet. Bitte pr\u00fcfen Sie auch den Spam-Ordner.", "set_pw_h": "Passwort w\u00e4hlen", "set_pw_text": "Dann dauert die Anmeldung n\u00e4chstes Mal nur einen Augenblick \u2013 Ihr Telefon kann es sich merken.", "show_pw": "Passwort anzeigen", "steps": ["Eingegangen", "Best\u00e4tigt", "Abgeholt", "In Reinigung", "Fertig", "Geliefert"], "trouble": "Probleme bei der Anmeldung?", "until": " (g\u00fcltig bis {date})", "verify": "Anmelden", "welcome_back": "Willkommen zur\u00fcck, {name}!", "welcome_back0": "Willkommen zur\u00fcck!", "with_email": "Weiter mit E-Mail"},LOCALE='de-DE',STATUS_URL="ordre.html";
 const $=id=>document.getElementById(id);
-const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fill=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
+const cap=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
 const money=v=>new Intl.NumberFormat(LOCALE,{style:'currency',currency:'DKK',currencyDisplay:LOCALE.startsWith('sv')?'code':'symbol',maximumFractionDigits:0}).format(v);
-const day=d=>d?new Date(d+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'short',day:'numeric',month:'long'}):'';
-const STEPS=['ny','bekræftet','hentet','i rens','klar','leveret'];
-/* Ordrens titel = datoen (intet internt ordrenummer – det siger kunden intet og afslører, hvor få ordrer vi har) */
-const dayL=d=>{if(!d)return '';const t=new Date(d+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)};
+const day=d=>d?cap(new Date(d+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'})):'';
 const cfg=window.JUSTDRY||{};
-const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{experimental:{passkey:true}}}):null;
-/* Passkey kun hvor browseren og supabase-js kan det. Slås automatisk fra, hvis Supabase svarer «passkey_disabled». */
-const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
-const PK_OK=!!(db&&cfg.passkey===true&&window.PublicKeyCredential&&typeof db.auth.signInWithPasskey==='function'&&typeof db.auth.registerPasskey==='function')&&ls.get('jd_pk_off')!=='1';
-const pkOff=e=>{const c=String(e&&(e.code||e.error_code||e.message)||'');if(/passkey_disabled|not.?enabled/i.test(c)){ls.set('jd_pk_off','1');$('pkBtn').hidden=true;$('pkOffer').hidden=true;return true}return false};
-/* Tøj-billeder: private, signerede links (1 time) – kun for kundens egne ordrer */
-const urls=new Map();
-const signed=p=>{if(!urls.has(p))urls.set(p,db.storage.from('garment-intake').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return urls.get(p)};
-let shown=5;
-let email='',lvCur=null,forgotMode=false,codeMode=false,lvStart=()=>{};
-const why=e=>{const c=e&&(e.code||e.error_code||e.status||e.name);return c?' ('+String(c).slice(0,40)+')':''};/* kort fejlkode så Farshid kan se årsagen på et skærmbillede */
-const msg=(id,t,cls)=>{const e=$(id);e.textContent=t||'';e.className='msg'+(cls?' '+cls:'')};
-
-async function show(){
-  const {data}=await db.auth.getSession();
-  if(!data||!data.session){$('login').hidden=false;$('acct').hidden=true;if(!lvCur)lvStart();return}
-  const r=await db.rpc('my_account');
-  if(r.error||!r.data){$('login').hidden=false;$('acct').hidden=true;lvStart();msg('mpk',T.err+why(r.error),'err');return}
-  const p=r.data.profile||{},o=r.data.orders||[];
-  $('login').hidden=true;$('acct').hidden=false;lvCur=null;
-  /* husk kontoen på denne enhed (som Temu) – så er det ét tryk næste gang */
-  const U=data.session.user||{},G=(U.identities||[]).some(i=>i.provider==='google')||((U.app_metadata||{}).providers||[]).includes('google');
-  if(p.email){let via=ls.get('jd_via');if(!via){try{via=(JSON.parse(ls.get('jd_last')||'null')||{}).via}catch(_){}}ls.set('jd_last',JSON.stringify({email:p.email,name:p.name||'',via:via||(G?'google':'email')}))}
-  /* tilbyd en adgangskode, hvis kunden kom ind med en kode og ikke har valgt én (eller lige har glemt den) */
-  $('pwOffer').hidden=!(p.email&&(forgotMode||!G&&(ls.get('jd_pw:'+p.email)!=='1'&&ls.get('jd_pw_no:'+p.email)!=='1')));
-  $('pwOfferH').textContent=forgotMode?T.new_pw_h:T.set_pw_h;$('newUser').value=p.email||'';
-  $('hello').textContent=p.name?fill(T.hello,{name:p.name.split(' ')[0]}):T.hello_anon;
-  $('bag').hidden=!p.has_bag;
-  $('sub').textContent=p.email||'';
-  $('pn').value=p.name||'';$('pt').value=p.phone||'';$('pa').value=p.address||'';$('pp').value=p.postcode||'';$('po').checked=!!p.offers_ok;
-  {const k=(r.data.offers||[])[0];$('mine').hidden=!k;if(k){const val=k.kind==='percent'?k.value+' %':money(k.value);
-   $('mine').textContent=fill(T.mine,{value:val,until:k.expires?fill(T.until,{date:day(k.expires)}):''})}}
-  try{const c={navn:p.name||'',tlf:p.phone||'',adr:p.address||'',post:p.postcode||'',email:p.email||'',has_bag:!!p.has_bag};localStorage.setItem('jd_account',JSON.stringify(c))}catch(e){}
-  /* Historik: de 5 nyeste, «Vis flere» viser 10 mere ad gangen. Små billeder af tøjet (op til 4) + antal stykker. */
-  $('ords').innerHTML=o.length?o.slice(0,shown).map(x=>{const i=STEPS.indexOf(x.status),st=x.status==='annulleret'?T.cancelled:(T.steps[i]||x.status),th=x.thumbs||[],n=x.pieces||0;
-    return `<a href="${STATUS_URL}?t=${encodeURIComponent(x.token)}"><b>${esc(dayL(x.pickup_date))}</b><span class="st${x.status==='annulleret'?' x':''}">${esc(st)}</span><small>${x.pickup_slot?esc(LANG==='da'?x.pickup_slot:x.pickup_slot.replace(/\./g,':')):''}${n?(x.pickup_slot?' · ':'')+esc(fill(T.g.pieces,{n})):''}</small><small style="justify-self:end">${x.total?esc(money(x.total)):''}</small>${th.length?`<span class="th">${th.map(p=>`<img alt="" loading="lazy" data-p="${esc(p)}">`).join('')}${n>th.length?`<span class="more">+${n-th.length}</span>`:''}</span>`:''}</a>`}).join(''):`<p class="hint">${esc(T.none)}</p>`;
-  $('moreOrds').hidden=o.length<=shown;
-  /* Efter levering: én stille knap til anmeldelse – kun hvis kunden ikke allerede har anmeldt (her, Google eller Facebook) */
-  {const lv=o.find(x=>x.status==='leveret'),b=$('revAsk');b.hidden=true;
-   if(lv)db.rpc('review_state',{p_token:lv.token}).then(({data})=>{if(data&&!data.done){b.href=REVIEW_URL+'?o='+encodeURIComponent(lv.token);b.hidden=false}}).catch(()=>{})}
-  $('ords').querySelectorAll('img[data-p]').forEach(im=>signed(im.dataset.p).then(u=>{if(u)im.src=u;else im.remove()}));
-  /* Tilbyd Face ID / fingeraftryk én gang (Nej tak huskes på denne enhed) */
-  $('pkOffer').hidden=!(PK_OK&&ls.get('jd_pk')!=='1'&&ls.get('jd_pk_no')!=='1');
+const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
+const KEY='jd_ps',ST=['ny','bekræftet','hentet','i rens','klar','leveret'];
+const get=()=>{try{return localStorage.getItem(KEY)||''}catch(_){return ''}};
+const put=v=>{try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(_){}};
+const okPhone=p=>/^(\+45)?[2-9]\d{7}$/.test(p.replace(/[\s\-().]/g,''))||/^(\+|00)[1-9]\d{6,14}$/.test(p.replace(/[\s\-().]/g,''));
+function showLogin(){$('acct').hidden=true;$('login').hidden=false;$('f1').hidden=false;$('f2').hidden=true}
+async function showAcct(){
+  const s=get();if(!s||!db){showLogin();return}
+  const {data,error}=await db.rpc('my_orders_phone',{p_session:s});
+  if(error||!data){put('');showLogin();return}
+  $('login').hidden=true;$('acct').hidden=false;
+  const first=String(data.name||'').trim().split(/\s+/)[0];
+  $('hi').textContent=first?fill(T.hello,{name:first}):T.hello_anon;
+  const os=Array.isArray(data.orders)?data.orders:[];
+  $('ords').innerHTML=os.length?os.map(o=>{const x=o.status==='annulleret',i=ST.indexOf(o.status);
+    return `<a href="${esc(STATUS_URL)}?t=${encodeURIComponent(o.token)}"><b>${esc(day(o.pickup_date))}</b><span class="st${x?' x':''}">${esc(x?T.cancelled:(T.steps[i]||''))}</span><small>${esc(fill(T.pieces,{n:o.pieces||0}))} · ${esc(money(o.amount||0))}</small><small style="justify-self:end">${esc(T.see)} →</small></a>`}).join(''):`<p class="hint">${esc(T.ph_none)}</p>`;
+  try{const a=JSON.parse(localStorage.getItem('jd_orders')||'[]');os.forEach(o=>{if(!a.some(x=>x.token===o.token))a.push({token:o.token,code:o.tracking,date:o.pickup_date})});localStorage.setItem('jd_orders',JSON.stringify(a.slice(0,10)))}catch(_){}
 }
-
-if(!db){$('off').hidden=false}
-else{
-  /* ---------- Log ind som Temu ----------
-     husket konto → [Log ind] · ellers: Google (når slået til) / Face ID (når slået til) / e-mail
-     e-mail (domæne-knapper) → adgangskode (telefonen udfylder) eller «Log ind med en kode på mail».
-     Ny kunde = kode → konto oprettes → tilbud om at vælge adgangskode. */
-  const MAILAPP=[[/^(gmail|googlemail)\./,'Gmail','https://mail.google.com/mail/u/0/#search/JustDry'],[/^(hotmail|outlook|live|msn)\./,'Outlook','https://outlook.live.com/mail/0/'],
-    [/^(icloud|me|mac)\.com$/,'iCloud Mail','https://www.icloud.com/mail/'],[/^yahoo\./,'Yahoo Mail','https://mail.yahoo.com/']];
-  function mailBtn(addr){const d=String(addr).split('@')[1]||'',hit=MAILAPP.find(x=>x[0].test(d)),a=$('openMail');
-    if(!hit){a.hidden=true;return}a.textContent=fill(T.open_mail,{app:hit[1]});a.href=hit[2];a.hidden=false}
-  const DOMS=['gmail.com','hotmail.com','outlook.dk','live.dk','icloud.com','outlook.com','yahoo.com','hotmail.dk','mail.dk','jubii.dk'];
-  /* bed telefonen gemme adgangskoden (Samsung Pass / Google) – også når siden ikke skifter adresse */
-  const keep=(id,pw)=>{try{if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)navigator.credentials.store(new PasswordCredential({id,password:pw,name:id})).catch(()=>{})}catch(_){}};
-  const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-  const mask=e=>{const [u,d]=String(e).split('@');if(!d)return e;const a=u.slice(0,2),b=u.length>4?u.slice(-2):'';return a+'**'+b+'@'+d};
-  const last=()=>{try{return JSON.parse(ls.get('jd_last')||'null')}catch(_){return null}};
-  const VIEWS=['vMe','vOpts','f1','fPw','f2'];
-  function lv(v,focus){lvCur=v;VIEWS.forEach(k=>{$(k).hidden=k!==v});['m1','mPw','m2','mpk'].forEach(k=>msg(k,''));if(focus){const f=$(focus);if(f)f.focus({preventScroll:true})}}
-  lvStart=()=>{const L=last();if(L&&L.email){email=L.email;$('meAv').textContent=(L.name||L.email).trim().charAt(0).toUpperCase();$('meName').textContent=L.name?L.name.split(' ')[0]:'';$('meMail').textContent=mask(L.email);lv('vMe')}else lv('vOpts')};
-  $('gBtn').hidden=!cfg.googleLogin;
-  const goGoogle=()=>{ls.set('jd_via','google');return db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}})};
-  $('gBtn').addEventListener('click',goGoogle);
-  /* sidst logget ind med Google → [Log ind] går direkte til Google (ingen adgangskode) */
-  $('meGo').addEventListener('click',()=>{const L=last();if(cfg.googleLogin&&L&&L.via==='google')goGoogle();else toPw(email)});
-  $('meOther').addEventListener('click',()=>lv('vOpts'));
-  $('meForget').addEventListener('click',()=>{try{localStorage.removeItem('jd_last')}catch(_){}email='';lv('vOpts')});
-  $('meTrouble').addEventListener('click',()=>sendCode(email,false));
-  $('emBtn').addEventListener('click',()=>{codeMode=false;$('em').value=email||'';chips();lv('f1','em')});
-  $('optTrouble').addEventListener('click',()=>{codeMode=true;$('em').value=email||'';chips();lv('f1','em')});
-  document.querySelectorAll('[data-lback]').forEach(b=>b.addEventListener('click',lvStart));
-  /* e-mail: domæne-knapper (@gmail.com …) og forslag, når man har skrevet «@» */
-  function chips(){const v=$('em').value.trim(),at=v.indexOf('@'),c=$('chips'),sg=$('sug');
-    if(at<0){c.innerHTML=v?DOMS.slice(0,5).map(d=>`<button type="button" data-d="${d}">@${d}</button>`).join(''):'';c.hidden=!v;sg.hidden=true;return}
-    c.hidden=true;const u=v.slice(0,at),part=v.slice(at+1).toLowerCase(),hits=u?DOMS.filter(d=>d.startsWith(part)&&d!==part).slice(0,7):[];
-    sg.innerHTML=hits.map(d=>`<li><button type="button" data-d="${d}">${esc(u)}@${d}</button></li>`).join('');sg.hidden=!hits.length}
-  $('em').addEventListener('input',chips);
-  const pick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const u=$('em').value.split('@')[0].trim();$('em').value=u+'@'+b.dataset.d;chips();$('em').focus()};
-  $('chips').addEventListener('click',pick);$('sug').addEventListener('click',pick);
-  function toPw(addr){email=String(addr||'').trim().toLowerCase();
-    /* kendt på denne enhed → «Velkommen tilbage, Ida!» (som Temu) */
-    {const L=last(),known=!!(L&&L.email===email);$('pwMe').hidden=!known;if(known){const n=(L.name||'').trim().split(' ')[0];$('pwAv').textContent=(n||email).charAt(0).toUpperCase();$('pwHi').textContent=n?fill(T.welcome_back,{name:n}):T.welcome_back0}}$('pwMail').textContent=email;$('pwUser').value=email;$('pw').value='';$('pw').type='password';$('eye').setAttribute('aria-pressed','false');lv('fPw','pw')}
-  $('f1').addEventListener('submit',e=>{e.preventDefault();const v=$('em').value.trim().toLowerCase();$('em').removeAttribute('aria-invalid');
-    if(!okMail(v)){msg('m1',T.bad_email,'err');$('em').setAttribute('aria-invalid','true');$('em').focus();return}if(codeMode){codeMode=false;sendCode(v,false)}else toPw(v)});
-  $('pwChange').addEventListener('click',()=>{$('em').value=email;chips();lv('f1','em')});
-  $('eye').addEventListener('click',()=>{const on=$('pw').type==='password';$('pw').type=on?'text':'password';$('eye').setAttribute('aria-pressed',String(on))});
-  $('fPw').addEventListener('submit',async e=>{e.preventDefault();const pw=$('pw').value;if(!pw){$('pw').focus();return}
-    $('bPw').disabled=true;const {error}=await db.auth.signInWithPassword({email,password:pw});$('bPw').disabled=false;
-    if(error){msg('mPw',/invalid|credentials/i.test(error.message||'')?T.pw_wrong:T.err+why(error),'err');$('pw').select();return}
-    ls.set('jd_pw:'+email,'1');ls.set('jd_via','email');forgotMode=false;keep(email,pw);await show()});
-  $('codeBtn').addEventListener('click',()=>sendCode(email,false));
-  $('forgot').addEventListener('click',()=>sendCode(email,true));
-  async function sendCode(addr,forgot){email=String(addr||'').trim().toLowerCase();if(!okMail(email)){$('em').value='';chips();lv('f1','em');return}
-    forgotMode=!!forgot;const b=lvCur==='fPw'?(forgot?$('forgot'):$('codeBtn')):null;if(b)b.disabled=true;
-    const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(b)b.disabled=false;
-    if(error){msg(lvCur==='fPw'?'mPw':'mpk',T.err+why(error),'err');return}
-    lv('f2');$('sent').textContent=fill(T.sent,{email});mailBtn(email);$('otp').value='';
-    $('login').scrollIntoView({block:'start'});$('otp').focus({preventScroll:true})}
-  $('again').addEventListener('click',()=>toPw(email));
-  $('otp').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10)});
-  $('f2').addEventListener('submit',async e=>{e.preventDefault();const token=$('otp').value.replace(/\D/g,'');
-    if(token.length<6){msg('m2',T.bad_code,'err');return}
-    $('b2').disabled=true;const {error}=await db.auth.verifyOtp({email,token,type:'email'});$('b2').disabled=false;
-    if(error){msg('m2',T.bad_code,'err');$('otp').select();return}
-    msg('m2','');ls.set('jd_via','email');
-    await show();
-    /* glemt adgangskode: gå direkte til «Vælg en ny adgangskode» */
-    if(forgotMode){$('pwOffer').scrollIntoView({block:'start'});$('npw').focus({preventScroll:true});return}
-    /* Ny kunde: hjælp straks videre til «Mine oplysninger» (navn, telefon, adresse) */
-    if(!$('pn').value.trim()){msg('m3',T.fill_hint,'ok');$('f3').closest('.panel').scrollIntoView({block:'start'});$('pn').focus({preventScroll:true})}});
-  /* vælg adgangskode (telefonen tilbyder at gemme den, fordi feltet hedder new-password + brugernavn) */
-  $('fNew').addEventListener('submit',async e=>{e.preventDefault();const pw=$('npw').value;
-    if(pw.length<8){msg('mNew',T.pw_short,'err');$('npw').focus();return}
-    $('bNew').disabled=true;const {error}=await db.auth.updateUser({password:pw});$('bNew').disabled=false;
-    if(error){msg('mNew',T.err+why(error),'err');return}
-    const em=$('newUser').value;if(em){ls.set('jd_pw:'+em,'1');keep(em,pw)}forgotMode=false;$('npw').value='';$('fNew').hidden=true;msg('mNew','');
-    $('pwOfferH').textContent=T.pw_saved;setTimeout(()=>{$('pwOffer').hidden=true;$('fNew').hidden=false},2500)});
-  $('noPw').addEventListener('click',()=>{const em=$('newUser').value;if(em)ls.set('jd_pw_no:'+em,'1');forgotMode=false;$('pwOffer').hidden=true});
-  $('f3').addEventListener('submit',async e=>{e.preventDefault();const pc=$('pp').value.trim();
-    if(pc&&!/^\d{4}$/.test(pc)){msg('m3',T.postcode+'?','err');$('pp').focus();return}
-    $('b3').disabled=true;const {error}=await db.rpc('my_profile_save',{p:{name:$('pn').value,phone:$('pt').value,address:$('pa').value,postcode:pc,offers:$('po').checked}});$('b3').disabled=false;
-    if(error){msg('m3',T.err+why(error),'err');return}
-    msg('m3',T.saved,'ok');await show()});
-  /* Log ud ligger nederst og skal bekræftes (som Temu). Kontoen huskes, så næste login er ét tryk. */
-  const dlg=$('outDlg'),closeDlg=()=>{dlg.hidden=true;$('out').focus()};
-  $('out').addEventListener('click',()=>{dlg.hidden=false;$('outNo').focus()});
-  $('outNo').addEventListener('click',closeDlg);dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.hidden)closeDlg()});
-  $('outYes').addEventListener('click',async()=>{dlg.hidden=true;await db.auth.signOut();try{localStorage.removeItem('jd_account')}catch(e){}$('sub').textContent=T.lead;lvCur=null;window.scrollTo(0,0);await show()});
-  $('moreOrds').addEventListener('click',()=>{shown+=10;show()});
-  /* Passkey (Face ID / fingeraftryk) – kun når det er slået til i Supabase (config.js: passkey:true) */
-  if(PK_OK){$('pkBtn').hidden=false;
-    $('pkBtn').addEventListener('click',async()=>{$('pkBtn').disabled=true;msg('mpk','');
-      const {error}=await db.auth.signInWithPasskey();$('pkBtn').disabled=false;
-      if(error){if(!pkOff(error)&&!/abort|cancel|NotAllowed/i.test(String(error.name||error.message)))msg('mpk',T.pk_fail,'err');return}
-      ls.set('jd_pk','1');await show()});
-    $('pkYes').addEventListener('click',async()=>{$('pkYes').disabled=true;msg('mpk2','');
-      const {error}=await db.auth.registerPasskey();$('pkYes').disabled=false;
-      if(error){if(!pkOff(error))msg('mpk2',T.pk_fail,'err');return}
-      ls.set('jd_pk','1');$('pkYes').hidden=true;$('pkNo').hidden=true;msg('mpk2',T.pk_done,'ok')});
-    $('pkNo').addEventListener('click',()=>{ls.set('jd_pk_no','1');$('pkOffer').hidden=true});}
-  show();
-}
+let PHONE='';
+$('f1').addEventListener('submit',async e=>{e.preventDefault();const m=$('m1'),b=$('b1'),p=$('ph').value.trim();m.className='msg';m.textContent='';
+  if(!okPhone(p)){m.className='msg err';m.textContent=T.ph_bad;$('ph').setAttribute('aria-invalid','true');$('ph').focus();return}
+  $('ph').removeAttribute('aria-invalid');
+  if(!db){m.className='msg err';m.textContent=T.nodb;return}
+  b.disabled=true;b.textContent=T.sending;let j={};
+  try{const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/phone-code',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+cfg.supabaseAnonKey},body:JSON.stringify({phone:p})});j=await r.json()}catch(_){j={error:'net'}}
+  b.disabled=false;b.textContent=T.ph_send;
+  if(!j.ok){m.className='msg err';m.textContent=j.error==='rate'||j.error==='busy'?T.ph_rate:j.error==='off'?T.ph_off:j.error==='phone'?T.ph_bad:T.err;return}
+  PHONE=p;$('f1').hidden=true;$('f2').hidden=false;$('code').value='';$('code').focus()});
+$('f2').addEventListener('submit',async e=>{e.preventDefault();const m=$('m2'),b=$('b2'),c=$('code').value.trim();m.className='msg';m.textContent='';
+  if(!/^\d{6}$/.test(c)){m.className='msg err';m.textContent=T.bad_code;$('code').focus();return}
+  b.disabled=true;const {data,error}=await db.rpc('phone_login',{p_phone:PHONE,p_code:c});b.disabled=false;
+  if(error||!data||!data.session){m.className='msg err';m.textContent=/JD:rate/.test((error&&error.message)||'')?T.ph_rate:T.bad_code;$('code').select();return}
+  put(data.session);showAcct()});
+$('code').addEventListener('input',()=>{const c=$('code');c.value=c.value.replace(/\D/g,'').slice(0,6);if(c.value.length===6)$('f2').requestSubmit()});
+$('other').addEventListener('click',()=>{$('f2').hidden=true;$('f1').hidden=false;$('ph').focus()});
+$('out').addEventListener('click',async()=>{const s=get();put('');if(db&&s){try{await db.rpc('phone_logout',{p_session:s})}catch(_){}}showLogin();$('ph').value=''});
+showAcct();
 }
 </script>
 

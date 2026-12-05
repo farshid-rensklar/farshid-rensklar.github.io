@@ -69,6 +69,20 @@ document.documentElement.classList.add('js');
 @media(max-width:560px){.r2{grid-template-columns:1fr}}
 .recent a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
 @media(max-width:560px){.tl{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}}
+/* v12.43: grøn tidslinje – hvert trin får flueben og tidspunkt, det aktuelle trin pulserer */
+.trk{list-style:none;margin:18px 0 4px;padding:0}
+.trk li{position:relative;display:flex;gap:14px;padding:0 0 20px}
+.trk li::before{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;background:var(--line)}
+.trk li:last-child{padding-bottom:0}.trk li:last-child::before{display:none}
+.trk li.ok::before{background:#2E9E5B}
+.trk i{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font:700 15px Inter,sans-serif;font-style:normal;color:#fff;position:relative;z-index:1}
+.trk li.ok i{background:#2E9E5B;border-color:#2E9E5B}.trk li.ok i::after{content:"✓"}
+.trk li.now i{border-color:#3CC777;background:color-mix(in srgb,#3CC777 18%,var(--card));animation:tp 1.6s ease-in-out infinite}
+@keyframes tp{0%,100%{box-shadow:0 0 0 0 rgba(60,199,119,.5)}50%{box-shadow:0 0 0 9px rgba(60,199,119,0)}}
+@media(prefers-reduced-motion:reduce){.trk li.now i{animation:none}}
+.trk b{display:block;font:600 16px Inter,sans-serif;color:var(--soft)}
+.trk li.ok b{color:var(--ink)}.trk li.now b{color:#2E9E5B}
+.trk small{display:block;font-size:13.5px;color:var(--soft);margin-top:2px}
 /* «Dit tøj»: hvert stykke med billede og status – kun for den indloggede ejer */
 .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin-top:14px}
 .gl figure{margin:0;display:grid;gap:6px}
@@ -286,19 +300,18 @@ const GSTEP={collected:2,received:2,inspection:2,cleaning:3,pressing:3,quality_c
 const GLBL=['','',T.g.st.collected,T.g.st.clean,T.g.st.ready,T.g.st.delivered];
 async function garments(o){const box=$('gBox');if(!box||!db)return;
   if(['ny','bekræftet','annulleret'].includes(o.status))return;
-  const {data:se}=await db.auth.getSession();
-  if(!se||!se.session){box.hidden=false;box.innerHTML=`<h2>${esc(T.g.h)}</h2><p style="color:var(--soft);margin-top:6px">${esc(T.g.login)}</p><div class="acts" style="margin-top:12px"><a class="btn line" href="${esc(ACCOUNT_URL)}">${esc(T.g.login_btn)}</a></div>`;return}
-  const {data,error}=await db.rpc('my_order_items',{p_token:token});
-  const g=Array.isArray(data)?data:[];if(error||!g.length)return;
+  /* v12.43: linket er nok – ingen login. Edge Function order-photos giver signerede billeder (1 time). */
+  let g=[];try{const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/order-photos',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+cfg.supabaseAnonKey},body:JSON.stringify({t:token})});
+    const j=await r.json();g=j&&j.ok&&Array.isArray(j.items)?j.items:[]}catch(_){}
+  if(!g.length)return;
   const oi=STEPS.indexOf(o.status);
   box.hidden=false;
   box.innerHTML=`<h2>${esc(T.g.h)} <small style="font:600 15px Inter,sans-serif;color:var(--soft)">· ${esc(fill(T.g.pieces,{n:g.length}))}</small></h2><p style="color:var(--soft);margin-top:6px;font-size:14px">${esc(T.g.lead)}</p>
    <div class="gl">${g.map(x=>{const nm=T.g.cat[x.category]||x.category,col=LANG==='da'&&x.color?' · '+x.color:'';
      const st=x.status==='issue'?T.g.st.issue:GLBL[Math.max(GSTEP[x.status]||2,oi)]||'';
      const ps=(x.photos||[]),before=ps.filter(p=>p.type!=='after_cleaning').slice(0,1),after=ps.filter(p=>p.type==='after_cleaning').slice(0,1);
-     return `<figure><div class="pics">${before.length?before.concat(after).map(p=>`<img alt="${esc(nm)}" loading="lazy" data-p="${esc(p.path)}">`).join(''):'<span class="ph"></span>'}</div>
+     return `<figure><div class="pics">${before.length?before.concat(after).map(p=>/^(https:\/\/|\/mockfile\/)/.test(p.url||'')?`<img alt="${esc(nm)}" loading="lazy" src="${esc(p.url)}">`:'<span class="ph"></span>').join(''):'<span class="ph"></span>'}</div>
        <figcaption>${esc(nm+col)}<small>${esc(st)}</small>${after.length?`<em>${esc(T.g.after)} →</em>`:''}</figcaption></figure>`}).join('')}</div>`;
-  box.querySelectorAll('img[data-p]').forEach(im=>db.storage.from('garment-intake').createSignedUrl(im.dataset.p,3600).then(r=>{const u=r&&r.data&&r.data.signedUrl;if(u)im.src=u;else im.replaceWith(Object.assign(document.createElement('span'),{className:'ph'}))}).catch(()=>{}));
 }
 const SLOTS=["10.00\u201312.00", "12.00\u201314.00", "14.00\u201316.00", "16.00\u201318.00"],SLOTL=["10:00\u201312:00", "12:00\u201314:00", "14:00\u201316:00", "16:00\u201318:00"];
 const errMsg=e=>{const m=/JD:(\w+)/.exec((e&&e.message)||'');const c=m?m[1]:'';return c==='rate'?T.rate:c==='locked'?T.locked:c==='closed'||c==='date'||c==='slot'?(T.err[c]||T.error):T.error};
@@ -321,6 +334,13 @@ function bindLookup(){const f=$('lk');if(!f)return;f.addEventListener('submit',a
   if(!data){er.hidden=false;er.textContent=T.lookup_none;return}
   location.search='?t='+encodeURIComponent(data)})}
 function empty(msg){sub.textContent=msg;page.setAttribute('aria-busy','false');page.innerHTML=(db?lookupForm():'')+recent();bindLookup()}
+/* v12.43: grøn tidslinje. Modtaget → Hentet → Renses → Klar → Leveret (Bekræftet sker automatisk ved bestilling). */
+const when=t=>{if(!t)return '';const d=new Date(t);return cap(d.toLocaleDateString(LOCALE,{weekday:'short',day:'numeric',month:'short'}))+' · '+d.toLocaleTimeString(LOCALE,{hour:'2-digit',minute:'2-digit'})};
+function track(o,idx){const tm=o.times||{},K=['created','confirmed','picked_up','cleaning','ready','delivered'],SHOW=[0,2,3,4,5];
+  const at=Math.max(0,idx);let cur=SHOW.findIndex(i=>i>at);if(cur<0)cur=SHOW.length;
+  return `<ol class="trk">${SHOW.map((i,n)=>{const ok=i<=at,now=n===cur;
+    const sub=ok?when(tm[K[i]]):now&&i===2&&o.on_way?T.on_way:'';
+    return `<li class="${ok?'ok':''}${now?' now':''}"${now?' aria-current="step"':''}><i aria-hidden="true"></i><div><b>${esc(T.steps[i])}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></li>`}).join('')}</ol>`}
 let SVC=[];
 async function load(note){
   if(!db){empty(T.nodb);return}
@@ -369,7 +389,7 @@ async function load(note){
   <section class="panel">
     <h2>${esc(cap(day(o.pickup_date)))}</h2>
     ${o.on_way&&!cancelled?`<p class="alert ok onway" role="status" style="margin:10px 0 0">${esc(T.on_way)}</p>`:''}${o.delivery_note&&o.status==='leveret'?`<p style="margin:10px 0 0;color:var(--soft)">${esc(T.left_at.replace('{note}',o.delivery_note))}</p>`:''}
-    ${cancelled?`<p class="cancel">${esc(T.cancelled)}</p>`:`<ol class="tl">${T.steps.map((s,i)=>`<li class="${i<=idx?'done':''} ${i===idx?'now':''}" ${i===idx?'aria-current="step"':''}>${esc(s)}</li>`).join('')}</ol>`}
+    ${cancelled?`<p class="cancel">${esc(T.cancelled)}</p>`:track(o,idx)}
     <div class="meta">
       <div><small>${esc(T.pickup)}</small><b>${esc(day(o.pickup_date))}</b><br>${esc(slot(o.pickup_slot))}</div>
       <div><small>${esc(T.delivery)}</small><b>${o.delivery_date?esc(day(o.delivery_date)):esc(T.delivery_tbd)}</b>${o.delivery_slot?'<br>'+esc(slot(o.delivery_slot)):''}</div>
