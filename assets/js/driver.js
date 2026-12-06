@@ -26,6 +26,8 @@ function setLang(l){LANG=ALL[l]?l:'da';try{localStorage.setItem('jd_drv_lang',LA
 setLang(LANG);
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+// v12.54: renseri-link.js (renseriets egne mærker) bruger disse
+window.JDDRV={db,T:(k,v)=>T(k,v),esc:x=>esc(x),orders:()=>orders};
 const today=()=>iso(new Date());
 $('day').value=today();
 function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' err':'');t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)}
@@ -151,7 +153,7 @@ function drawNext(){const el=$('next'),n=todays()[0];
   if(n.sk||n.way){arriveWatch(null);const x=n.sk||n.way,tot=plan?plan.stops.length:0,
     nav='https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='+(x.lat&&x.lng?x.lat+','+x.lng:encodeURIComponent(x.address||''));
     if(n.way){el.innerHTML=`<span class="k">${esc(T('plan_k',{l:x.letter||'',n:tot}))}</span><h2>${esc(T(x.type==='renseri'?'way_renseri':'way_stjerne'))}</h2><p>${esc(x.address||'')}</p>
-      <button type="button" class="go2" data-n="wayDone" data-k="${esc(x.key)}">${esc(T('way_done'))}</button><div class="sm"><a href="${esc(nav)}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;return}
+      ${x.type==='renseri'?`<button type="button" class="go2" style="background:#E9CC88;margin-bottom:8px" data-rlink="1">${esc(T('rl_btn'))}</button>`:''}<button type="button" class="go2" data-n="wayDone" data-k="${esc(x.key)}">${esc(T('way_done'))}</button><div class="sm"><a href="${esc(nav)}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;return}
     const pk=x.type==='pickup';el.innerHTML=`<span class="k">${esc(T(pk?'sk_pick':'sk_del'))} · <bdi dir="ltr">${esc(x.window||'')}</bdi></span>
       <h2>${esc(x.name||'')}${x.code?' · '+esc(x.code):''}</h2><p>${esc(x.address||'')}, ${esc(x.postcode||'')} ${esc(x.town||'')}</p>
       <button type="button" class="go2" data-n="skOnway" data-id="${Number(x.id)}">${esc(T('n_onway'))}</button>
@@ -290,7 +292,7 @@ function card(x){const o=x.o,s=fsGet();
       <label class="cam big gold"><span>${esc(T('c_odo_cam'))}</span><input class="fodo" type="file" accept="image/*" capture="environment"></label>`}
   case 'sum':return `<h2>${esc(T('c_sum_h'))}</h2><p>${esc(T('c_sum_p',{p:x.p,d:x.d}))}</p>${x.towns.length?`<p class="soft">${esc(x.towns.join(' · '))}</p>`:''}${swHtml(x.k,T('c_sum_sw'))}`;
   case 'phone':return `<h2>${esc(T('c_phone_h'))}</h2><p>${esc(T('c_phone_p'))}</p>${swHtml(x.k,T('c_phone_sw'))}`;
-  case 'drop':return `<h2>${esc(T('c_drop_h'))}</h2><p>${esc(T('c_drop_p'))}</p>${swHtml(x.k,T('c_drop_sw'))}`;
+  case 'drop':return `<h2>${esc(T('c_drop_h'))}</h2><p>${esc(T('c_drop_p'))}</p><button type="button" class="go2" style="margin:10px 0;display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border-radius:14px;border:0;background:#C9A45A;color:#071D32;font-weight:800;font-size:18px" data-rlink="1">${esc(T('rl_btn'))}</button>${swHtml(x.k,T('c_drop_sw'))}`;
   case 'charge':return `<h2>${esc(T('c_charge_h'))}</h2><p>${esc(T('c_charge_p'))}</p>${swHtml(x.k,T('c_charge_sw'))}`;
   case 'paper':return `<h2>${esc(T('c_paper_h'))}</h2><p>${esc(T('c_paper_p',{n:x.n}))}</p>${swHtml(x.k,T('c_paper_sw'))}`;
   case 'bags':return `<h2>${esc(T('c_bags_h',{n:x.n}))}</h2><p>${esc(T('c_bags_p',{n:x.n}))}</p>${swHtml(x.k,T('c_bags_sw'))}`;
