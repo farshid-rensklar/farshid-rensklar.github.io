@@ -591,8 +591,9 @@ async function applyCode(personal){
 /* Dates: local date, only open days, max 60 days ahead */
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const today=new Date(),max=new Date();max.setDate(max.getDate()+60);
-$('dato').min=firstOpen();$('dato').max=iso(max);
-function firstOpen(){const n=JDDays.now();let d=JDDays.addDays(n.iso,n.hour>=17?2:1); /* v12.51: planen for i morgen laves kl. 18 */for(let i=0;i<60&&JDDays.isClosed(d);i++)d=JDDays.addDays(d,1);return d}
+$('dato').min=firstOpen(true);$('dato').max=iso(max);
+function firstOpen(today){const n=JDDays.now(); /* v12.52: i dag til kl. 14 (hvis dagen kan nås), ellers i morgen; efter kl. 17 i overmorgen */
+  if(today&&n.hour<14&&!JDDays.isClosed(n.iso))return n.iso;let d=JDDays.addDays(n.iso,n.hour>=17?2:1);for(let i=0;i<60&&JDDays.isClosed(d);i++)d=JDDays.addDays(d,1);return d}
 $('dato').value=firstOpen();
 /* Ledige pladser pr. tidsrum: regnes ud fra ruten (køretid mellem postnumre + tid ved døren) for kundens postnummer */
 const slotTxt=()=>T.time_follows;let slotPc=null;
@@ -696,7 +697,7 @@ function validate(only){
   const d=v('dato');
   if(!d||d<$('dato').min||d>$('dato').max)errs.dato=T.err.date;
   else{if(JDDays.isClosed(d))errs.dato=T.err.closed;
-    else if(d<firstOpen())errs.dato=T.err.date;
+    else if(d<firstOpen(true))errs.dato=T.err.date;
     else if(dayFull)errs.dato=T.day_full}
   (only||['navn','tlf','adr','post','email','dato','tid']).forEach(id=>setErr(id,errs[id]));
   return errs;

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>JustDry</title>
+<!-- v12.52: kort link fra SMS'en (justdry.dk/o.html?t=…) → ordresiden med «Passer tiden ikke?» åben. 32 hex = Stjerne Skrædderi. -->
+<script>
+(function(){var q=new URLSearchParams(location.search),t=(q.get('t')||'').toLowerCase(),l=q.get('l')||'da',u;
+  if(/^[0-9a-f]{32}$/.test(t))u='/skr.html?t='+t+'&flyt=1';
+  else if(/^[0-9a-f-]{36}$/.test(t))u='/'+({en:'en/ordre.html',de:'de/ordre.html',sv:'sv/ordre.html'}[l]||'ordre.html')+'?t='+t+'&flyt=1';
+  else u='/';
+  location.replace(u);})();
+</script>
+<style>body{margin:0;background:#071D32;color:#fff;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}</style>
+</head>
+<body><p>JustDry …</p></body>
+</html>

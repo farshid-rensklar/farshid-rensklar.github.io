@@ -239,7 +239,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/route.js?v=da1beae3"></script>
 <script src="assets/js/qr.js?v=bf8e6131"></script>
 <script src="assets/js/skraedder-admin.js?v=8764599d"></script>
-<script src="assets/js/route-plan-admin.js?v=bcce33cf"></script>
+<script src="assets/js/route-plan-admin.js?v=33cbf801"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -1202,7 +1202,7 @@ main.addEventListener('click',async e=>{{const sk=e.target.closest('[data-sk]');
     if(await act(()=>db.rpc('set_staff',{p_uid:tr.dataset.uid,p_role:tr.dataset.role,p_active:true}))){await reloadStaff();render();toast('✓ '+tr.dataset.name+' har adgang igen')}return}
   if(a==='staffDel'){const uid=b.closest('tr').dataset.uid;if(!confirm('Fjern '+staffName(uid)+' som medarbejder?'))return;const r=await act(()=>db.rpc('remove_staff',{p_uid:uid}));if(r){if(r==='deactivated'){toast('Medarbejderen har timer/kørsel, der skal gemmes i 5 år – er derfor deaktiveret i stedet for slettet.');const x=D.staff.find(s=>s.user_id===uid);if(x)x.active=false}else D.staff=D.staff.filter(s=>s.user_id!==uid);render()}}
 });
-main.addEventListener('submit',async e=>{e.preventDefault();if(e.target.dataset&&e.target.dataset.skform)return;if(e.target.id==='callF'){const q=$('callQ').value.trim();if(q)callFind(q);return}const f=e.target,k=f.dataset.form;submitting=k;const v=n=>(f.elements[n]?.value||'').trim(),btn=f.querySelector('button');
+main.addEventListener('submit',async e=>{e.preventDefault();if(e.target.dataset&&e.target.dataset.skform)return;if(e.target.matches&&e.target.matches('[data-jpinv]')){JDPlan.submit(e.target);return}if(e.target.id==='callF'){const q=$('callQ').value.trim();if(q)callFind(q);return}const f=e.target,k=f.dataset.form;submitting=k;const v=n=>(f.elements[n]?.value||'').trim(),btn=f.querySelector('button');
   if(!f.checkValidity()){f.reportValidity();return}
   btn.disabled=true;
   try{

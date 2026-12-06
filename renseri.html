@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0E3B2E">
+<title>JD Renseri</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="assets/app/manifest-renseri.webmanifest">
+<link rel="apple-touch-icon" href="assets/app/renseri-apple.png">
+<style>
+/* v12.52: renseriets app – KUN scan, når tøjet er klar. Ingen knapper, ingen login, ingen kundedata. */
+:root{color-scheme:dark;--bg:#0B2219;--ok:#1E9E6A;--bad:#C4362B;--ink:#F1F5F2;--soft:#A9BDB3}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Inter,sans-serif;overflow:hidden}
+.top{position:fixed;top:0;left:0;right:0;z-index:3;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#000a,transparent)}
+.top b{font-size:17px;letter-spacing:.02em}.top span{color:var(--soft);font-size:15px}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.frame{position:fixed;left:50%;top:46%;width:min(70vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #ffffffcc;border-radius:24px;box-shadow:0 0 0 100vmax #0006;z-index:1}
+.hint{position:fixed;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));z-index:2;text-align:center;font-size:20px;font-weight:600;text-shadow:0 1px 6px #000}
+.hint small{display:block;font-weight:400;font-size:15px;color:var(--soft);margin-top:4px}
+#res{position:fixed;inset:0;z-index:4;display:grid;place-items:center;text-align:center;padding:24px;transition:opacity .15s}
+#res.ok{background:#1E9E6Aee}#res.bad{background:#C4362Bee}#res.ready{background:#0E7A50f2}
+#res .ic{font-size:120px;line-height:1;font-weight:800}#res h1{margin:10px 0 0;font-size:44px}#res p{margin:8px 0 0;font-size:22px}
+.full{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;place-items:center;text-align:center;padding:28px}
+.full h1{font-size:30px;margin:0 0 10px}.full p{color:var(--soft);margin:0 auto;max-width:420px}
+.full .big{font-size:72px;margin-bottom:12px}
+#hand{position:fixed;opacity:0;pointer-events:none;width:1px;height:1px}
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+<div class="frame" aria-hidden="true"></div>
+<div class="top"><b>JD Renseri</b><span id="who"></span></div>
+<div class="hint">Hold mærket på det rene tøj foran kameraet<small>Det registreres af sig selv</small></div>
+<input id="hand" aria-label="Kode" autocomplete="off" inputmode="none">
+<div id="res" hidden></div>
+<div class="full" id="closed" hidden><div><div class="big">⛔</div><h1>Adgang lukket</h1><p>Denne telefon kan ikke længere registrere tøj for JustDry. Kontakt JustDry, hvis det er en fejl.</p></div></div>
+<div class="full" id="nokey" hidden><div><div class="big">🔗</div><h1>Åbn linket fra JustDry</h1><p>Åbn det link, du har fået på SMS fra JustDry, på denne telefon. Bagefter virker appen af sig selv.</p></div></div>
+<div class="full" id="nocam" hidden><div><div class="big">📷</div><h1>Tillad kameraet</h1><p>Tryk på skærmen, og vælg «Tillad», når telefonen spørger om kameraet.</p></div></div>
+<script src="config.js?v=869500f5"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cfg=window.JUSTDRY||{};
+if(!cfg.supabaseUrl||!window.supabase)return;
+const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:false}});
+const RX=/JD-\d{5}-[0-9A-F]{6}/;
+// nøglen kommer fra linket (?k=…) én gang og huskes på telefonen; linket fjernes fra adresselinjen
+let key='';try{const q=new URLSearchParams(location.search).get('k');if(q&&/^[0-9a-f]{64}$/.test(q)){localStorage.setItem('jd_rk',q);history.replaceState(null,'',location.pathname)}key=localStorage.getItem('jd_rk')||''}catch(_){}
+if(!key){$('nokey').hidden=false;return}
+// lyd + vibration (ingen filer)
+let ac=null;const tone=(f,t0,d)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.4,ac.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t0+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+d+.02)}catch(_){}};
+const ding=()=>{tone(1320,0,.12);tone(1760,.15,.18);navigator.vibrate&&navigator.vibrate(60)},buzz=()=>{tone(220,0,.25);tone(180,.28,.3);navigator.vibrate&&navigator.vibrate([200,80,200])};
+document.addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}},{passive:true});
+let resT=0;function show(cls,ic,h,p){const r=$('res');r.className=cls;r.innerHTML=`<div><div class="ic">${ic}</div><h1>${h}</h1>${p?`<p>${p}</p>`:''}</div>`;r.hidden=false;clearTimeout(resT);resT=setTimeout(()=>{r.hidden=true},cls==='bad'?1600:1300)}
+// samme mærke foran kameraet i flere sekunder: kun én registrering
+const seen=new Map(),busy={v:false};
+async function onCode(raw){const m=RX.exec(String(raw||'').toUpperCase());if(!m)return;const c=m[0],now=Date.now();
+  if(busy.v)return;if(seen.has(c)&&now-seen.get(c)<60000)return;seen.set(c,now);busy.v=true;
+  let r=null;try{const x=await db.rpc('renseri_scan',{p_key:key,p_code:c});r=x.data}catch(_){}
+  busy.v=false;
+  if(!r){seen.delete(c);buzz();show('bad','!','Ingen forbindelse','Prøv igen om lidt');return}
+  if(r.ok){ding();if(r.ready)show('ready','✓',`Ordren er klar`,`${r.done} af ${r.total} stk.`);else show('ok','✓',`${r.done} af ${r.total}`,'Registreret');return}
+  if(r.reason==='closed'){try{localStorage.removeItem('jd_rk')}catch(_){}stopCam();$('closed').hidden=false;buzz();return}
+  buzz();show('bad','✗',r.reason==='dup'?'Allerede scannet':r.reason==='unknown'?'Ukendt mærke':'Ikke modtaget endnu',r.reason==='dup'&&r.total?`${r.done} af ${r.total}`:'')}
+// håndscanner (taster koden + Enter) virker også
+const hand=$('hand');let buf='';hand.addEventListener('keydown',e=>{if(e.key==='Enter'){onCode(buf);buf='';hand.value=''}});hand.addEventListener('input',()=>{buf=hand.value});
+// kamera starter af sig selv
+let stream=null,timer=0;function stopCam(){clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
+async function startCam(){if(stream)return;$('nocam').hidden=true;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}catch(_){$('nocam').hidden=false;return}
+  const v=$('cam');v.srcObject=stream;try{await v.play()}catch(_){}
+  let det=null,dec=null;const cv=document.createElement('canvas');
+  if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['qr_code']})}catch(_){}}
+  if(!det){await new Promise(res=>{if(window.jsQR)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';s.onload=res;s.onerror=res;document.head.appendChild(s)});dec=window.jsQR}
+  timer=setInterval(async()=>{if(!v.videoWidth||busy.v)return;try{
+    if(det){const r=await det.detect(v);if(r&&r[0])onCode(r[0].rawValue)}
+    else if(dec){const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,w,h);const c=dec(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(c&&c.data)onCode(c.data)}}catch(_){}},250)}
+$('nocam').addEventListener('click',startCam);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')startCam();else stopCam()});
+// skærmen må ikke slukke, mens appen er åben
+let wl=null;const lock=async()=>{try{if('wakeLock' in navigator&&document.visibilityState==='visible')wl=await navigator.wakeLock.request('screen')}catch(_){}};document.addEventListener('visibilitychange',lock);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{}); // så Chrome tilbyder «Installer app»
+db.rpc('renseri_check',{p_key:key}).then(({data})=>{if(data&&data.ok){$('who').textContent=data.name;startCam();lock();setTimeout(()=>hand.focus(),300)}else if(data&&data.reason==='closed'){try{localStorage.removeItem('jd_rk')}catch(_){}$('closed').hidden=false}else startCam()}).catch(()=>startCam());
+})();
+</script>
+</body>
+</html>

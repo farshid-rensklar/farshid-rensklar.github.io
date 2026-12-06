@@ -1,0 +1,33 @@
+{
+ "name": "JustDry Renseri",
+ "short_name": "JD Renseri",
+ "lang": "da",
+ "dir": "ltr",
+ "id": "/renseri.html",
+ "start_url": "/renseri.html",
+ "scope": "/renseri",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0E3B2E",
+ "theme_color": "#0E3B2E",
+ "icons": [
+  {
+   "src": "/assets/app/renseri-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/app/renseri-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/app/renseri-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

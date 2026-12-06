@@ -55,6 +55,8 @@ function pos(){return new Promise(res=>{if(!navigator.geolocation)return res(nul
 async function ping(kind='ping',order=null){const p=await pos();if(!p)return;
   await rpc('driver_ping',{p_lat:p.lat,p_lng:p.lng,p_acc:p.acc,p_kind:kind,p_order:order,p_at:new Date().toISOString()},{queue:true})}
 setInterval(()=>{if(wst&&wst.open&&!wst.paused&&document.visibilityState==='visible')ping()},120000);
+// v12.52: planen kan ændre sig i løbet af dagen (samme-dags-kunder, renseriet) – hent den hvert minut, når appen er åben og intet kort er i gang
+setInterval(()=>{if(me&&!flow&&navigator.onLine&&document.visibilityState==='visible'&&!document.querySelector('.sheet:not([hidden])'))load()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me){flush();if(wst&&wst.open&&!wst.paused)ping()}});
 function gpsInfo(){return new Promise(res=>{const k='jd_gps_ok_'+me.user_id;try{if(localStorage.getItem(k))return res()}catch(e){return res()}
   sheet(`<h2>📍 ${esc(T('gps_h'))}</h2><p>${esc(T('gps_text'))}</p><button class="big" type="button" id="gpsOk">${esc(T('gps_ok'))}</button>`);
@@ -169,7 +171,8 @@ function drawNext(){const el=$('next'),n=todays()[0];
 $('next').addEventListener('click',async e=>{const b=e.target.closest('[data-n]');if(!b)return;
   if(b.dataset.n==='ready'){openDay();return}
   // v12.51: plan-stop (skrædderi + renseriet/Stjernegade)
-  if(b.dataset.n==='wayDone'){try{localStorage.setItem(wayKey(b.dataset.k),'1')}catch(_){}drawNext();return}
+  if(b.dataset.n==='wayDone'){try{localStorage.setItem(wayKey(b.dataset.k),'1')}catch(_){} // v12.52: på renseriet = snavset tøj afleveret + rent tøj hentet
+    if(/^renseri/.test(b.dataset.k))rpc('driver_renseri_drop',{},{queue:true});drawNext();return}
   if(b.dataset.n==='skOnway'){b.disabled=true;const r=await db.functions.invoke('route-plan',{body:{action:'onway',k:'sk',id:+b.dataset.id,min:15}});b.disabled=false;
     if(r&&r.data&&r.data.ok)toast('✓ SMS');else toast(T('e_generic'),true);return}
   if(b.dataset.n==='skDone'){b.disabled=true;const r=await db.rpc('driver_sk_done',{p_id:+b.dataset.id,p_action:b.dataset.a});b.disabled=false;
@@ -365,6 +368,7 @@ function wire(x){const C=$('flCard'),o=x.o;
   if(x.t==='hand'){$('fSelf').onclick=async e=>{e.target.disabled=true;await mark(o.id,'delivered')};$('fOther').onclick=()=>deliverSheet(o.id)}
   const sw=C.querySelector('.sw:not(.off)');if(sw)swipe(sw,()=>confirmStep(x))}
 async function confirmStep(x){const o=x.o,s=fsGet();
+  if(x.k==='end:drop')rpc('driver_renseri_drop',{},{queue:true}); // v12.52: dagens tøj er afleveret på renseriet
   if(x.t==='count'){const exp=expected(o).length,c=needOf(o);
     if(c<exp){const why=($('fWhy')&&$('fWhy').value||'').trim();if(why.length<3){toast(T('s_cnt_rneed'),true);flowRender();return}
       await rpc('driver_flag',{p_order:o.id,p_note:`Kunden gav ${c} af ${exp} bestilte stykker. Grund: ${why}`},{queue:true});toast(T('t_flag'))}
