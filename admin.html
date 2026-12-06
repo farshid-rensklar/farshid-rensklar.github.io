@@ -239,6 +239,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/route.js?v=da1beae3"></script>
 <script src="assets/js/qr.js?v=bf8e6131"></script>
 <script src="assets/js/skraedder-admin.js?v=8764599d"></script>
+<script src="assets/js/route-plan-admin.js?v=bcce33cf"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -261,6 +262,7 @@ const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['opkald','📞 Opkald']
 
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+JDPlan.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m)});
 JDSK.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),settings:()=>D.settings,setSetting:(k,v)=>{const x=D.settings.find(z=>z.key===k);if(x)x.value=v;else D.settings.push({key:k,value:v})},rerender:()=>{if(sec==='skraedderi')render()},invites:()=>invites('skraedder')});
 const D={kr:[],kf:[],wait:[],esc:[],mails:[],today:[],slist:[],custs:[],spend:[],closed:[],settings:[],orders:[],staff:[],services:[],coupons:[],reviews:[],locations:[],payments:[],complaints:[],audit:[],garments:[],gphotos:[]};
 let me=null,sec=(location.hash||'#dashboard').slice(1);
@@ -772,7 +774,7 @@ dashboard(){
   const latest=D.orders.slice().sort((a,b)=>b.id-a.id).slice(0,6);
   const nc=notCounted(dayO);
   return head('Dashboard','Overblik over JustDry · '+esc(new Date().toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})))+
-  escCard()+(isAdmin()?repHtml()+kontorCard()+goalCard():'')+`<div class="card today" id="iDagDash" style="margin-top:12px"><h2>I dag</h2>${todo.length?todo.map(([ic,txt,a,v,btn])=>`<div class="trow"><span class="ti" aria-hidden="true">${ic}</span><span class="tt">${txt}</span><button class="btn sm" type="button" data-act="dash" data-k="${a}" data-v="${v}">${btn} →</button></div>`).join(''):'<p class="hint" style="margin:4px 0 0">Ingen opgaver lige nu. 🎉</p>'}</div>
+  escCard()+(isAdmin()?JDPlan.css+JDPlan.card()+repHtml()+kontorCard()+goalCard():'')+`<div class="card today" id="iDagDash" style="margin-top:12px"><h2>I dag</h2>${todo.length?todo.map(([ic,txt,a,v,btn])=>`<div class="trow"><span class="ti" aria-hidden="true">${ic}</span><span class="tt">${txt}</span><button class="btn sm" type="button" data-act="dash" data-k="${a}" data-v="${v}">${btn} →</button></div>`).join(''):'<p class="hint" style="margin:4px 0 0">Ingen opgaver lige nu. 🎉</p>'}</div>
   <div class="grid4" style="margin-top:12px">
     <div class="card stat"><span>Salg i dag</span><b>${kr(sum(dayO))}</b><small>${dayO.length} ordre${dayO.length===1?'':'r'}${nc?` · ${nc} endnu ikke talt`:''}</small></div>
     <div class="card stat"><span>Salg denne måned</span><b>${kr(sum(monO))}</b><small>${monO.length} ordre${monO.length===1?'':'r'}</small></div>
@@ -1069,7 +1071,7 @@ main.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.act==='locActive'){const pc=t.closest('tr').dataset.pc;if(await act(()=>db.from('locations').update({active:t.checked}).eq('postcode',pc))){D.locations.find(l=>l.postcode===pc).active=t.checked;render()}else t.checked=!t.checked}
   if(t.dataset.act==='locZone'){const pc=t.closest('tr').dataset.pc,z=t.value.trim();if(!z)return;if(await act(()=>db.from('locations').update({zone:z}).eq('postcode',pc))){D.locations.find(l=>l.postcode===pc).zone=z;toast('Zone gemt')}}
 });
-main.addEventListener('click',async e=>{{const sk=e.target.closest('[data-sk]');if(sk){e.preventDefault();JDSK.click(sk);return}}if(!e.target.closest('form'))submitting=null;{const co=e.target.closest('[data-copen]');if(co){callOpen(+co.dataset.copen);return}}
+main.addEventListener('click',async e=>{{const sk=e.target.closest('[data-sk]');if(sk){e.preventDefault();JDSK.click(sk);return}}{const jp=e.target.closest('[data-jp]');if(jp){e.preventDefault();JDPlan.click(jp);return}}if(!e.target.closest('form'))submitting=null;{const co=e.target.closest('[data-copen]');if(co){callOpen(+co.dataset.copen);return}}
   const row=e.target.closest('[data-open]');if(row&&(row.tagName==='A'||!e.target.closest('a,button,input,select'))){e.preventDefault();openOrder(+row.dataset.open);return}
   const cust=e.target.closest('[data-search]');if(cust&&!e.target.closest('a,button')){ui.q=cust.dataset.search;$('gsearch').value=ui.q;go('ordrer');ui.q=cust.dataset.search;render();return}
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act;
