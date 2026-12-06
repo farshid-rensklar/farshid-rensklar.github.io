@@ -181,7 +181,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .clist{display:grid;gap:10px;margin-top:12px}.crow{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
 .crow .when{font-weight:700;font-size:16px}.crow .st{font-size:14px;color:var(--soft)}.crow .amt{font-weight:600;justify-self:end}
 .crow .th{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}.crow .th img{width:46px;height:46px;object-fit:cover;border-radius:6px;background:rgba(201,164,90,.12)}
-.crow .more{grid-column:1/-1;justify-self:start}.flag{display:inline-block;background:rgba(201,164,90,.16);color:#8A6A2B;border:1px solid #C9A45A;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:600;margin:2px 4px 0 0}
+.crow .more{grid-column:1/-1;justify-self:start}.crow.cseen{opacity:.5;filter:grayscale(.7);background:rgba(7,29,50,.06)}.crow.cseen .when::after{content:" · 👁 Set";color:var(--soft);font-weight:600}.flag{display:inline-block;background:rgba(201,164,90,.16);color:#8A6A2B;border:1px solid #C9A45A;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:600;margin:2px 4px 0 0}
 .cov{position:fixed;inset:0;z-index:300;background:rgba(4,14,26,.72);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:12px}
 .cov[hidden]{display:none}.cbox{background:var(--card,#fff);color:inherit;border-radius:16px;width:min(760px,100%);margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative}
 .cbox .ch{position:sticky;top:-12px;background:#071D32;color:#fff;border-radius:16px 16px 0 0;display:flex;align-items:center;gap:10px;padding:12px 14px;z-index:2}
@@ -420,6 +420,8 @@ function callDetail(x){
   <div><button class="btn line" type="button" data-cgo="${x.id}">Åbn ordren i Ordrer →</button></div></div>`}
 let cOpen=false;
 function callOpen(i){const x=((ui.call||{}).data||{}).orders[i];if(!x)return;let ov=$('callOv');
+  /* v12.53: sete ordrer bliver mørke («👁 Set»), indtil der søges på ny */
+  (ui.call.seen=ui.call.seen||new Set()).add(i);{const r=document.querySelector(`[data-copen="${i}"]`);r&&r.closest('.crow')&&r.closest('.crow').classList.add('cseen')}
   if(!ov){ov=document.createElement('div');ov.id='callOv';ov.className='cov';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');document.body.append(ov);
     ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-cclose]')){callClose();return}
       const im=e.target.closest('img[data-big][src]');if(im){const b=document.createElement('div');b.className='cbig';b.innerHTML=`<img alt="" src="${esc(im.src)}">`;b.addEventListener('click',()=>b.remove());document.body.append(b);return}
@@ -745,7 +747,7 @@ opkald(){
     <div class="meta">📍 ${esc(u.address||'')}${u.postcode?', '+esc(u.postcode)+' '+esc(u.town||''):''}</div>
     <div class="meta">${u.orders} ${u.orders===1?'bestilling':'bestillinger'} · kunde siden ${esc(cday(u.since))}${u.spent!=null?' · i alt '+kr(u.spent):''}${u.account?' · har konto':''}${u.has_bag?' · har JustDry-pose':''}${nf?` · <span class="flag">⚠️ ${nf} med problem</span>`:''}</div></div>
   <div class="clist">${o.map((x,i)=>{const th=[];(x.garments||[]).forEach(g=>{if(g.photos&&g.photos[0]&&th.length<6)th.push(g.photos[0].path)});
-    return `<div class="card crow"><span class="when">${esc(cday(x.pickup_date||x.created))} · ${esc(x.tracking||'#'+x.id)}</span><span class="amt">${kr(x.final??x.total)}</span>
+    return `<div class="card crow${(c.seen&&c.seen.has(i))?' cseen':''}"><span class="when">${esc(cday(x.pickup_date||x.created))} · ${esc(x.tracking||'#'+x.id)}</span><span class="amt">${kr(x.final??x.total)}</span>
       <span class="st">${esc(cap(x.status))}${pieces(x)?' · '+pieces(x)+' stk.':''}${(x.flags||[]).map(f=>` <span class="flag">⚠️ ${esc(FLAGS[f]||f)}</span>`).join('')}</span><span></span>
       ${th.length?`<span class="th">${th.map(p=>`<img alt="" data-cp="${esc(p)}">`).join('')}</span>`:''}
       <button class="btn line sm more" type="button" data-copen="${i}">▾ Flere detaljer</button></div>`}).join('')}</div>`;
