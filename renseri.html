@@ -20,21 +20,36 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:18px/1
 .frame{position:fixed;left:50%;top:46%;width:min(70vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #ffffffcc;border-radius:24px;box-shadow:0 0 0 100vmax #0006;z-index:1}
 .hint{position:fixed;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));z-index:2;text-align:center;font-size:20px;font-weight:600;text-shadow:0 1px 6px #000}
 .hint small{display:block;font-weight:400;font-size:15px;color:var(--soft);margin-top:4px}
-#res{position:fixed;inset:0;z-index:4;display:grid;place-items:center;text-align:center;padding:24px;transition:opacity .15s}
+#res{position:fixed;inset:0;z-index:9;display:grid;place-items:center;text-align:center;padding:24px;transition:opacity .15s}
 #res.ok{background:#1E9E6Aee}#res.bad{background:#C4362Bee}#res.ready{background:#0E7A50f2}
 #res .ic{font-size:120px;line-height:1;font-weight:800}#res h1{margin:10px 0 0;font-size:44px}#res p{margin:8px 0 0;font-size:22px}
 .full{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;place-items:center;text-align:center;padding:28px}
 .full h1{font-size:30px;margin:0 0 10px}.full p{color:var(--soft);margin:0 auto;max-width:420px}
 .full .big{font-size:72px;margin-bottom:12px}
 #hand{position:fixed;opacity:0;pointer-events:none;width:1px;height:1px}
+/* v12.56: kvitteringsnummer (tastes eller læses fra kameraet) */
+#tkBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:7;min-height:64px;padding:0 26px;border-radius:32px;border:0;background:#F1F5F2;color:#0B2219;font:700 20px system-ui,sans-serif;box-shadow:0 6px 20px #0008}
+#tk{position:fixed;inset:0;z-index:8;background:var(--bg);display:grid;align-content:start;gap:14px;padding:calc(18px + env(safe-area-inset-top)) 18px 24px;overflow:auto}
+#tk h1{margin:0;font-size:26px}#tk p{margin:0;color:var(--soft)}
+#tk input{min-height:72px;font:800 38px/1 system-ui,sans-serif;letter-spacing:.12em;text-align:center;border-radius:16px;border:0;padding:0 12px;width:100%}
+#tk button{min-height:64px;border-radius:16px;border:0;font:800 20px system-ui,sans-serif}
+#tk .go{background:var(--ok);color:#fff}#tk .go[disabled]{opacity:.45}#tk .rd{background:#E9CC88;color:#0B2219}#tk .bk{background:transparent;color:#fff;border:1px solid #ffffff55}
+#tk .cand{display:flex;flex-wrap:wrap;gap:10px}#tk .cand button{padding:0 20px;background:transparent;color:#fff;border:2px solid #E9CC88;letter-spacing:.08em}
 </style>
 </head>
 <body>
 <video id="cam" playsinline muted autoplay></video>
 <div class="frame" aria-hidden="true"></div>
 <div class="top"><b>JD Renseri</b><span id="who"></span></div>
-<div class="hint">Hold mærket på det rene tøj foran kameraet<small>Det registreres af sig selv</small></div>
+<div class="hint">Hold mærket på det rene tøj foran kameraet<small>Det registreres af sig selv · eller tryk 🧾 og skriv kvitteringsnummeret</small></div>
 <input id="hand" aria-label="Kode" autocomplete="off" inputmode="none">
+<button type="button" id="tkBtn" hidden>🧾 Kvitteringsnummer</button>
+<div id="tk" hidden><h1>🧾 Kvitteringsnummer</h1><p>Skriv nummeret på kvitteringen – eller hold kvitteringen foran kameraet og tryk «Læs nummeret».</p>
+<input id="tkIn" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" aria-label="Kvitteringsnummer">
+<div class="cand" id="tkC"></div>
+<button type="button" class="go" id="tkGo" disabled>✓ Tøjet er klar</button>
+<button type="button" class="rd" id="tkRead">📷 Læs nummeret fra kameraet</button>
+<button type="button" class="bk" id="tkBack">← Tilbage</button></div>
 <div id="res" hidden></div>
 <div class="full" id="closed" hidden><div><div class="big">⛔</div><h1>Adgang lukket</h1><p>Denne telefon kan ikke længere registrere tøj for JustDry. Kontakt JustDry, hvis det er en fejl.</p></div></div>
 <div class="full" id="nokey" hidden><div><div class="big">🔗</div><h1>Åbn linket fra JustDry</h1><p>Åbn det link, du har fået på SMS fra JustDry, på denne telefon. Bagefter virker appen af sig selv.</p></div></div>
@@ -58,19 +73,20 @@ document.addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext
 let resT=0;function show(cls,ic,h,p){const r=$('res');r.className=cls;r.innerHTML=`<div><div class="ic">${ic}</div><h1>${h}</h1>${p?`<p>${p}</p>`:''}</div>`;r.hidden=false;clearTimeout(resT);resT=setTimeout(()=>{r.hidden=true},cls==='bad'?1600:1300)}
 // samme mærke foran kameraet i flere sekunder: kun én registrering
 const seen=new Map(),busy={v:false};
-async function onCode(raw){const m=RX.exec(String(raw||'').toUpperCase());if(!m)return;const c=m[0],now=Date.now();
+async function onCode(raw){const u=String(raw||'').toUpperCase().trim(),m=RX.exec(u);/* v12.56: også renseriets egne koder og kvitteringsnummeret */
+  const c=m?m[0]:u.replace(/\s+/g,'');if(!c||c.length>60)return;const now=Date.now();
   if(busy.v)return;if(seen.has(c)&&now-seen.get(c)<60000)return;seen.set(c,now);busy.v=true;
   let r=null;try{const x=await db.rpc('renseri_scan',{p_key:key,p_code:c});r=x.data}catch(_){}
   busy.v=false;
   if(!r){seen.delete(c);buzz();show('bad','!','Ingen forbindelse','Prøv igen om lidt');return}
   if(r.ok){ding();if(r.ready)show('ready','✓',`Ordren er klar`,`${r.done} af ${r.total} stk.`);else show('ok','✓',`${r.done} af ${r.total}`,'Registreret');return}
-  if(r.reason==='closed'){try{localStorage.removeItem('jd_rk')}catch(_){}stopCam();$('closed').hidden=false;buzz();return}
+  if(r.reason==='closed'){try{localStorage.removeItem('jd_rk')}catch(_){}stopCam();$('tkBtn').hidden=true;$('closed').hidden=false;buzz();return}
   buzz();show('bad','✗',r.reason==='dup'?'Allerede scannet':r.reason==='unknown'?'Ukendt mærke':'Ikke modtaget endnu',r.reason==='dup'&&r.total?`${r.done} af ${r.total}`:'')}
 // håndscanner (taster koden + Enter) virker også
 const hand=$('hand');let buf='';hand.addEventListener('keydown',e=>{if(e.key==='Enter'){onCode(buf);buf='';hand.value=''}});hand.addEventListener('input',()=>{buf=hand.value});
 // kamera starter af sig selv
 let stream=null,timer=0;function stopCam(){clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
-async function startCam(){if(stream)return;$('nocam').hidden=true;
+async function startCam(){$('tkBtn').hidden=false;if(stream)return;$('nocam').hidden=true;
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}catch(_){$('nocam').hidden=false;return}
   const v=$('cam');v.srcObject=stream;try{await v.play()}catch(_){}
   let det=null,dec=null;const cv=document.createElement('canvas');
@@ -81,6 +97,24 @@ async function startCam(){if(stream)return;$('nocam').hidden=true;
     if(det){const r=await det.detect(v);if(r&&r[0])onCode(r[0].rawValue)}
     else if(dec){const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,w,h);const c=dec(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(c&&c.data)onCode(c.data)}}catch(_){}},250)}
 $('nocam').addEventListener('click',startCam);
+/* v12.56: kvitteringsnummeret – hele kundens pose bliver klar på én gang */
+const tk=$('tk'),tkIn=$('tkIn'),tkGo=$('tkGo'),tkC=$('tkC');
+const tkSync=()=>{tkIn.value=tkIn.value.replace(/\D/g,'');tkGo.disabled=!/^\d{4,12}$/.test(tkIn.value)};
+$('tkBtn').addEventListener('click',()=>{tk.hidden=false;tkIn.value='';tkC.innerHTML='';tkSync();setTimeout(()=>tkIn.focus(),50)});
+$('tkBack').addEventListener('click',()=>{tk.hidden=true;setTimeout(()=>hand.focus(),50)});
+tkIn.addEventListener('input',tkSync);tkIn.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!tkGo.disabled)tkGo.click()});
+tkGo.addEventListener('click',async()=>{const n=tkIn.value;tk.hidden=true;seen.delete(n);await onCode(n);setTimeout(()=>hand.focus(),50)});
+let ocr=null;
+async function ocrW(){if(ocr)return ocr;ocr=new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})
+  .then(async()=>{const w=await Tesseract.createWorker('eng');await w.setParameters({tessedit_char_whitelist:'0123456789 '});return w}).catch(er=>{ocr=null;throw er});return ocr}
+$('tkRead').addEventListener('click',async ev=>{const b=ev.currentTarget,v=$('cam');if(!v.videoWidth){b.textContent='📷 Kameraet er ikke klar';return}
+  b.disabled=true;b.textContent='Læser …';tkC.innerHTML='';
+  try{const cv=document.createElement('canvas'),k=Math.min(1,1400/v.videoWidth);cv.width=Math.round(v.videoWidth*k);cv.height=Math.round(v.videoHeight*k);cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);
+    const w=await ocrW(),r=await w.recognize(cv),all=(String(r.data.text||'').match(/\d{4,12}/g)||[]),c=[...new Set([...all.filter(x=>x.length===6),...all.filter(x=>x.length!==6)])].slice(0,4);
+    if(c.length){tkIn.value=c[0];tkC.innerHTML=c.map(x=>`<button type="button" data-v="${x}">${x}</button>`).join('');ding()}else{buzz();tkC.innerHTML='<p>Kunne ikke læse nummeret – skriv det, eller prøv igen tættere på.</p>'}}
+  catch(_){buzz();tkC.innerHTML='<p>Kunne ikke læse nummeret – skriv det.</p>'}
+  tkSync();b.disabled=false;b.textContent='📷 Læs nummeret fra kameraet'});
+tkC.addEventListener('click',ev=>{const x=ev.target.closest('[data-v]');if(x){tkIn.value=x.dataset.v;tkSync()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')startCam();else stopCam()});
 // skærmen må ikke slukke, mens appen er åben
 let wl=null;const lock=async()=>{try{if('wakeLock' in navigator&&document.visibilityState==='visible')wl=await navigator.wakeLock.request('screen')}catch(_){}};document.addEventListener('visibilitychange',lock);

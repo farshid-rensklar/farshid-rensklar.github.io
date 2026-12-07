@@ -99,7 +99,7 @@ function stackHtml(o){const n=o.garments.length,d=o.garments.filter(g=>g.ok).len
   const imgs=o.garments.slice(0,3);
   return `<button type="button" class="stk${done?' done':''}${missd?' missd':''}" data-rf="open" data-o="${o.id}"><div class="pile">
     ${imgs.map((g,i)=>`<div class="pc" style="transform:translateY(${(imgs.length-1-i)*6}px) scale(${1-(imgs.length-1-i)*.03});z-index:${i+1}">${g.photo&&st.urls[g.photo]?`<img src="${e(st.urls[g.photo])}" alt="">`:''}</div>`).join('')}
-    <div class="lab"><b>${o.letter?e(T('rf_letter',{l:o.letter}))+' · ':''}${e(o.name||'')}</b><span dir="ltr">${e(o.tracking||'')}${o.town?' · '+e(o.town):''}</span>
+    <div class="lab"><b>${o.letter?e(T('rf_letter',{l:o.letter}))+' · ':''}${e(o.name||'')}</b><span dir="ltr">${e(o.tracking||'')}${o.town?' · '+e(o.town):''}${o.ticket?' · 🧾 '+e(o.ticket):''}</span>
     <span>${done?e(T('rf_done')):missd?e(T('rf_missed')):e(T('rf_okn',{d,n}))+' · '+e(T('rf_open'))}</span></div></div></button>`}
 function draw(){const O=ov(),L=st.list;
   O.querySelector('#rfH').textContent=st.mode==='door'?T('rf_door_h',{n:(L[0]||{garments:[]}).garments.length}):T('rf_h');
@@ -128,6 +128,9 @@ async function onCode(code){if(!st)return;
   if(st.mode==='door'){const o=st.list[0],r=await X().db.rpc('scan_garment',{p_code:code,p_event:'delivered',p_order_id:o.id});
     if(r.error||!r.data||!r.data.ok){const d=r.data||{};say(d.reason==='wrong_order'?T('wrong_order',{c:d.code,t:d.tracking}):d.reason==='unknown'?T('rf_unknown'):T('rf_err'),true);draw();return}
     const g=o.garments.find(x=>x.code===r.data.code);if(g){g.ok=true;g.how='scan'}say('✓ '+r.data.code+' ('+r.data.order_done+'/'+r.data.order_total+')');draw();return}
+  // v12.56: renseriets kvitteringsnummer (tastet/scannet) åbner kundens bunke
+  const tn=String(code||'').replace(/\s+/g,'');if(/^\d{4,12}$/.test(tn)){const t=st.list.find(o=>o.ticket===tn&&!st.done.has(o.id)&&!st.missed.has(o.id));
+    if(t){st.open=t.id;st.miss=null;say('🧾 '+tn+' · '+(t.name||t.tracking));draw();return}}
   const r=await X().db.rpc('driver_fetch_check',{p_code:code});
   if(r.error){say(T('rf_err'),true);draw();return}const d=r.data||{};
   if(!d.ok){say(d.reason==='not_ready'?T('rf_notready'):T('rf_unknown'),true);draw();return}

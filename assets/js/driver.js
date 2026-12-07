@@ -153,7 +153,7 @@ function drawNext(){const el=$('next'),n=todays()[0];
   if(n.sk||n.way){arriveWatch(null);const x=n.sk||n.way,tot=plan?plan.stops.length:0,
     nav='https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='+(x.lat&&x.lng?x.lat+','+x.lng:encodeURIComponent(x.address||''));
     if(n.way){el.innerHTML=`<span class="k">${esc(T('plan_k',{l:x.letter||'',n:tot}))}</span><h2>${esc(T(x.type==='renseri'?'way_renseri':'way_stjerne'))}</h2><p>${esc(x.address||'')}</p>
-      ${x.type==='renseri'?`<button type="button" class="go2" style="background:#1E7A52;color:#fff;margin-bottom:8px" data-rfetch="1">${esc(T('rf_btn'))}</button><button type="button" class="go2" style="background:#E9CC88;margin-bottom:8px" data-rlink="1">${esc(T('rl_btn'))}</button>`:''}<button type="button" class="go2" data-n="wayDone" data-k="${esc(x.key)}">${esc(T('way_done'))}</button><div class="sm"><a href="${esc(nav)}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;return}
+      ${x.type==='renseri'?`<button type="button" class="go2" style="background:#1E7A52;color:#fff;margin-bottom:8px" data-rfetch="1">${esc(T('rf_btn'))}</button><button type="button" class="go2" style="background:#E9CC88;margin-bottom:8px" data-rdrop="1">${esc(T('rd_btn'))}</button>`:''}<button type="button" class="go2" data-n="wayDone" data-k="${esc(x.key)}">${esc(T('way_done'))}</button><div class="sm"><a href="${esc(nav)}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;return}
     const pk=x.type==='pickup';el.innerHTML=`<span class="k">${esc(T(pk?'sk_pick':'sk_del'))} · <bdi dir="ltr">${esc(x.window||'')}</bdi></span>
       <h2>${esc(x.name||'')}${x.code?' · '+esc(x.code):''}</h2><p>${esc(x.address||'')}, ${esc(x.postcode||'')} ${esc(x.town||'')}</p>
       <button type="button" class="go2" data-n="skOnway" data-id="${Number(x.id)}">${esc(T('n_onway'))}</button>
@@ -174,6 +174,7 @@ $('next').addEventListener('click',async e=>{const b=e.target.closest('[data-n]'
   if(b.dataset.n==='ready'){openDay();return}
   // v12.51: plan-stop (skrædderi + renseriet/Stjernegade)
   if(b.dataset.n==='wayDone'){ // v12.55: på renseriet er «Færdig her» låst, til alt rent tøj er tjekket (OK eller «manglede»)
+    if(/^renseri/.test(b.dataset.k)&&window.JDRDrop&&navigator.onLine){b.disabled=true;const n=await JDRDrop.pending();b.disabled=false;if(n>0){toast(T('rd_lock'),true);JDRDrop.open();return}} // v12.56
     if(/^renseri/.test(b.dataset.k)&&window.JDRFetch&&navigator.onLine){b.disabled=true;const n=await JDRFetch.pending();b.disabled=false;if(n>0){toast(T('rf_lock'),true);JDRFetch.open('fetch');return}}
     try{localStorage.setItem(wayKey(b.dataset.k),'1')}catch(_){} // v12.52: på renseriet = snavset tøj afleveret
     if(/^renseri/.test(b.dataset.k))rpc('driver_renseri_drop',{},{queue:true});drawNext();return}
@@ -294,7 +295,7 @@ function card(x){const o=x.o,s=fsGet();
       <label class="cam big gold"><span>${esc(T('c_odo_cam'))}</span><input class="fodo" type="file" accept="image/*" capture="environment"></label>`}
   case 'sum':return `<h2>${esc(T('c_sum_h'))}</h2><p>${esc(T('c_sum_p',{p:x.p,d:x.d}))}</p>${x.towns.length?`<p class="soft">${esc(x.towns.join(' · '))}</p>`:''}${swHtml(x.k,T('c_sum_sw'))}`;
   case 'phone':return `<h2>${esc(T('c_phone_h'))}</h2><p>${esc(T('c_phone_p'))}</p>${swHtml(x.k,T('c_phone_sw'))}`;
-  case 'drop':return `<h2>${esc(T('c_drop_h'))}</h2><p>${esc(T('c_drop_p'))}</p><button type="button" class="go2" style="margin:10px 0 0;display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border-radius:14px;border:0;background:#1E7A52;color:#fff;font-weight:800;font-size:18px" data-rfetch="1">${esc(T('rf_btn'))}</button><button type="button" class="go2" style="margin:10px 0;display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border-radius:14px;border:0;background:#C9A45A;color:#071D32;font-weight:800;font-size:18px" data-rlink="1">${esc(T('rl_btn'))}</button>${swHtml(x.k,T('c_drop_sw'))}`;
+  case 'drop':return `<h2>${esc(T('c_drop_h'))}</h2><p>${esc(T('c_drop_p'))}</p><button type="button" class="go2" style="margin:10px 0 0;display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border-radius:14px;border:0;background:#1E7A52;color:#fff;font-weight:800;font-size:18px" data-rfetch="1">${esc(T('rf_btn'))}</button><button type="button" class="go2" style="margin:10px 0;display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border-radius:14px;border:0;background:#C9A45A;color:#071D32;font-weight:800;font-size:18px" data-rdrop="1">${esc(T('rd_btn'))}</button>${swHtml(x.k,T('c_drop_sw'))}`;
   case 'charge':return `<h2>${esc(T('c_charge_h'))}</h2><p>${esc(T('c_charge_p'))}</p>${swHtml(x.k,T('c_charge_sw'))}`;
   case 'paper':return `<h2>${esc(T('c_paper_h'))}</h2><p>${esc(T('c_paper_p',{n:x.n}))}</p>${swHtml(x.k,T('c_paper_sw'))}`;
   case 'bags':return `<h2>${esc(T('c_bags_h',{n:x.n}))}</h2><p>${esc(T('c_bags_p',{n:x.n}))}</p>${swHtml(x.k,T('c_bags_sw'))}`;
