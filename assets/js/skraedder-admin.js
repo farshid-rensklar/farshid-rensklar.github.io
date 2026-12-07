@@ -34,10 +34,10 @@ async function load(){if(S.loading)return;S.loading=true;S.err='';
   const [a,b]=await Promise.all([C.db.from('sk_orders').select('*').order('id',{ascending:false}).limit(2000),C.db.from('sk_items').select('*').order('id').limit(10000)]);
   S.loading=false;if(a.error||b.error){S.err=C.friendly((a.error||b.error).message);}else{S.orders=a.data||[];S.items=b.data||[];S.loaded=true}
   C.rerender()}
-SK.init=c=>{C=c;try{const q=+new URLSearchParams(location.search).get('sk');if(q){S.open=q;S.f='aktive';S.tab='ordrer';history.replaceState(history.state,'',location.pathname+location.hash)}}catch(_){}};
-SK.reset=()=>{S.loaded=false};
+SK.init=c=>{C=c;if(window.JDSKU)JDSKU.init(c);try{const q=+new URLSearchParams(location.search).get('sk');if(q){S.open=q;S.f='aktive';S.tab='ordrer';history.replaceState(history.state,'',location.pathname+location.hash)}}catch(_){}};
+SK.reset=()=>{S.loaded=false;if(window.JDSKU)JDSKU.reset()};
 
-function tabs(){return `<div class="skt">${[['ordrer','Ordrer'],['ny','+ Ny ordre'],['oekonomi','Økonomi'],['kanaler','Kanaler & opgaver']].map(([k,n])=>`<button type="button" class="${S.tab===k?'on':''}" data-sk="tab" data-v="${k}">${n}</button>`).join('')}<button type="button" data-sk="push" title="Kun skrædderi-beskeder">${pushOn()?'🔔 Besked på telefonen ✓':'🔔 Få besked på telefonen'}</button></div>`}
+function tabs(){return `<div class="skt">${[['ordrer','Ordrer'],['ny','+ Ny ordre'],['oekonomi','Økonomi'],['udgifter','🧾 Udgifter'],['kanaler','Kanaler & opgaver']].map(([k,n])=>`<button type="button" class="${S.tab===k?'on':''}" data-sk="tab" data-v="${k}">${n}</button>`).join('')}<button type="button" data-sk="push" title="Kun skrædderi-beskeder">${pushOn()?'🔔 Besked på telefonen ✓':'🔔 Få besked på telefonen'}</button></div>`}
 /* v12.50: push KUN for skrædderiet (sk-push + sk_push_subs) – adskilt fra JustDry. */
 const pushOn=()=>{try{return localStorage.getItem('sk_push')==='1'&&'Notification' in window&&Notification.permission==='granted'}catch(_){return false}};
 const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -54,7 +54,7 @@ SK.html=()=>{if(!S.loaded&&!S.loading)load();
   const head=`${CSS}<div class="card"><h2 style="margin:0 0 4px">✂️ Stjerne Skrædderi</h2><p class="hint" style="margin:0 0 12px">Kun i Admin – kunderne på justdry.dk ser intet herfra.</p>${tabs()}`;
   if(S.err)return head+`<p class="msg err">Kunne ikke hente: ${e(S.err)}</p></div>`;
   if(!S.loaded)return head+'<p class="hint">Henter …</p></div>';
-  return head+(S.tab==='ny'?newForm():S.tab==='oekonomi'?econ():S.tab==='kanaler'?chan():list())+'</div>'};
+  return head+(S.tab==='ny'?newForm():S.tab==='oekonomi'?econ():S.tab==='kanaler'?chan():S.tab==='udgifter'?(window.JDSKU?JDSKU.html():''):list())+'</div>'};
 
 /* v12.49: Stjerne-siden viser ingen priser. Farshids vejledende kundepriser (kun her i Admin) – foldet sammen i én linje. */
 const PRIS=[['Bukser og jeans',[['Almindelig oplægning',185],['Jeans med original kant',225],['Usynlig oplægning i hånden',275],['Talje ind/ud',260],['Indsyning af bukseben',275],['Udskiftning af lynlås',265],['Hul/slid i skridtet',180],['Ny lommepose, pr. stk.',220]]],
@@ -159,7 +159,7 @@ function labels(o){const it=items(o),w=window.open('','_blank');if(!w){C.toast('
   const L=it.flatMap(i=>Array.from({length:i.qty},()=>{n++;return `<div class="lab">${window.JDQR?JDQR.svg(i.code,100):''}<div><div class="b">Stjerne Skrædderi</div><div class="c">${e(o.code)} · ${n}/${tot}</div><div>${e(i.kind)} · ${e(i.task)}</div>${i.detail?`<div>${e(i.detail)}</div>`:''}<div>Ind: ${e(new Date(o.created_at).toLocaleDateString('da-DK'))} · ${o.source==='butik'?'Butik':'Online'}</div></div></div>`}));
   w.document.write(`<!doctype html><meta charset="utf-8"><title>${e(o.code)}</title><style>body{font:12px system-ui;margin:0}.lab{width:62mm;height:29mm;display:grid;grid-template-columns:24mm 1fr;gap:2mm;align-items:center;padding:1.5mm 2mm;page-break-after:always;overflow:hidden}.lab svg{width:24mm;height:24mm}.b{font:italic 700 11pt Georgia}.c{font:700 11pt monospace}@page{size:62mm 29mm;margin:0}</style>${L.join('')}<script>onload=()=>print()<\/script>`);w.document.close()}
 
-SK.after=root=>{root.querySelectorAll('video[data-skv]:not([src])').forEach(v=>{const p=v.dataset.skv;if(!S.urls.has(p))S.urls.set(p,C.db.storage.from('skraedder').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));S.urls.get(p).then(u=>{if(u)v.src=u})});
+SK.after=root=>{if(S.tab==='udgifter'&&window.JDSKU)JDSKU.after(root);root.querySelectorAll('video[data-skv]:not([src])').forEach(v=>{const p=v.dataset.skv;if(!S.urls.has(p))S.urls.set(p,C.db.storage.from('skraedder').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));S.urls.get(p).then(u=>{if(u)v.src=u})});
   root.querySelectorAll('img[data-skp]:not([src])').forEach(im=>{const p=im.dataset.skp;if(!S.urls.has(p))S.urls.set(p,C.db.storage.from('skraedder').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));S.urls.get(p).then(u=>{if(u){im.src=u;im.onclick=()=>window.open(u,'_blank')}})});
   const mo=root.querySelector('[data-skmonth]');if(mo)mo.onchange=()=>{S.month=mo.value;C.rerender()};
   root.querySelectorAll('[data-sktodo]').forEach(cb=>cb.onchange=async()=>{let t={};try{t=JSON.parse(set('sk_todo')||'{}')}catch(x){}if(cb.checked)t[cb.dataset.sktodo]=1;else delete t[cb.dataset.sktodo];const v=JSON.stringify(t);const {error}=await C.db.from('settings').upsert([{key:'sk_todo',value:v}]);if(error){C.toast('Fejl: '+C.friendly(error.message),true);return}C.setSetting('sk_todo',v)});
@@ -181,6 +181,7 @@ SK.after=root=>{root.querySelectorAll('video[data-skv]:not([src])').forEach(v=>{
   })};
 
 SK.click=async b=>{const a=b.dataset.sk,id=+b.dataset.id,o=S.orders.find(x=>x.id===id);
+  if(/^u-/.test(a)&&window.JDSKU){JDSKU.click(b);return}
   if(a==='tab'){S.tab=b.dataset.v;C.rerender();return}
   if(a==='f'){S.f=b.dataset.v;C.rerender();return}
   if(a==='addrow'){S.rows=Math.min(15,S.rows+1);C.rerender();return}
