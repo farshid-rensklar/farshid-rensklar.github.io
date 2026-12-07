@@ -682,7 +682,7 @@ function mPost(p){const u=p.upload_id?mUp(p.upload_id):null,grp=p.channel==='gru
   ${p.text?`<div class="ktxt kd mtxt" dir="${kd(p.text)}">${esc(p.text)}</div><button class="btn line sm" type="button" data-act="mCopy">Kopiér tekst</button>`:''}
   ${p.ai_prompt?`<details class="ksec"><summary>🤖 Opskrift til AI-video (CapCut/Canva)</summary><div class="ktxt mai">${esc(p.ai_prompt)}</div><button class="btn line sm" type="button" data-act="mCopyAi">Kopiér opskrift</button><p class="hint">Husk at slå «AI-genereret» til, når du lægger videoen op.</p></details>`:''}
   ${act}</div>`}
-function mUpRow(u){return `<div class="mup" data-mu="${Number(u.id)}">${mMedia(u)}<div style="flex:1;min-width:0"><small class="hint" style="margin:0">${esc(dt(u.created_at))} · ${u.status==='brugt'?'<span class="pill ok">✓ Brugt i opslag</span>':'<span class="pill new">Venter på Claude</span>'}${u.consent?' · kunden har givet lov':''}</small>
+function mUpRow(u){return `<div class="mup" data-mu="${Number(u.id)}">${mMedia(u)}<div style="flex:1;min-width:0"><small class="hint" style="margin:0">${esc(dt(u.created_at))} · ${u.status==='brugt'?'<span class="pill ok">✓ Brugt i opslag</span>':'<span class="pill new">Venter på Claude</span>'}${u.consent?' · kunden har givet lov':''}${u.source==='justdry'?' · 📷 JustDry Foto':''}</small>
   <div class="tools" style="margin:6px 0 0"><input data-f="munote" maxlength="1000" value="${esc(u.note)}" placeholder="Note til Claude" style="flex:1;min-width:0"><button class="btn line sm" type="button" data-act="mUpNote">Gem</button><button class="btn line sm" type="button" data-act="mUpArch">Arkivér</button></div>
   ${u.claude_note?`<p class="hint" style="margin:6px 0 0">🤖 ${esc(u.claude_note)}</p>`:''}</div></div>`}
 function medieView(){

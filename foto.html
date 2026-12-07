@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#071D32">
+<meta name="mobile-web-app-capable" content="yes">
+<title>JustDry Foto</title>
+<link rel="manifest" href="/assets/app/foto.webmanifest">
+<link rel="icon" href="/assets/app/foto-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#v{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+#flash.on{opacity:.75;transition:none}
+#top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#000a,#0000)}
+#brand{font-size:15px;letter-spacing:.12em;color:#C9A45A;font-weight:600;direction:ltr}
+#q{font-size:17px;font-weight:600;padding:7px 14px;border-radius:20px;background:#0008;border:1px solid #fff3;white-space:nowrap}
+#q.ok{color:#8fe39a;border-color:#8fe39a66}
+#q.up{color:#ffd27a;border-color:#ffd27a66}
+#q.off{color:#ff9a8a;border-color:#ff9a8a66}
+#rec{position:fixed;top:calc(env(safe-area-inset-top) + 70px);left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;background:#c62828;padding:8px 18px;border-radius:24px;font-size:22px;font-weight:700;direction:ltr}
+#rec.on{display:flex}
+#rec i{width:12px;height:12px;border-radius:50%;background:#fff;animation:b 1s infinite}
+@keyframes b{50%{opacity:.2}}
+#bot{position:fixed;left:0;right:0;bottom:0;padding:18px 0 calc(env(safe-area-inset-bottom) + 26px);background:linear-gradient(#0000,#000c 40%)}
+#modes{display:flex;justify-content:center;gap:34px;margin-bottom:20px;font-size:21px;font-weight:700}
+#modes b{opacity:.5;padding:6px 4px;border-bottom:3px solid transparent}
+#modes b.on{opacity:1;color:#C9A45A;border-color:#C9A45A}
+#row{display:flex;align-items:center;justify-content:space-between;padding:0 30px;direction:ltr}
+#thumb{width:62px;height:62px;border-radius:12px;background:#222 center/cover;border:2px solid #fff6}
+#sh{width:92px;height:92px;border-radius:50%;border:6px solid #fff;background:transparent;display:grid;place-items:center;padding:0}
+#sh i{display:block;width:72px;height:72px;border-radius:50%;background:#fff;transition:all .15s}
+#sh:active i{transform:scale(.88)}
+body.vid #sh i{background:#e53935}
+body.vid.recording #sh i{width:36px;height:36px;border-radius:8px}
+#sp{width:62px}
+#hint{text-align:center;font-size:14px;opacity:.6;margin-top:14px}
+#msg{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;background:#071D32;font-size:21px;line-height:1.7}
+#msg.on{display:flex}
+#msg img{width:170px}
+#msg button{font:inherit;font-size:22px;font-weight:700;padding:14px 34px;border-radius:40px;border:0;background:#C9A45A;color:#071D32}
+</style>
+</head>
+<body>
+<video id="v" playsinline muted autoplay></video>
+<div id="flash"></div>
+<div id="top"><span id="q" class="ok">✓</span><span id="brand">JUSTDRY FOTO</span></div>
+<div id="rec"><i></i><span id="rt">0:00</span></div>
+<div id="bot">
+  <div id="modes"><b id="m-foto" class="on">📷 عکس</b><b id="m-vid">🎥 فیلم</b></div>
+  <div id="row"><div id="sp"></div><button id="sh" aria-label="عکس"><i></i></button><div id="thumb"></div></div>
+  <div id="hint">برای فیلم، صفحه را به کنار بکشید</div>
+</div>
+<div id="msg"></div>
+<script>
+(()=>{
+const FN='https://kcbhtmhgbdbjtfhyfogb.supabase.co/functions/v1/sk-foto';
+const SEG=25, SEGMB=46, MAXPX=8000;
+const $=id=>document.getElementById(id);
+const v=$('v'),q=$('q'),msg=$('msg');
+let K=null;
+try{const m=location.hash.match(/k=([0-9a-f]{40,80})/);if(m){localStorage.setItem('skf_k',m[1]);history.replaceState(null,'',location.pathname)}K=localStorage.getItem('skf_k')}catch(e){}
+function show(html,btn,fn){msg.innerHTML='<img src="/assets/app/foto-192.png" alt="" style="width:120px;border-radius:24px">'+'<div>'+html+'</div>'+(btn?'<button>'+btn+'</button>':'');msg.classList.add('on');if(btn)msg.querySelector('button').onclick=fn}
+if(!K){show('این برنامه فقط با لینک مخصوص باز می‌شود.<br>لطفاً لینک را از فرشید بگیرید.');return}
+
+/* ---------- queue (IndexedDB) ---------- */
+let db;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('skfoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function tx(mode,fn){return new Promise((res,rej)=>{const t=db.transaction('q',mode),s=t.objectStore('q');const r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+const qAdd=o=>tx('readwrite',s=>s.add(o));
+const qFirst=()=>new Promise((res,rej)=>{const r=db.transaction('q').objectStore('q').openCursor();r.onsuccess=()=>res(r.result?r.result.value:null);r.onerror=()=>rej(r.error)});
+const qDel=id=>tx('readwrite',s=>s.delete(id));
+const qCount=()=>tx('readonly',s=>s.count());
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+async function badge(){const n=await qCount();if(!n){q.className='ok';q.textContent='✓ همه رسید'}else if(!navigator.onLine){q.className='off';q.textContent='⏸ '+fa(n)+' · بدون اینترنت'}else{q.className='up';q.textContent='⬆ '+fa(n)+' در حال ارسال'}}
+async function api(body){const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({k:K},body))});const j=await r.json().catch(()=>({}));if(r.status===401){authFail();throw new Error('auth')}if(!r.ok)throw new Error(j.error||r.status);return j}
+function authFail(){try{localStorage.removeItem('skf_k')}catch(e){}show('این لینک دیگر کار نمی‌کند.<br>لطفاً لینک تازه را از فرشید بگیرید.')}
+let busy=false,wait=2000;
+async function pump(){
+  if(busy)return;busy=true;
+  try{
+    for(;;){
+      await badge();
+      const it=await qFirst();if(!it)break;
+      if(!navigator.onLine)break;
+      if(!it.path){const s=await api({action:'sign',files:[{ext:it.ext}]});const f=s.files&&s.files[0];if(!f)throw new Error('sign');it.path=f.path;it.url=f.url;await tx('readwrite',st=>st.put(it))}
+      const up=await fetch(it.url,{method:'PUT',headers:{'content-type':it.type,'x-upsert':'true'},body:it.blob});
+      if(!up.ok){if(up.status===400||up.status===403||up.status===404){it.path=null;it.url=null;await tx('readwrite',st=>st.put(it))}throw new Error('put '+up.status)}
+      await api({action:'done',path:it.path});
+      await qDel(it.id);wait=2000;
+    }
+  }catch(e){if(e.message!=='auth'){setTimeout(pump,wait);wait=Math.min(wait*2,60000)}}
+  busy=false;badge();
+}
+addEventListener('online',()=>{wait=2000;pump()});addEventListener('offline',badge);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pump();startCam()}else stopCam()});
+
+/* ---------- camera (bedste kvalitet) ---------- */
+let stream=null,ic=null,caps={},pcaps=null,mode='foto',mic=null,track=null;
+async function startCam(){
+  if(stream&&stream.active)return;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}},audio:false});
+    v.srcObject=stream;await v.play().catch(()=>{});
+    track=stream.getVideoTracks()[0];
+    caps=(track.getCapabilities&&track.getCapabilities())||{};
+    const adv={};
+    if((caps.focusMode||[]).includes('continuous'))adv.focusMode='continuous';
+    if((caps.exposureMode||[]).includes('continuous'))adv.exposureMode='continuous';
+    if((caps.whiteBalanceMode||[]).includes('continuous'))adv.whiteBalanceMode='continuous';
+    if(Object.keys(adv).length)try{await track.applyConstraints({advanced:[adv]})}catch(e){}
+    ic=('ImageCapture' in window)?new ImageCapture(track):null;pcaps=null;
+    if(ic)try{pcaps=await ic.getPhotoCapabilities()}catch(e){pcaps=null}
+    msg.classList.remove('on');
+    try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
+  }catch(e){show('برنامه به دوربین اجازه ندارد.<br>روی «اجازه» بزنید.','دوباره',()=>{msg.classList.remove('on');stream=null;startCam()})}
+}
+function stopCam(){if(recording)stopRec();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}}
+
+function flash(){const f=$('flash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+function thumb(blob){const u=URL.createObjectURL(blob);const t=$('thumb');const old=t.dataset.u;t.style.backgroundImage='url('+u+')';t.dataset.u=u;if(old)setTimeout(()=>URL.revokeObjectURL(old),500)}
+function frameJpeg(){const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return new Promise(r=>c.toBlob(r,'image/jpeg',.95))}
+function photoSettings(){const o={};if(pcaps){if(pcaps.imageWidth&&pcaps.imageWidth.max){o.imageWidth=pcaps.imageWidth.max;if(pcaps.imageHeight&&pcaps.imageHeight.max)o.imageHeight=pcaps.imageHeight.max}if((pcaps.fillLightMode||[]).includes('auto'))o.fillLightMode='auto'}return o}
+let chain=Promise.resolve(),pend=0;
+function photo(){
+  if(!stream||!v.videoWidth||pend>=6)return;
+  flash();pend++;
+  const fb=frameJpeg(); /* reserve: billede fra videoen i samme øjeblik */
+  chain=chain.then(async()=>{
+    let blob=null;
+    if(ic)try{blob=await Promise.race([ic.takePhoto(photoSettings()),new Promise((_,rj)=>setTimeout(()=>rj(new Error('t')),4000))])}catch(e){blob=null}
+    if(!blob||blob.size<5000||!/jpe?g/.test(blob.type))blob=await fb;
+    if(blob){thumb(blob);await qAdd({blob,ext:'jpg',type:'image/jpeg',t:Date.now()});pump()}
+  }).catch(()=>{}).finally(()=>{pend--});
+}
+
+/* ---------- fokus ved tryk + zoom med to fingre ---------- */
+const ring=document.createElement('div');ring.style.cssText='position:fixed;width:74px;height:74px;margin:-37px 0 0 -37px;border:2px solid #C9A45A;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .4s';document.body.append(ring);
+async function focusAt(cx,cy){
+  ring.style.left=cx+'px';ring.style.top=cy+'px';ring.style.opacity=1;setTimeout(()=>ring.style.opacity=0,900);
+  if(!track||!caps.pointsOfInterest&&!(caps.focusMode||[]).length)return;
+  /* omregn skærmpunkt til punkt i billedet (object-fit:cover) */
+  const vw=v.videoWidth,vh=v.videoHeight,W=innerWidth,H=innerHeight,sc=Math.max(W/vw,H/vh);
+  const x=Math.min(1,Math.max(0,((cx-(W-vw*sc)/2)/sc)/vw)),y=Math.min(1,Math.max(0,((cy-(H-vh*sc)/2)/sc)/vh));
+  const fm=caps.focusMode||[],a={pointsOfInterest:[{x,y}]};
+  if(fm.includes('single-shot'))a.focusMode='single-shot';
+  try{await track.applyConstraints({advanced:[a]})}catch(e){}
+  if(fm.includes('continuous'))setTimeout(()=>{track&&track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})},4000);
+}
+let pinch=null;
+function dist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+v.addEventListener('touchstart',e=>{if(e.touches.length===2&&caps.zoom&&track){pinch={d:dist(e.touches),z:(track.getSettings().zoom||caps.zoom.min||1)}}},{passive:true});
+v.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){const z=Math.min(caps.zoom.max,Math.max(caps.zoom.min,pinch.z*dist(e.touches)/pinch.d));track.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{})}},{passive:true});
+v.addEventListener('touchend',e=>{if(e.touches.length<2)setTimeout(()=>{pinch=null},50)},{passive:true});
+
+/* ---------- video (4K, høj kvalitet, deles automatisk i filer under 50 MB) ---------- */
+let rec=null,recording=false,t0=0,tick=null,segT=0,segBytes=0;
+function pickType(){const c=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];for(const t of c)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t;return ''}
+function newSegment(ms,type){
+  let r;const ch=[];
+  try{r=new MediaRecorder(ms,Object.assign({videoBitsPerSecond:16000000,audioBitsPerSecond:128000},type?{mimeType:type}:{}))}catch(e){r=new MediaRecorder(ms)}
+  r.ondataavailable=e=>{if(e.data&&e.data.size){ch.push(e.data);segBytes+=e.data.size}};
+  r.onstop=async()=>{const mt=(r.mimeType||type||'video/webm').split(';')[0];const ext=mt.includes('mp4')?'mp4':'webm';const blob=new Blob(ch,{type:mt});if(blob.size>2000&&blob.size<50*1024*1024){await qAdd({blob,ext,type:mt,t:Date.now()});pump()}};
+  segT=Date.now();segBytes=0;r.start(1000);return r;
+}
+let recMs=null,recType='';
+async function startRec(){
+  if(!stream)return;
+  if(!mic){try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true,channelCount:{ideal:2},sampleRate:{ideal:48000}}})}catch(e){mic=null}}
+  recMs=new MediaStream([...stream.getVideoTracks(),...(mic?mic.getAudioTracks():[])]);recType=pickType();
+  rec=newSegment(recMs,recType);
+  recording=true;document.body.classList.add('recording');$('rec').classList.add('on');t0=Date.now();
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  tick=setInterval(()=>{
+    const s=Math.floor((Date.now()-t0)/1000);$('rt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+    if(recording&&((Date.now()-segT)/1000>=SEG||segBytes>SEGMB*1024*1024)){const old=rec;rec=newSegment(recMs,recType);try{old.stop()}catch(e){}}
+  },250);
+}
+function stopRec(){if(!recording)return;recording=false;clearInterval(tick);try{rec.stop()}catch(e){}document.body.classList.remove('recording');$('rec').classList.remove('on');$('rt').textContent='0:00';try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}}
+
+/* ---------- controls ---------- */
+function setMode(m){if(recording||m===mode)return;mode=m;document.body.classList.toggle('vid',m==='vid');$('m-foto').classList.toggle('on',m==='foto');$('m-vid').classList.toggle('on',m==='vid');$('sh').setAttribute('aria-label',m==='vid'?'فیلم':'عکس');$('hint').textContent=m==='vid'?'یک بار بزن: شروع · دوباره بزن: تمام':'برای فیلم، صفحه را به کنار بکشید'}
+$('m-foto').onclick=()=>setMode('foto');$('m-vid').onclick=()=>setMode('vid');
+$('sh').addEventListener('click',()=>{if(mode==='foto')photo();else recording?stopRec():startRec()});
+let sx=null,sy=null,multi=false;
+addEventListener('touchstart',e=>{if(e.touches.length>1){multi=true;return}const t=e.touches[0];sx=t.clientX;sy=t.clientY;multi=false},{passive:true});
+addEventListener('touchend',e=>{if(sx===null||multi||e.touches.length){if(!e.touches.length)sx=null;return}const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)setMode(mode==='foto'?'vid':'foto');
+  else if(Math.abs(dx)<12&&Math.abs(dy)<12&&e.target===v)focusAt(t.clientX,t.clientY)},{passive:true});
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'||e.key==='AudioVolumeUp'||e.key==='AudioVolumeDown'){e.preventDefault();$('sh').click()}});
+
+(async()=>{db=await idb();badge();startCam();pump();if(navigator.onLine)api({action:'ping'}).catch(()=>{})})();
+})();
+</script>
+</body>
+</html>
