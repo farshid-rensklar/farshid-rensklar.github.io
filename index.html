@@ -524,7 +524,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
   <div class="wrap about">
     <div class="atext"><h2>Om JustDry</h2>
     <p class="lead">Bag JustDry står en familie fra Helsingør med over 10 års erfaring. Vi er specialister i rens og tøjpleje, med særlig erfaring i pels og skind. JustDry drives af Stjerne Skrædderi.</p></div>
-    <div class="gcard"><p class="grate"><b id="gScore">5,0</b> <span class="stars" aria-hidden="true">★★★★★</span> <span id="gCount">76 anmeldelser på Google · december 2026</span></p>
+    <div class="gcard"><p class="grate"><b id="gScore">5,0</b> <span class="stars" aria-hidden="true">★★★★★</span> <span id="gCount">82 anmeldelser på Google · december 2026</span></p>
     <p class="gl"><a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Stjerne+Skr%C3%A6dderi+Helsing%C3%B8r" target="_blank" rel="noopener">Se alle anmeldelser på Google →</a></p></div>
   </div>
 </section>
@@ -791,11 +791,14 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     const jobs=[];
     if(db)jobs.push(db.from('reviews').select('name,rating,text,source,photos,created_at,ext_url').eq('visible',true).order('created_at',{ascending:false}).limit(60).then(({data})=>{own=data||[]}).catch(()=>{}));
     if(cfg.googleReviews&&cfg.supabaseUrl)jobs.push(fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/google-reviews?lang='+T.lang,{headers:{apikey:cfg.supabaseAnonKey||'',Authorization:'Bearer '+(cfg.supabaseAnonKey||'')}}).then(r=>r.ok?r.json():null).then(j=>{g=j}).catch(()=>{}));
+    if(db)jobs.push(db.from('settings').select('key,value').in('key',['sk_google_rating','sk_google_total']).then(({data})=>{const o={};(data||[]).forEach(r=>o[r.key]=r.value);window.__skg=o}).catch(()=>{}));
     await Promise.all(jobs);
+    /* Fallback: tallet gemmes dagligt i settings af Stjernes anmeldelses-tjek */
+    if(!(g&&g.rating&&g.total)&&window.__skg&&+window.__skg.sk_google_total)g={rating:+window.__skg.sk_google_rating||5,total:+window.__skg.sk_google_total};
     // Live tal fra Google (Stjerne Skrædderi) opdaterer kun "Om JustDry" (5,0 · 71 anmeldelser)
     if(g&&g.rating&&g.total){const sc=document.getElementById('gScore'),ct=document.getElementById('gCount');
       if(sc)sc.textContent=g.rating.toFixed(1).replace('.',T.lang==='en'?'.':',');
-      if(ct)ct.textContent=fillT(T.summary,{rating:'',total:g.total}).split(' · ').slice(1).join(' · ');}
+      if(ct)ct.textContent=ct.textContent.replace(/^\d+/,String(g.total));}
     /* JustDrys egne anmeldelser (sitet, Google, Facebook): navn + «dato · kilde · Se på … ↗».
        Rækkefølge: 4–5★ (nyeste først) → Stjerne Skrædderis (uden kilde) → 1–3★ sidst. Alle vises. */
     const src=r=>r.source==='google'?{n:'Google',see:T.see_g}:r.source==='facebook'?{n:'Facebook',see:T.see_fb}:{n:'justdry.dk',see:null};
