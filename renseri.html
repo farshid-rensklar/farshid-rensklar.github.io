@@ -122,5 +122,6 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch
 db.rpc('renseri_check',{p_key:key}).then(({data})=>{if(data&&data.ok){$('who').textContent=data.name;startCam();lock();setTimeout(()=>hand.focus(),300)}else if(data&&data.reason==='closed'){try{localStorage.removeItem('jd_rk')}catch(_){}$('closed').hidden=false}else startCam()}).catch(()=>startCam());
 })();
 </script>
+<script src="/assets/visit.js?v=1" defer></script>
 </body>
 </html>
