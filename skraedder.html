@@ -440,6 +440,6 @@ const C=window.confirm.bind(window),A=window.alert.bind(window);window.confirm=m
 document.getElementById('lng').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;L=b.dataset.l;try{localStorage.setItem('sk_lang',L)}catch(_){}try{if(typeof show==='function'&&typeof view!=='undefined'&&['home','list','find','kund','gal','scan','res','done'].includes(view))show(view)}catch(_){}apply()});
 mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});apply();window.SK_TR=tr;})();
 </script>
-<script src="/assets/visit.js?v=1" defer></script>
+<script src="/assets/visit.js?v=2" defer></script>
 </body>
 </html>

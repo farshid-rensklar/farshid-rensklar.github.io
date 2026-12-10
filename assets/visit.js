@@ -12,7 +12,9 @@
     var ref = "";
     try { ref = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) {}
     if (ref === location.hostname) ref = "";
-    var src = (qs.get("utm_source") || "").toLowerCase().slice(0, 60);
+    var at = window.JD_ATTR || null; // sidens egen kildesporing (utm/gclid/fbclid/jd_src) – læses før adressen ryddes
+    if (at && at.ref && !ref) ref = String(at.ref);
+    var src = ((at && at.source) || qs.get("utm_source") || "").toLowerCase().slice(0, 60);
     if (!src) {
       if (/google\./.test(ref)) src = "google";
       else if (/facebook\.|fb\.|messenger\./.test(ref)) src = "facebook";
