@@ -38,7 +38,10 @@
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
         video.srcObject = stream; await video.play(); box.hidden = false;
-        var detector = ('BarcodeDetector' in window) ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null, decode = null, canvas = document.createElement('canvas');
+        var fm = ['qr_code'];
+        // v12.55: renseriets egne mærker kan være almindelige stregkoder
+        if (opts.formats && 'BarcodeDetector' in window) { try { var sup = await window.BarcodeDetector.getSupportedFormats(); fm = opts.formats.filter(function (x) { return sup.indexOf(x) >= 0; }); if (!fm.length) fm = ['qr_code']; } catch (_) { } }
+        var detector = ('BarcodeDetector' in window) ? new window.BarcodeDetector({ formats: fm }) : null, decode = null, canvas = document.createElement('canvas');
         if (!detector) decode = await loadJsQR();
         timer = setInterval(async function () {
           if (!video.videoWidth) return;

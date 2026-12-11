@@ -175,3 +175,14 @@ a:active,button:active,[role=tab]:active,summary:active{filter:brightness(.88)}
 /* Anmeldelsesformularen er åben og på skærmen: ingen fast bestil-bjælke eller chat-knap ovenpå felterne */
 html.rev-open .scta,html.rev-open .jdc-b{display:none!important}
 .revform .rform{margin-top:16px}
+
+/* Sociale ikoner øverst i mobilmenuen (7. dec): Facebook, TikTok, Snapchat, telefon – guld streg som resten */
+.mtop{display:flex;align-items:center;justify-content:space-between;margin:-6px -10px 10px 0}
+.mtop .mclose{margin:0}
+.msoc{display:flex;gap:14px}
+.msoc a{width:46px;height:46px;border-radius:50%;border:1px solid rgba(201,164,90,.55);display:grid;place-items:center;color:#C9A45A;transition:background .2s,color .2s}
+.msoc a:hover,.msoc a:active{background:#C9A45A;color:#071D32}
+.msoc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+
+/* Plads til chat-knappen nederst, så den ikke dækker sprog-links */
+.site-f{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
