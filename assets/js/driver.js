@@ -26,8 +26,6 @@ function setLang(l){LANG=ALL[l]?l:'da';try{localStorage.setItem('jd_drv_lang',LA
 setLang(LANG);
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-// v12.54: renseri-link.js (renseriets egne mærker) bruger disse
-window.JDDRV={db,T:(k,v)=>T(k,v),esc:x=>esc(x),orders:()=>orders,cats:()=>CATS(),reload:()=>load(),toast:(m,b)=>toast(m,b)};
 const today=()=>iso(new Date());
 $('day').value=today();
 function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' err':'');t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)}
@@ -57,8 +55,6 @@ function pos(){return new Promise(res=>{if(!navigator.geolocation)return res(nul
 async function ping(kind='ping',order=null){const p=await pos();if(!p)return;
   await rpc('driver_ping',{p_lat:p.lat,p_lng:p.lng,p_acc:p.acc,p_kind:kind,p_order:order,p_at:new Date().toISOString()},{queue:true})}
 setInterval(()=>{if(wst&&wst.open&&!wst.paused&&document.visibilityState==='visible')ping()},120000);
-// v12.52: planen kan ændre sig i løbet af dagen (samme-dags-kunder, renseriet) – hent den hvert minut, når appen er åben og intet kort er i gang
-setInterval(()=>{if(me&&!flow&&navigator.onLine&&document.visibilityState==='visible'&&!document.querySelector('.sheet:not([hidden])'))load()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me){flush();if(wst&&wst.open&&!wst.paused)ping()}});
 function gpsInfo(){return new Promise(res=>{const k='jd_gps_ok_'+me.user_id;try{if(localStorage.getItem(k))return res()}catch(e){return res()}
   sheet(`<h2>📍 ${esc(T('gps_h'))}</h2><p>${esc(T('gps_text'))}</p><button class="big" type="button" id="gpsOk">${esc(T('gps_ok'))}</button>`);
@@ -86,8 +82,6 @@ async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må
   services=sv.data||[];
   if(o.error){toast(T('e_generic'),true);return}
   orders=o.data||[];locs=l.data||[];
-  // v12.51: dagens fælles plan (rækkefølge A→B→C + skrædderi-stop + renseriet)
-  try{const pr=await db.rpc('driver_plan',{p_day:today()});plan=pr&&pr.data&&pr.data.ok?pr.data:null;autoSms=!!(pr&&pr.data&&pr.data.sms)}catch(_){plan=null;autoSms=false}
   // manglende kort-koordinater for egne stop slås op i baggrunden (gemmes på ordren til næste gang)
   if(window.JDRoute){const d=today(),need=orders.filter(x=>!JDRoute.has(x)&&['ny','bekræftet','klar'].includes(x.status)&&(x.pickup_date>=d||x.delivery_date>=d));if(need.length&&navigator.onLine)JDRoute.fill(db,cfg,need,10).then(n=>{if(n)drawNext()})}
   // handlinger, der venter i køen, vises allerede som udført
@@ -122,25 +116,11 @@ const mapUrl=o=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComp
 const first=n=>String(n||'').trim().split(/\s+/)[0];
 
 /* ---------- næste stop ---------- */
-let plan=null,autoSms=false; // autoSms: SMS-hovedafbryderen er tændt → «På vej» sender selv SMS'en (ellers åbnes SMS-appen)
-const wayKey=k=>'jd_way_'+today()+'_'+k;
-const wayDone=k=>{try{return localStorage.getItem(wayKey(k))==='1'}catch(_){return false}};
 function todays(){const d=today();
-  if(plan&&Array.isArray(plan.stops)&&plan.stops.length){ // v12.51: følg planen fra kontoret
-    const out=[];for(const x of plan.stops){
-      if(x.k==='jd'){const o=orders.find(y=>y.id===x.id);if(!o)continue;const pick=x.type==='pickup';
-        if(pick?(o.pickup_date===d&&['ny','bekræftet'].includes(o.status)):(o.delivery_date===d&&o.status==='klar'))out.push({o,pick,lat:o.lat,lng:o.lng,postcode:o.postcode,plan:x})}
-      else if(x.k==='sk'){if(!x.done)out.push({sk:x,plan:x})}
-      else if(!wayDone(x.key))out.push({way:x,plan:x})}
-    // ordrer der ikke står i planen (fx tilføjet i dag) kommer bagefter
-    orders.filter(o=>((o.pickup_date===d&&['ny','bekræftet'].includes(o.status))||(o.delivery_date===d&&o.status==='klar'))&&!plan.stops.some(x=>x.k==='jd'&&x.id===o.id))
-      .forEach(o=>out.push({o,pick:o.status!=='klar',lat:o.lat,lng:o.lng,postcode:o.postcode}));
-    return out}
   const L=orders.filter(o=>(o.pickup_date===d&&['ny','bekræftet'].includes(o.status))||(o.delivery_date===d&&o.status==='klar'))
     .map(o=>({o,pick:o.status!=='klar',lat:o.lat,lng:o.lng,postcode:o.postcode}));
   // rækkefølge: tidsrum, derefter altid nærmeste næste stop (samme som admin → Ruter)
   return window.JDRoute?JDRoute.order(L,x=>x.pick?x.o.pickup_slot:x.o.delivery_slot):L}
-function showSmsLink(o){o._smsFail=true;drawNext()} // reserve: automatisk SMS gik galt → knap til SMS fra egen telefon
 const SMS={da:'Hej {n}! Din JustDry-chauffør {d} er på vej til dig nu. Vi ses om lidt 🙂',en:'Hi {n}! Your JustDry driver {d} is on the way to you now. See you soon 🙂',
   de:'Hallo {n}! Ihr JustDry-Fahrer {d} ist jetzt auf dem Weg zu Ihnen. Bis gleich 🙂',sv:'Hej {n}! Din JustDry-chaufför {d} är på väg till dig nu. Vi ses snart 🙂'};
 const smsUrl=o=>'sms:'+String(o.phone||'').replace(/\s/g,'')+'?&body='+encodeURIComponent((SMS[o.lang]||SMS.da).replace('{n}',first(o.name)).replace('{d}',first(me.name)));
@@ -149,43 +129,21 @@ const navUrl=o=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_a
 function drawNext(){const el=$('next'),n=todays()[0];
   if(!n&&isReady()&&odo.start!=null&&odo.end==null){arriveWatch(null);el.hidden=false; // alle stop klaret → afslut dagen
     el.innerHTML=`<span class="k">${esc(T('end_k'))}</span><h2>${esc(T('end_h'))}</h2><p>${esc(T('end_p'))}</p><button type="button" class="go2" data-n="end">${esc(T('end_btn'))}</button>`;return}
-  if(!n){el.hidden=true;arriveWatch(null);return}el.hidden=false;
-  if(n.sk||n.way){arriveWatch(null);const x=n.sk||n.way,tot=plan?plan.stops.length:0,
-    nav='https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='+(x.lat&&x.lng?x.lat+','+x.lng:encodeURIComponent(x.address||''));
-    if(n.way){el.innerHTML=`<span class="k">${esc(T('plan_k',{l:x.letter||'',n:tot}))}</span><h2>${esc(T(x.type==='renseri'?'way_renseri':'way_stjerne'))}</h2><p>${esc(x.address||'')}</p>
-      ${x.type==='renseri'?`<button type="button" class="go2" style="background:#1E7A52;color:#fff;margin-bottom:8px" data-rfetch="1">${esc(T('rf_btn'))}</button><button type="button" class="go2" style="background:#E9CC88;margin-bottom:8px" data-rdrop="1">${esc(T('rd_btn'))}</button>`:''}<button type="button" class="go2" data-n="wayDone" data-k="${esc(x.key)}">${esc(T('way_done'))}</button><div class="sm"><a href="${esc(nav)}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;return}
-    const pk=x.type==='pickup';el.innerHTML=`<span class="k">${esc(T(pk?'sk_pick':'sk_del'))} · <bdi dir="ltr">${esc(x.window||'')}</bdi></span>
-      <h2>${esc(x.name||'')}${x.code?' · '+esc(x.code):''}</h2><p>${esc(x.address||'')}, ${esc(x.postcode||'')} ${esc(x.town||'')}</p>
-      <button type="button" class="go2" data-n="skOnway" data-id="${Number(x.id)}">${esc(T('n_onway'))}</button>
-      <button type="button" class="go2" style="margin-top:8px" data-n="skDone" data-id="${Number(x.id)}" data-a="${pk?'hentet':'leveret'}">${esc(T(pk?'sk_picked':'sk_delivered'))}</button>
-      <div class="sm"><a href="${esc(nav)}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;return}
-  const o=n.o,ow=onWayToday(o);
+  if(!n){el.hidden=true;arriveWatch(null);return}el.hidden=false;const o=n.o,ow=onWayToday(o);
   if(!isReady()){arriveWatch(null); // tjeklisten før første kunde
     el.innerHTML=`<span class="k">${esc(T('day_k'))}</span><h2>${esc(T('day_h'))}</h2><p>${esc(T('day_p',{n:todays().length}))}</p>
     <button type="button" class="go2" data-n="ready">${esc(T('day_btn'))}</button>`;return}
   const st=stopOf(o),bag=st.some(x=>x.want_bag&&['ny','bekræftet'].includes(x.status));
   el.innerHTML=`<span class="k">${esc(T(n.pick?'n_pick':'n_del'))} · <bdi dir="ltr">${esc((n.pick?o.pickup_slot:o.delivery_slot)||'')}</bdi></span>
   <h2>${esc(o.name)}</h2><p>${esc(addr(o))}</p>${bag?`<p class="bagbar">${esc(T('n_bag'))}</p>`:''}${st.length>1?`<p class="twobar">${esc(T('n_both'))}</p>`:''}${o.note?`<p class="note" style="color:inherit;background:rgba(255,255,255,.08)">${esc(o.note)}</p>`:''}
-  ${ow?`<button type="button" class="go2" data-n="go" data-id="${Number(o.id)}" data-pick="${n.pick?1:0}">${esc(T('n_here'))}</button><p class="ow">${esc(T('n_onway_at',{t:tm(o.on_way_at)}))}</p>${o._smsFail?`<a class="go2" style="margin-top:8px" href="${esc(smsUrl(o))}">💬 SMS</a>`:''}`
+  ${ow?`<button type="button" class="go2" data-n="go" data-id="${Number(o.id)}" data-pick="${n.pick?1:0}">${esc(T('n_here'))}</button><p class="ow">${esc(T('n_onway_at',{t:tm(o.on_way_at)}))}</p>`
        :`<a class="go2" data-n="onway" data-id="${Number(o.id)}" href="${esc(smsUrl(o))}">${esc(T('n_onway'))}</a>`}
   <div class="sm"><a href="tel:${esc(o.phone)}">${esc(T('ring'))}</a><a href="${esc(navUrl(o))}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;
   arriveWatch(ow?o:null)}
 $('next').addEventListener('click',async e=>{const b=e.target.closest('[data-n]');if(!b)return;
   if(b.dataset.n==='ready'){openDay();return}
-  // v12.51: plan-stop (skrædderi + renseriet/Stjernegade)
-  if(b.dataset.n==='wayDone'){ // v12.55: på renseriet er «Færdig her» låst, til alt rent tøj er tjekket (OK eller «manglede»)
-    if(/^renseri/.test(b.dataset.k)&&window.JDRDrop&&navigator.onLine){b.disabled=true;const n=await JDRDrop.pending();b.disabled=false;if(n>0){toast(T('rd_lock'),true);JDRDrop.open();return}} // v12.56
-    if(/^renseri/.test(b.dataset.k)&&window.JDRFetch&&navigator.onLine){b.disabled=true;const n=await JDRFetch.pending();b.disabled=false;if(n>0){toast(T('rf_lock'),true);JDRFetch.open('fetch');return}}
-    try{localStorage.setItem(wayKey(b.dataset.k),'1')}catch(_){} // v12.52: på renseriet = snavset tøj afleveret
-    if(/^renseri/.test(b.dataset.k))rpc('driver_renseri_drop',{},{queue:true});drawNext();return}
-  if(b.dataset.n==='skOnway'){b.disabled=true;const r=await db.functions.invoke('route-plan',{body:{action:'onway',k:'sk',id:+b.dataset.id,min:15}});b.disabled=false;
-    if(r&&r.data&&r.data.ok)toast('✓ SMS');else toast(T('e_generic'),true);return}
-  if(b.dataset.n==='skDone'){b.disabled=true;const r=await db.rpc('driver_sk_done',{p_id:+b.dataset.id,p_action:b.dataset.a});b.disabled=false;
-    if(r.error){toast(T('e_generic'),true);return}const x=plan&&plan.stops.find(y=>y.k==='sk'&&y.id===+b.dataset.id);if(x)x.done=true;drawNext();return}
   if(b.dataset.n==='end'){flow={mode:'end'};flowShow();return}
   const id=+b.dataset.id,o=orders.find(x=>x.id===id);if(!o)return;
-  if(b.dataset.n==='onway'&&autoSms&&navigator.onLine){ // v12.51: SMS'en sendes automatisk; går det galt, får chaufføren SMS-appen som før
-    e.preventDefault();db.functions.invoke('route-plan',{body:{action:'onway',k:'jd',id:id,min:15}}).then(r=>{if(r&&r.data&&r.data.ok)toast('✓ SMS');else showSmsLink(o)}).catch(()=>showSmsLink(o))}
   if(b.dataset.n==='onway'){ // linket åbner SMS-appen med teksten klar; her gemmer vi "på vej" + position, printer posemærket og åbner bagefter ruten
     if(!(wst&&wst.open))gpsInfo();
     printBags(stopOf(o));pendingNav=id;
@@ -222,7 +180,7 @@ $('prn').addEventListener('click',async()=>{try{await JDPrint.connect();toast(T(
 
 /* ---------- stop, ankomst og ruten ---------- */
 const sKey=o=>String(o.address||'').toLowerCase().replace(/[^a-z0-9æøå]/g,'')+'|'+o.postcode;
-function stopOf(o){const L=todays().map(x=>x.o).filter(Boolean).filter(x=>sKey(x)===sKey(o)||(x.phone&&x.phone===o.phone));return L.some(x=>x.id===o.id)?L:[o,...L]}
+function stopOf(o){const L=todays().map(x=>x.o).filter(x=>sKey(x)===sKey(o)||(x.phone&&x.phone===o.phone));return L.some(x=>x.id===o.id)?L:[o,...L]}
 let pendingNav=null,watchId=null,watchFor=null;const autoShown=new Set();
 function dist(a,b){const R=6371e3,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng);
   const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
@@ -242,7 +200,7 @@ const isReady=()=>{try{return localStorage.getItem('jd_ready')===today()}catch(e
 let flow=null,flowPushed=false;
 function needOf(o){const s=fsGet();return Math.max(1,s.cnt[o.id]!=null?+s.cnt[o.id]:expected(o).length)}
 const picked=o=>!['ny','bekræftet'].includes(o.status);
-function daySteps(){const s=fsGet(),L=todays().map(x=>x.o).filter(Boolean),pick=L.filter(o=>['ny','bekræftet'].includes(o.status));
+function daySteps(){const s=fsGet(),L=todays().map(x=>x.o),pick=L.filter(o=>['ny','bekræftet'].includes(o.status));
   const labN=pick.reduce((a,o)=>a+Math.max(1,expected(o).length)+1,0),bags=pick.filter(o=>o.want_bag).length;
   const dels=L.filter(o=>o.status==='klar').length;
   const S=[{k:'day:odo',t:'odo',kind:'start',done:odo.start!=null},{k:'day:sum',t:'sum',p:pick.length,d:dels,towns:[...new Set(L.map(townOf).filter(Boolean))]},
@@ -295,7 +253,7 @@ function card(x){const o=x.o,s=fsGet();
       <label class="cam big gold"><span>${esc(T('c_odo_cam'))}</span><input class="fodo" type="file" accept="image/*" capture="environment"></label>`}
   case 'sum':return `<h2>${esc(T('c_sum_h'))}</h2><p>${esc(T('c_sum_p',{p:x.p,d:x.d}))}</p>${x.towns.length?`<p class="soft">${esc(x.towns.join(' · '))}</p>`:''}${swHtml(x.k,T('c_sum_sw'))}`;
   case 'phone':return `<h2>${esc(T('c_phone_h'))}</h2><p>${esc(T('c_phone_p'))}</p>${swHtml(x.k,T('c_phone_sw'))}`;
-  case 'drop':return `<h2>${esc(T('c_drop_h'))}</h2><p>${esc(T('c_drop_p'))}</p><button type="button" class="go2" style="margin:10px 0 0;display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border-radius:14px;border:0;background:#1E7A52;color:#fff;font-weight:800;font-size:18px" data-rfetch="1">${esc(T('rf_btn'))}</button><button type="button" class="go2" style="margin:10px 0;display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border-radius:14px;border:0;background:#C9A45A;color:#071D32;font-weight:800;font-size:18px" data-rdrop="1">${esc(T('rd_btn'))}</button>${swHtml(x.k,T('c_drop_sw'))}`;
+  case 'drop':return `<h2>${esc(T('c_drop_h'))}</h2><p>${esc(T('c_drop_p'))}</p>${swHtml(x.k,T('c_drop_sw'))}`;
   case 'charge':return `<h2>${esc(T('c_charge_h'))}</h2><p>${esc(T('c_charge_p'))}</p>${swHtml(x.k,T('c_charge_sw'))}`;
   case 'paper':return `<h2>${esc(T('c_paper_h'))}</h2><p>${esc(T('c_paper_p',{n:x.n}))}</p>${swHtml(x.k,T('c_paper_sw'))}`;
   case 'bags':return `<h2>${esc(T('c_bags_h',{n:x.n}))}</h2><p>${esc(T('c_bags_p',{n:x.n}))}</p>${swHtml(x.k,T('c_bags_sw'))}`;
@@ -329,7 +287,7 @@ function card(x){const o=x.o,s=fsGet();
   case 'pret':return `<h2>${esc(T('s_pr_h'))}</h2><p class="warn">${esc(T('s_pr_p',{n:(pockets[o.id].photos||[]).length}))}</p>${swHtml(x.k,T('s_pr_sw'))}`;
   case 'done':return `<h2>${esc(T('s_done_h'))}</h2><p>${esc(T('s_done_p',{n:docsOf(o.id).length}))}</p>${swHtml(x.k,T('s_done_sw'))}`;
   case 'scan':{const all=allOf(o.id),d=all.filter(g=>g.status==='delivered').length;
-    return `<h2>${esc(T('s_scan_h',{d,n:all.length}))}</h2><button type="button" class="go2" style="margin:0 0 10px;width:100%;min-height:56px;border-radius:14px;border:0;background:#1E7A52;color:#fff;font-weight:800;font-size:18px" data-rfdoor="${Number(o.id)}">🃏 ${esc(T('rf_door_h',{n:all.length}))}</button><ul class="dlist">${scanList(o)}</ul><div class="dscan"></div><p class="dres" role="alert"></p>`}
+    return `<h2>${esc(T('s_scan_h',{d,n:all.length}))}</h2><ul class="dlist">${scanList(o)}</ul><div class="dscan"></div><p class="dres" role="alert"></p>`}
   case 'review':return `<h2>${esc(T('s_rev_h'))}</h2><div class="revqr">${window.JDQR?JDQR.svg(revUrl(o),240):''}</div><p>${esc(T('s_rev_p'))}</p>${swHtml(x.k,T('s_rev_sw'))}<button type="button" class="lnk" id="fRevSkip">${esc(T('s_rev_skip'))}</button>`;
   case 'hand':return `<h2>${esc(T('s_hand_h'))}</h2><div class="big2"><button class="big" type="button" id="fSelf">${esc(T('d_self'))}</button><button class="big line" type="button" id="fOther">${esc(T('d_other'))}</button></div>`;
   }return ''}
@@ -373,7 +331,6 @@ function wire(x){const C=$('flCard'),o=x.o;
   if(x.t==='hand'){$('fSelf').onclick=async e=>{e.target.disabled=true;await mark(o.id,'delivered')};$('fOther').onclick=()=>deliverSheet(o.id)}
   const sw=C.querySelector('.sw:not(.off)');if(sw)swipe(sw,()=>confirmStep(x))}
 async function confirmStep(x){const o=x.o,s=fsGet();
-  if(x.k==='end:drop')rpc('driver_renseri_drop',{},{queue:true}); // v12.52: dagens tøj er afleveret på renseriet
   if(x.t==='count'){const exp=expected(o).length,c=needOf(o);
     if(c<exp){const why=($('fWhy')&&$('fWhy').value||'').trim();if(why.length<3){toast(T('s_cnt_rneed'),true);flowRender();return}
       await rpc('driver_flag',{p_order:o.id,p_note:`Kunden gav ${c} af ${exp} bestilte stykker. Grund: ${why}`},{queue:true});toast(T('t_flag'))}

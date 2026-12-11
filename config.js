@@ -9,5 +9,5 @@ window.JUSTDRY = {
   addressFn: "swift-api", // navnet på Edge Function i Supabase (koden ligger i supabase/functions/address-suggest)
   googleReviews: false,   // sæt til true, når google-reviews, GOOGLE_PLACES_KEY og GOOGLE_PLACE_ID er sat op (se README)
   googleLogin: true,      // «Fortsæt med Google» på Min konto (Google Cloud-projekt "JustDry" + Supabase-provider Google)
-  passkey: false           // Face ID / fingeraftryk (Supabase → Authentication → Passkeys: RP ID justdry.dk, slået til 3. dec)
+  passkey: true           // Face ID / fingeraftryk (Supabase → Authentication → Passkeys: RP ID justdry.dk, slået til 3. dec)
 };
