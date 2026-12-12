@@ -4,6 +4,19 @@
   try {
     var cfg = window.JUSTDRY || {};
     if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
+    // Ejerens egne enheder tælles ikke: åbn en side én gang med ?ikkemig (fortryd med ?tælmig).
+    try {
+      if (/[?&]ikkemig\b/.test(location.search)) {
+        localStorage.setItem("jd_me", "1");
+        var b = document.createElement("div");
+        b.textContent = "✓ Denne enhed tælles ikke med i statistikken";
+        b.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;background:#1E5B45;color:#fff;padding:10px 18px;border-radius:22px;font:600 15px/1.3 Inter,system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)";
+        (document.body || document.documentElement).appendChild(b);
+        setTimeout(function () { b.remove(); }, 5000);
+      }
+      if (/[?&]t%C3%A6lmig\b|[?&]tælmig\b/.test(location.search)) localStorage.removeItem("jd_me");
+      if (localStorage.getItem("jd_me")) return;
+    } catch (e) {}
     if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) return;
     var path = location.pathname || "/";
     var key = "jd_v_" + path;
