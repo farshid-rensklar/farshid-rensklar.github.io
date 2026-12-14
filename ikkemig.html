@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tæl ikke denne enhed</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#071D32;color:#fff;font:17px/1.6 Inter,system-ui,sans-serif;padding:24px;box-sizing:border-box;text-align:center}
+  .c{max-width:420px}
+  h1{font-size:22px;color:#E9CC88;margin:0 0 12px}
+  p{opacity:.85;margin:0 0 22px}
+  button{display:block;width:100%;padding:16px;border:0;border-radius:14px;font:600 18px Inter,system-ui,sans-serif;margin:0 0 12px;cursor:pointer}
+  .on{background:#C9A45A;color:#071D32}
+  .off{background:transparent;color:#E9CC88;border:1px solid #C9A45A}
+  #m{min-height:28px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="c">
+  <h1>این دستگاه شمرده نشه</h1>
+  <p>فقط وقتی به وای‌فای خونه وصلی بزن (نه با اینترنت موبایل).<br>بازدیدهای این اینترنت دیگه توی آمار JustDry و Stjerne حساب نمی‌شه.</p>
+  <button class="on" onclick="go(false)">✓ منو نشمر</button>
+  <button class="off" onclick="go(true)">دوباره بشمر</button>
+  <div id="m"></div>
+</div>
+<script>
+async function go(off){
+  var m=document.getElementById('m'); m.textContent='…';
+  var k='sb_publishable_vXGCextcplNLrGtkz6p0Mw_KZU9eye0';
+  try{
+    var r=await fetch('https://kcbhtmhgbdbjtfhyfogb.supabase.co/rest/v1/rpc/visit_ignore_me',{method:'POST',headers:{apikey:k,Authorization:'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify({p_code:'stjerne-ikkemig-7Q4',p_label:(navigator.userAgent.match(/\(([^;)]+)/)||[,''])[1],p_off:off})});
+    var j=await r.json();
+    m.textContent = j.ok ? (off ? '✓ از این به بعد شمرده می‌شه' : '✓ انجام شد – این اینترنت دیگه شمرده نمی‌شه') : '✗ نشد، دوباره امتحان کن';
+  }catch(e){ m.textContent='✗ نشد، دوباره امتحان کن'; }
+}
+</script>
+</body>
+</html>
