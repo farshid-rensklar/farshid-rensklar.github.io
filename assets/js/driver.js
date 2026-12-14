@@ -95,7 +95,7 @@ async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må
     if(x.fn==='driver_update')ord.status=x.args.p_action==='picked_up'?'hentet':'leveret';if(x.fn==='driver_on_way')ord.on_way_at=x.at}
   const ids=orders.filter(x=>['ny','bekræftet','hentet','klar'].includes(x.status)).map(x=>x.id);
   garments=[];
-  if(ids.length){const g=await db.from('garments').select('id,order_id,garment_code,category,color,intake_condition,ai_description,status').in('order_id',ids);
+  if(ids.length){const g=await db.from('garments').select('id,order_id,garment_uuid,garment_code,tag_no,category,color,intake_condition,ai_description,status').in('order_id',ids);
     const gp=g.data&&g.data.length?await db.from('garment_photos').select('garment_id').in('garment_id',g.data.map(x=>x.id)):{data:[]};
     if(seq!==loadSeq)return;
     garments=(g.data||[]).map(x=>({...x,photos:(gp.data||[]).filter(p=>p.garment_id===x.id).length}))}
@@ -286,7 +286,7 @@ function flowRender(){if(!flow)return;const C=$('flCard'),S=flow.mode==='day'?da
   if(C.dataset.k===cur.k&&cur.t==='scan'&&C.querySelector('.dscan')){ // behold scanneren åben – opdatér kun listen
     const all=allOf(cur.o.id);C.querySelector('.dlist').innerHTML=scanList(cur.o);C.querySelector('h2').textContent=T('s_scan_h',{d:all.filter(g=>g.status==='delivered').length,n:all.length});return}
   C.dataset.k=cur.k;C.innerHTML=`<div class="fc">${card(cur)}</div>`;wire(cur)}
-const scanList=o=>allOf(o.id).map(g=>`<li class="${g.status==='delivered'?'ok':''}">${g.status==='delivered'?'✓':'○'} <b dir="ltr">${esc(g.garment_code)}</b> · ${esc(CATS()[g.category]||g.category)}</li>`).join('');
+const scanList=o=>allOf(o.id).map(g=>`<li class="${g.status==='delivered'?'ok':''}">${g.status==='delivered'?'✓':'○'} ${g.tag_no?`<b dir="ltr">🏷 ${esc(g.tag_no)}</b> · `:''}<b dir="ltr">${esc(g.garment_code)}</b> · ${esc(CATS()[g.category]||g.category)}</li>`).join('');
 function card(x){const o=x.o,s=fsGet();
   switch(x.t){
   case 'odo':{const st=x.kind==='start';
@@ -319,6 +319,7 @@ function card(x){const o=x.o,s=fsGet();
   case 'photo':{const n=needOf(o),k=Math.min(docsOf(o.id).length+1,n),u=nextUuid(o.id),cur=pickCat.get(o.id)||nextCat(o);
     return `<h2>${esc(T('s_ph_h',{k,n}))}</h2><p>${esc(T('s_ph_p'))}</p><p class="code" dir="ltr">${esc(labCode(o.id,u))}</p>
       <div class="qcats">${Object.entries(CATS()).map(([c,v])=>`<button type="button" class="qc" data-fqcat="${c}" aria-pressed="${c===cur}">${esc(v)}</button>`).join('')}</div>
+      <label class="ftag">${esc(T('t_lbl'))}<input id="fTag" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="${esc(T('t_ph'))}"></label>
       <label class="cam big gold"><span>${esc(T('q_cam'))}</span><input class="fq-photo" type="file" accept="image/*" capture="environment" data-u="${esc(u)}"></label>
       <button type="button" class="lnk" id="fFix">${esc(T('s_ph_fix'))}</button>`}
   case 'pocket':{const P=(s.pk||{})[o.id]||[],found=flow.pkt&&flow.pkt[o.id];
@@ -345,7 +346,10 @@ function wire(x){const C=$('flCard'),o=x.o;
     const rp=$('fReprint');if(rp)rp.onclick=()=>printLabels(L)}
   if(x.t==='photo'){C.querySelectorAll('[data-fqcat]').forEach(b=>b.onclick=()=>{pickCat.set(o.id,b.dataset.fqcat);C.querySelectorAll('[data-fqcat]').forEach(y=>y.setAttribute('aria-pressed',String(y===b)))});
     const fx=$('fFix');if(fx)fx.onclick=()=>{const s=fsGet();delete s.sw[o.id+':count'];delete s.sw[o.id+':labels'];fsSave(s);flowRender()};
-    const inp=C.querySelector('.fq-photo');inp.onchange=()=>{const f=inp.files[0];const u=inp.dataset.u;inp.value='';if(f)quickPhoto(o.id,f,inp.closest('.cam'),u)}}
+    const inp=C.querySelector('.fq-photo'),tg=$('fTag'),tagOk=()=>{const t=tagNorm(tg.value);if(!t){toast(T('t_need'),true);tg.focus();return null}
+      if(garments.some(g=>g.tag_no===t&&g.status!=='delivered')){toast(T('t_taken',{n:t}),true);tg.focus();return null}return t};
+    inp.closest('.cam').addEventListener('click',e=>{if(!tagOk())e.preventDefault()},true);
+    inp.onchange=()=>{const f=inp.files[0];const u=inp.dataset.u;inp.value='';const t=tagOk();if(f&&t)quickPhoto(o.id,f,inp.closest('.cam'),u,t)}}
   if(x.t==='odo'){const inp=C.querySelector('.fodo');inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;const km=parseInt(($('fOdoKm').value||'').replace(/\D/g,''),10);
     if(!(km>=0)){toast(T('c_odo_need'),true);return}if(x.kind==='end'&&odo.start!=null){if(km<odo.start){toast(T('c_odo_low',{s:odo.start}),true);return}if(km-odo.start>1500){toast(T('c_odo_high'),true);return}}
     const lab=inp.closest('.cam'),span=lab.querySelector('span');lab.classList.add('busy');span.textContent=T('uploading');
@@ -419,6 +423,7 @@ function docsPanel(o){const exp=expected(o),list=docsOf(o.id),n=Math.max(exp.len
   ${rows?`<ul class="exp">${rows}</ul>`:''}
   <p class="hint">${esc(T('q_next'))}</p><div class="qcats">${Object.entries(CATS()).map(([k,v])=>`<button type="button" class="qc" data-qcat="${k}" aria-pressed="${k===cur}">${esc(v)}</button>`).join('')}</div>
   <label class="cam"><span>${esc(T('q_cam'))}</span><input class="q-photo" type="file" accept="image/*" capture="environment"></label>
+  ${list.length?`<div class="tagl"><p class="hint">${esc(T('t_list'))}</p>${list.map((g,i)=>`<label>${i+1}. ${esc(CATS()[g.category]||g.category)}<input class="g-tag" data-u="${esc(g.garment_uuid)}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="${esc(T('t_ph'))}" value="${esc(g.tag_no||'')}"></label>`).join('')}</div>`:''}
   ${exp.length>list.length&&list.length?`<p class="qwarn">⚠ ${esc(T('q_missing',{n:exp.length-list.length}))}</p>`:''}</section>`}
 /* Foto med JustDry-stempel (ordrenr. + tidspunkt) i bunden, maks 1600 px, JPEG */
 function stampPhoto(file,o,max=1600){return new Promise(res=>{if(!/^image\/(jpeg|png|webp)$/.test(file.type)){res(file);return}
@@ -429,14 +434,19 @@ function stampPhoto(file,o,max=1600){return new Promise(res=>{if(!/^image\/(jpeg
     x.textBaseline='middle';x.font=`italic 600 ${Math.round(h*.55)}px Georgia,serif`;x.fillStyle='#E9CC88';x.fillText('JustDry',Math.round(h*.4),c.height-h/2);
     x.font=`600 ${Math.round(h*.45)}px Arial,sans-serif`;x.fillStyle='#fff';x.textAlign='right';x.fillText(txt,c.width-Math.round(h*.4),c.height-h/2);
     c.toBlob(b=>res(b?new File([b],'p.jpg',{type:'image/jpeg'}):file),'image/jpeg',.82)};img.onerror=()=>{URL.revokeObjectURL(u);res(file)};img.src=u})}
-async function quickPhoto(id,file,lab,uuid0){const o=orders.find(x=>x.id===id);if(!o)return;
+const tagNorm=v=>{const t=String(v||'').replace(/\D/g,'').replace(/^0+/,'');return /^\d{1,8}$/.test(t)?t:''};
+async function saveTag(uuid,tag){const {data,error}=await db.rpc('set_garment_tag',{p_uuid:uuid,p_tag:tag});if(error)throw error;
+  if(data&&data.ok===false){toast(T('t_taken',{n:data.tag}),true);return false}toast(data.tag?T('t_saved',{n:data.tag}):'✓');return true}
+async function quickPhoto(id,file,lab,uuid0,tag){const o=orders.find(x=>x.id===id);if(!o)return;
   if(file.size>25*1024*1024){toast(T('photo_big'),true);return}
   const span=lab.querySelector('span');lab.classList.add('busy');span.textContent=T('uploading');
   try{const f=await stampPhoto(file,o),uuid=uuid0||nextUuid(id),ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':f.type==='image/heic'?'heic':'jpg';
     const path=`${id}/${uuid}/${crypto.randomUUID()}.${ext}`;
     const up=await db.storage.from('garment-intake').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});if(up.error)throw up.error;
     const {error}=await db.rpc('register_garment',{p_order_id:id,p_uuid:uuid,p_category:pickCat.get(id)||nextCat(o),p_color:'',p_brand:'',p_condition:'',p_photos:[path]});if(error)throw error;
-    pickCat.delete(id);toast('✓ '+T('q_saved',{n:docsOf(id).length+1}));autoLabel(id,uuid);await load();
+    pickCat.delete(id);toast('✓ '+T('q_saved',{n:docsOf(id).length+1}));autoLabel(id,uuid);
+    if(tag)try{await saveTag(uuid,tag)}catch(e){toast(T('save_err')+' '+(e.message||''),true)}
+    await load();
     prettyLater([path],f,true);
     if(db.functions)db.functions.invoke('describe-garment',{body:{uuid}}).then(r=>{if(r&&r.data&&r.data.ok)load()}).catch(()=>{});
   }catch(err){lab.classList.remove('busy');span.textContent=T('q_cam');toast((isNet(err)?T('q_nonet'):T('save_err')+' '+(err.message||'')),true)}}
@@ -552,7 +562,9 @@ function deliverSheet(id){dPhotoFile=null;
     if(dataUrl){const q=qGet();q.push({fn:'driver_delivery_proof',args:{p_id:id,p_note:note,p_photo:path},photo:dataUrl,path,at:new Date().toISOString()});qSet(q)}
     else await rpc('driver_delivery_proof',{p_id:id,p_note:note,p_photo:path},{queue:true})}}
 $('dPhoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;dPhotoFile=f;const im=$('dlvPrev');if(im){im.src=URL.createObjectURL(f);im.hidden=false;$('dlvPh').textContent=T('d_photo_ok')}});
-$('list').addEventListener('change',e=>{const qp=e.target.closest('.q-photo');if(qp){const f=qp.files[0];qp.value='';if(f)quickPhoto(+qp.closest('[data-docs]').dataset.docs,f,qp.closest('.cam'));return}
+$('list').addEventListener('change',e=>{const gt=e.target.closest('.g-tag');if(gt){const v=gt.value.trim(),t=tagNorm(v);if(v&&!t){toast(T('t_need'),true);return}
+    saveTag(gt.dataset.u,t).then(ok=>{if(ok)load();else gt.value=(garments.find(g=>g.garment_uuid===gt.dataset.u)||{}).tag_no||''}).catch(err=>toast(T('save_err')+' '+(err.message||''),true));return}
+  const qp=e.target.closest('.q-photo');if(qp){const f=qp.files[0];qp.value='';if(f)quickPhoto(+qp.closest('[data-docs]').dataset.docs,f,qp.closest('.cam'));return}
   const f=e.target.closest('.g-photos');if(!f)return;const p=f.closest('[data-docs]');pending.delete(p);
   p.querySelector('.prev').replaceChildren(...[...f.files].slice(0,5).map(x=>{const i=document.createElement('img');i.alt='';i.src=URL.createObjectURL(x);return i}))});
 $('list').addEventListener('click',async e=>{const qc=e.target.closest('[data-qcat]');if(qc){const sec=qc.closest('[data-docs]');pickCat.set(+sec.dataset.docs,qc.dataset.qcat);sec.querySelectorAll('[data-qcat]').forEach(b=>b.setAttribute('aria-pressed',String(b===qc)));return}

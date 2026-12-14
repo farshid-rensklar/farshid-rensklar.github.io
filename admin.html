@@ -188,6 +188,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .cbox .ch h2{flex:1;margin:0;font-size:20px;color:#fff}.cbox .ch button{background:none;border:1px solid rgba(233,204,136,.6);color:#E9CC88;border-radius:999px;font:600 15px Inter,sans-serif;padding:8px 14px;cursor:pointer;min-height:42px}
 .cbox .ch .x{border:0;font-size:26px;padding:4px 10px;line-height:1}
 .cbody{padding:16px;display:grid;gap:16px}.cbody section{display:grid;gap:6px}.cbody h3{margin:0;font-size:16px;color:#8A6A2B;text-transform:uppercase;letter-spacing:.06em}
+.ctag{display:inline-block;margin-top:4px;padding:3px 8px;border-radius:999px;background:#e6f4ea;color:#1E5B45;font-weight:700}.ctag.hit{background:#C9A45A;color:#071D32}.ctagbar{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#e6f4ea;color:#1E5B45;font-size:16px}
 .cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.cg figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .cg img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:zoom-in;background:rgba(201,164,90,.1)}.cg figcaption{padding:6px 8px;font-size:13.5px;line-height:1.35}
 .cg .ok{color:#1E5B45;font-weight:700}.cg .no{color:#8A6A2B;font-weight:700}.cbody ol{margin:0;padding-left:20px;display:grid;gap:4px}.cbody .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}.cbody .kv b{white-space:nowrap}
@@ -393,10 +394,15 @@ const pieces=x=>(x.garments||[]).length||(x.items||[]).reduce((a,i)=>a+(+i.qty||
 const cUrls=new Map();const cSign=p=>{if(!cUrls.has(p))cUrls.set(p,db.storage.from('garment-intake').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return cUrls.get(p)};
 const rpImgs=root=>root.querySelectorAll('img[data-rp]:not([src])').forEach(im=>db.storage.from('review-photos').createSignedUrl(im.dataset.rp,3600).then(r=>{const u=r&&r.data&&r.data.signedUrl;if(u){im.src=u;im.parentNode.href=u}else im.remove()}).catch(()=>im.remove()));
 const cImgs=root=>root.querySelectorAll('img[data-cp]:not([src])').forEach(im=>cSign(im.dataset.cp).then(u=>{if(u)im.src=u;else im.remove()}));
-async function callFind(q){ui.call={q,busy:true};render();const {data,error}=await db.rpc('customer_card',{p_q:q});
-  ui.call={q,data:error?null:data,err:error?(/JD:input/.test(error.message)?'Skriv et telefonnummer (mindst 4 cifre), en e-mail eller en ordrekode.':'Kunne ikke hente: '+error.message):null};render();setTimeout(()=>cImgs($('main')),0)}
+async function callFind(q){ui.call={q,busy:true};render();
+  /* 🏷 v12.51: kun cifre (1–6) = mærke nr. (grønt BK-1-mærke) → åbn ordren med stykket direkte */
+  let tag=null;const t=String(q||'').trim().replace(/^(nr\.?|mærke|mærke nr\.?)\s*/i,'');
+  if(/^\d{1,6}$/.test(t)){const r=await db.rpc('tag_find',{p_tag:t});if(!r.error&&r.data&&r.data.tracking)tag=r.data}
+  const {data,error}=await db.rpc('customer_card',{p_q:tag?tag.tracking:q});
+  ui.call={q,tag,data:error?null:data,err:error?(/JD:input/.test(error.message)?'Skriv et telefonnummer (mindst 4 cifre), en e-mail, en ordrekode eller et mærke nr.':'Kunne ikke hente: '+error.message):null};render();setTimeout(()=>cImgs($('main')),0);
+  if(tag&&data&&data.orders){const i=data.orders.findIndex(o=>o.tracking===tag.tracking);if(i>=0)setTimeout(()=>callOpen(i,tag.tag),0)}}
 const itemsTxt=a=>(a||[]).filter(i=>+i.qty).map(i=>`${+i.qty} × ${esc(i.name||'')}`).join(', ');
-function callDetail(x){
+function callDetail(x,hl){
   const g=x.garments||[],done=g.filter(z=>z.status==='delivered').length,pay=(x.payments||[]).filter(p=>p.status!=='created'&&p.status!=='expired');
   const H=[['Bestilt',x.created,'']];(x.history||[]).forEach(e=>H.push([cap(e.status),e.at,e.by]));
   if(x.on_way_at)H.push(['På vej (SMS)',x.on_way_at,'']);
@@ -406,7 +412,7 @@ function callDetail(x){
   <section><h3>👕 Tøjet · ${g.length?`${done} af ${g.length} leveret`:`${pieces(x)} stk.`}</h3>
     ${g.length?`<div class="cg">${g.map(z=>`<figure>${(z.photos||[]).length?`<img alt="" data-cp="${esc(z.photos[0].path)}" data-big="1">`:''}<figcaption><b>${esc(GCAT[z.category]||z.category)}</b>${z.color?' · '+esc(z.color):''}${z.brand?' · '+esc(z.brand):''}<br>
       ${z.status==='delivered'?'<span class="ok">✓ Leveret</span>':x.status==='leveret'?'<span class="no">○ Ikke scannet ved levering</span>':esc(cap(z.status))}
-      ${z.condition?`<br>📝 ${esc(z.condition)}`:''}${z.ai?`<br><small>🤖 ${esc(z.ai)}</small>`:''}<br><small>${esc(z.code)}</small></figcaption></figure>`).join('')}</div>`:`<p class="hint">${itemsTxt(x.items)||'Ingen stykker registreret endnu.'}</p>`}</section>
+      ${z.condition?`<br>📝 ${esc(z.condition)}`:''}${z.ai?`<br><small>🤖 ${esc(z.ai)}</small>`:''}<br><small>${esc(z.code)}</small>${z.tag?`<br><span class="ctag${hl&&String(hl)===String(z.tag)?' hit':''}">🏷 Mærke nr. ${esc(z.tag)}</span>`:''}</figcaption></figure>`).join('')}</div>`:`<p class="hint">${itemsTxt(x.items)||'Ingen stykker registreret endnu.'}</p>`}</section>
   <section><h3>🧾 Bestilt</h3><p style="margin:0">${itemsTxt(x.items)||'Tælles ved døren'}</p>
     ${(x.changes||[]).map(c=>`<p style="margin:0">➕ <b>Ændret ${c.role==='driver'?'ved døren':'af kontoret'}</b> af ${esc(c.by||'?')} · ${esc(ctime(c.at))}: ${itemsTxt(c.before)||'–'} → <b>${itemsTxt(c.after)||'–'}</b>${c.total_before!=null&&c.total_after!=null?` (${kr(c.total_before)} → ${kr(c.total_after)})`:''}</p>`).join('')}</section>
   <section><h3>📅 Forløb</h3><ol>${H.map(e=>`<li><b>${esc(e[0])}</b> · ${esc(ctime(e[1]))}${e[2]?' · '+esc(e[2]):''}</li>`).join('')}</ol>
@@ -422,14 +428,14 @@ function callDetail(x){
     ${(x.escalations||[]).map(e=>`<p style="margin:0"><b>Sendt til chefen</b> · ${esc(ctime(e.at))} · ${e.status==='open'?'åben':'afsluttet'}<br>${esc(e.note)}${e.pct?` → ${e.pct} % (${esc(e.code||'')})`:''}${e.result?' · '+esc(e.result):''}</p>`).join('')}</section>`:''}
   <div><button class="btn line" type="button" data-cgo="${x.id}">Åbn ordren i Ordrer →</button></div></div>`}
 let cOpen=false;
-function callOpen(i){const x=((ui.call||{}).data||{}).orders[i];if(!x)return;let ov=$('callOv');
+function callOpen(i,hl){const x=((ui.call||{}).data||{}).orders[i];if(!x)return;let ov=$('callOv');
   /* v12.53: sete ordrer bliver mørke («👁 Set»), indtil der søges på ny */
   (ui.call.seen=ui.call.seen||new Set()).add(i);{const r=document.querySelector(`[data-copen="${i}"]`);r&&r.closest('.crow')&&r.closest('.crow').classList.add('cseen')}
   if(!ov){ov=document.createElement('div');ov.id='callOv';ov.className='cov';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');document.body.append(ov);
     ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-cclose]')){callClose();return}
       const im=e.target.closest('img[data-big][src]');if(im){const b=document.createElement('div');b.className='cbig';b.innerHTML=`<img alt="" src="${esc(im.src)}">`;b.addEventListener('click',()=>b.remove());document.body.append(b);return}
       const go2=e.target.closest('[data-cgo]');if(go2){const id=+go2.dataset.cgo;callClose(true);if(D.orders.some(o=>o.id===id))openOrder(id);else toast('Ordren er ældre end listen i Ordrer',true)}})}
-  ov.innerHTML=`<div class="cbox"><div class="ch"><button type="button" data-cclose>‹ Tilbage</button><h2>${esc(x.tracking||'#'+x.id)} · ${esc(cday(x.pickup_date||x.created))}</h2><button class="x" type="button" data-cclose aria-label="Luk">✕</button></div>${callDetail(x)}</div>`;
+  ov.innerHTML=`<div class="cbox"><div class="ch"><button type="button" data-cclose>‹ Tilbage</button><h2>${esc(x.tracking||'#'+x.id)} · ${esc(cday(x.pickup_date||x.created))}</h2><button class="x" type="button" data-cclose aria-label="Luk">✕</button></div>${hl?`<p class="ctagbar">🏷 Mærke nr. <b>${esc(hl)}</b> hører til denne ordre</p>`:''}${callDetail(x,hl)}</div>`;
   ov.hidden=false;document.body.style.overflow='hidden';cImgs(ov);ov.querySelector('[data-cclose]').focus();
   if(!cOpen){cOpen=true;try{history.pushState(Object.assign({},history.state||{},{jdCall:1}),'',location.href)}catch(_){}}}
 function callClose(fromPop){const ov=$('callOv');document.querySelectorAll('.cbig').forEach(b=>b.remove());if(ov)ov.hidden=true;document.body.style.overflow='';
@@ -542,7 +548,7 @@ function orderCard(o){
 const GST={collected:'hentet',received:'modtaget',inspection:'gennemgået',cleaning:'renses',pressing:'presset',quality_control:'kontrolleret',packed:'pakket',out_for_delivery:'på vej',delivered:'leveret',issue:'problem'};
 const GCAT={coat:'Frakke',suit:'Jakkesæt / blazer',shirt:'Skjorte',trousers:'Bukser',dress:'Kjole',knitwear:'Strik',bag:'Pose – vask & fold',home:'Dyne / boligtekstil',other:'Andet'};
 function garmentsHtml(o){const g=D.garments.filter(x=>x.order_id===o.id);if(!g.length)return ['hentet','i rens','klar','leveret'].includes(o.status)?'<p class="note">Intet tøj registreret med foto ved afhentning.</p>':'';
-  return `<div class="note"><b>Tøj registreret ved afhentning: ${g.length} stk.</b>${g.map(x=>`<div style="margin-top:6px"><b>${esc(x.garment_code)}</b> · ${esc(GCAT[x.category]||x.category)}${x.color?' · '+esc(x.color):''}${x.brand?' · '+esc(x.brand):''} · ${D.gphotos.filter(p=>p.garment_id===x.id).length} foto · <span class="pill ${x.status==='issue'?'new':x.status==='packed'||x.status==='delivered'?'ok':''}">${esc(GST[x.status]||x.status)}</span>${x.partner_code?`<br><span class="hint" style="margin:0">🏭 Renseriets nr. <b dir="ltr">${esc(x.partner_code)}</b>${x.partner_at?' · afleveret '+esc(new Date(x.partner_at).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):''}${x.partner_photo?` · <button type="button" class="btn line sm" data-pphoto="${esc(x.partner_photo)}">📷 Foto af mærkerne</button>`:''}</span>`:''}${x.intake_condition?`<br><span class="hint" style="margin:0">${esc(x.intake_condition)}</span>`:''}${x.ai_description?`<br><span class="hint" style="margin:0" title="Beskrevet automatisk ud fra fotoene">🤖 ${esc(x.ai_description)}</span>`:''}</div>`).join('')}
+  return `<div class="note"><b>Tøj registreret ved afhentning: ${g.length} stk.</b>${g.map(x=>`<div style="margin-top:6px">${x.tag_no?`<span class="ctag" style="margin:0 6px 0 0">🏷 ${esc(x.tag_no)}</span>`:''}<b>${esc(x.garment_code)}</b> · <button class="btn line sm" type="button" data-act="gtag" data-u="${esc(x.garment_uuid)}" data-t="${esc(x.tag_no||'')}">${x.tag_no?'Ret mærke nr.':'+ Mærke nr.'}</button> · ${esc(GCAT[x.category]||x.category)}${x.color?' · '+esc(x.color):''}${x.brand?' · '+esc(x.brand):''} · ${D.gphotos.filter(p=>p.garment_id===x.id).length} foto · <span class="pill ${x.status==='issue'?'new':x.status==='packed'||x.status==='delivered'?'ok':''}">${esc(GST[x.status]||x.status)}</span>${x.partner_code?`<br><span class="hint" style="margin:0">🏭 Renseriets nr. <b dir="ltr">${esc(x.partner_code)}</b>${x.partner_at?' · afleveret '+esc(new Date(x.partner_at).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):''}${x.partner_photo?` · <button type="button" class="btn line sm" data-pphoto="${esc(x.partner_photo)}">📷 Foto af mærkerne</button>`:''}</span>`:''}${x.intake_condition?`<br><span class="hint" style="margin:0">${esc(x.intake_condition)}</span>`:''}${x.ai_description?`<br><span class="hint" style="margin:0" title="Beskrevet automatisk ud fra fotoene">🤖 ${esc(x.ai_description)}</span>`:''}</div>`).join('')}
   <div class="tools" style="margin:8px 0 0"><button class="btn line sm" type="button" data-act="showPhotos">Vis fotos</button><a class="btn line sm" href="labels.html?order=${Number(o.id)}" target="_blank" rel="noopener">Print QR-mærker</a><a class="btn line sm" href="scan.html?mode=packed">Scan / pak</a></div><div class="gimgs" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div></div>`}
 /* v12.54: foto med JustDry-mærket + renseriets mærke (privat bucket → signeret link, vises i fuld skærm) */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pphoto]');if(!b)return;e.preventDefault();const r=await db.storage.from('garment-intake').createSignedUrl(b.dataset.pphoto,600);const u=r&&r.data&&r.data.signedUrl;if(!u){toast('Kunne ikke hente fotoet',true);return}
@@ -744,7 +750,7 @@ medie(){if(!isAdmin())return '';return medieView()},
 opkald(){
   const c=ui.call||{},d=c.data;
   let h=`<div class="card"><h1 style="margin:0 0 8px">📞 Opkald</h1><p class="hint" style="margin:0 0 10px">Skriv kundens telefonnummer, e-mail eller ordrekode (fx JD-7KQ2XM), når det ringer – så kommer hele historikken.</p>
-  <form class="cq" id="callF" data-form="call" autocomplete="off"><input id="callQ" name="q" type="text" autocapitalize="characters" placeholder="Telefon, e-mail eller JD-kode" value="${esc(c.q||'')}" aria-label="Telefonnummer, e-mail eller ordrekode"><button class="btn" type="submit">Find kunde</button></form></div>`;
+  <form class="cq" id="callF" data-form="call" autocomplete="off"><input id="callQ" name="q" type="text" autocapitalize="characters" placeholder="Telefon, e-mail, JD-kode eller mærke nr." value="${esc(c.q||'')}" aria-label="Telefonnummer, e-mail eller ordrekode"><button class="btn" type="submit">Find kunde</button></form></div>`;
   if(c.busy)return h+'<p class="hint">Henter …</p>';
   if(c.err)return h+`<p class="msg">${esc(c.err)}</p>`;
   if(!d)return h;
@@ -1158,6 +1164,11 @@ main.addEventListener('click',async e=>{{const sk=e.target.closest('[data-sk]');
     if(r&&r!==true){const i=D.orders.findIndex(o=>o.id===id);D.orders[i]=r;setTimeout(render,600)}}
   if(a==='payLink'){const id=+b.closest('[data-id]').dataset.id;b.disabled=true;try{const j=await fn('create-payment',{order_id:id});try{await navigator.clipboard.writeText(j.url)}catch(_){}toast('Betalingslink oprettet og kopieret – send det til kunden');prompt('Betalingslink:',j.url);await loadAll()}catch(err){toast('Kunne ikke lave link: '+err.message,true)}b.disabled=false}
   if(a==='refund'){const id=+b.closest('[data-id]').dataset.id;const v=prompt('Beløb der skal refunderes i kr. (tomt = hele beløbet):','');if(v===null)return;if(v!==''&&!(+v>0)){toast('Ugyldigt beløb',true);return}if(!confirm('Refundér '+(v?v+' kr.':'hele beløbet')+' for ordre #'+id+'?'))return;b.disabled=true;try{await fn('refund-payment',v===''?{order_id:id}:{order_id:id,amount_kr:+v});toast('Refusion sendt');await loadAll()}catch(err){toast('Refusion fejlede: '+err.message,true)}b.disabled=false}
+  if(a==='gtag'){const v=prompt('Mærke nr. (grønt mærke) – tomt = fjern:',b.dataset.t||'');if(v===null)return;b.disabled=true;
+    const {data,error}=await db.rpc('set_garment_tag',{p_uuid:b.dataset.u,p_tag:v});b.disabled=false;
+    if(error){toast(/JD:input/.test(error.message)?'Kun tal, højst 8 cifre':'Fejl: '+error.message,true);return}
+    if(data&&data.ok===false){toast(`Mærke nr. ${data.tag} bruges allerede${data.tracking?' på '+data.tracking:''}`,true);return}
+    const gx=D.garments.find(z=>z.garment_uuid===b.dataset.u);if(gx)gx.tag_no=data.tag;toast(data.tag?'🏷 Mærke nr. '+data.tag+' gemt':'Mærke nr. fjernet');render();return}
   if(a==='showPhotos'){const art=b.closest('[data-id]'),id=+art.dataset.id,box=art.querySelector('.gimgs');b.disabled=true;
     const ps=D.gphotos.filter(p=>D.garments.some(g=>g.id===p.garment_id&&g.order_id===id));box.textContent='';
     const sign=async pth=>{const {data,error}=await db.storage.from('garment-intake').createSignedUrl(pth,600);if(error||!data){toast('Foto kunne ikke hentes: '+(error?error.message:''),true);return ''}return data.signedUrl};
