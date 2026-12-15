@@ -37,7 +37,7 @@ main{max-width:900px;margin:0 auto;padding:18px 16px 80px;display:grid;gap:16px}
 .bb i{font-style:normal;font-size:44px;color:var(--gold2)}.bb.g{background:var(--gold);color:#071D32;border-color:var(--gold)}.bb.g i{color:#071D32}
 @media(max-width:520px){.big4{grid-template-columns:minmax(0,1fr)}.big4 .bb,.big4 .bb.g{grid-column:auto}.bb{min-height:96px;grid-auto-flow:column}}
 .ntools{flex-wrap:nowrap;overflow-x:auto;margin:8px 0 10px;scrollbar-width:none}.ntools::-webkit-scrollbar{display:none}.ntools button{min-height:50px;padding:0 13px;white-space:nowrap;flex:0 0 auto}.nsep{flex:0 0 10px}.nwrap{padding:12px 14px}main:has(#nfit),main:has(#pfit){padding-bottom:10px;gap:12px}.ntools .nnx{background:var(--gold);color:#071D32;border-color:var(--gold);font-weight:800;font-size:19px;padding:0 22px;min-width:190px}
-.pcard{padding:12px 14px}.shot.pshot{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:12px;margin-top:8px;padding:8px 8px 4px}.shot.pshot img,.shot.pshot .cam{width:100%;height:auto;aspect-ratio:.78}.shot.pshot .cam{font-size:22px}.pshot .sh{min-width:0}#pfit{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(to bottom,rgba(7,29,50,0),var(--bg) 40%);z-index:5}.pend{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#3A2E10;border:2px solid var(--gold);border-radius:14px;padding:10px 14px;font-size:21px;font-weight:700}.pend .btn{width:auto;min-height:56px;padding:0 22px;margin:0;flex:0 0 auto}.cd{direction:ltr;display:inline-block;min-width:3.2em;color:var(--gold2)}
+.pcard{padding:12px 14px}.shot.pshot{display:grid;grid-template-columns:repeat(var(--cols,4),var(--tw,minmax(0,1fr)));justify-content:center;gap:12px;margin-top:8px;padding:8px 8px 4px}.shot.pshot img,.shot.pshot .cam{width:100%;height:auto;aspect-ratio:.78}.shot.pshot .cam{font-size:22px}.pshot .sh{min-width:0}#pfit{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(to bottom,rgba(7,29,50,0),var(--bg) 40%);z-index:5}.pend{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#3A2E10;border:2px solid var(--gold);border-radius:14px;padding:10px 14px;font-size:21px;font-weight:700}.pend .btn{width:auto;min-height:56px;padding:0 22px;margin:0;flex:0 0 auto}.cd{direction:ltr;display:inline-block;min-width:3.2em;color:var(--gold2)}
 .prow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px}.prow .chips{flex:1 1 auto}.prow .chips button{min-height:50px;min-width:50px;padding:0 14px}.pnote{min-height:50px;padding:0 16px;border-radius:12px;border:1.5px solid var(--gold);background:transparent;color:var(--gold2);font-weight:700;cursor:pointer}
 .pprev .pit{display:inline-flex;align-items:center;gap:4px}.pprev img{width:40px;height:50px;object-fit:cover;border-radius:8px}
 #bk{position:fixed;top:8px;right:8px;z-index:41;min-height:52px;padding:0 20px;border-radius:12px;border:1.5px solid var(--gold);background:#051626;color:var(--gold2);font-weight:800;font-size:19px;cursor:pointer}
@@ -75,6 +75,9 @@ main{max-width:900px;margin:0 auto;padding:18px 16px 80px;display:grid;gap:16px}
 .jds-in{min-height:60px;border-radius:12px;border:2px solid #5E83A4;background:#051626;padding:0 14px;font:600 22px ui-monospace,Menlo,monospace;direction:ltr}
 .jds-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jds-row button,.jds-stop{min-height:58px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:700;cursor:pointer}
 .jds-ok{background:var(--gold)!important;color:#071D32;border-color:var(--gold)!important}.jds-video{display:grid;gap:8px}.jds-video video{width:100%;max-height:50vh;border-radius:12px;background:#000;object-fit:cover}
+/* v12.70: kamera passer på én skærm; ingen «træk for at genindlæse» */
+html,body{overscroll-behavior-y:none}
+.jds-video video{height:var(--vh-cam,40vh);max-height:none}#scn .jds-fr{width:auto!important;height:78%!important}
 .login{max-width:420px;margin:40px auto;display:grid;gap:12px}
 .cpay{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.cpay button{min-height:66px;border-radius:14px;border:2px solid #C9C2B5;background:#fff;color:#121A33;font-weight:800;font-size:20px;cursor:pointer}.cpay button[aria-pressed=true]{background:#071D32;color:#E9CC88;border-color:#071D32}
 .phc{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px;font-size:17px;color:var(--soft)}.shotb{min-height:60px;font-size:20px;margin-top:10px}
@@ -113,7 +116,7 @@ main{max-width:900px;margin:0 auto;padding:18px 16px 80px;display:grid;gap:16px}
 <script>/* v12.45: sprog + persiske tekster til scanneren (scanner.js læser JD_I18N) */
 function SKL(){try{return localStorage.getItem('sk_lang')==='da'?'da':'fa'}catch(_){return 'fa'}}
 window.JD_I18N={sc_cam:'دوربین',sc_close:'بستن دوربین',sc_nocam:'دوربین در این مرورگر کار نمی‌کنه. کد رو بنویس.',sc_fail:'دوربین روشن نشد. اجازه‌ی دوربین رو بده یا کد رو بنویس.'};</script>
-<script src="assets/js/niimbot.js?v=2ddf9182"></script>
+<script src="assets/js/niimbot.js?v=03b91163"></script>
 <script>
 {
 const cfg=window.JUSTDRY_CONFIG||window.JUSTDRY||{},$=id=>document.getElementById(id);
@@ -178,7 +181,7 @@ const KIOSK=['cust','thanks','facecons'];
 function show(v){view=v;if(scanCtl&&v!=='scan'){try{scanCtl.stop&&scanCtl.stop()}catch(e){}}
   const k=KIOSK.includes(v);$('app').classList.toggle('kiosk',k);{const dl=(()=>{try{return localStorage.getItem('sk_lang')==='da'}catch(_){return false}})();document.documentElement.lang=k||dl?'da':'fa';document.documentElement.dir=k||dl?'ltr':'rtl'}
   bkSet();
-  $('home').hidden=v==='home';pst();if(v==='home'&&wlWant&&!wlT)letOff(60000);$('main').innerHTML=V[v]();if(v==='note')setupPad();if(v==='new')fitPhotos();if(v==='find'){const q=$('fq');const draw=()=>{$('fres').innerHTML=findHtml(fq);fillImgs()};q.oninput=()=>{if(q.value!==fq){fq=q.value;seen.clear();seenK.clear();fScroll=0}draw();srvSearch(fq)};draw();if(!fq)setTimeout(()=>{const x=$('fq');x&&x.focus()},50)}if(v==='scan')scanCtl=JDScan.attach($('scn'),onCode,{label:'برچسب رو جلوی دوربین بگیر یا شماره رو بنویس',placeholder:'1019',autoStart:true});fillImgs();const y=v==='find'?fScroll:v==='kund'?kScroll:0;window.scrollTo(0,y);if(y)setTimeout(()=>window.scrollTo(0,y),60)}
+  $('home').hidden=v==='home';pst();if(v==='home'&&wlWant&&!wlT)letOff(60000);$('main').innerHTML=V[v]();if(v==='note')setupPad();if(v==='new')fitPhotos();if(v==='find'){const q=$('fq');const draw=()=>{$('fres').innerHTML=findHtml(fq);fillImgs()};q.oninput=()=>{if(q.value!==fq){fq=q.value;seen.clear();seenK.clear();fScroll=0}draw();srvSearch(fq)};draw();if(!fq)setTimeout(()=>{const x=$('fq');x&&x.focus()},50)}if(v==='scan')setTimeout(()=>{const vd=document.querySelector('#scn video');if(vd)['playing','loadedmetadata','resize'].forEach(ev=>vd.addEventListener(ev,()=>setTimeout(fitScan,60)))},0);if(v==='scan')scanCtl=JDScan.attach($('scn'),onCode,{label:'برچسب رو جلوی دوربین بگیر یا شماره رو بنویس',placeholder:'1019',autoStart:true});fillImgs();const y=v==='find'?fScroll:v==='kund'?kScroll:0;window.scrollTo(0,y);if(y)setTimeout(()=>window.scrollTo(0,y),60)}
 /* ← Tilbage / برگشت: samme sted på alle skærme; telefonens tilbage-knap gør det samme og lukker aldrig appen */
 /* kundens skærm: «Næste» på navn → mobil; «Færdig/Gå» på mobil → luk tastaturet og vis betaling */
 function custEnter(el){if(!el)return;if(el.id==='cn'){const p=$('cp');p&&p.focus();return}if(el.id==='cp'){if(cleanPhone(el.value).length!==8){el.classList.add('bad');const m=$('cpmsg');if(m)m.hidden=false;el.focus();return}el.blur();const b=document.querySelector('.cust .cpay');b&&setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),150)}}
@@ -235,8 +238,8 @@ cust(){const c=draft.cust||{},pp=draft.cpay;return `<div class="cust"><h2>Velkom
   <p class="msg" id="cmsg" style="color:#B3261E;margin-top:10px"></p>
   <button class="btn go" data-act="godkend">✓ Godkend</button></div>`},
 /* v12.41: kundens takkeskærm (dansk) – mens kvitteringen printes; uden printer: OK → far */
-thanks(){const o=found,nm=esc(first(o&&o.name||''));const auto=window.JDPrint&&JDPrint.supported()&&JDPrint.connected();
-  return `<div class="cust" style="text-align:center;padding:40px 22px"><div style="font-size:64px;line-height:1;color:#1E9E6A">✓</div><h2 style="margin-top:10px">Tak, ${nm}!</h2><p style="font-size:22px;margin-top:10px">📱 Du får en SMS med et link til din ordre.</p><p style="font-size:20px;margin-top:8px">Giv venligst tabletten tilbage.</p>
+thanks(){const o=found,nm=esc(first(o&&o.name||''));const auto=window.JDPrint&&JDPrint.supported()&&JDPrint.connected();if(!thanksAt)thanksAt=Date.now();
+  return `<div class="cust" style="text-align:center;padding:40px 22px"><div style="font-size:64px;line-height:1;color:#1E9E6A">✓</div><h2 style="margin-top:10px">Tak, ${nm}!</h2><p style="font-size:23px;margin-top:12px">Vi har modtaget dit tøj.</p><p style="font-size:23px;margin-top:6px">📱 Du får en SMS fra os.</p>
   ${(auto||pph)&&!pfail?'':'<button class="btn" data-act="father" style="max-width:220px;margin:28px auto 0">OK</button>'}</div>`},
 kvit(){const o=found,n=itsOf(o).reduce((a,i)=>a+i.qty,0),sup=window.JDPrint&&JDPrint.supported();
   const head=`<div class="card" style="text-align:center"><div class="alert">✓ ثبت شد</div><div class="big" style="margin-top:12px">${esc(o.code)}</div><p style="margin-top:8px">${esc(o.name)} · ${payChip(o)}</p></div>`;
@@ -276,7 +279,7 @@ res(){const o=found,it=itsOf(o),s=ST[o.status]||[o.status,'#555'],online=o.sourc
   ${(o.note_paths||[]).length?`<div class="card"><p class="lbl">✏️ یادداشت تو</p><div class="notes">${o.note_paths.map(p=>`<img class="nimg" data-p="${esc(p)}" alt="یادداشت">`).join('')}</div></div>`:''}
   ${det?`<div class="card" style="font-size:22px;font-weight:800">${o.paid?'✅ پرداخت شده':'❌ پرداخت نشده'} · <span class="chip" style="background:${s[1]}">${s[0]}</span></div>`:''}
   ${act}
-  ${det?`<div class="two"><button class="btn line" data-act="kvit" data-o="${o.id}">🧾 رسید دوباره</button><button class="btn line" data-act="print" data-o="${o.id}">🏷 برچسب دوباره</button></div>`:''}
+  ${['find','kund','gal'].includes(rsFrom)?`<button class="btn line" data-act="print" data-o="${o.id}">🏷 برچسب دوباره</button>`:''}
   <button class="btn line big2" data-act="back">← برگشت</button>`},
 gal(){const L=orders.filter(o=>['hentet','i_arbejde','klar','udleveret','leveret'].includes(o.status)).map(o=>({o,f:itsOf(o).find(i=>i.photo_path)})).filter(x=>x.f).sort((a,b)=>String(b.o.created_at).localeCompare(String(a.o.created_at)));
   return `<div class="card"><h2 style="font-size:22px">🖼 همه‌ی لباس‌ها (${fa(L.length)})</h2><p class="lbl" style="margin:4px 0 0">✓ سبز = تحویل داده شده. روی عکس بزن.</p></div>
@@ -290,16 +293,19 @@ facecons(){const o=found;return `<div class="cust" style="text-align:center;padd
 const nPh=d=>[...d.items,d.cur].reduce((a,i)=>a+(i.photo?1:0)+(i.extras||[]).length,0);
 setInterval(()=>{const L=document.querySelectorAll('.cd[data-due]');if(!L.length)return;let over=false;L.forEach(e=>{const s=Math.round((new Date(e.dataset.due)-Date.now())/1000);if(s<=0){e.textContent='…';if(s<-70)over=true}else e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')});
   if(over&&view==='home'&&!cdBusy){cdBusy=true;load().then(()=>{if(view==='home')show('home')}).finally(()=>setTimeout(()=>{cdBusy=false},30000))}},1000);
-let doneT=null,flT=null,smsP=null,flashMsg='',flashSub='',cdBusy=false;
+let thanksAt=0,doneT=null,flT=null,smsP=null,flashMsg='',flashSub='',cdBusy=false;
 const DEF={skraedder:{kind:'Tøj',task:'Ændring',qty:1},rens:{kind:'Tøj',task:'Rens',qty:1}};
 function newDraft(svc){camFor=null;pfail=null;svc=svc==='rens'?'rens':'skraedder';draft={service:svc,items:[],cur:{...DEF[svc]},cust:{},cpay:null,cmkt:null,pages:[{strokes:[]}],page:0,tool:'pen',order:null,sms:null}}
 /* ✏️ håndskrevet note (pen/S Pen/finger) – strøg gemmes som 0..1-koordinater, så de kan tegnes igen i alle størrelser */
 const NOTE_RATIO=1.3;let nc=null;
 /* fotosiden: billederne fylder den ledige plads, så alt ses uden at scrolle */
-function fitPhotos(){const sh=document.querySelector('.pshot');if(!sh)return;const n=sh.children.length,W=sh.clientWidth-16,gap=12,b=$('pfit'),H=window.innerHeight-sh.getBoundingClientRect().top-(b?b.offsetHeight:90)-24;
-  let best=0;for(let c=1;c<=Math.max(n,1);c++){const w=(W-gap*(c-1))/c,h=w/.78,r=Math.ceil(n/c);if(w>=140&&r*h+gap*(r-1)<=H){best=c;break}}
-  if(!best)best=Math.max(2,Math.floor((W+gap)/(220+gap)));sh.style.setProperty('--cols',Math.min(best,Math.max(n,2)))}
-let nRT=null;window.addEventListener('resize',()=>{clearTimeout(nRT);nRT=setTimeout(()=>{if(view==='note'&&$('nc'))setupPad();if(view==='new')fitPhotos()},250)});
+function fitPhotos(){const sh=document.querySelector('.pshot');if(!sh)return;const n=Math.max(sh.children.length,1),W=sh.clientWidth-16,gap=12,b=$('pfit'),H=window.innerHeight-sh.getBoundingClientRect().top-(b?b.offsetHeight:90)-40;
+  /* v12.68b: største fotostørrelse hvor ALLE fotos + kamera-flisen ses på én skærm (bredde OG højde); kun ved mange fotos scrolles der */
+  let best={c:1,w:0};for(let c=1;c<=n;c++){const r=Math.ceil(n/c),w=Math.min((W-gap*(c-1))/c,((H-gap*(r-1))/r)*.78);if(w>best.w)best={c,w}}
+  if(best.w<150){const c=Math.max(2,Math.floor((W+gap)/(170+gap)));best={c,w:(W-gap*(c-1))/c}}
+  sh.style.setProperty('--cols',best.c);sh.style.setProperty('--tw',Math.floor(best.w)+'px')}
+function fitScan(){const v=document.querySelector('#scn video');if(!v||view!=='scan')return;const cur=v.getBoundingClientRect().height||0,extra=document.documentElement.scrollHeight-window.innerHeight;document.documentElement.style.setProperty('--vh-cam',Math.max(180,Math.floor(cur-extra-8))+'px')}
+let nRT=null;window.addEventListener('resize',()=>{clearTimeout(nRT);nRT=setTimeout(()=>{if(view==='note'&&$('nc'))setupPad();if(view==='new')fitPhotos();if(view==='scan')fitScan()},250)});
 const noteCount=()=>draft?draft.pages.filter(p=>p.strokes.some(s=>!s.er)).length:0;
 function drawStroke(x,s,W,H){if(s.pts.length<1)return;x.strokeStyle=s.er?'#fff':'#0B1A2C';x.lineCap='round';x.lineJoin='round';
   for(let i=1;i<s.pts.length;i++){const a=s.pts[i-1],b=s.pts[i];x.lineWidth=(s.er?28:2.2+3.2*(b[2]||.5))*W/700;x.beginPath();x.moveTo(a[0]*W,a[1]*H);x.lineTo(b[0]*W,b[1]*H);x.stroke()}
@@ -349,7 +355,7 @@ async function onCode(v){v=String(v||'').trim();let o=null;
   if(!o){snd(0);toast('پیدا نشد – دوباره امتحان کن');return}
   snd(1);found=o;rsFrom='scan';rsAsk=null;show('res')}
 async function upd(id,patch,msg,next){const {data,error}=await db.from('sk_orders').update(patch).eq('id',id).select();if(error){snd(0);toast('خطا: '+error.message);return false}snd(1);const i=orders.findIndex(o=>o.id===id);if(data&&data[0]){if(i>=0)orders[i]=data[0];found=data[0]}if(msg)toast(msg);show(next||'res');return true}
-function labelsFor(o){const it=itsOf(o),tot=it.reduce((a,i)=>a+i.qty,0);let n=0;return it.flatMap(i=>Array.from({length:i.qty},()=>(++n,{kind:'sk',code:kvitUrl(o),n:n+'/'+tot,no:o.code,text:o.code+' '+n+'/'+tot,sub:o.service==='rens'?'Rens':'Ændring',brand:'Stjerne'})))}
+function labelsFor(o){const it=itsOf(o),tot=it.reduce((a,i)=>a+i.qty,0);let n=0;return it.flatMap(i=>Array.from({length:i.qty},()=>(++n,{kind:'sk',code:kvitUrl(o),name:first(o.name),n:n+'/'+tot,no:o.code,text:o.code+' '+n+'/'+tot,sub:o.service==='rens'?'Rens':'Ændring',brand:'Stjerne'})))}
 async function print(o,auto){const L=labelsFor(o);
   if(window.JDPrint&&JDPrint.supported()){try{if(!JDPrint.connected()){if(auto)return false;await JDPrint.connect()}await JDPrint.print(L);toast('چاپ شد ✓');return true}catch(e){if(auto)return false;toast('پرینتر وصل نشد – چاپ معمولی');}}
   if(auto)return false;
@@ -364,6 +370,7 @@ async function printAll(o,cust){if(pbusy)return;pbusy=true;pfail=null;const V2=c
   /* v12.69: ingen papirkvittering – kunden får SMS med link; kun tøjmærkerne printes */
   pph='labels';show(V2);await JDPrint.print(labelsFor(o));
   const {data}=await db.from('sk_orders').update({labels_printed:true}).eq('id',o.id).select();if(data&&data[0]){Object.assign(o,data[0]);found=o}
+  if(cust&&thanksAt){const w=5000-(Date.now()-thanksAt);if(w>0)await sleep(w)}thanksAt=0;
   pph=null;snd(1);draft=null;show('done')}
   catch(e){pph=null;pfail=String(e&&e.message||e||'?');snd(0);if(view==='kvit'||view==='thanks')show(view)}finally{pbusy=false}}
 async function pConnect(){try{await JDPrint.connect();snd(1);toast('🖨 پرینتر وصل شد ✓');return true}catch(e){snd(0);toast('پرینتر وصل نشد – روشنه؟ دوباره بزن');return false}}
@@ -440,7 +447,7 @@ $('main').addEventListener('click',async e=>{const g=e.target.closest('[data-go]
     if(window.JDPrint&&JDPrint.supported()&&JDPrint.connected())printAll(o,true);else show('thanks');return}
   if(a==='pskip'){pfail=null;draft=null;await load();show('home');return}
   if(a==='logout'){await doLogout();return}
-  if(a==='father'){draft=null;show('kvit');return}
+  if(a==='father'){thanksAt=0;draft=null;show('kvit');return}
   if(a==='pconn'){b.disabled=true;const ok=await pConnect();b.disabled=false;if(ok&&view==='kvit'&&found)printAll(found);else if(view==='home')show('home');return}
   if(a==='pall'){const o=orders.find(x=>x.id===+b.dataset.o);if(o){try{if(window.JDPrint&&!JDPrint.connected())await JDPrint.connect()}catch(e){}printAll(o)}return}
   if(a==='kvit'){const o=orders.find(x=>x.id===+b.dataset.o);if(o)printKvit(o);return}

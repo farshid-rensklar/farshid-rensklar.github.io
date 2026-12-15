@@ -31,17 +31,16 @@
     x.font='700 17px Arial,sans-serif';const m='Medbring kvitteringen';x.fillText(m,W-10-x.measureText(m).width,202);
     return c}
   /* v12.40: fars tøjmærke – bred SORT bjælke med «1/2» i hvidt, QR, ordrekode og Ændring/Rens */
+  /* v12.70 (Farshid 15. dec): fars tøjmærke = stor QR + kundens FORNAVN + ordrenummer – begge lige store og fede (far skal kunne læse dem). Kun i fars egen butik – JustDry/renseri-mærker har aldrig navn. */
   async function drawSk(l){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-    x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.fillRect(0,0,64,H);
-    x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='center';let fs=50;const n=String(l.n||'');
-    do{x.font='800 '+fs+'px Arial,sans-serif';fs-=2}while(x.measureText(n).width>56&&fs>16);x.fillText(n,32,H/2);
-    x.textAlign='left';x.textBaseline='top';x.fillStyle='#000';
-    /* v12.67: STOR QR (fylder hele højden, fejlrettelse L, smal kant) – fars tablet og kundens telefon læser den hurtigt og på afstand */
-    const q=H-12;if(window.JDQR){try{const im=await svgImg(window.JDQR.svg(l.code,q,{L:1,q:1}));x.imageSmoothingEnabled=false;x.drawImage(im,70,6,q,q)}catch(e){}}
-    const tx=70+q+8,tw=W-tx-4;
-    x.font='italic 700 18px Georgia,"Times New Roman",serif';x.fillText(l.brand||'Stjerne',tx,40,tw);
-    x.font='800 24px Arial,sans-serif';const no=String(l.no||'');x.fillText(no.replace(/^SK-/,''),tx,104,tw);x.font='700 14px Arial,sans-serif';x.fillText(no.startsWith('SK-')?'SK':'',tx,86,tw);
-    x.font='800 17px Arial,sans-serif';x.fillText(l.sub||'',tx,150,tw);
+    x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';
+    const nm=String(l.name||'').trim().slice(0,14),no=String(l.no||'').replace(/^SK-/,'');
+    /* lange navne: QR bliver lidt mindre (min. 168 punkter), så teksten kan forblive stor */
+    let q=H-12,fs=56,tx,tw;const fit=t=>{x.font='800 '+fs+'px Arial,sans-serif';return !t||x.measureText(t).width<=tw};
+    for(;;){tx=6+q+10;tw=W-tx-6;fs=56;while(fs>22&&!(fit(nm)&&fit(no)))fs-=2;if(fs>=40||q<=168)break;q-=10}
+    if(window.JDQR){try{const im=await svgImg(window.JDQR.svg(l.code,q,{L:1,q:1}));x.imageSmoothingEnabled=false;x.drawImage(im,6,(H-q)/2,q,q)}catch(e){}}
+    x.fillStyle='#000';x.font='800 '+fs+'px Arial,sans-serif';x.textAlign='left';x.textBaseline='middle';
+    if(nm){x.fillText(nm,tx,H*0.32,tw);x.fillText(no,tx,H*0.70,tw)}else x.fillText(no,tx,H/2,tw);
     return c}
   async function draw(l){if(l&&l.kind==='kvit')return drawKvit(l);if(l&&l.kind==='sk')return drawSk(l);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
     x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';
