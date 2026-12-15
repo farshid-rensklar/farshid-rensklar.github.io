@@ -116,7 +116,11 @@
     auto:()=>quick(),
     async disconnect(){if(fake()){fakeOn=false;emit();return}try{if(client)await client.disconnect()}catch(e){}emit()},
     /* print en række mærker [{code, sub}] – ét ad gangen, i kø */
-    print(labels){const job=busy.then(()=>run(labels));busy=job.catch(()=>{});return job},
+    print(labels){const ms=20000+4000*((labels||[]).length||1);
+      /* printeren må aldrig låse appen: svarer den ikke inden tiden, afbrydes forbindelsen og der meldes fejl */
+      const job=busy.then(()=>new Promise((res,rej)=>{let done=false;const t=setTimeout(async()=>{if(done)return;done=true;try{if(client)await client.disconnect()}catch(e){}emit();rej(new Error('timeout'))},ms);
+        run(labels).then(v=>{if(done)return;done=true;clearTimeout(t);res(v)},e=>{if(done)return;done=true;clearTimeout(t);rej(e)})}));
+      busy=job.catch(()=>{});return job},
     draw
   };
   async function run(labels){labels=(labels||[]).filter(l=>l&&l.code);if(!labels.length)return 0;
