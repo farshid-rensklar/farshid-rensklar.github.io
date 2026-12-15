@@ -144,6 +144,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 .xp .min{font-size:14px;color:#8FA3B6;margin:14px 0 0}
 .xbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;gap:12px;max-width:756px;margin:0 auto;padding:12px 12px 12px 18px;border-radius:18px;background:#0B2540;border:1.5px solid #C9A45A;box-shadow:0 8px 28px rgba(0,0,0,.45);color:#fff}
 body.xpon .xbar{display:flex}
+body.xpform .xbar{display:none!important}
 body.xpon .jdc-b{display:none!important}
 .xbar .xt{flex:1;line-height:1.25}.xbar .xt b{display:block;font-size:17px}.xbar .xt small{color:#C9D4DF;font-size:13px}
 .xbar .xt small.lo{color:#E9CC88}
@@ -186,9 +187,9 @@ function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' kr.'}
 function tot(){var t=0,k=0;for(var n in C){t+=C[n].q*C[n].p;k+=C[n].q}return{t:t,k:k}}
 function draw(){var s=tot();document.querySelectorAll('.xp li[data-n]').forEach(function(li){var c=C[li.dataset.n];li.classList.toggle('on',!!c);li.querySelector('.qn').textContent=c?c.q:0});
 body.classList.toggle('xpon',s.k>0);var X=document.getElementById('xbT'),Y=document.getElementById('xbS'),A=document.getElementById('xbA');
-X.textContent=s.k+' stk. · '+fmt(s.t);if(s.t<MIN){Y.textContent='Mangler '+fmt(MIN-s.t)+' til minimum';Y.className='lo';A.className='off'}else{Y.textContent='Ekspres – samme dag';Y.className='';A.className=''}
+X.textContent=s.k+' stk. · '+fmt(s.t);if(s.t<MIN){Y.textContent='Mangler '+fmt(MIN-s.t)+' til minimum';Y.className='lo';A.className=''}else{Y.textContent='Ekspres – samme dag';Y.className='';A.className=''}
 var L=document.getElementById('xpSum'),B=document.getElementById('xpB');var lines=[];for(var n in C)lines.push(C[n].q+'× '+n);
-L.hidden=!s.k;L.innerHTML=s.k?lines.map(function(x){return x.replace(/[<>&]/g,'')}).join('<br>')+'<br><b>I alt '+fmt(s.t)+'</b>'+(s.t<MIN?'<br>Minimum er '+fmt(MIN)+'.':''):'';
+L.hidden=!s.k;L.innerHTML=s.k?lines.map(function(x){return x.replace(/[<>&]/g,'')}).join('<br>')+'<br><b>I alt '+fmt(s.t)+'</b>'+(s.t<MIN?'<br><span style="color:#E9CC88">Mangler '+fmt(MIN-s.t)+' til minimum '+fmt(MIN)+'</span>':''):'';
 chk()}
 function chk(){var s=tot(),n=document.getElementById('xpF').value.trim(),p=document.getElementById('xpP').value,H=document.getElementById('xpPh');H.textContent=p&&p.length<8?'Skriv 8 cifre':'';document.getElementById('xpB').disabled=!(s.k&&s.t>=MIN&&n&&/^[2-9]\d{7}$/.test(p))}
 document.getElementById('xpP').addEventListener('input',function(){var v=this.value.replace(/\D/g,'');if(v.length>8&&v.indexOf('45')===0)v=v.slice(2);this.value=v.slice(0,8);chk()});
@@ -213,6 +214,7 @@ if(!r.ok)throw new Error(await r.text());fn=fn.split(' ')[0];
 body.classList.remove('xpon');document.querySelector('.xbar').remove();
 f.innerHTML='<div class="ok"><b>Tak, '+fn.replace(/[<>&"]/g,'')+'!</b>Vores chauffør ringer til dig hurtigst muligt.</div>';f.scrollIntoView({block:'center'})}
 catch(e){B.textContent='Send';chk();E.textContent=/limit/.test(String(e))?'Vi har allerede modtaget din bestilling – vi ringer snart.':'Noget gik galt. Ring til os på 53 25 67 70.'}});
+if('IntersectionObserver' in window)new IntersectionObserver(function(es){body.classList.toggle('xpform',es[0].isIntersecting)},{threshold:.25}).observe(document.getElementById('xpForm'));
 draw()})();</script>
 </article>
 
