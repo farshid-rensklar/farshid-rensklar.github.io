@@ -142,8 +142,8 @@ const SVC={skraedder:['✂️','خیاطی'],rens:['🧺','لباسشویی']};
 const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
 /* samme tekster som Edge Function sk-sms (GatewayAPI). Uden nøgle → SMS-knap (sms:-link) som reserve */
 const smsText=(o,k)=>k==='klar'
-  ?`Hej ${first(o.name)} 😊\n\nDit tøj (${o.code}) er nu klar til afhentning og er blevet gennemgået og kontrolleret.\n\nTak for din tillid og for at vælge Stjerne Skrædderi.\n\nDu er velkommen til at hente dit tøj i vores åbningstid:\n\nMandag–fredag: kl. 10.00–18.00 Lørdag: kl. 10.00–16.00 Søndag: Lukket\n\n📍 Stjernegade 16F, 3000 Helsingør 📞 53 26 95 40\n\nMed venlig hilsen Shahvali Heydari Stjerne Skrædderi – Helsingør`
-  :`Tak fordi du har valgt os.\nVi har modtaget dit tøj (${o.code}).\nBetaling: ${o.paid?'Betalt':'Ved afhentning'}\nDu får en SMS, når det er klar.\nVenlig hilsen\nStjerne Skrædderi`;
+  ?`Hej ${first(o.name)}, dit tøj (${o.code}) er klar til afhentning. Det er gennemgået og kontrolleret. Tak fordi du valgte os.\nMed venlig hilsen Shahvali, Stjerne Skrædderi`
+  :`Hej ${first(o.name)}, tak fordi du valgte os. Vi har modtaget dit tøj (${o.code}). Betaling: ${o.paid?'Betalt':'Ved afhentning'}. Du får en SMS, når det er klar.\nStjerne Skrædderi`;
 async function autoSms(o,kind,force){try{const {data:{session}}=await db.auth.getSession();
   const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/sk-sms',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify({order_id:o.id,kind,force:!!force})});
   const j=await r.json().catch(()=>({}));if(j&&j.ok){o[kind==='klar'?'sms_klar_at':'sms_modtaget_at']=o[kind==='klar'?'sms_klar_at':'sms_modtaget_at']||new Date().toISOString();return true}return false}catch(e){return false}}
