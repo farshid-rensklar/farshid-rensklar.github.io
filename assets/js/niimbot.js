@@ -16,7 +16,7 @@
   /* v12.37: kundens kvittering (Stjerne Skrædderi) – {kind:'kvit', code:<url til QR>, no, line1, line2, paid, date} */
   async function drawKvit(l){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
     x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='top';
-    const q=146;if(window.JDQR){try{const im=await svgImg(window.JDQR.svg(l.code,q));x.drawImage(im,4,8,q,q)}catch(e){}}
+    const q=146;if(window.JDQR){try{const im=await svgImg(window.JDQR.svg(l.code,q,{L:1,q:2}));x.drawImage(im,4,8,q,q)}catch(e){}}
     x.font='17px Arial,sans-serif';x.fillText(l.tel||'Tlf. 53 26 95 40',8,163,q);
     const tx=q+12,tw=W-tx-8;
     /* v12.40: «KVITTERING» øverst – så far aldrig blander kundens kvittering og tøjmærket (sort bjælke) sammen */
@@ -32,15 +32,16 @@
     return c}
   /* v12.40: fars tøjmærke – bred SORT bjælke med «1/2» i hvidt, QR, ordrekode og Ændring/Rens */
   async function drawSk(l){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-    x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.fillRect(0,0,100,H);
-    x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='center';let fs=58;const n=String(l.n||'');
-    do{x.font='800 '+fs+'px Arial,sans-serif';fs-=2}while(x.measureText(n).width>88&&fs>20);x.fillText(n,50,H/2);
+    x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.fillRect(0,0,64,H);
+    x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='center';let fs=50;const n=String(l.n||'');
+    do{x.font='800 '+fs+'px Arial,sans-serif';fs-=2}while(x.measureText(n).width>56&&fs>16);x.fillText(n,32,H/2);
     x.textAlign='left';x.textBaseline='top';x.fillStyle='#000';
-    const q=140;if(window.JDQR){try{const im=await svgImg(window.JDQR.svg(l.code,q));x.drawImage(im,106,(H-q)/2,q,q)}catch(e){}}
-    const tx=106+q+6,tw=W-tx-6;
-    x.font='italic 700 21px Georgia,"Times New Roman",serif';x.fillText(l.brand||'Stjerne',tx,34,tw);
-    x.font='800 27px Arial,sans-serif';x.fillText(l.no||'',tx,96,tw);
-    x.font='800 23px Arial,sans-serif';x.fillText(l.sub||'',tx,150,tw);
+    /* v12.67: STOR QR (fylder hele højden, fejlrettelse L, smal kant) – fars tablet og kundens telefon læser den hurtigt og på afstand */
+    const q=H-12;if(window.JDQR){try{const im=await svgImg(window.JDQR.svg(l.code,q,{L:1,q:1}));x.imageSmoothingEnabled=false;x.drawImage(im,70,6,q,q)}catch(e){}}
+    const tx=70+q+8,tw=W-tx-4;
+    x.font='italic 700 18px Georgia,"Times New Roman",serif';x.fillText(l.brand||'Stjerne',tx,40,tw);
+    x.font='800 24px Arial,sans-serif';const no=String(l.no||'');x.fillText(no.replace(/^SK-/,''),tx,104,tw);x.font='700 14px Arial,sans-serif';x.fillText(no.startsWith('SK-')?'SK':'',tx,86,tw);
+    x.font='800 17px Arial,sans-serif';x.fillText(l.sub||'',tx,150,tw);
     return c}
   async function draw(l){if(l&&l.kind==='kvit')return drawKvit(l);if(l&&l.kind==='sk')return drawSk(l);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
     x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';

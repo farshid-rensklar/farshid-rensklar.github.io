@@ -108,12 +108,12 @@ main{max-width:900px;margin:0 auto;padding:18px 16px 80px;display:grid;gap:16px}
 <script src="config.js?v=c6f1f825"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
-<script src="assets/js/qr.js?v=bf8e6131"></script>
-<script src="assets/js/scanner.js?v=1ad0bf5b"></script>
+<script src="assets/js/qr.js?v=2e85d14e"></script>
+<script src="assets/js/scanner.js?v=908ee935"></script>
 <script>/* v12.45: sprog + persiske tekster til scanneren (scanner.js læser JD_I18N) */
 function SKL(){try{return localStorage.getItem('sk_lang')==='da'?'da':'fa'}catch(_){return 'fa'}}
 window.JD_I18N={sc_cam:'دوربین',sc_close:'بستن دوربین',sc_nocam:'دوربین در این مرورگر کار نمی‌کنه. کد رو بنویس.',sc_fail:'دوربین روشن نشد. اجازه‌ی دوربین رو بده یا کد رو بنویس.'};</script>
-<script src="assets/js/niimbot.js?v=988b42bc"></script>
+<script src="assets/js/niimbot.js?v=2ddf9182"></script>
 <script>
 {
 const cfg=window.JUSTDRY_CONFIG||window.JUSTDRY||{},$=id=>document.getElementById(id);
@@ -178,7 +178,7 @@ const KIOSK=['cust','thanks','facecons'];
 function show(v){view=v;if(scanCtl&&v!=='scan'){try{scanCtl.stop&&scanCtl.stop()}catch(e){}}
   const k=KIOSK.includes(v);$('app').classList.toggle('kiosk',k);{const dl=(()=>{try{return localStorage.getItem('sk_lang')==='da'}catch(_){return false}})();document.documentElement.lang=k||dl?'da':'fa';document.documentElement.dir=k||dl?'ltr':'rtl'}
   bkSet();
-  $('home').hidden=v==='home';pst();if(v==='home'&&wlWant&&!wlT)letOff(60000);$('main').innerHTML=V[v]();if(v==='note')setupPad();if(v==='new')fitPhotos();if(v==='find'){const q=$('fq');const draw=()=>{$('fres').innerHTML=findHtml(fq);fillImgs()};q.oninput=()=>{if(q.value!==fq){fq=q.value;seen.clear();seenK.clear();fScroll=0}draw();srvSearch(fq)};draw();if(!fq)setTimeout(()=>{const x=$('fq');x&&x.focus()},50)}if(v==='scan')scanCtl=JDScan.attach($('scn'),onCode,{label:'برچسب رو جلوی دوربین بگیر یا شماره رو بنویس'});fillImgs();const y=v==='find'?fScroll:v==='kund'?kScroll:0;window.scrollTo(0,y);if(y)setTimeout(()=>window.scrollTo(0,y),60)}
+  $('home').hidden=v==='home';pst();if(v==='home'&&wlWant&&!wlT)letOff(60000);$('main').innerHTML=V[v]();if(v==='note')setupPad();if(v==='new')fitPhotos();if(v==='find'){const q=$('fq');const draw=()=>{$('fres').innerHTML=findHtml(fq);fillImgs()};q.oninput=()=>{if(q.value!==fq){fq=q.value;seen.clear();seenK.clear();fScroll=0}draw();srvSearch(fq)};draw();if(!fq)setTimeout(()=>{const x=$('fq');x&&x.focus()},50)}if(v==='scan')scanCtl=JDScan.attach($('scn'),onCode,{label:'برچسب رو جلوی دوربین بگیر یا شماره رو بنویس',placeholder:'1019',autoStart:true});fillImgs();const y=v==='find'?fScroll:v==='kund'?kScroll:0;window.scrollTo(0,y);if(y)setTimeout(()=>window.scrollTo(0,y),60)}
 /* ← Tilbage / برگشت: samme sted på alle skærme; telefonens tilbage-knap gør det samme og lukker aldrig appen */
 /* kundens skærm: «Næste» på navn → mobil; «Færdig/Gå» på mobil → luk tastaturet og vis betaling */
 function custEnter(el){if(!el)return;if(el.id==='cn'){const p=$('cp');p&&p.focus();return}if(el.id==='cp'){if(cleanPhone(el.value).length!==8){el.classList.add('bad');const m=$('cpmsg');if(m)m.hidden=false;el.focus();return}el.blur();const b=document.querySelector('.cust .cpay');b&&setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),150)}}
@@ -338,7 +338,7 @@ $('cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';
 const PEND=new Set();function bgShrink(f,done){const p=shrink(f).then(x=>{if(x)done(x)}).catch(()=>{}).finally(()=>PEND.delete(p));PEND.add(p)}
 async function onCode(v){v=String(v||'').trim();let o=null;
   const tk=/[?&]t=([0-9a-f]{32})/i.exec(v);if(tk){const T=tk[1].toLowerCase();o=orders.find(x=>x.public_token===T);if(!o){await load();o=orders.find(x=>x.public_token===T)}if(!o){const r=await db.from('sk_orders').select('*').eq('public_token',T).limit(1);o=r.data&&r.data[0];if(o){orders.push(o);const ri=await db.from('sk_items').select('*').eq('order_id',o.id);(ri.data||[]).forEach(i=>items.push(i))}}if(!o){snd(0);toast('پیدا نشد – دوباره امتحان کن');return}snd(1);found=o;rsFrom='scan';rsAsk=null;show('res');return}
-  const m=/SK-?(\d{3,6})/i.exec(v);if(m)o=orders.find(x=>x.code==='SK-'+m[1]);
+  const m=/SK-?(\d{3,6})/i.exec(v)||/^\s*(\d{3,6})\s*$/.exec(v);if(m)o=orders.find(x=>x.code==='SK-'+m[1]);
   if(!o&&/^[0-9a-f-]{36}$/i.test(v)){const it=items.find(i=>i.code.toLowerCase()===v.toLowerCase());if(it)o=orders.find(x=>x.id===it.order_id)}
   if(!o){await load();if(m)o=orders.find(x=>x.code==='SK-'+m[1]);if(!o&&/^[0-9a-f-]{36}$/i.test(v)){const it=items.find(i=>i.code.toLowerCase()===v.toLowerCase());if(it)o=orders.find(x=>x.id===it.order_id)}}
   if(!o){const r=await db.from('sk_orders').select('*').eq('code',m?'SK-'+m[1]:v.toUpperCase()).limit(1);o=r.data&&r.data[0];if(o&&!orders.some(x=>x.id===o.id)){orders.push(o);const ri=await db.from('sk_items').select('*').eq('order_id',o.id);(ri.data||[]).forEach(i=>items.push(i))}}
