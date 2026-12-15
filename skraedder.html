@@ -332,7 +332,6 @@ async function printAll(o,cust){if(pbusy)return;pbusy=true;const V2=cust?'thanks
 async function pConnect(){try{await JDPrint.connect();snd(1);toast('🖨 پرینتر وصل شد ✓');return true}catch(e){snd(0);toast('پرینتر وصل نشد – روشنه؟ دوباره بزن');return false}}
 function pst(){const b=$('pst');if(!b)return;const sup=window.JDPrint&&JDPrint.supported();b.hidden=!sup;if(!sup)return;const on=JDPrint.connected();
   b.style.background=on?'var(--ok)':'var(--bad)';b.style.color='#fff';b.textContent=on?'🖨 ✓':'🖨 وصل نیست';b.title=on?'پرینتر وصل است':'بزن تا پرینتر وصل شه'}
-/* MIDLERTIDIG printer-fejlsøgning (fjernes) */window.addEventListener('jdprint-dbg',e=>{try{toast('🖨 '+e.detail)}catch(_){}});
 if(window.JDPrint&&JDPrint.onChange)JDPrint.onChange(()=>{pst();if(!pbusy&&(view==='home'||view==='kvit'))show(view)});
 $('pst').onclick=async()=>{if(JDPrint.connected())return;if(await pConnect()&&view==='kvit'&&found&&!found.labels_printed)printAll(found)};
 function kvitFor(o){const it=itsOf(o),n=it.reduce((a,i)=>a+i.qty,0);
