@@ -172,10 +172,10 @@ body.xpon .jdc-b{bottom:96px!important}
 <p class="min">Minimumsbestilling 1.000 kr. · Ekspres gælder i Nordsjælland.</p>
 <form id="xpForm" novalidate>
 <h2>Bestil ekspres</h2>
-<div class="sum" id="xpSum"></div>
+<div class="sum" id="xpSum" hidden></div>
 <p>Skriv dit navn og mobilnummer. Vores chauffør ringer til dig hurtigst muligt.</p>
-<div class="two"><label>Fornavn<input id="xpF" autocomplete="given-name" maxlength="60" required></label><label>Efternavn<input id="xpL" autocomplete="family-name" maxlength="60" required></label></div>
-<label>Mobilnummer<input id="xpP" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="Fx 22 33 44 55" required></label>
+<label>Navn<input id="xpF" autocomplete="name" maxlength="80" required></label>
+<label>Mobilnummer<input id="xpP" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="8 cifre" required><small id="xpPh" style="display:block;margin-top:6px;color:#E9CC88;min-height:18px"></small></label>
 <button type="submit" id="xpB">Send</button>
 <p class="err" id="xpE" role="alert"></p>
 </form>
@@ -187,25 +187,28 @@ function draw(){var s=tot();document.querySelectorAll('.xp li').forEach(function
 body.classList.toggle('xpon',s.k>0);var X=document.getElementById('xbT'),Y=document.getElementById('xbS'),A=document.getElementById('xbA');
 X.textContent=s.k+' stk. · '+fmt(s.t);if(s.t<MIN){Y.textContent='Mangler '+fmt(MIN-s.t)+' til minimum';Y.className='lo';A.className='off'}else{Y.textContent='Ekspres – samme dag';Y.className='';A.className=''}
 var L=document.getElementById('xpSum'),B=document.getElementById('xpB');var lines=[];for(var n in C)lines.push(C[n].q+'× '+n);
-L.innerHTML=s.k?lines.map(function(x){return x.replace(/[<>&]/g,'')}).join('<br>')+'<br><b>I alt '+fmt(s.t)+'</b>'+(s.t<MIN?'<br>Minimum er '+fmt(MIN)+' – tilføj mere ovenfor.':''):'Tryk på tøjet ovenfor for at vælge, hvad der skal renses.';
-B.disabled=!(s.k&&s.t>=MIN)}
+L.hidden=!s.k;L.innerHTML=s.k?lines.map(function(x){return x.replace(/[<>&]/g,'')}).join('<br>')+'<br><b>I alt '+fmt(s.t)+'</b>'+(s.t<MIN?'<br>Minimum er '+fmt(MIN)+'.':''):'';
+chk()}
+function chk(){var s=tot(),n=document.getElementById('xpF').value.trim(),p=document.getElementById('xpP').value,H=document.getElementById('xpPh');H.textContent=p&&p.length<8?'Skriv 8 cifre':'';document.getElementById('xpB').disabled=!(s.k&&s.t>=MIN&&n&&/^[2-9]\d{7}$/.test(p))}
+document.getElementById('xpP').addEventListener('input',function(){var v=this.value.replace(/\D/g,'');if(v.length>8&&v.indexOf('45')===0)v=v.slice(2);this.value=v.slice(0,8);chk()});
+document.getElementById('xpF').addEventListener('input',chk);
 document.querySelectorAll('.xp .it').forEach(function(b){b.addEventListener('click',function(){var n=b.dataset.n;if(!C[n])C[n]={q:0,p:+b.dataset.p};C[n].q=Math.min(50,C[n].q+1);draw()})});
 document.querySelectorAll('.xp .mn').forEach(function(m){m.addEventListener('click',function(){var n=m.parentNode.querySelector('.it').dataset.n;if(C[n]){C[n].q--;if(C[n].q<1)delete C[n]}draw()})});
 document.getElementById('xbA').addEventListener('click',function(e){e.preventDefault();document.getElementById('xpForm').scrollIntoView({behavior:'smooth',block:'start'})});
 var f=document.getElementById('xpForm'),E=document.getElementById('xpE'),B=document.getElementById('xpB');
 f.addEventListener('submit',async function(ev){ev.preventDefault();E.textContent='';var s=tot();
 if(s.t<MIN){E.textContent='Minimum er '+fmt(MIN)+' – vælg mere tøj ovenfor.';return}
-var fn=document.getElementById('xpF').value.trim(),ln=document.getElementById('xpL').value.trim(),ph=document.getElementById('xpP').value.replace(/\D/g,'').slice(-8);
-if(!fn||!ln){E.textContent='Skriv dit fornavn og efternavn.';return}
+var fn=document.getElementById('xpF').value.trim(),ln='',ph=document.getElementById('xpP').value.replace(/\D/g,'');
+if(!fn){E.textContent='Skriv dit navn.';return}
 if(!/^[2-9]\d{7}$/.test(ph)){E.textContent='Skriv et dansk mobilnummer med 8 cifre.';return}
 B.disabled=true;B.textContent='Sender …';
 var src='';try{var u=new URL(location.href);src=u.searchParams.get('jd_src')||u.searchParams.get('utm_source')||''}catch(e){}
 var items=[];for(var n in C)items.push({n:n,q:C[n].q,p:C[n].p});
 try{var K=window.JUSTDRY||{};var r=await fetch((K.supabaseUrl||'https://kcbhtmhgbdbjtfhyfogb.supabase.co')+'/rest/v1/rpc/express_request',{method:'POST',headers:{'Content-Type':'application/json',apikey:K.supabaseAnonKey},body:JSON.stringify({p_first:fn,p_last:ln,p_phone:ph,p_src:src||null,p_items:items,p_total:s.t})});
-if(!r.ok)throw new Error(await r.text());
+if(!r.ok)throw new Error(await r.text());fn=fn.split(' ')[0];
 body.classList.remove('xpon');document.querySelector('.xbar').remove();
 f.innerHTML='<div class="ok"><b>Tak, '+fn.replace(/[<>&"]/g,'')+'!</b>Vores chauffør ringer til dig hurtigst muligt.</div>';f.scrollIntoView({block:'center'})}
-catch(e){B.disabled=false;B.textContent='Send';E.textContent=/limit/.test(String(e))?'Vi har allerede modtaget din bestilling – vi ringer snart.':'Noget gik galt. Ring til os på 53 25 67 70.'}});
+catch(e){B.textContent='Send';chk();E.textContent=/limit/.test(String(e))?'Vi har allerede modtaget din bestilling – vi ringer snart.':'Noget gik galt. Ring til os på 53 25 67 70.'}});
 draw()})();</script>
 </article>
 
