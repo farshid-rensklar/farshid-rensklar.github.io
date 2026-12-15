@@ -54,6 +54,34 @@
     return c}
 
   async function loadLib(){if(lib)return lib;lib=await import(LIB);return lib}
+  async function mk(){const L=await loadLib();
+    if(!client){client=new L.NiimbotBluetoothClient();
+      try{client.on('disconnect',emit);client.on('connect',emit)}catch(e){}}
+    return client}
+  /* husk printeren (id + navn) efter første forbindelse */
+  const KEY='jd_printer';
+  function saved(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+  function remember(){try{const d=client&&client.gattServer&&client.gattServer.device;
+    if(d)localStorage.setItem(KEY,JSON.stringify({id:d.id,name:d.name||''}))}catch(e){}}
+  /* Chrome giver kun printere, som siden tidligere har fået lov til (getDevices) */
+  async function known(){
+    if(!navigator.bluetooth||typeof navigator.bluetooth.getDevices!=='function')return null;
+    let list=[];try{list=await navigator.bluetooth.getDevices()}catch(e){return null}
+    const s=saved();
+    return (s&&list.find(d=>d.id===s.id))||(s&&s.name&&list.find(d=>d.name===s.name))
+      ||list.find(d=>/^B1/i.test(d.name||''))||list.find(d=>/^(B|D)\d/i.test(d.name||''))||null}
+  let qBusy=null;
+  function quick(){if(qBusy)return qBusy;qBusy=(async()=>{
+    try{if(fake()||api.connected())return api.connected();
+      const dev=await known();if(!dev)return false;
+      const c=await mk();
+      /* printeren kan være slukket/uden for rækkevidde → giv op efter 10 sek. */
+      await Promise.race([c.connect({authorizedDevice:dev}),
+        new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
+      if(!api.connected())return false;
+      remember();emit();return true}
+    catch(e){try{if(client)await client.disconnect()}catch(_){}return false}
+    finally{qBusy=null}})();return qBusy}
   const api={
     /* kan denne telefon overhovedet printe? */
     supported:()=>fake()||!!(navigator.bluetooth&&window.isSecureContext),
@@ -63,11 +91,15 @@
     async connect(){
       if(fake()){fakeOn=true;emit();return true}
       if(!api.supported())throw new Error('nobt');
-      const L=await loadLib();
-      if(!client){client=new L.NiimbotBluetoothClient();
-        try{client.on('disconnect',emit);client.on('connect',emit)}catch(e){}}
-      if(!api.connected())await client.connect();
+      if(api.connected()){emit();return true}
+      /* 1) den printer, telefonen allerede kender → direkte, uden Chromes liste */
+      if(await quick())return true;
+      /* 2) ellers Chromes liste (første gang, eller hvis den huskede ikke svarer) */
+      const c=await mk();
+      await c.connect();remember();
       emit();return true},
+    /* stille forbindelse uden tryk (ved sideindlæsning / når appen kommer frem) */
+    auto:()=>quick(),
     async disconnect(){if(fake()){fakeOn=false;emit();return}try{if(client)await client.disconnect()}catch(e){}emit()},
     /* print en række mærker [{code, sub}] – ét ad gangen, i kø */
     print(labels){const job=busy.then(()=>run(labels));busy=job.catch(()=>{});return job},
@@ -84,4 +116,10 @@
     finally{try{await client.abstraction.printEnd()}catch(e){}}
     return labels.length}
   window.JDPrint=api;
+  /* forbind selv til den huskede printer, når siden åbner, og når appen kommer frem igen */
+  if(!fake()&&api.supported()&&navigator.bluetooth&&typeof navigator.bluetooth.getDevices==='function'){
+    setTimeout(()=>quick(),800);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!api.connected())quick()});
+    try{if(navigator.bluetooth&&navigator.bluetooth.addEventListener)navigator.bluetooth.addEventListener('availabilitychanged',e=>{if(e.value&&!api.connected())quick()})}catch(e){}
+  }
 })();
