@@ -7,7 +7,7 @@
   const LIB='https://cdn.jsdelivr.net/npm/@mmote/niimbluelib/+esm';
   const W=384,H=240;
   const fake=()=>{try{return localStorage.getItem('jd_fake_printer')==='1'}catch(e){return false}};
-  let lib=null,client=null,busy=Promise.resolve(),fakeOn=false;
+  let skipQ=false,lib=null,client=null,busy=Promise.resolve(),fakeOn=false;
   const subs=new Set();const emit=()=>subs.forEach(f=>{try{f(api.connected())}catch(e){}});
 
   /* tegn ét mærke på et lærred (sort/hvid) */
@@ -71,16 +71,30 @@
     return (s&&list.find(d=>d.id===s.id))||(s&&s.name&&list.find(d=>d.name===s.name))
       ||list.find(d=>/^B1/i.test(d.name||''))||list.find(d=>/^(B|D)\d/i.test(d.name||''))||null}
   let qBusy=null;
+  const dbg=m=>{api.lastDbg=m;try{window.dispatchEvent(new CustomEvent('jdprint-dbg',{detail:m}))}catch(e){}};
+  /* vent på at printeren "råber" (reklame), så Chrome kan forbinde til en husket enhed */
+  function waitAdv(dev,ms){return new Promise(res=>{
+    if(typeof dev.watchAdvertisements!=='function')return res('noWatch');
+    let done=false;const ac=('AbortController' in window)?new AbortController():null;
+    const fin=r=>{if(done)return;done=true;try{dev.removeEventListener('advertisementreceived',on)}catch(e){}try{ac&&ac.abort()}catch(e){}res(r)};
+    const on=()=>fin('adv');
+    try{dev.addEventListener('advertisementreceived',on,{once:true})}catch(e){}
+    dev.watchAdvertisements(ac?{signal:ac.signal}:undefined).catch(e=>fin('watchErr:'+(e&&e.name||e)));
+    setTimeout(()=>fin('advTimeout'),ms)})}
   function quick(){if(qBusy)return qBusy;qBusy=(async()=>{
+    let step='start';
     try{if(fake()||api.connected())return api.connected();
-      const dev=await known();if(!dev)return false;
-      const c=await mk();
-      /* printeren kan være slukket/uden for rækkevidde → giv op efter 10 sek. */
+      if(!navigator.bluetooth||typeof navigator.bluetooth.getDevices!=='function'){dbg('noGetDevices');return false}
+      let list=[];try{list=await navigator.bluetooth.getDevices()}catch(e){dbg('getDevicesErr:'+(e&&e.name||e));return false}
+      const dev=await known();
+      if(!dev){dbg('known=0 (devices='+list.length+')');return false}
+      step='adv';const a=await waitAdv(dev,8000);
+      const c=await mk();step='connect('+a+')';
       await Promise.race([c.connect({authorizedDevice:dev}),
-        new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
-      if(!api.connected())return false;
-      remember();emit();return true}
-    catch(e){try{if(client)await client.disconnect()}catch(_){}return false}
+        new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),12000))]);
+      if(!api.connected()){dbg(step+':notConnected');return false}
+      remember();emit();dbg('ok');return true}
+    catch(e){dbg(step+':'+(e&&(e.name+' '+(e.message||''))||e));try{if(client)await client.disconnect()}catch(_){}return false}
     finally{qBusy=null}})();return qBusy}
   const api={
     /* kan denne telefon overhovedet printe? */
@@ -93,10 +107,10 @@
       if(!api.supported())throw new Error('nobt');
       if(api.connected()){emit();return true}
       /* 1) den printer, telefonen allerede kender → direkte, uden Chromes liste */
-      if(await quick())return true;
-      /* 2) ellers Chromes liste (første gang, eller hvis den huskede ikke svarer) */
+      if(!skipQ){if(await quick())return true;skipQ=true}
+      /* 2) ellers Chromes liste (første gang, eller hvis den huskede ikke svarer – næste tryk går direkte hertil) */
       const c=await mk();
-      await c.connect();remember();
+      await c.connect();skipQ=false;remember();
       emit();return true},
     /* stille forbindelse uden tryk (ved sideindlæsning / når appen kommer frem) */
     auto:()=>quick(),
