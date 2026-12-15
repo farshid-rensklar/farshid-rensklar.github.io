@@ -34,13 +34,13 @@
   /* v12.70 (Farshid 15. dec): fars tøjmærke = stor QR + kundens FORNAVN + ordrenummer – begge lige store og fede (far skal kunne læse dem). Kun i fars egen butik – JustDry/renseri-mærker har aldrig navn. */
   async function drawSk(l){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
     x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';
-    const nm=String(l.name||'').trim().slice(0,14),no=String(l.no||'').replace(/^SK-/,'');
+    const nm=String(l.name||'').trim().slice(0,14),no=String(l.no||'').replace(/^SK-/,''),ct=String(l.cnt||'');const F0=ct?46:56;
     /* lange navne: QR bliver lidt mindre (min. 168 punkter), så teksten kan forblive stor */
     let q=H-12,fs=56,tx,tw;const fit=t=>{x.font='800 '+fs+'px Arial,sans-serif';return !t||x.measureText(t).width<=tw};
-    for(;;){tx=6+q+10;tw=W-tx-6;fs=56;while(fs>22&&!(fit(nm)&&fit(no)))fs-=2;if(fs>=40||q<=168)break;q-=10}
+    for(;;){tx=6+q+10;tw=W-tx-6;fs=F0;while(fs>22&&!(fit(nm)&&fit(no)&&fit(ct)))fs-=2;if(fs>=(ct?36:40)||q<=168)break;q-=10}
     if(window.JDQR){try{const im=await svgImg(window.JDQR.svg(l.code,q,{L:1,q:1}));x.imageSmoothingEnabled=false;x.drawImage(im,6,(H-q)/2,q,q)}catch(e){}}
     x.fillStyle='#000';x.font='800 '+fs+'px Arial,sans-serif';x.textAlign='left';x.textBaseline='middle';
-    if(nm){x.fillText(nm,tx,H*0.32,tw);x.fillText(no,tx,H*0.70,tw)}else x.fillText(no,tx,H/2,tw);
+    if(ct){const L=[nm,no,ct].filter(Boolean),Y=L.length===3?[0.2,0.5,0.8]:[0.32,0.70];L.forEach((t,i)=>x.fillText(t,tx,H*Y[i],tw))}else if(nm){x.fillText(nm,tx,H*0.32,tw);x.fillText(no,tx,H*0.70,tw)}else x.fillText(no,tx,H/2,tw);
     return c}
   async function draw(l){if(l&&l.kind==='kvit')return drawKvit(l);if(l&&l.kind==='sk')return drawSk(l);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
     x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';
