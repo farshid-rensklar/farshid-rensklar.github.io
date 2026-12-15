@@ -4,7 +4,7 @@
    Mærket: 50 × 30 mm (384 × 240 punkter), QR + kode – ALDRIG kundens navn, adresse eller telefon.
    Test: localStorage.jd_fake_printer = '1' giver en "printer", der kun gemmer mærkerne i window.__jdPrinted. */
 (()=>{
-  const LIB='https://cdn.jsdelivr.net/npm/@mmote/niimbluelib/+esm';
+  const LIB='https://cdn.jsdelivr.net/npm/@mmote/niimbluelib@0.49.1/+esm'; /* fast version – nyere versioner ændrer API'et */
   const W=384,H=240;
   const fake=()=>{try{return localStorage.getItem('jd_fake_printer')==='1'}catch(e){return false}};
   let skipQ=false,lib=null,client=null,busy=Promise.resolve(),fakeOn=false;
@@ -127,11 +127,11 @@
     if(fake()){if(!fakeOn)throw new Error('notconn');(window.__jdPrinted=window.__jdPrinted||[]).push(...labels.map(l=>({code:l.code,sub:l.sub||'',kind:l.kind||'',paid:l.paid})));return labels.length}
     if(!api.connected())throw new Error('notconn');
     const L=await loadLib();
-    const task=client.abstraction.newPrintTask((client.getPrintTaskType&&client.getPrintTaskType())||'B1',{totalPages:labels.length,statusPollIntervalMs:100,statusTimeoutMs:8000});
+    const P=client.protocol||client.abstraction;const task=P.newPrintTask((client.getPrintTaskType&&client.getPrintTaskType())||'B1',{totalPages:labels.length,statusPollIntervalMs:100,statusTimeoutMs:8000});
     try{await task.printInit();
-      for(const l of labels){const c=await draw(l);await task.printPage(L.ImageEncoder.encodeCanvas(c,'top'),1)}
+      for(const l of labels){const c=await draw(l);await task.printPage(L.ImageEncoder.encodeCanvas(c,L.PageColorType?L.PageColorType.SingleColor:0,'top'),1)}
       await task.waitForFinished()}
-    finally{try{await client.abstraction.printEnd()}catch(e){}}
+    finally{try{await P.printEnd()}catch(e){}}
     return labels.length}
   window.JDPrint=api;
   /* forbind selv til den huskede printer, når siden åbner, og når appen kommer frem igen */
