@@ -311,7 +311,7 @@ function setupPad(){const c=$('nc');if(!c)return;const r=c.parentElement.getBoun
     for(const q of ev){const p=pt(q),a=cur.pts[cur.pts.length-1];cur.pts.push(p);drawStroke(x,{er:cur.er,pts:[a,p]},c.width,c.height)}};
   c.onpointerup=c.onpointercancel=()=>{cur=null};nc=c}
 function noteBlobs(){return Promise.all(draft.pages.filter(p=>p.strokes.some(s=>!s.er)).map(p=>{const c=document.createElement('canvas');c.width=1000;c.height=Math.round(1000*(draft.noteRatio||NOTE_RATIO));paint(c,p,false);return new Promise(r=>c.toBlob(r,'image/png'))}))}
-async function saveOrder(){const d=draft;const notes=[];for(const bl of await noteBlobs()){if(!bl)continue;const path='sk/'+uuid()+'.png';const up=await db.storage.from('skraedder').upload(path,bl,{contentType:'image/png'});if(!(up&&up.error))notes.push(path)}
+async function saveOrder(){const d=draft;if(PEND.size)await Promise.all([...PEND]);const notes=[];for(const bl of await noteBlobs()){if(!bl)continue;const path='sk/'+uuid()+'.png';const up=await db.storage.from('skraedder').upload(path,bl,{contentType:'image/png'});if(!(up&&up.error))notes.push(path)}
   const r=await db.from('sk_orders').insert({source:'butik',status:'i_arbejde',service:d.service,name:d.cust.name,phone:d.cust.phone,paid:!!d.cpay,mkt_ok:d.cmkt===true,note_paths:notes}).select();
   if(r.error||!r.data||!r.data[0])return null;const o=r.data[0];orders.unshift(o);
   const upl=async bl=>{const pth='sk/'+uuid()+'.jpg';const up=await db.storage.from('skraedder').upload(pth,bl,{contentType:'image/jpeg'});return up&&up.error?null:pth};
@@ -319,7 +319,7 @@ async function saveOrder(){const d=draft;const notes=[];for(const bl of await no
     const ri=await db.from('sk_items').insert({order_id:o.id,kind:i.kind,task:i.task,qty:i.qty,price:0,photo_path:path,extra_paths:ex,brand:i.brand||null}).select();(ri.data||[]).forEach(x=>items.push(x))}
   return o}
 function curOk(){const c=draft.cur;if(!c.photo){$('nmsg').textContent='اول عکس بگیر 📷';return false}return true}
-async function shrink(f){try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch(e){return f}}
+async function shrink(f){try{let bm;try{bm=await createImageBitmap(f,{resizeWidth:1400,resizeQuality:'medium'})}catch(_){bm=await createImageBitmap(f)}const k=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch(e){return f}}
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
 $('cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';
   /* v12.58: foto undervejs / efter / ved udlevering → sk_photos (samme ordre) */
@@ -327,9 +327,11 @@ $('cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';
     const up=await db.storage.from('skraedder').upload(pth,bl,{contentType:'image/jpeg'});if(up&&up.error){snd(0);toast('عکس ذخیره نشد – دوباره');return}
     const r=await db.from('sk_photos').insert({order_id:cf.id,phase:cf.phase,path:pth,face:!!cf.face,created_by:me.user_id}).select();if(r.error||!r.data){snd(0);toast('عکس ذخیره نشد – دوباره');return}
     photos.unshift(r.data[0]);snd(1);toast('✓ عکس ذخیره شد');if(view==='res'||view==='facecons')show('res');return}
-  if(!f||!draft)return;const b=await shrink(f),u=URL.createObjectURL(b),c=draft.cur;
+  if(!f||!draft)return;const u=URL.createObjectURL(f),c=draft.cur;const b=f;
   /* v12.42: ubegrænset antal fotos pr. stykke – første = photo_path, resten = extra_paths */
-  if(!c.photo){c.photo=b;c.photoUrl=u}else{(c.extras=c.extras||[]).push({blob:b,url:u})}show('new')};
+  if(!c.photo){c.photo=b;c.photoUrl=u;bgShrink(f,x=>{if(c.photo===f)c.photo=x})}else{const ex={blob:b,url:u};(c.extras=c.extras||[]).push(ex);bgShrink(f,x=>{ex.blob=x})}show('new')};
+/* fotoet vises straks; formindskelsen sker i baggrunden – gemning venter på den */
+const PEND=new Set();function bgShrink(f,done){const p=shrink(f).then(x=>{if(x)done(x)}).catch(()=>{}).finally(()=>PEND.delete(p));PEND.add(p)}
 async function onCode(v){v=String(v||'').trim();let o=null;
   const tk=/[?&]t=([0-9a-f]{32})/i.exec(v);if(tk){const T=tk[1].toLowerCase();o=orders.find(x=>x.public_token===T);if(!o){await load();o=orders.find(x=>x.public_token===T)}if(!o){const r=await db.from('sk_orders').select('*').eq('public_token',T).limit(1);o=r.data&&r.data[0];if(o){orders.push(o);const ri=await db.from('sk_items').select('*').eq('order_id',o.id);(ri.data||[]).forEach(i=>items.push(i))}}if(!o){snd(0);toast('پیدا نشد – دوباره امتحان کن');return}snd(1);found=o;rsFrom='scan';rsAsk=null;show('res');return}
   const m=/SK-?(\d{3,6})/i.exec(v);if(m)o=orders.find(x=>x.code==='SK-'+m[1]);
