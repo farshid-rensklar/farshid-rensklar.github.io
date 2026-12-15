@@ -161,7 +161,11 @@ body.xpon .jdc-b{display:none!important}
 .xp .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .xp form button[type=submit]{width:100%;min-height:56px;border:0;border-radius:14px;background:#C9A45A;color:#071D32;font:600 18px Inter,sans-serif;cursor:pointer;margin-top:6px}
 .xp form button[disabled]{opacity:.55}
-.xp .err{color:#F2A7A7;font-size:14px;min-height:20px;margin:8px 0 0}
+.xp .err{color:#F2A7A7;font-size:15px;line-height:1.5;min-height:20px;margin:10px 0 0}
+.xp input.bad{border-color:#E0707A;box-shadow:0 0 0 1px #E0707A}
+.xp small.red{color:#F2A7A7!important}
+.xp .shk{animation:xpShk .4s}
+@keyframes xpShk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .xp .ok{text-align:center;padding:10px 0}
 .xp .ok b{display:block;font:600 30px/1.2 "Cormorant Garamond",serif;color:#E9CC88;margin-bottom:8px}
 </style>
@@ -189,9 +193,12 @@ function draw(){var s=tot();document.querySelectorAll('.xp li[data-n]').forEach(
 body.classList.toggle('xpon',s.k>0);var X=document.getElementById('xbT'),Y=document.getElementById('xbS'),A=document.getElementById('xbA');
 X.textContent=s.k+' stk. · '+fmt(s.t);if(s.t<MIN){Y.textContent='Mangler '+fmt(MIN-s.t)+' til minimum';Y.className='lo';A.className=''}else{Y.textContent='Ekspres – samme dag';Y.className='';A.className=''}
 var L=document.getElementById('xpSum'),B=document.getElementById('xpB');var lines=[];for(var n in C)lines.push(C[n].q+'× '+n);
-L.hidden=!s.k;L.innerHTML=s.k?lines.map(function(x){return x.replace(/[<>&]/g,'')}).join('<br>')+'<br><b>I alt '+fmt(s.t)+'</b>'+(s.t<MIN?'<br><span style="color:#E9CC88">Mangler '+fmt(MIN-s.t)+' til minimum '+fmt(MIN)+'</span>':''):'';
+if(s.t>=MIN)window.__xpBad=false;L.hidden=!s.k;L.innerHTML=s.k?lines.map(function(x){return x.replace(/[<>&]/g,'')}).join('<br>')+'<br><b>I alt '+fmt(s.t)+'</b>'+(s.t<MIN?'<br><span id="xpMg" style="color:'+(window.__xpBad?'#F2A7A7':'#E9CC88')+'">Mangler '+fmt(MIN-s.t)+' til minimum '+fmt(MIN)+'</span>':''):'';
 chk()}
-function chk(){var s=tot(),n=document.getElementById('xpF').value.trim(),p=document.getElementById('xpP').value,H=document.getElementById('xpPh');H.textContent=p&&p.length<8?'Skriv 8 cifre':'';document.getElementById('xpB').disabled=!(s.k&&s.t>=MIN&&n&&/^[2-9]\d{7}$/.test(p))}
+function chk(){var s=tot(),F=document.getElementById('xpF'),P=document.getElementById('xpP'),H=document.getElementById('xpPh'),p=P.value;
+if(F.value.trim())F.classList.remove('bad');if(/^[2-9]\d{7}$/.test(p)){P.classList.remove('bad');H.classList.remove('red')}
+H.textContent=p&&p.length<8?'Skriv 8 cifre':(P.classList.contains('bad')?H.textContent:'');
+if(s.t>=MIN){var M=document.getElementById('xpMg');E.textContent=''}var B2=document.getElementById('xpB');if(B2.textContent==='Send')B2.disabled=false}
 document.getElementById('xpP').addEventListener('input',function(){var v=this.value.replace(/\D/g,'');if(v.length>8&&v.indexOf('45')===0)v=v.slice(2);this.value=v.slice(0,8);chk()});
 document.getElementById('xpF').addEventListener('input',chk);
 function add(li){var n=li.dataset.n;if(!C[n])C[n]={q:0,p:+li.dataset.p};C[n].q=Math.min(50,C[n].q+1);draw()}
@@ -202,10 +209,12 @@ li.addEventListener('click',function(){if(!C[li.dataset.n])add(li)})});
 document.getElementById('xbA').addEventListener('click',function(e){e.preventDefault();document.getElementById('xpForm').scrollIntoView({behavior:'smooth',block:'start'})});
 var f=document.getElementById('xpForm'),E=document.getElementById('xpE'),B=document.getElementById('xpB');
 f.addEventListener('submit',async function(ev){ev.preventDefault();E.textContent='';var s=tot();
-if(s.t<MIN){E.textContent='Minimum er '+fmt(MIN)+' – vælg mere tøj ovenfor.';return}
-var fn=document.getElementById('xpF').value.trim(),ln='',ph=document.getElementById('xpP').value.replace(/\D/g,'');
-if(!fn){E.textContent='Skriv dit navn.';return}
-if(!/^[2-9]\d{7}$/.test(ph)){E.textContent='Skriv et dansk mobilnummer med 8 cifre.';return}
+var fn=document.getElementById('xpF').value.trim(),ln='',ph=document.getElementById('xpP').value.replace(/\D/g,''),bad=false;
+function shake(){B.classList.remove('shk');void B.offsetWidth;B.classList.add('shk')}
+if(!fn){document.getElementById('xpF').classList.add('bad');bad=true}
+if(!/^[2-9]\d{7}$/.test(ph)){document.getElementById('xpP').classList.add('bad');var H=document.getElementById('xpPh');H.textContent='Skriv et mobilnummer med 8 cifre';H.classList.add('red');bad=true}
+if(s.t<MIN){window.__xpBad=true;draw();E.textContent=s.k?'Du mangler stadig '+fmt(MIN-s.t)+' for at nå minimum på '+fmt(MIN)+' Tilføj venligst lidt mere tøj.':'Vælg venligst det tøj, der skal renses – minimum er '+fmt(MIN);shake();return}
+if(bad){E.textContent=!fn?'Skriv venligst dit navn.':'Skriv venligst dit mobilnummer med 8 cifre.';shake();return}
 B.disabled=true;B.textContent='Sender …';
 var src='';try{var u=new URL(location.href);src=u.searchParams.get('jd_src')||u.searchParams.get('utm_source')||''}catch(e){}
 var items=[];for(var n in C)items.push({n:n,q:C[n].q,p:C[n].p});
