@@ -116,7 +116,7 @@ html,body{overscroll-behavior-y:none}
 <script>/* v12.45: sprog + persiske tekster til scanneren (scanner.js læser JD_I18N) */
 function SKL(){try{return localStorage.getItem('sk_lang')==='da'?'da':'fa'}catch(_){return 'fa'}}
 window.JD_I18N={sc_cam:'دوربین',sc_close:'بستن دوربین',sc_nocam:'دوربین در این مرورگر کار نمی‌کنه. کد رو بنویس.',sc_fail:'دوربین روشن نشد. اجازه‌ی دوربین رو بده یا کد رو بنویس.'};</script>
-<script src="assets/js/niimbot.js?v=2275c94d"></script>
+<script src="assets/js/niimbot.js?v=5c27a44d"></script>
 <script>
 {
 const cfg=window.JUSTDRY_CONFIG||window.JUSTDRY||{},$=id=>document.getElementById(id);
@@ -231,8 +231,8 @@ new(){const d=draft,c=d.cur,sv=SVC[d.service];
   <p class="msg" id="nmsg" style="margin:0"></p>
   <div id="pfit"><button class="btn" data-act="tocust">بده دست مشتری ←</button></div>`},
 cust(){const c=draft.cust||{},pp=draft.cpay;return `<div class="cust"><h2>Velkommen!</h2><p>Skriv dit navn og mobilnummer – så sender vi en SMS, når dit tøj er klar.</p>
-  <form id="cform" action="#" novalidate><label for="cn">Navn</label><input class="in" id="cn" autocomplete="off" autocapitalize="words" enterkeyhint="next" value="${esc(c.name||'')}">
-  <label for="cp">Mobilnummer</label><input class="in" id="cp" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="12 34 56 78" value="${esc(c.phone||'')}"><p id="cpmsg" style="color:#B3261E;font-size:15px;margin-top:6px" hidden>Skriv dit mobilnummer – 8 cifre</p></form>
+  <form id="cform" action="#" novalidate><label for="cn">Navn</label><input class="in" id="cn" name="sk-n-${Date.now()}" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" autocapitalize="words" enterkeyhint="next" value="${esc(c.name||'')}">
+  <label for="cp">Mobilnummer</label><input class="in" id="cp" name="sk-p-${Date.now()}" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" enterkeyhint="done" placeholder="12 34 56 78" value="${esc(c.phone||'')}"><p id="cpmsg" style="color:#B3261E;font-size:15px;margin-top:6px" hidden>Skriv dit mobilnummer – 8 cifre</p></form>
   <label>Betaling</label><div class="cpay"><button type="button" data-cpay="1" aria-pressed="${pp===true}">💳 Betal nu</button><button type="button" data-cpay="0" aria-pressed="${pp===false}">Betal senere</button></div>
   <label>Billeder af dit tøj</label><p style="font-size:15px;margin-top:4px">Må vi vise billeder af dit tøj på vores hjemmeside og Facebook? Uden navn og ansigt.</p><div class="cpay"><button type="button" data-cmkt="1" aria-pressed="${draft.cmkt===true}">✓ Ja, gerne</button><button type="button" data-cmkt="0" aria-pressed="${draft.cmkt===false}">Nej tak</button></div>
   <p class="msg" id="cmsg" style="color:#B3261E;margin-top:10px"></p>
