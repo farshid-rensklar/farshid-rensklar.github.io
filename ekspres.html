@@ -123,42 +123,58 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 
 <article class="xp">
 <style>
-.xp{max-width:780px;margin:0 auto;padding:34px max(5vw,18px) 60px;color:#E8EEF4}
+.xp{max-width:780px;margin:0 auto;padding:30px max(5vw,18px) 120px;color:#E8EEF4}
+.xp .back{display:inline-block;margin-bottom:14px;color:#8FA3B6;text-decoration:none;font-size:14px}
 .xp .bolt{display:inline-flex;align-items:center;gap:8px;font:600 12px/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#E9CC88;border:1px solid rgba(201,164,90,.55);border-radius:99px;padding:8px 14px}
 .xp h1{font:600 clamp(34px,8vw,52px)/1.08 "Cormorant Garamond",serif;margin:16px 0 10px;color:#fff}
-.xp .lead{font-size:17px;line-height:1.6;color:#C9D4DF;margin:0 0 22px}
-.xp .how{border:1px solid rgba(201,164,90,.6);border-radius:16px;padding:20px 22px;background:linear-gradient(180deg,rgba(201,164,90,.10),rgba(201,164,90,.02));margin:0 0 26px}
-.xp .how ol{margin:0;padding-left:20px;line-height:1.7;font-size:16px}
-.xp .how li b{color:#E9CC88}
-.xp .rule{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
-.xp .rule span{font-size:14px;border:1px dashed rgba(201,164,90,.55);border-radius:99px;padding:6px 12px;color:#E9CC88}
-.xp .cta{display:flex;flex-direction:column;gap:10px;margin:0 0 34px}
-.xp .cta a{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;font-weight:600;font-size:17px;text-decoration:none}
-.xp .cta .g{background:#C9A45A;color:#071D32}
-.xp .cta .o{border:1px solid rgba(201,164,90,.7);color:#E9CC88}
-.xp .xpg h2{font:600 24px/1.2 "Cormorant Garamond",serif;color:#fff;margin:28px 0 8px}
+.xp .lead{font-size:17px;line-height:1.6;color:#C9D4DF;margin:0 0 8px}
+.xp .jump{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;background:#C9A45A;color:#071D32;font-weight:600;font-size:17px;text-decoration:none;margin:20px 0 6px}
+.xp .xpg h2{font:600 26px/1.2 "Cormorant Garamond",serif;color:#fff;margin:30px 0 6px}
 .xp table{width:100%;border-collapse:collapse;font-size:15px}
-.xp th{font:600 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8FA3B6;text-align:right;padding:6px 0 8px}
-.xp td{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.xp td{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 .xp td+td{text-align:right;white-space:nowrap;padding-left:12px}
-.xp .xo{color:#8FA3B6;text-decoration:line-through;text-decoration-color:rgba(143,163,182,.5)}
 .xp .xn{color:#E9CC88;font-weight:600}
-.xp .note{font-size:14px;color:#8FA3B6;line-height:1.6;margin-top:26px}
-.xp .back{display:inline-block;margin-bottom:6px;color:#8FA3B6;text-decoration:none;font-size:14px}
+.xp .min{font-size:14px;color:#8FA3B6;margin:14px 0 0}
+.xp form{margin-top:38px;border:1.5px solid #C9A45A;border-radius:18px;padding:22px;background:linear-gradient(180deg,rgba(201,164,90,.10),rgba(201,164,90,.02));scroll-margin-top:90px}
+.xp form h2{font:600 28px/1.15 "Cormorant Garamond",serif;color:#fff;margin:0 0 6px}
+.xp form p{color:#C9D4DF;margin:0 0 16px;line-height:1.55}
+.xp label{display:block;font-size:14px;color:#C9D4DF;margin:0 0 12px}
+.xp input{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#0B2540;color:#fff;font:16px Inter,sans-serif;padding:0 14px}
+.xp input:focus{outline:none;border-color:#C9A45A}
+.xp .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xp button{width:100%;min-height:56px;border:0;border-radius:14px;background:#C9A45A;color:#071D32;font:600 18px Inter,sans-serif;cursor:pointer;margin-top:6px}
+.xp button[disabled]{opacity:.6}
+.xp .err{color:#F2A7A7;font-size:14px;min-height:20px;margin:8px 0 0}
+.xp .ok{text-align:center;padding:10px 0}
+.xp .ok b{display:block;font:600 30px/1.2 "Cormorant Garamond",serif;color:#E9CC88;margin-bottom:8px}
 </style>
 <a class="back" href="index.html#priser">‹ Tilbage til priserne</a><br>
 <span class="bolt">⚡ Ekspres</span>
 <h1>Ekspres – samme dag</h1>
-<p class="lead">Skal du bruge dit tøj i dag? Vi henter det om morgenen og bringer det rent og presset tilbage samme aften.</p>
-<div class="how"><ol>
-<li><b>Om morgenen</b> – du er vores første stop, og tøjet er på renseriet kl. 9.</li>
-<li><b>Samme dag</b> – tøjet renses og presses med det samme.</li>
-<li><b>Om aftenen</b> – du er vores sidste stop, og du får tøjet tilbage samme dag.</li>
-</ol>
-<div class="rule"><span>Dobbelt pris</span><span>Minimum 1.000 kr. (ekspres-priser)</span><span>Afhentning og levering inkl.</span></div></div>
-<div class="cta"><a class="g" href="tel:+4553256770">Ring og bestil ekspres · 53 25 67 70</a><a class="o" href="bestil.html?ekspres=1">Bestil online – skriv «Ekspres» i bemærkningen</a></div>
-<div class="xpg"><h2>Rens af tøj</h2><table><thead><tr><th></th><th>Normal</th><th>Ekspres</th></tr></thead><tbody><tr><td>Skjorte</td><td class="xo">39 kr.</td><td class="xn">78 kr.</td></tr><tr><td>Smokingskjorte</td><td class="xo">69 kr.</td><td class="xn">138 kr.</td></tr><tr><td>T-shirt / polo</td><td class="xo">39 kr.</td><td class="xn">78 kr.</td></tr><tr><td>Trøje / cardigan</td><td class="xo">99 kr.</td><td class="xn">198 kr.</td></tr><tr><td>Bluse</td><td class="xo">129 kr.</td><td class="xn">258 kr.</td></tr><tr><td>Bukser</td><td class="xo">102 kr.</td><td class="xn">204 kr.</td></tr><tr><td>Blazer</td><td class="xo">145 kr.</td><td class="xn">290 kr.</td></tr><tr><td>Jakkesæt</td><td class="xo">245 kr.</td><td class="xn">490 kr.</td></tr><tr><td>Smokingbukser</td><td class="xo">119 kr.</td><td class="xn">238 kr.</td></tr><tr><td>Smokingjakke</td><td class="xo">179 kr.</td><td class="xn">358 kr.</td></tr><tr><td>Vest</td><td class="xo">118 kr.</td><td class="xn">236 kr.</td></tr><tr><td>Slips / butterfly</td><td class="xo">89 kr.</td><td class="xn">178 kr.</td></tr><tr><td>Tørklæde</td><td class="xo">89 kr.</td><td class="xn">178 kr.</td></tr><tr><td>Lommetørklæde</td><td class="xo">35 kr.</td><td class="xn">70 kr.</td></tr><tr><td>Skjortepakke (5 skjorter)</td><td class="xo">149 kr.</td><td class="xn">298 kr.</td></tr></tbody></table></div><div class="xpg"><h2>Frakker &amp; kjoler</h2><table><thead><tr><th></th><th>Normal</th><th>Ekspres</th></tr></thead><tbody><tr><td>Frakke, kort</td><td class="xo">279 kr.</td><td class="xn">558 kr.</td></tr><tr><td>Frakke, lang</td><td class="xo">305 kr.</td><td class="xn">610 kr.</td></tr><tr><td>Vinterjakke / dunjakke</td><td class="xo">269 kr.</td><td class="xn">538 kr.</td></tr><tr><td>Vinterfrakke / dunfrakke</td><td class="xo">319 kr.</td><td class="xn">638 kr.</td></tr><tr><td>Tyk vinterfrakke</td><td class="xo">379 kr.</td><td class="xn">758 kr.</td></tr><tr><td>Dunvest</td><td class="xo">219 kr.</td><td class="xn">438 kr.</td></tr><tr><td>Skibukser</td><td class="xo">189 kr.</td><td class="xn">378 kr.</td></tr><tr><td>Vindjakke</td><td class="xo">189 kr.</td><td class="xn">378 kr.</td></tr><tr><td>Kjole</td><td class="xo">179 kr.</td><td class="xn">358 kr.</td></tr><tr><td>Kjole, lang</td><td class="xo">219 kr.</td><td class="xn">438 kr.</td></tr><tr><td>Selskabskjole</td><td class="xo">fra 269 kr.</td><td class="xn">fra 538 kr.</td></tr><tr><td>Brudekjole</td><td class="xo">fra 970 kr.</td><td class="xn">fra 1.940 kr.</td></tr><tr><td>Brudekjole, stor</td><td class="xo">fra 1.200 kr.</td><td class="xn">fra 2.400 kr.</td></tr><tr><td>Dåbskjole</td><td class="xo">179 kr.</td><td class="xn">358 kr.</td></tr><tr><td>Buksedragt</td><td class="xo">199 kr.</td><td class="xn">398 kr.</td></tr><tr><td>Nederdel</td><td class="xo">129 kr.</td><td class="xn">258 kr.</td></tr><tr><td>Nederdel, silke / læg</td><td class="xo">189 kr.</td><td class="xn">378 kr.</td></tr></tbody></table></div><div class="xpg"><h2>Vask &amp; boligtekstiler</h2><table><thead><tr><th></th><th>Normal</th><th>Ekspres</th></tr></thead><tbody><tr><td>Fyld posen – vask &amp; fold, op til 6 kg</td><td class="xo">449 kr.</td><td class="xn">898 kr.</td></tr><tr><td>Vask og fold</td><td class="xo">85 kr./kg</td><td class="xn">170 kr./kg</td></tr><tr><td>Sengetøj, rul og pres</td><td class="xo">149 kr./kg</td><td class="xn">298 kr./kg</td></tr><tr><td>Dyne, enkelt</td><td class="xo">269 kr.</td><td class="xn">538 kr.</td></tr><tr><td>Dyne, dobbelt</td><td class="xo">419 kr.</td><td class="xn">838 kr.</td></tr><tr><td>Pude</td><td class="xo">129 kr.</td><td class="xn">258 kr.</td></tr><tr><td>Plaid</td><td class="xo">269 kr.</td><td class="xn">538 kr.</td></tr><tr><td>Sovepose</td><td class="xo">319 kr.</td><td class="xn">638 kr.</td></tr><tr><td>Sengetæppe / vattæppe</td><td class="xo">319 kr.</td><td class="xn">638 kr.</td></tr><tr><td>Topmadras-betræk, enkelt</td><td class="xo">449 kr.</td><td class="xn">898 kr.</td></tr><tr><td>Topmadras-betræk, dobbelt</td><td class="xo">649 kr.</td><td class="xn">1.298 kr.</td></tr><tr><td>Gardiner</td><td class="xo">149 kr./kg</td><td class="xn">298 kr./kg</td></tr><tr><td>Dug op til 3 m</td><td class="xo">179 kr.</td><td class="xn">358 kr.</td></tr><tr><td>Dug over 3 m</td><td class="xo">239 kr.</td><td class="xn">478 kr.</td></tr><tr><td>Dug over 6 m</td><td class="xo">349 kr.</td><td class="xn">698 kr.</td></tr><tr><td>Serviet</td><td class="xo">45 kr.</td><td class="xn">90 kr.</td></tr></tbody></table></div><div class="xpg"><h2>Læder &amp; skind</h2><table><thead><tr><th></th><th>Normal</th><th>Ekspres</th></tr></thead><tbody><tr><td>Skindbukser</td><td class="xo">469 kr.</td><td class="xn">938 kr.</td></tr><tr><td>Skindjakke</td><td class="xo">719 kr.</td><td class="xn">1.438 kr.</td></tr><tr><td>Skindfrakke</td><td class="xo">919 kr.</td><td class="xn">1.838 kr.</td></tr><tr><td>Skindvest</td><td class="xo">449 kr.</td><td class="xn">898 kr.</td></tr><tr><td>Skindkjole</td><td class="xo">519 kr.</td><td class="xn">1.038 kr.</td></tr><tr><td>Skindbluse</td><td class="xo">419 kr.</td><td class="xn">838 kr.</td></tr><tr><td>Skindnederdel</td><td class="xo">409 kr.</td><td class="xn">818 kr.</td></tr><tr><td>Skindhandsker</td><td class="xo">269 kr.</td><td class="xn">538 kr.</td></tr></tbody></table></div>
-<p class="note">Ekspres skal bestilles senest dagen før. Vi har et begrænset antal ekspres-pladser pr. dag – vi bekræfter, når du har bestilt. Brudekjoler, pels og skind kan kræve mere tid; ring, så finder vi en løsning.</p>
+<p class="lead">Skal du bruge dit tøj i dag? Send os din bestilling, så ringer vores chauffør til dig hurtigst muligt og aftaler tid og sted – hjemme, på arbejdet eller et andet sted, der passer dig.</p>
+<a class="jump" href="#xpForm">Bestil ekspres</a>
+<div class="xpg"><h2>Rens af tøj</h2><table><tbody><tr><td>Skjorte</td><td class="xn">78 kr.</td></tr><tr><td>Smokingskjorte</td><td class="xn">138 kr.</td></tr><tr><td>T-shirt / polo</td><td class="xn">78 kr.</td></tr><tr><td>Trøje / cardigan</td><td class="xn">198 kr.</td></tr><tr><td>Bluse</td><td class="xn">258 kr.</td></tr><tr><td>Bukser</td><td class="xn">204 kr.</td></tr><tr><td>Blazer</td><td class="xn">290 kr.</td></tr><tr><td>Jakkesæt</td><td class="xn">490 kr.</td></tr><tr><td>Smokingbukser</td><td class="xn">238 kr.</td></tr><tr><td>Smokingjakke</td><td class="xn">358 kr.</td></tr><tr><td>Vest</td><td class="xn">236 kr.</td></tr><tr><td>Slips / butterfly</td><td class="xn">178 kr.</td></tr><tr><td>Tørklæde</td><td class="xn">178 kr.</td></tr><tr><td>Lommetørklæde</td><td class="xn">70 kr.</td></tr><tr><td>Skjortepakke (5 skjorter)</td><td class="xn">298 kr.</td></tr></tbody></table></div><div class="xpg"><h2>Frakker &amp; kjoler</h2><table><tbody><tr><td>Frakke, kort</td><td class="xn">558 kr.</td></tr><tr><td>Frakke, lang</td><td class="xn">610 kr.</td></tr><tr><td>Vinterjakke / dunjakke</td><td class="xn">538 kr.</td></tr><tr><td>Vinterfrakke / dunfrakke</td><td class="xn">638 kr.</td></tr><tr><td>Tyk vinterfrakke</td><td class="xn">758 kr.</td></tr><tr><td>Dunvest</td><td class="xn">438 kr.</td></tr><tr><td>Skibukser</td><td class="xn">378 kr.</td></tr><tr><td>Vindjakke</td><td class="xn">378 kr.</td></tr><tr><td>Kjole</td><td class="xn">358 kr.</td></tr><tr><td>Kjole, lang</td><td class="xn">438 kr.</td></tr><tr><td>Selskabskjole</td><td class="xn">fra 538 kr.</td></tr><tr><td>Dåbskjole</td><td class="xn">358 kr.</td></tr><tr><td>Buksedragt</td><td class="xn">398 kr.</td></tr><tr><td>Nederdel</td><td class="xn">258 kr.</td></tr><tr><td>Nederdel, silke / læg</td><td class="xn">378 kr.</td></tr></tbody></table></div>
+<p class="min">Minimumsbestilling 1.000 kr. · Ekspres gælder i Nordsjælland.</p>
+<form id="xpForm" novalidate>
+<h2>Bestil ekspres</h2>
+<p>Skriv dit navn og mobilnummer. Vores chauffør ringer til dig hurtigst muligt.</p>
+<div class="two"><label>Fornavn<input id="xpF" autocomplete="given-name" maxlength="60" required></label><label>Efternavn<input id="xpL" autocomplete="family-name" maxlength="60" required></label></div>
+<label>Mobilnummer<input id="xpP" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="Fx 22 33 44 55" required></label>
+<button type="submit" id="xpB">Send</button>
+<p class="err" id="xpE" role="alert"></p>
+</form>
+<script>(function(){var f=document.getElementById('xpForm'),E=document.getElementById('xpE'),B=document.getElementById('xpB');
+f.addEventListener('submit',async function(ev){ev.preventDefault();E.textContent='';
+var fn=document.getElementById('xpF').value.trim(),ln=document.getElementById('xpL').value.trim(),ph=document.getElementById('xpP').value.replace(/\D/g,'').slice(-8);
+if(!fn||!ln){E.textContent='Skriv dit fornavn og efternavn.';return}
+if(!/^[2-9]\d{7}$/.test(ph)){E.textContent='Skriv et dansk mobilnummer med 8 cifre.';return}
+B.disabled=true;B.textContent='Sender …';
+var src='';try{var u=new URL(location.href);src=u.searchParams.get('jd_src')||u.searchParams.get('utm_source')||sessionStorage.getItem('jd_src')||''}catch(e){}
+try{var C=window.JUSTDRY||{};var url=(C.supabaseUrl||'https://kcbhtmhgbdbjtfhyfogb.supabase.co')+'/rest/v1/rpc/express_request';var key=C.supabaseAnonKey;
+var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:JSON.stringify({p_first:fn,p_last:ln,p_phone:ph,p_src:src||null})});
+if(!r.ok){var t=await r.text();throw new Error(t)}
+f.innerHTML='<div class="ok"><b>Tak, '+fn.replace(/[<>&"]/g,'')+'!</b>Vores chauffør ringer til dig hurtigst muligt.</div>';f.scrollIntoView({block:'center'})}
+catch(e){B.disabled=false;B.textContent='Send';E.textContent=/limit/.test(String(e))?'Vi har allerede modtaget din bestilling – vi ringer snart.':'Noget gik galt. Ring til os på 53 25 67 70.'}});})();</script>
 </article>
 
 </main>
