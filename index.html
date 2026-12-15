@@ -157,7 +157,7 @@ document.documentElement.classList.add('js');
 .tier li{display:flex;gap:10px;align-items:flex-start}
 .tier li svg{flex:none;margin-top:4px}
 .tier.vip li{color:#DCE4EC}
-.fee{margin-top:28px;padding:18px 22px;border-radius:14px;border:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px 24px}
+.fee{margin-top:16px;padding:18px 22px;border-radius:14px;border:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px 24px}
 .fee b{white-space:nowrap}
 @media(max-width:760px){.tiers{grid-template-columns:1fr}}
 .plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px 44px;margin-top:44px}
@@ -414,6 +414,15 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
       <span>Klar på 3–4 hverdage</span>
       
     </div>
+    <a class="xpbox" href="ekspres.html"><span class="xpz" aria-hidden="true">⚡</span><span class="xpt"><b>Ekspres – samme dag</b><small>Hentet om morgenen · tilbage samme aften</small></span><span class="xpa" aria-hidden="true">→</span></a>
+    <style>.xpbox{position:relative;display:flex;align-items:center;gap:14px;max-width:440px;margin:18px auto 4px;padding:16px 20px;border-radius:16px;border:1.5px solid #C9A45A;background:linear-gradient(135deg,rgba(201,164,90,.16),rgba(7,29,50,.0) 70%);color:#fff;text-decoration:none;animation:xpGlow 2.4s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.xpbox:active{transform:scale(.985)}
+.xpz{font-size:26px;line-height:1;animation:xpWink 2.4s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(233,204,136,.6))}
+.xpt{flex:1;display:flex;flex-direction:column;gap:3px}.xpt b{font:600 21px/1.15 "Cormorant Garamond",serif;color:#E9CC88;letter-spacing:.01em}.xpt small{font-size:13px;color:#C9D4DF}
+.xpa{width:36px;height:36px;border-radius:50%;background:#C9A45A;color:#071D32;display:flex;align-items:center;justify-content:center;font-weight:700}
+@keyframes xpGlow{0%,100%{box-shadow:0 0 0 0 rgba(201,164,90,0)}50%{box-shadow:0 0 18px 2px rgba(201,164,90,.45)}}
+@keyframes xpWink{0%,60%,100%{opacity:1}70%{opacity:.35}80%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.xpbox,.xpz{animation:none}}</style>
     <table class="pop"><tbody><tr><td>Skjorte</td><td>39 kr.</td></tr><tr><td>Bukser</td><td>102 kr.</td></tr><tr><td>Blazer</td><td>145 kr.</td></tr><tr><td>Jakkesæt</td><td>245 kr.</td></tr><tr><td>Kjole</td><td>179 kr.</td></tr><tr><td>Frakke, kort</td><td>279 kr.</td></tr><tr><td>Dyne, enkelt</td><td>269 kr.</td></tr><tr><td>Dyne, dobbelt</td><td>419 kr.</td></tr></tbody></table>
     <details class="allp"><summary>Se alle priser</summary>
     <div class="plist">
