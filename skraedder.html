@@ -351,7 +351,8 @@ async function print(o,auto){const L=labelsFor(o);
   if(auto)return false;
   const w=window.open('','_blank');if(!w){toast('اجازه‌ی پنجره‌ی جدید رو بده');return false}
   w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(o.code)}</title><style>body{font:12px system-ui;margin:0}.lab{width:62mm;height:29mm;display:grid;grid-template-columns:24mm 1fr;gap:2mm;align-items:center;padding:1.5mm 2mm;page-break-after:always;overflow:hidden}.lab svg{width:24mm;height:24mm}.b{font:italic 700 11pt Georgia}.c{font:700 11pt monospace}@page{size:62mm 29mm;margin:0}</style>${L.map(l=>`<div class="lab">${JDQR.svg(l.code,100)}<div><div class="b">Stjerne Skrædderi</div><div class="c">${esc(l.text)}</div><div>${esc(l.sub)}</div></div></div>`).join('')}<script>onload=()=>print()<\/script>`);w.document.close();return true}
-const kvitUrl=o=>location.origin+'/skr.html?t='+o.public_token;
+/* v12.66: kundens link viser fars domæne (aldrig justdry) – stjerneskraedderi.dk/s.html er en kopi af skr.html */
+const kvitUrl=o=>'https://stjerneskraedderi.dk/s.html?t='+o.public_token;
 /* v12.39: ÉN handling – først kundens kvittering, kort pause (far river den af), så tøjmærkerne */
 let pph=null,pbusy=false,pfail=null;const GAP=(()=>{try{return localStorage.getItem('jd_fake_printer')==='1'?300:4000}catch(e){return 4000}})();
 const pOk=()=>!(window.JDPrint&&JDPrint.supported())||JDPrint.connected();

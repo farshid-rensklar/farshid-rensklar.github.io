@@ -101,7 +101,7 @@ function detail(o){const id=o.id,b=(a,l,cls='line',x='')=>`<button class="btn ${
    <p class="skm">📞 ${e(o.phone)}${o.email?' · '+e(o.email):''}${o.address?' · '+e(o.address):''}${o.note?`<br>Note: ${e(o.note)}`:''}<br>Fars andel: ${kr(o.tailor_cost)} · Oprettet ${e(new Date(o.created_at).toLocaleString('da-DK'))}</p></div>`;
   return h}
 /* v12.48: online-forespørgsel → Farshids forslag: pris (fra kundens valg), 3 tider (ture i nærheden), færdig SMS-tekst. «✓ Godkend og send» = SMS med link. */
-const LINK=o=>`https://justdry.dk/skr.html?t=${o.public_token}`;
+const LINK=o=>`https://stjerneskraedderi.dk/s.html?t=${o.public_token}`;
 function offerText(o,work,drive,picks){const t=(+work||0)+(+drive||0);return `Hej ${fn(o.name)}, tak for din forespørgsel (${o.code}).\n${+drive>0?`Arbejde: ${work} kr.\nKørsel: ${drive} kr.\nFast pris i alt: ${t} kr.`:`Fast pris: ${t} kr.`}\nVi kan hente dit tøj:\n${picks.map((x,i)=>`${i+1}) ${dk(x.date)} kl. ${x.slot}`).join('\n')}\nSe og godkend her: ${LINK(o)}\nVenlig hilsen\nStjerne Skrædderi`}
 function offerBox(o){const sg=S.sug[o.id];
   if(!sg){if(o.postcode&&!S.sugLoading){S.sugLoading=true;C.db.rpc('sk_suggest',{p_postcode:o.postcode,p_kind:'pickup'}).then(r=>{S.sugLoading=false;S.sug[o.id]=r.data||[];C.rerender()})}
