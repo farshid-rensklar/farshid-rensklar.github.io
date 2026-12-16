@@ -44,5 +44,5 @@
     b.addEventListener('click', function () { try { localStorage.setItem('jd_hlang', b.dataset.l) } catch (e) { } q.set('lang', b.dataset.l); location.search = q.toString() }) });
   var list = Object.keys(HOTELS).map(function (k) { return HOTELS[k] }).sort(function (a, b) { return a.localeCompare(b, 'da') });
   window.XP = { mode: 'hotel', lang: lang, fixedHotel: hotel || null, hotels: list, names: names };
-  var s = document.createElement('script'); s.src = 'assets/js/xp.js?v=b3e103f5'; document.body.appendChild(s);
+  var s = document.createElement('script'); s.src = 'assets/js/xp.js?v=45dce403'; document.body.appendChild(s);
 })();

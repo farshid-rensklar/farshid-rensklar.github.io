@@ -12,7 +12,7 @@
       eName: 'Skriv venligst dit navn.', ePhone: 'Skriv venligst dit mobilnummer.', ePh8: 'Skriv 8 cifre', eRoom: 'Skriv venligst dit værelsesnummer.', eHotel: 'Vælg venligst dit hotel.', eAddr: 'Skriv venligst adressen, hvor vi skal hente.',
       eDay: 'Vælg venligst en dag.', eMin: 'Du mangler stadig {x} for at nå minimum på {m} Tilføj venligst lidt mere tøj.', eEmpty: 'Vælg venligst det tøj, der skal renses – minimum er {m}',
       eLate: 'Klokken er over 21 – vælg venligst en senere dag, eller ring til os.', eLimit: 'Vi har allerede modtaget din bestilling – vi kontakter dig snart.', eErr: 'Noget gik galt. Ring til os på ' + TEL + '.',
-      ok: 'Tak, {n}!', okP: 'Vi henter dit tøj {d} om morgenen{h} og leverer det samme aften. Du hører fra os, hvis der er noget.', okRec: ' i receptionen', okCb: 'Tak, {n}! Vi ringer til dig hurtigst muligt.', fee: 'Samme dag-tillæg', full: 'Fuldt booket i dag', expired: 'Linket er udløbet. Ring til os på 53 25 67 70.', pick: 'Vælg dit hotel', other: 'Andet hotel / anden adresse', okTh: 'Aflever venligst dit tøj i receptionen nu – vores chauffør henter det i dag og leverer det samme aften.', okTa: 'Vores chauffør henter dit tøj i dag. Vi ringer, når vi er tæt på.', todayLock: 'I dag – efter aftale i telefonen', name2: 'Navn (valgfrit)' },
+      ok: 'Tak, {n}!', okP: 'Vi henter dit tøj {d} om morgenen{h} og leverer det samme aften. Du hører fra os, hvis der er noget.', okRec: ' i receptionen', okCb: 'Tak, {n}! Vi ringer til dig hurtigst muligt.', fee: 'Samme dag-tillæg', full: 'Fuldt booket i dag', expired: 'Linket er udløbet. Ring til os på 53 25 67 70.', pick: 'Vælg dit hotel', other: 'Andet hotel / anden adresse', tdHotel: 'Skriv dit værelsesnummer og mobilnummer, og tryk «Ring nu» – så taler du direkte med os.', tdAddr: 'Skriv din adresse og dit mobilnummer, og tryk «Ring nu» – så taler du direkte med os.', calling: 'Tak! Vi ringer op nu …', okTh: 'Aflever venligst dit tøj i receptionen nu – vores chauffør henter det i dag og leverer det samme aften.', okTa: 'Vores chauffør henter dit tøj i dag. Vi ringer, når vi er tæt på.', todayLock: 'I dag – efter aftale i telefonen', name2: 'Navn (valgfrit)' },
     en: { kr: ' DKK', stk: ' pcs · ', miss: '{x} to minimum', okbar: 'Express within 24 hours', sumTot: 'Total', sumMiss: '{x} left to reach the minimum of {m}',
       day: 'When should we collect?', today: 'Today', tom: 'Tomorrow', dayNote: 'Order before 9 pm – we collect the next morning and deliver the same evening. Today: call us. Closed on Sundays.',
       todayH: 'Express today?', todayP: 'We arrange this personally. Call us – or leave your name and number and we will call you back.', call: '📞 Call now', callMe: 'Call me back',
@@ -21,7 +21,7 @@
       eName: 'Please enter your name.', ePhone: 'Please enter your mobile number.', ePh8: 'Enter 8 digits', eRoom: 'Please enter your room number.', eHotel: 'Please choose your hotel.', eAddr: 'Please enter the pickup address.',
       eDay: 'Please choose a day.', eMin: 'You still need {x} to reach the minimum of {m}. Please add a little more.', eEmpty: 'Please choose the garments to be cleaned – the minimum is {m}',
       eLate: 'It is past 9 pm – please choose a later day or call us.', eLimit: 'We have already received your order – we will contact you soon.', eErr: 'Something went wrong. Please call us on +45 ' + TEL + '.',
-      ok: 'Thank you, {n}!', okP: 'We collect your garments {d} in the morning{h} and return them the same evening. We will contact you if needed.', okRec: ' from the reception', okCb: 'Thank you, {n}! We will call you as soon as possible.', fee: 'Same-day surcharge', full: 'Fully booked today', expired: 'This link has expired. Please call us on +45 53 25 67 70.', pick: 'Choose your hotel', other: 'Other hotel / other address', okTh: 'Please hand in your clothes at the reception now – our driver collects them today and returns them the same evening.', okTa: 'Our driver collects your clothes today. We call you when we are close.', todayLock: 'Today – as agreed on the phone', name2: 'Name (optional)' },
+      ok: 'Thank you, {n}!', okP: 'We collect your garments {d} in the morning{h} and return them the same evening. We will contact you if needed.', okRec: ' from the reception', okCb: 'Thank you, {n}! We will call you as soon as possible.', fee: 'Same-day surcharge', full: 'Fully booked today', expired: 'This link has expired. Please call us on +45 53 25 67 70.', pick: 'Choose your hotel', other: 'Other hotel / other address', tdHotel: 'Enter your room number and mobile number and tap «Call now» – you will speak directly with us.', tdAddr: 'Enter your address and mobile number and tap «Call now» – you will speak directly with us.', calling: 'Thank you! Calling now …', okTh: 'Please hand in your clothes at the reception now – our driver collects them today and returns them the same evening.', okTa: 'Our driver collects your clothes today. We call you when we are close.', todayLock: 'Today – as agreed on the phone', name2: 'Name (optional)' },
     de: { kr: ' DKK', stk: ' Stk. · ', miss: 'Noch {x} bis zum Minimum', okbar: 'Express innerhalb von 24 Stunden', sumTot: 'Gesamt', sumMiss: 'Noch {x} bis zum Mindestbetrag von {m}',
       day: 'Wann sollen wir abholen?', today: 'Heute', tom: 'Morgen', dayNote: 'Bestellen Sie bis 21 Uhr – wir holen am nächsten Morgen ab und liefern am selben Abend. Heute: rufen Sie uns an. Sonntags geschlossen.',
       todayH: 'Express heute?', todayP: 'Das vereinbaren wir persönlich. Rufen Sie uns an – oder hinterlassen Sie Name und Nummer, wir rufen zurück.', call: '📞 Jetzt anrufen', callMe: 'Rückruf bitte',
@@ -30,7 +30,7 @@
       eName: 'Bitte geben Sie Ihren Namen ein.', ePhone: 'Bitte geben Sie Ihre Handynummer ein.', ePh8: '8 Ziffern eingeben', eRoom: 'Bitte geben Sie Ihre Zimmernummer ein.', eHotel: 'Bitte wählen Sie Ihr Hotel.', eAddr: 'Bitte geben Sie die Abholadresse ein.',
       eDay: 'Bitte wählen Sie einen Tag.', eMin: 'Es fehlen noch {x} bis zum Mindestbetrag von {m}. Bitte fügen Sie etwas hinzu.', eEmpty: 'Bitte wählen Sie die Kleidungsstücke – Mindestbetrag {m}',
       eLate: 'Es ist nach 21 Uhr – bitte wählen Sie einen späteren Tag oder rufen Sie uns an.', eLimit: 'Wir haben Ihre Bestellung bereits erhalten – wir melden uns bald.', eErr: 'Etwas ist schiefgelaufen. Bitte rufen Sie +45 ' + TEL + ' an.',
-      ok: 'Vielen Dank, {n}!', okP: 'Wir holen Ihre Kleidung {d} morgens{h} ab und bringen sie am selben Abend zurück.', okRec: ' an der Rezeption', okCb: 'Vielen Dank, {n}! Wir rufen Sie so schnell wie möglich an.', fee: 'Zuschlag für heute', full: 'Heute ausgebucht', expired: 'Dieser Link ist abgelaufen. Bitte rufen Sie +45 53 25 67 70 an.', pick: 'Wählen Sie Ihr Hotel', other: 'Anderes Hotel / andere Adresse', okTh: 'Bitte geben Sie Ihre Kleidung jetzt an der Rezeption ab – unser Fahrer holt sie heute ab und bringt sie am selben Abend zurück.', okTa: 'Unser Fahrer holt Ihre Kleidung heute ab. Wir rufen an, wenn wir in der Nähe sind.', todayLock: 'Heute – wie telefonisch vereinbart', name2: 'Name (optional)' },
+      ok: 'Vielen Dank, {n}!', okP: 'Wir holen Ihre Kleidung {d} morgens{h} ab und bringen sie am selben Abend zurück.', okRec: ' an der Rezeption', okCb: 'Vielen Dank, {n}! Wir rufen Sie so schnell wie möglich an.', fee: 'Zuschlag für heute', full: 'Heute ausgebucht', expired: 'Dieser Link ist abgelaufen. Bitte rufen Sie +45 53 25 67 70 an.', pick: 'Wählen Sie Ihr Hotel', other: 'Anderes Hotel / andere Adresse', tdHotel: 'Zimmernummer und Handynummer eingeben und «Jetzt anrufen» tippen – Sie sprechen direkt mit uns.', tdAddr: 'Adresse und Handynummer eingeben und «Jetzt anrufen» tippen – Sie sprechen direkt mit uns.', calling: 'Danke! Wir verbinden …', okTh: 'Bitte geben Sie Ihre Kleidung jetzt an der Rezeption ab – unser Fahrer holt sie heute ab und bringt sie am selben Abend zurück.', okTa: 'Unser Fahrer holt Ihre Kleidung heute ab. Wir rufen an, wenn wir in der Nähe sind.', todayLock: 'Heute – wie telefonisch vereinbart', name2: 'Name (optional)' },
     sv: { kr: ' kr', stk: ' st · ', miss: '{x} kvar till minimum', okbar: 'Express inom 24 timmar', sumTot: 'Totalt', sumMiss: '{x} kvar till minimum {m}',
       day: 'När ska vi hämta?', today: 'I dag', tom: 'I morgon', dayNote: 'Beställ före kl. 21 – vi hämtar nästa morgon och levererar samma kväll. I dag: ring oss. Stängt på söndagar.',
       todayH: 'Express i dag?', todayP: 'Det ordnar vi personligen. Ring oss – eller lämna namn och nummer så ringer vi upp.', call: '📞 Ring nu', callMe: 'Ring upp mig',
@@ -39,7 +39,7 @@
       eName: 'Skriv ditt namn.', ePhone: 'Skriv ditt mobilnummer.', ePh8: 'Skriv 8 siffror', eRoom: 'Skriv ditt rumsnummer.', eHotel: 'Välj ditt hotell.', eAddr: 'Skriv adressen där vi ska hämta.',
       eDay: 'Välj en dag.', eMin: 'Det saknas {x} till minimum {m}. Lägg till lite mer.', eEmpty: 'Välj plaggen som ska tvättas – minimum är {m}',
       eLate: 'Klockan är över 21 – välj en senare dag eller ring oss.', eLimit: 'Vi har redan tagit emot din beställning – vi hör av oss snart.', eErr: 'Något gick fel. Ring oss på +45 ' + TEL + '.',
-      ok: 'Tack, {n}!', okP: 'Vi hämtar dina kläder {d} på morgonen{h} och lämnar tillbaka dem samma kväll.', okRec: ' i receptionen', okCb: 'Tack, {n}! Vi ringer dig så snart som möjligt.', fee: 'Tillägg för samma dag', full: 'Fullbokat i dag', expired: 'Länken har gått ut. Ring oss på +45 53 25 67 70.', pick: 'Välj ditt hotell', other: 'Annat hotell / annan adress', okTh: 'Lämna dina kläder i receptionen nu – vår chaufför hämtar dem i dag och lämnar tillbaka dem samma kväll.', okTa: 'Vår chaufför hämtar dina kläder i dag. Vi ringer när vi är nära.', todayLock: 'I dag – enligt överenskommelse i telefon', name2: 'Namn (valfritt)' }
+      ok: 'Tack, {n}!', okP: 'Vi hämtar dina kläder {d} på morgonen{h} och lämnar tillbaka dem samma kväll.', okRec: ' i receptionen', okCb: 'Tack, {n}! Vi ringer dig så snart som möjligt.', fee: 'Tillägg för samma dag', full: 'Fullbokat i dag', expired: 'Länken har gått ut. Ring oss på +45 53 25 67 70.', pick: 'Välj ditt hotell', other: 'Annat hotell / annan adress', tdHotel: 'Skriv ditt rumsnummer och mobilnummer och tryck «Ring nu» – du pratar direkt med oss.', tdAddr: 'Skriv din adress och ditt mobilnummer och tryck «Ring nu» – du pratar direkt med oss.', calling: 'Tack! Vi ringer upp …', okTh: 'Lämna dina kläder i receptionen nu – vår chaufför hämtar dem i dag och lämnar tillbaka dem samma kväll.', okTa: 'Vår chaufför hämtar dina kläder i dag. Vi ringer när vi är nära.', todayLock: 'I dag – enligt överenskommelse i telefon', name2: 'Namn (valfritt)' }
   };
   var L = X.lang && T[X.lang] ? X.lang : 'da', t = T[L];
   var LOC = { da: 'da-DK', en: 'en-GB', de: 'de-DE', sv: 'sv-SE' }[L];
@@ -70,7 +70,7 @@
     }
     var todayOk = now.iso >= CFG.open && !closed(now.iso) && now.hour < CFG.tcut;
     DY.innerHTML = '<p class="dq">' + t.day + '</p><div class="chips">' +
-      (todayOk ? '<a class="tday" href="tel:' + TELH + '"><b>' + t.today + '</b><small>📞 ' + TEL + '</small></a>' : '<button type="button" class="tfull" disabled><b>' + t.today + '</b><small>' + t.full + '</small></button>') +
+      (todayOk ? '<button type="button" class="tday" data-d="today"><b>' + t.today + '</b><small>📞 ' + TEL + '</small></button>' : '<button type="button" class="tfull" disabled><b>' + t.today + '</b><small>' + t.full + '</small></button>') +
       days.map(function (iso) { var l = dlabel(iso, true); return '<button type="button" data-d="' + iso + '"><b>' + esc(l.a) + '</b><small>' + esc(l.b) + '</small></button>' }).join('') +
       '</div><p class="dn">' + t.dayNote + '</p>';
     if (sel && days.indexOf(sel) < 0) sel = null;
@@ -79,7 +79,10 @@
   DY.addEventListener('click', function (e) { var b = e.target.closest('button[data-d]'); if (!b) return; sel = b.dataset.d; mode(); });
   function mode() {
     DY.querySelectorAll('button[data-d]').forEach(function (b) { b.classList.toggle('on', b.dataset.d === sel) });
-    if ($('xpToday')) $('xpToday').hidden = true;
+    var td = sel === 'today' && !LINK, tb = $('xpToday');
+    if (tb) { tb.hidden = !td; if (td) tb.innerHTML = '<b>' + t.todayH + '</b><p>' + (HOTEL ? t.tdHotel : t.tdAddr) + '</p>' }
+    if (B) B.textContent = td ? t.call : t.send;
+    document.querySelectorAll('.xpg, p.min, p.tip, #xpSum').forEach(function (el) { el.style.opacity = td ? .35 : '' });
     DY.classList.remove('bad'); if (E) E.textContent = '';
   }
   function getCfg() {
@@ -132,7 +135,11 @@
     DY.innerHTML = '<p class="dq">' + t.day + '</p><div class="chips"><button type="button" class="on" disabled><b>' + t.today + '</b><small>' + t.todayLock + '</small></button></div>';
     fetch(SB + '/rest/v1/rpc/express_link_get', { method: 'POST', headers: HDR, body: JSON.stringify({ p_token: XT }) }).then(function (r) { return r.json() }).then(function (j) {
       if (!j || !j.ok) { f0.innerHTML = '<div class="ok"><b>⚠</b>' + t.expired + '</div>'; return }
-      FEE = +j.fee || 0; draw();
+      FEE = +j.fee || 0;
+      if (j.hotel) { X.fixedHotel = j.hotel; var hl = $('hHotL'); if (hl) hl.hidden = true; if ($('hName')) $('hName').textContent = '🏨 ' + j.hotel }
+      if (j.room && R) { R.value = j.room; R.closest('label').hidden = true }
+      if (j.address && A) { A.value = j.address; if (AL) AL.hidden = true }
+      draw();
     }).catch(function () { });
   }
   function phOk(raw) {
@@ -154,11 +161,22 @@
     ev.preventDefault(); E.textContent = ''; var s = tot();
     if (!sel) { DY.classList.add('bad'); DY.scrollIntoView({ block: 'center' }); return bad(null, t.eDay) }
     var fn = F.value.trim(), ph = LINK ? 'link' : phOk(P.value), room = R ? R.value.trim() : '', addr = A ? A.value.trim() : '', hn = hotelName(), other = HOTEL && HT && HT.value === '__other';
+    if (sel === 'today' && !LINK) {
+      if (HOTEL && !hn && !other) return bad(HT, t.eHotel);
+      if (hn && !room) return bad(R, t.eRoom);
+      if ((!HOTEL || other) && addr.length < 5) return bad(A, t.eAddr);
+      if (!ph) { H.textContent = t.ePhone; H.classList.add('red'); return bad(P, t.ePhone) }
+      B.disabled = true;
+      var src0 = ''; try { var u0 = new URL(location.href); src0 = u0.searchParams.get('jd_src') || (HOTEL ? 'hotel~' + (u0.searchParams.get('h') || 'direkte') : '') } catch (e) { }
+      try { await fetch(SB + '/rest/v1/rpc/express_callback', { method: 'POST', headers: HDR, body: JSON.stringify({ p_phone: ph, p_hotel: hn, p_room: hn ? room : null, p_address: hn ? null : addr, p_lang: L, p_src: src0 || null }) }) } catch (e) { }
+      B.disabled = false; E.style.color = '#E9CC88'; E.textContent = t.calling;
+      location.href = 'tel:' + TELH; return;
+    }
     if (s.t < MIN) { window.__xpBad = true; draw(); return bad(null, s.k ? f(t.eMin, { x: fmt(MIN - s.t), m: fmt(MIN) }) : f(t.eEmpty, { m: fmt(MIN) })) }
     if (HOTEL && !hn && !other) return bad(HT, t.eHotel);
     if (hn && !room) return bad(R, t.eRoom);
-    if ((!HOTEL || other) && addr.length < 5) return bad(A, t.eAddr);
-    if (!HOTEL && !fn) return bad(F, t.eName);
+    if ((!HOTEL || other) && !hn && addr.length < 5) return bad(A, t.eAddr);
+    if (!HOTEL && !fn && !LINK) return bad(F, t.eName);
     if (!ph) { H.textContent = t.ePhone; H.classList.add('red'); return bad(P, t.ePhone) }
     B.disabled = true; var bt = B.textContent; B.textContent = t.sending;
     var src = ''; try { var u = new URL(location.href); src = u.searchParams.get('jd_src') || u.searchParams.get('utm_source') || (HOTEL ? 'hotel~' + (u.searchParams.get('h') || 'direkte') : '') } catch (e) { }
