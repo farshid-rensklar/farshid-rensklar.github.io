@@ -73,7 +73,7 @@ html.jdc-open,html.jdc-open body{overflow:hidden}}
       catch(_){f.querySelector('button').disabled=false;alertMsg(T.cErr)}})}
   function alertMsg(t){add('a',esc(t))}
   async function send(text){if(busy||ended||!text)return;busy=true;msgs.push({role:'user',content:text});add('u',esc(text));const w=add('a dots','…');
-    try{const r=await post({lang,messages:msgs});w.remove();const rep=(r&&r.reply)||T.err;msgs.push({role:'assistant',content:rep});add('a',link(rep));if(r&&r.contact)contactForm();if(r&&r.end)ended=true}
+    try{const r=await post({lang,messages:msgs,page:/\/hotel(\.html)?$/.test(location.pathname)?'hotel':/\/ekspres(\.html)?$/.test(location.pathname)?'ekspres':'other'});w.remove();const rep=(r&&r.reply)||T.err;msgs.push({role:'assistant',content:rep});add('a',link(rep));if(r&&r.contact)contactForm();if(r&&r.end)ended=true}
     catch(_){w.remove();add('a',esc(T.err))}busy=false}
   function open(){if(!panel){panel=document.createElement('div');panel.className='jdc-p';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',T.title);
       panel.innerHTML=`<div class="jdc-h"><i class="jdc-g" aria-hidden="true"></i><span>${esc(T.title)}</span><button type="button" aria-label="${esc(T.close)}">×</button></div><div class="jdc-m" aria-live="polite"><div class="a">${esc(T.hi)}</div><button type="button" class="jdc-hb">${esc(T.human)}</button></div>

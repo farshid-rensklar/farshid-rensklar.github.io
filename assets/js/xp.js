@@ -12,7 +12,7 @@
       eName: 'Skriv venligst dit navn.', ePhone: 'Skriv venligst dit mobilnummer.', ePh8: 'Skriv 8 cifre', eRoom: 'Skriv venligst dit værelsesnummer.', eHotel: 'Vælg venligst dit hotel.', eAddr: 'Skriv venligst adressen, hvor vi skal hente.',
       eDay: 'Vælg venligst en dag.', eMin: 'Du mangler stadig {x} for at nå minimum på {m} Tilføj venligst lidt mere tøj.', eEmpty: 'Vælg venligst det tøj, der skal renses – minimum er {m}',
       eLate: 'Klokken er over 21 – vælg venligst en senere dag, eller ring til os.', eLimit: 'Vi har allerede modtaget din bestilling – vi kontakter dig snart.', eErr: 'Noget gik galt. Ring til os på ' + TEL + '.',
-      ok: 'Tak, {n}!', okP: 'Vi henter dit tøj {d} om morgenen{h} og leverer det samme aften. Du hører fra os, hvis der er noget.', okRec: ' i receptionen', okCb: 'Tak, {n}! Vi ringer til dig hurtigst muligt.', fee: 'Samme dag-tillæg', full: 'Fuldt booket i dag', expired: 'Linket er udløbet. Ring til os på 53 25 67 70.', pick: 'Vælg dit hotel', other: 'Andet hotel / anden adresse', tdHotel: 'Skriv dit værelsesnummer og mobilnummer, og tryk «Ring nu» – så taler du direkte med os.', tdAddr: 'Skriv din adresse og dit mobilnummer, og tryk «Ring nu» – så taler du direkte med os.', calling: 'Tak! Vi ringer op nu …', okTh: 'Aflever venligst dit tøj i receptionen nu – vores chauffør henter det i dag og leverer det samme aften.', okTa: 'Vores chauffør henter dit tøj i dag. Vi ringer, når vi er tæt på.', todayLock: 'I dag – efter aftale i telefonen', name2: 'Navn (valgfrit)' },
+      ok: 'Tak, {n}!', okP: 'Vi henter dit tøj {d} om morgenen{h} og leverer det samme aften. Du hører fra os, hvis der er noget.', okRec: ' i receptionen', okCb: 'Tak, {n}! Vi ringer til dig hurtigst muligt.', fee: 'Samme dag-tillæg', full: 'Fuldt booket i dag', expired: 'Linket er udløbet. Ring til os på 53 25 67 70.', pick: 'Vælg dit hotel', other: 'Andet hotel / anden adresse', tdHotel: 'Skriv dit værelsesnummer og mobilnummer, og tryk «Ring nu» – så taler du direkte med os.', tdAddr: 'Skriv din adresse og dit mobilnummer, og tryk «Ring nu» – så taler du direkte med os.', calling: 'Tak! Vi ringer op nu …', okTh: 'Aflever venligst dit tøj i receptionen nu – vores chauffør henter det i dag og leverer det samme aften.', okTa: 'Vores chauffør henter dit tøj i dag. Vi ringer, når vi er tæt på.', todayLock: 'I dag – efter aftale i telefonen', name2: 'Navn (valgfrit)', ring: 'Ring i dag', fullT: 'Fuldt booket i dag', showAll: 'Vis alle ({n})', showLess: 'Vis færre', fillS: 'Udfyld navn, adresse og mobil – så kan du ringe', fillH: 'Udfyld værelsesnummer og mobil – så kan du ringe', eAddrFull: 'Skriv hele adressen: vej, husnummer og postnummer – fx Stjernegade 16, 3000 Helsingør.', eArea: 'Vi kører desværre ikke til {p} endnu. Ring til os på 53 25 67 70.', country: 'Land', pickC: 'Vælg land', eCountry: 'Vælg venligst landet for dit mobilnummer.', ePhLen: 'Nummeret passer ikke til {c} – tjek det venligst.', addrPh: 'Begynd at skrive – vælg din adresse på listen' },
     en: { kr: ' DKK', stk: ' pcs · ', miss: '{x} to minimum', okbar: 'Express within 24 hours', sumTot: 'Total', sumMiss: '{x} left to reach the minimum of {m}',
       day: 'When should we collect?', today: 'Today', tom: 'Tomorrow', dayNote: 'Order before 9 pm – we collect the next morning and deliver the same evening. Today: call us. Closed on Sundays.',
       todayH: 'Express today?', todayP: 'We arrange this personally. Call us – or leave your name and number and we will call you back.', call: '📞 Call now', callMe: 'Call me back',
@@ -21,7 +21,7 @@
       eName: 'Please enter your name.', ePhone: 'Please enter your mobile number.', ePh8: 'Enter 8 digits', eRoom: 'Please enter your room number.', eHotel: 'Please choose your hotel.', eAddr: 'Please enter the pickup address.',
       eDay: 'Please choose a day.', eMin: 'You still need {x} to reach the minimum of {m}. Please add a little more.', eEmpty: 'Please choose the garments to be cleaned – the minimum is {m}',
       eLate: 'It is past 9 pm – please choose a later day or call us.', eLimit: 'We have already received your order – we will contact you soon.', eErr: 'Something went wrong. Please call us on +45 ' + TEL + '.',
-      ok: 'Thank you, {n}!', okP: 'We collect your garments {d} in the morning{h} and return them the same evening. We will contact you if needed.', okRec: ' from the reception', okCb: 'Thank you, {n}! We will call you as soon as possible.', fee: 'Same-day surcharge', full: 'Fully booked today', expired: 'This link has expired. Please call us on +45 53 25 67 70.', pick: 'Choose your hotel', other: 'Other hotel / other address', tdHotel: 'Enter your room number and mobile number and tap «Call now» – you will speak directly with us.', tdAddr: 'Enter your address and mobile number and tap «Call now» – you will speak directly with us.', calling: 'Thank you! Calling now …', okTh: 'Please hand in your clothes at the reception now – our driver collects them today and returns them the same evening.', okTa: 'Our driver collects your clothes today. We call you when we are close.', todayLock: 'Today – as agreed on the phone', name2: 'Name (optional)' },
+      ok: 'Thank you, {n}!', okP: 'We collect your garments {d} in the morning{h} and return them the same evening. We will contact you if needed.', okRec: ' from the reception', okCb: 'Thank you, {n}! We will call you as soon as possible.', fee: 'Same-day surcharge', full: 'Fully booked today', expired: 'This link has expired. Please call us on +45 53 25 67 70.', pick: 'Choose your hotel', other: 'Other hotel / other address', tdHotel: 'Enter your room number and mobile number and tap «Call now» – you will speak directly with us.', tdAddr: 'Enter your address and mobile number and tap «Call now» – you will speak directly with us.', calling: 'Thank you! Calling now …', okTh: 'Please hand in your clothes at the reception now – our driver collects them today and returns them the same evening.', okTa: 'Our driver collects your clothes today. We call you when we are close.', todayLock: 'Today – as agreed on the phone', name2: 'Name (optional)', ring: 'Call today', fullT: 'Fully booked today', showAll: 'Show all ({n})', showLess: 'Show fewer', fillS: 'Fill in name, address and mobile – then you can call', fillH: 'Fill in room number and mobile – then you can call', eAddrFull: 'Please enter the full address: street, number and postcode.', eArea: 'Sorry, we do not deliver to {p} yet. Call us on +45 53 25 67 70.', country: 'Country', pickC: 'Choose country', eCountry: 'Please choose the country of your mobile number.', ePhLen: 'The number does not match {c} – please check it.', addrPh: 'Start typing – pick your address from the list' },
     de: { kr: ' DKK', stk: ' Stk. · ', miss: 'Noch {x} bis zum Minimum', okbar: 'Express innerhalb von 24 Stunden', sumTot: 'Gesamt', sumMiss: 'Noch {x} bis zum Mindestbetrag von {m}',
       day: 'Wann sollen wir abholen?', today: 'Heute', tom: 'Morgen', dayNote: 'Bestellen Sie bis 21 Uhr – wir holen am nächsten Morgen ab und liefern am selben Abend. Heute: rufen Sie uns an. Sonntags geschlossen.',
       todayH: 'Express heute?', todayP: 'Das vereinbaren wir persönlich. Rufen Sie uns an – oder hinterlassen Sie Name und Nummer, wir rufen zurück.', call: '📞 Jetzt anrufen', callMe: 'Rückruf bitte',
@@ -30,7 +30,7 @@
       eName: 'Bitte geben Sie Ihren Namen ein.', ePhone: 'Bitte geben Sie Ihre Handynummer ein.', ePh8: '8 Ziffern eingeben', eRoom: 'Bitte geben Sie Ihre Zimmernummer ein.', eHotel: 'Bitte wählen Sie Ihr Hotel.', eAddr: 'Bitte geben Sie die Abholadresse ein.',
       eDay: 'Bitte wählen Sie einen Tag.', eMin: 'Es fehlen noch {x} bis zum Mindestbetrag von {m}. Bitte fügen Sie etwas hinzu.', eEmpty: 'Bitte wählen Sie die Kleidungsstücke – Mindestbetrag {m}',
       eLate: 'Es ist nach 21 Uhr – bitte wählen Sie einen späteren Tag oder rufen Sie uns an.', eLimit: 'Wir haben Ihre Bestellung bereits erhalten – wir melden uns bald.', eErr: 'Etwas ist schiefgelaufen. Bitte rufen Sie +45 ' + TEL + ' an.',
-      ok: 'Vielen Dank, {n}!', okP: 'Wir holen Ihre Kleidung {d} morgens{h} ab und bringen sie am selben Abend zurück.', okRec: ' an der Rezeption', okCb: 'Vielen Dank, {n}! Wir rufen Sie so schnell wie möglich an.', fee: 'Zuschlag für heute', full: 'Heute ausgebucht', expired: 'Dieser Link ist abgelaufen. Bitte rufen Sie +45 53 25 67 70 an.', pick: 'Wählen Sie Ihr Hotel', other: 'Anderes Hotel / andere Adresse', tdHotel: 'Zimmernummer und Handynummer eingeben und «Jetzt anrufen» tippen – Sie sprechen direkt mit uns.', tdAddr: 'Adresse und Handynummer eingeben und «Jetzt anrufen» tippen – Sie sprechen direkt mit uns.', calling: 'Danke! Wir verbinden …', okTh: 'Bitte geben Sie Ihre Kleidung jetzt an der Rezeption ab – unser Fahrer holt sie heute ab und bringt sie am selben Abend zurück.', okTa: 'Unser Fahrer holt Ihre Kleidung heute ab. Wir rufen an, wenn wir in der Nähe sind.', todayLock: 'Heute – wie telefonisch vereinbart', name2: 'Name (optional)' },
+      ok: 'Vielen Dank, {n}!', okP: 'Wir holen Ihre Kleidung {d} morgens{h} ab und bringen sie am selben Abend zurück.', okRec: ' an der Rezeption', okCb: 'Vielen Dank, {n}! Wir rufen Sie so schnell wie möglich an.', fee: 'Zuschlag für heute', full: 'Heute ausgebucht', expired: 'Dieser Link ist abgelaufen. Bitte rufen Sie +45 53 25 67 70 an.', pick: 'Wählen Sie Ihr Hotel', other: 'Anderes Hotel / andere Adresse', tdHotel: 'Zimmernummer und Handynummer eingeben und «Jetzt anrufen» tippen – Sie sprechen direkt mit uns.', tdAddr: 'Adresse und Handynummer eingeben und «Jetzt anrufen» tippen – Sie sprechen direkt mit uns.', calling: 'Danke! Wir verbinden …', okTh: 'Bitte geben Sie Ihre Kleidung jetzt an der Rezeption ab – unser Fahrer holt sie heute ab und bringt sie am selben Abend zurück.', okTa: 'Unser Fahrer holt Ihre Kleidung heute ab. Wir rufen an, wenn wir in der Nähe sind.', todayLock: 'Heute – wie telefonisch vereinbart', name2: 'Name (optional)', ring: 'Heute anrufen', fullT: 'Heute ausgebucht', showAll: 'Alle anzeigen ({n})', showLess: 'Weniger anzeigen', fillS: 'Name, Adresse und Handynummer ausfüllen – dann können Sie anrufen', fillH: 'Zimmernummer und Handynummer ausfüllen – dann können Sie anrufen', eAddrFull: 'Bitte die vollständige Adresse eingeben: Straße, Hausnummer und PLZ.', eArea: 'Leider fahren wir noch nicht nach {p}. Rufen Sie +45 53 25 67 70 an.', country: 'Land', pickC: 'Land wählen', eCountry: 'Bitte wählen Sie das Land Ihrer Handynummer.', ePhLen: 'Die Nummer passt nicht zu {c} – bitte prüfen.', addrPh: 'Tippen Sie los – wählen Sie Ihre Adresse aus der Liste' },
     sv: { kr: ' kr', stk: ' st · ', miss: '{x} kvar till minimum', okbar: 'Express inom 24 timmar', sumTot: 'Totalt', sumMiss: '{x} kvar till minimum {m}',
       day: 'När ska vi hämta?', today: 'I dag', tom: 'I morgon', dayNote: 'Beställ före kl. 21 – vi hämtar nästa morgon och levererar samma kväll. I dag: ring oss. Stängt på söndagar.',
       todayH: 'Express i dag?', todayP: 'Det ordnar vi personligen. Ring oss – eller lämna namn och nummer så ringer vi upp.', call: '📞 Ring nu', callMe: 'Ring upp mig',
@@ -39,7 +39,7 @@
       eName: 'Skriv ditt namn.', ePhone: 'Skriv ditt mobilnummer.', ePh8: 'Skriv 8 siffror', eRoom: 'Skriv ditt rumsnummer.', eHotel: 'Välj ditt hotell.', eAddr: 'Skriv adressen där vi ska hämta.',
       eDay: 'Välj en dag.', eMin: 'Det saknas {x} till minimum {m}. Lägg till lite mer.', eEmpty: 'Välj plaggen som ska tvättas – minimum är {m}',
       eLate: 'Klockan är över 21 – välj en senare dag eller ring oss.', eLimit: 'Vi har redan tagit emot din beställning – vi hör av oss snart.', eErr: 'Något gick fel. Ring oss på +45 ' + TEL + '.',
-      ok: 'Tack, {n}!', okP: 'Vi hämtar dina kläder {d} på morgonen{h} och lämnar tillbaka dem samma kväll.', okRec: ' i receptionen', okCb: 'Tack, {n}! Vi ringer dig så snart som möjligt.', fee: 'Tillägg för samma dag', full: 'Fullbokat i dag', expired: 'Länken har gått ut. Ring oss på +45 53 25 67 70.', pick: 'Välj ditt hotell', other: 'Annat hotell / annan adress', tdHotel: 'Skriv ditt rumsnummer och mobilnummer och tryck «Ring nu» – du pratar direkt med oss.', tdAddr: 'Skriv din adress och ditt mobilnummer och tryck «Ring nu» – du pratar direkt med oss.', calling: 'Tack! Vi ringer upp …', okTh: 'Lämna dina kläder i receptionen nu – vår chaufför hämtar dem i dag och lämnar tillbaka dem samma kväll.', okTa: 'Vår chaufför hämtar dina kläder i dag. Vi ringer när vi är nära.', todayLock: 'I dag – enligt överenskommelse i telefon', name2: 'Namn (valfritt)' }
+      ok: 'Tack, {n}!', okP: 'Vi hämtar dina kläder {d} på morgonen{h} och lämnar tillbaka dem samma kväll.', okRec: ' i receptionen', okCb: 'Tack, {n}! Vi ringer dig så snart som möjligt.', fee: 'Tillägg för samma dag', full: 'Fullbokat i dag', expired: 'Länken har gått ut. Ring oss på +45 53 25 67 70.', pick: 'Välj ditt hotell', other: 'Annat hotell / annan adress', tdHotel: 'Skriv ditt rumsnummer och mobilnummer och tryck «Ring nu» – du pratar direkt med oss.', tdAddr: 'Skriv din adress och ditt mobilnummer och tryck «Ring nu» – du pratar direkt med oss.', calling: 'Tack! Vi ringer upp …', okTh: 'Lämna dina kläder i receptionen nu – vår chaufför hämtar dem i dag och lämnar tillbaka dem samma kväll.', okTa: 'Vår chaufför hämtar dina kläder i dag. Vi ringer när vi är nära.', todayLock: 'I dag – enligt överenskommelse i telefon', name2: 'Namn (valfritt)', ring: 'Ring i dag', fullT: 'Fullbokat i dag', showAll: 'Visa alla ({n})', showLess: 'Visa färre', fillS: 'Fyll i namn, adress och mobil – sedan kan du ringa', fillH: 'Fyll i rumsnummer och mobil – sedan kan du ringa', eAddrFull: 'Skriv hela adressen: gata, nummer och postnummer.', eArea: 'Tyvärr kör vi inte till {p} än. Ring oss på +45 53 25 67 70.', country: 'Land', pickC: 'Välj land', eCountry: 'Välj landet för ditt mobilnummer.', ePhLen: 'Numret passar inte {c} – kontrollera det.', addrPh: 'Börja skriva – välj din adress i listan' }
   };
   var L = X.lang && T[X.lang] ? X.lang : 'da', t = T[L];
   var LOC = { da: 'da-DK', en: 'en-GB', de: 'de-DE', sv: 'sv-SE' }[L];
@@ -50,6 +50,46 @@
   function tot() { var s = 0, k = 0; for (var n in C) { s += C[n].q * C[n].p; k += C[n].q } return { t: s, k: k } }
   function label(n) { return (X.names && X.names[n]) || n }
 
+  /* ---- v12.79: stil til de nye dele (fælles for ekspres.html og hotel.html) ---- */
+  var css = document.createElement('style');
+  css.textContent = '.xp .xpRing{display:inline-flex;align-items:center;gap:10px;margin:6px 0 14px;min-height:50px;padding:0 22px;border:0;border-radius:999px;background:#1FA35B;color:#fff;font:600 17px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(31,163,91,.35)}' +
+    '.xp .xpRing i{font-style:normal;display:inline-block;font-size:20px}.xp .xpRing.live i{animation:xpRingI 3s infinite}' +
+    '.xp .xpRing.off{background:#3A4A5C;color:#C9D4DF;box-shadow:none;cursor:default}' +
+    '@keyframes xpRingI{0%,78%,100%{transform:rotate(0)}80%{transform:rotate(-18deg)}83%{transform:rotate(16deg)}86%{transform:rotate(-14deg)}89%{transform:rotate(12deg)}92%{transform:rotate(-6deg)}95%{transform:rotate(0)}}' +
+    '.xp form button.call{background:#1FA35B!important;color:#fff!important}.xp form button.call.dim{opacity:.45}.xp form button.call.go{animation:xpRingB 3s infinite}' +
+    '@keyframes xpRingB{0%,80%,100%{transform:translateX(0)}83%{transform:translateX(-4px)}86%{transform:translateX(4px)}89%{transform:translateX(-3px)}92%{transform:translateX(2px)}}' +
+    '.xp .xpHint{font-size:14px;color:#E9CC88;margin:8px 0 0;text-align:center}' +
+    '.xp .xpMore{display:block;width:100%;min-height:48px;margin:4px 0 18px;border:1px solid #C9A45A;border-radius:14px;background:transparent;color:#E9CC88;font:600 16px Inter,sans-serif;cursor:pointer}' +
+    '.xp .xpAdrW{position:relative}.xp .xpAdrBox{position:absolute;left:0;right:0;top:100%;z-index:30;background:#0B2540;border:1px solid #C9A45A;border-radius:12px;margin-top:4px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4)}' +
+    '.xp .xpAdrBox button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);color:#fff;font:15px Inter,sans-serif;padding:10px 14px;cursor:pointer}.xp .xpAdrBox button small{display:block;color:#9FB0C2;font-size:13px}' +
+    '.xp .xpAdrMsg{display:block;font-size:13px;color:#F2A7A7;margin-top:6px;min-height:0}' +
+    '.xp .xpPhRow{display:flex;gap:8px;margin-top:6px}.xp .xpPhRow select{flex:0 0 112px;width:112px;margin:0}.xp .xpPhRow input{flex:1;margin:0}' +
+    '@media (prefers-reduced-motion:reduce){.xp .xpRing.live i,.xp form button.call.go{animation:none}}';
+  document.head.appendChild(css);
+
+  /* ---- v12.79: kort tøjliste (de mest almindelige) + «Vis alle (N)» ---- */
+  var SHORT = ['Skjorte', 'Bukser', 'Jakkesæt', 'Blazer', 'Kjole', 'Bluse', 'Trøje / cardigan', 'Frakke, kort', 'Vinterjakke / dunjakke'];
+  (function () {
+    var groups = [].slice.call(document.querySelectorAll('.xp .xpg')); if (!groups.length) return;
+    var all = [].slice.call(document.querySelectorAll('.xp .xpg li[data-n]')), short = [];
+    SHORT.forEach(function (n) { var li = all.filter(function (x) { return x.dataset.n === n })[0]; if (li) short.push(li) });
+    if (short.length < 3 || short.length >= all.length) return;
+    var homes = all.map(function (li) { var m = document.createComment('xp'); li.parentNode.insertBefore(m, li); return m });
+    var box = document.createElement('div'); box.className = 'xpg xpShort'; box.innerHTML = '<ul></ul>';
+    groups[0].parentNode.insertBefore(box, groups[0]);
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'xpMore';
+    groups[groups.length - 1].parentNode.insertBefore(btn, groups[groups.length - 1].nextSibling);
+    var open = false;
+    function set(o) {
+      open = o;
+      if (o) { all.forEach(function (li, i) { homes[i].parentNode.insertBefore(li, homes[i].nextSibling) }); box.hidden = true; groups.forEach(function (g) { g.hidden = false }) }
+      else { short.forEach(function (li) { box.firstChild.appendChild(li) }); box.hidden = false; groups.forEach(function (g) { g.hidden = true }) }
+      btn.textContent = o ? t.showLess : f(t.showAll, { n: all.length });
+    }
+    btn.addEventListener('click', function () { var y = btn.getBoundingClientRect().top; set(!open); if (!open) box.scrollIntoView({ block: 'start' }); else window.scrollBy(0, btn.getBoundingClientRect().top - y) });
+    set(false);
+  })();
+
   /* ---- dage (dansk tid): I dag (ring) + de 2 næste åbne dage ---- */
   var D = window.JDDays, now = D.now(), days = [], CFG = { cut: 21, tcut: 11, open: '2027-01-04' }, LINK = null, FEE = 0;
   var K0 = window.JUSTDRY || {}, SB = (K0.supabaseUrl || 'https://kcbhtmhgbdbjtfhyfogb.supabase.co').replace(/\/$/, ''), HDR = { apikey: K0.supabaseAnonKey, Authorization: 'Bearer ' + K0.supabaseAnonKey, 'Content-Type': 'application/json' };
@@ -59,7 +99,25 @@
     var tm = D.addDays(now.iso, 1) === iso;
     return { a: tm ? t.tom : w.charAt(0).toUpperCase() + w.slice(1), b: dm };
   }
-  var DY = $('xpDays');
+  var DY = $('xpDays'), TODAY_OK = false, RING = null;
+  /* v12.79: grøn «Ring i dag»-knap lige under introteksten («Skal det være i dag, så ring til os») */
+  (function () {
+    var lead = document.querySelector('.xp .lead'); if (!lead) return;
+    RING = document.createElement('button'); RING.type = 'button'; RING.className = 'xpRing';
+    lead.parentNode.insertBefore(RING, lead.nextSibling);
+    RING.addEventListener('click', function () {
+      if (!TODAY_OK || LINK) return;
+      sel = 'today'; mode();
+      f0.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () { var first = firstEmpty(); if (first) try { first.focus({ preventScroll: true }) } catch (e) { } }, 450);
+    });
+  })();
+  function ringDraw() {
+    if (!RING) return;
+    if (LINK) { RING.hidden = true; return }
+    RING.classList.toggle('live', TODAY_OK); RING.classList.toggle('off', !TODAY_OK); RING.disabled = !TODAY_OK;
+    RING.innerHTML = '<i>' + (TODAY_OK ? '📞' : '☎') + '</i>' + (TODAY_OK ? t.ring : t.fullT);
+  }
   function buildDays() {
     days = [];
     for (var i = 1; days.length < 2 && i < 30; i++) {
@@ -68,7 +126,7 @@
       if (i === 1 && now.hour >= CFG.cut) continue;
       days.push(iso);
     }
-    var todayOk = now.iso >= CFG.open && !closed(now.iso) && now.hour < CFG.tcut;
+    var todayOk = now.iso >= CFG.open && !closed(now.iso) && now.hour < CFG.tcut; TODAY_OK = todayOk; ringDraw();
     DY.innerHTML = '<p class="dq">' + t.day + '</p><div class="chips">' +
       (todayOk ? '<button type="button" class="tday" data-d="today"><b>' + t.today + '</b><small>📞 ' + TEL + '</small></button>' : '<button type="button" class="tfull" disabled><b>' + t.today + '</b><small>' + t.full + '</small></button>') +
       days.map(function (iso) { var l = dlabel(iso, true); return '<button type="button" data-d="' + iso + '"><b>' + esc(l.a) + '</b><small>' + esc(l.b) + '</small></button>' }).join('') +
@@ -81,7 +139,8 @@
     DY.querySelectorAll('button[data-d]').forEach(function (b) { b.classList.toggle('on', b.dataset.d === sel) });
     var td = sel === 'today' && !LINK, tb = $('xpToday');
     if (tb) { tb.hidden = !td; if (td) tb.innerHTML = '<b>' + t.todayH + '</b><p>' + (HOTEL ? t.tdHotel : t.tdAddr) + '</p>' }
-    if (B) B.textContent = td ? t.call : t.send;
+    if (B) { B.textContent = td ? t.call : t.send; B.classList.toggle('call', td) }
+    callState();
     document.querySelectorAll('.xpg, p.min, p.tip, #xpSum').forEach(function (el) { el.style.opacity = td ? .35 : '' });
     DY.classList.remove('bad'); if (E) E.textContent = '';
   }
@@ -142,8 +201,34 @@
       draw();
     }).catch(function () { });
   }
+  /* ---- v12.79: hotel – landekode (kun Europa, påkrævet) ---- */
+  var CC = [['DK', '45', 8, 8], ['SE', '46', 7, 9], ['NO', '47', 8, 8], ['DE', '49', 6, 11],
+    ['AT', '43', 7, 13], ['BE', '32', 8, 9], ['BG', '359', 8, 9], ['CH', '41', 9, 9], ['CY', '357', 8, 8], ['CZ', '420', 9, 9], ['EE', '372', 7, 8], ['ES', '34', 9, 9],
+    ['FI', '358', 6, 10], ['FO', '298', 6, 6], ['FR', '33', 9, 9], ['GB', '44', 10, 10], ['GL', '299', 6, 6], ['GR', '30', 10, 10], ['HR', '385', 8, 9], ['HU', '36', 8, 9],
+    ['IE', '353', 7, 9], ['IS', '354', 7, 7], ['IT', '39', 6, 11], ['LT', '370', 8, 8], ['LU', '352', 6, 11], ['LV', '371', 8, 8], ['MT', '356', 8, 8], ['NL', '31', 9, 9],
+    ['PL', '48', 9, 9], ['PT', '351', 9, 9], ['RO', '40', 9, 9], ['SI', '386', 8, 8], ['SK', '421', 9, 9], ['UA', '380', 9, 9]];
+  function flag(c) { return String.fromCodePoint(127397 + c.charCodeAt(0), 127397 + c.charCodeAt(1)) }
+  var CS = null;
+  if (HOTEL && P && !XT) {
+    CS = document.createElement('select'); CS.id = 'xpCc'; CS.setAttribute('aria-label', t.country);
+    CS.innerHTML = '<option value="">' + t.pickC + '</option>' + CC.map(function (c, i) { return (i === 4 ? '<option disabled>──────</option>' : '') + '<option value="' + c[0] + '">' + flag(c[0]) + ' +' + c[1] + '</option>' }).join('');
+    var pre = { da: 'DK', sv: 'SE', de: 'DE' }[L]; if (pre) CS.value = pre;
+    var row = document.createElement('div'); row.className = 'xpPhRow'; P.parentNode.insertBefore(row, P); row.appendChild(CS); row.appendChild(P);
+    P.setAttribute('inputmode', 'numeric'); P.setAttribute('autocomplete', 'tel-national'); P.placeholder = '';
+    CS.addEventListener('change', function () { CS.classList.remove('bad'); H.textContent = ''; P.dispatchEvent(new Event('input')) });
+  }
+  function ccOf(code) { return CC.filter(function (c) { return c[0] === code })[0] }
   function phOk(raw) {
-    var d = raw.replace(/[^\d+]/g, '');
+    if (HOTEL && CS) {
+      var c = ccOf(CS.value); if (!c) return null;
+      var d = String(raw || '').replace(/\D/g, '');
+      if (d.indexOf('00' + c[1]) === 0) d = d.slice(2 + c[1].length); else if (String(raw).trim().charAt(0) === '+' && d.indexOf(c[1]) === 0) d = d.slice(c[1].length);
+      d = d.replace(/^0+/, '');
+      if (d.length < c[2] || d.length > c[3]) return null;
+      if (c[0] === 'DK') return /^[2-9]\d{7}$/.test(d) ? d : null;
+      return '+' + c[1] + d;
+    }
+    var d = String(raw || '').replace(/[^\d+]/g, '');
     if (/^\+45/.test(d)) d = d.slice(3); else if (/^0045/.test(d)) d = d.slice(4);
     if (/^[2-9]\d{7}$/.test(d)) return d;
     if (HOTEL && /^(\+|00)\d{7,15}$/.test(d)) return '+' + d.replace(/^(\+|00)/, '');
@@ -151,9 +236,78 @@
   }
   P.addEventListener('input', function () {
     if (!HOTEL) { var v = this.value.replace(/\D/g, ''); if (v.length > 8 && v.indexOf('45') === 0) v = v.slice(2); this.value = v.slice(0, 8); H.textContent = v && v.length < 8 ? t.ePh8 : '' }
-    if (phOk(this.value)) { P.classList.remove('bad'); H.classList.remove('red') }
+    else if (CS) { this.value = this.value.replace(/[^\d+ ]/g, '').slice(0, 20); var c = ccOf(CS.value), d = this.value.replace(/\D/g, '').replace(/^0+/, ''); H.classList.remove('red');
+      H.textContent = !c ? (this.value ? t.eCountry : '') : (d.length && !phOk(this.value) && d.length >= c[2] ? f(t.ePhLen, { c: flag(c[0]) + ' +' + c[1] }) : '') }
+    if (phOk(this.value)) { P.classList.remove('bad'); H.classList.remove('red'); if (CS) CS.classList.remove('bad') }
+    callState();
   });
-  [F, R, A].forEach(function (el) { el && el.addEventListener('input', function () { if (el.value.trim()) el.classList.remove('bad') }) });
+
+  /* ---- v12.79: adresseforslag (samme adresse-tjeneste som bestil.html) + tjek af område ---- */
+  var AREA = null, GEO = null, AMSG = null, ABOX = null, aT = 0, aSeq = 0;
+  try { fetch(SB + '/rest/v1/locations?select=postcode,town&active=eq.true', { headers: HDR }).then(function (r) { return r.json() }).then(function (a) { if (Array.isArray(a) && a.length) AREA = a; callState() }).catch(function () { }) } catch (e) { }
+  var ADR_RE = /^\p{L}[\p{L}.'\- ]*\s\d{1,4}(?!\d)\s?\p{L}?\b.*\b(\d{4})\b/u;
+  function adrCheck() {
+    if (!A) return { ok: true };
+    var v = A.value.trim(), m = ADR_RE.exec(v);
+    if (!m) return { ok: false, msg: v.length > 4 ? t.eAddrFull : '' };
+    if (AREA && !AREA.some(function (x) { return x.postcode === m[1] })) return { ok: false, msg: f(t.eArea, { p: m[1] }), area: true };
+    return { ok: true };
+  }
+  if (A) {
+    var wrap = document.createElement('div'); wrap.className = 'xpAdrW'; A.parentNode.insertBefore(wrap, A); wrap.appendChild(A);
+    ABOX = document.createElement('div'); ABOX.className = 'xpAdrBox'; ABOX.hidden = true; ABOX.setAttribute('role', 'listbox'); wrap.appendChild(ABOX);
+    AMSG = document.createElement('small'); AMSG.className = 'xpAdrMsg'; wrap.parentNode.insertBefore(AMSG, wrap.nextSibling);
+    A.placeholder = t.addrPh; A.setAttribute('autocomplete', 'off');
+    var aShut = function () { ABOX.hidden = true };
+    var aPick = function (x) {
+      var town = String(x.text || '').replace(/^.*\b\d{4}\s+/, '');
+      A.value = (x.street || x.text) + (x.postcode ? ', ' + x.postcode + (town ? ' ' + town : '') : '');
+      GEO = x.lat && x.lng ? { lat: x.lat, lng: x.lng } : null; aShut(); aMsg(); A.classList.remove('bad'); callState();
+    };
+    A.addEventListener('input', function () {
+      GEO = null; clearTimeout(aT); AMSG.textContent = ''; callState();
+      var v = A.value.trim(); if (v.length < 3) { aShut(); return }
+      var my = ++aSeq;
+      aT = setTimeout(function () {
+        fetch(SB + '/functions/v1/' + (K0.addressFn || 'address-suggest') + '?q=' + encodeURIComponent(v.slice(0, 80)), { headers: { apikey: K0.supabaseAnonKey } })
+          .then(function (r) { return r.ok ? r.json() : null }).then(function (j) {
+            if (my !== aSeq || !j || !j.suggestions) return;
+            var l = j.suggestions.slice(0, 6); if (!l.length) { aShut(); return }
+            ABOX.innerHTML = ''; l.forEach(function (x) {
+              var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'option');
+              var st = document.createElement('b'); st.textContent = x.street || x.text; b.appendChild(st);
+              if (x.postcode) { var sm = document.createElement('small'); sm.textContent = x.postcode + ' ' + String(x.text || '').replace(/^.*\b\d{4}\s+/, ''); b.appendChild(sm) }
+              b.addEventListener('pointerdown', function (e) { e.preventDefault(); aPick(x) }); b.addEventListener('click', function () { aPick(x) });
+              ABOX.appendChild(b);
+            }); ABOX.hidden = false;
+          }).catch(function () { });
+      }, 250);
+    });
+    A.addEventListener('blur', function () { setTimeout(function () { aShut(); aMsg() }, 180) });
+  }
+  function aMsg() { if (!AMSG) return; var c = adrCheck(); AMSG.textContent = c.ok ? '' : (c.msg || '') }
+
+  [F, R, A].forEach(function (el) { el && el.addEventListener('input', function () { if (el.value.trim()) el.classList.remove('bad'); callState() }) });
+  if (HT) HT.addEventListener('change', callState);
+  /* ---- v12.79: i dag-formularen – hvilke felter mangler? ---- */
+  function needList() {
+    var l = [], hn = hotelName(), other = HOTEL && HT && HT.value === '__other';
+    if (HOTEL && !X.fixedHotel && HT && !HT.value) l.push(HT);
+    if (hn || (HOTEL && !other)) { if (R && !R.value.trim()) l.push(R) }
+    else { if (F && !F.value.trim()) l.push(F); if (A && !adrCheck().ok) l.push(A) }
+    if (!phOk(P.value)) l.push(HOTEL && CS && !CS.value ? CS : P);
+    return l;
+  }
+  function firstEmpty() { return needList()[0] || null }
+  var HINT = null;
+  function callState() {
+    var td = sel === 'today' && !LINK;
+    if (!HINT) { HINT = document.createElement('p'); HINT.className = 'xpHint'; B.parentNode.insertBefore(HINT, B.nextSibling) }
+    if (!td) { B.classList.remove('dim', 'go'); HINT.textContent = ''; return }
+    var ok = !needList().length;
+    B.classList.toggle('dim', !ok); B.classList.toggle('go', ok);
+    HINT.textContent = ok ? '' : (HOTEL && hotelName() ? t.fillH : t.fillS);
+  }
   function shake() { B.classList.remove('shk'); void B.offsetWidth; B.classList.add('shk') }
   function bad(el, msg) { if (el) el.classList.add('bad'); E.textContent = msg; shake(); return false }
 
@@ -162,13 +316,16 @@
     if (!sel) { DY.classList.add('bad'); DY.scrollIntoView({ block: 'center' }); return bad(null, t.eDay) }
     var fn = F.value.trim(), ph = LINK ? 'link' : phOk(P.value), room = R ? R.value.trim() : '', addr = A ? A.value.trim() : '', hn = hotelName(), other = HOTEL && HT && HT.value === '__other';
     if (sel === 'today' && !LINK) {
-      if (HOTEL && !hn && !other) return bad(HT, t.eHotel);
-      if (hn && !room) return bad(R, t.eRoom);
-      if ((!HOTEL || other) && addr.length < 5) return bad(A, t.eAddr);
-      if (!ph) { H.textContent = t.ePhone; H.classList.add('red'); return bad(P, t.ePhone) }
+      var miss = needList();
+      if (miss.length) {
+        miss.forEach(function (el) { el.classList.add('bad') }); aMsg();
+        if (miss.indexOf(P) >= 0 || miss.indexOf(CS) >= 0) { H.textContent = CS && !CS.value ? t.eCountry : t.ePhone; H.classList.add('red') }
+        miss[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { try { miss[0].focus({ preventScroll: true }) } catch (e) { } }, 350);
+        shake(); return false;
+      }
       B.disabled = true;
       var src0 = ''; try { var u0 = new URL(location.href); src0 = u0.searchParams.get('jd_src') || (HOTEL ? 'hotel~' + (u0.searchParams.get('h') || 'direkte') : '') } catch (e) { }
-      try { await fetch(SB + '/rest/v1/rpc/express_callback', { method: 'POST', headers: HDR, body: JSON.stringify({ p_phone: ph, p_hotel: hn, p_room: hn ? room : null, p_address: hn ? null : addr, p_lang: L, p_src: src0 || null }) }) } catch (e) { }
+      try { await fetch(SB + '/rest/v1/rpc/express_callback', { method: 'POST', headers: HDR, body: JSON.stringify({ p_phone: ph, p_hotel: hn, p_room: hn ? room : null, p_address: hn ? null : addr, p_lang: L, p_src: src0 || null, p_first: fn || null, p_lat: hn || !GEO ? null : GEO.lat, p_lng: hn || !GEO ? null : GEO.lng }) }) } catch (e) { }
       B.disabled = false; E.style.color = '#E9CC88'; E.textContent = t.calling;
       location.href = 'tel:' + TELH; return;
     }
@@ -176,6 +333,8 @@
     if (HOTEL && !hn && !other) return bad(HT, t.eHotel);
     if (hn && !room) return bad(R, t.eRoom);
     if ((!HOTEL || other) && !hn && addr.length < 5) return bad(A, t.eAddr);
+    if ((!HOTEL || other) && !hn && !LINK) { var ac = adrCheck(); if (!ac.ok) { aMsg(); return bad(A, ac.msg || t.eAddrFull) } }
+    if (HOTEL && CS && !LINK && !CS.value) { H.textContent = t.eCountry; H.classList.add('red'); return bad(CS, t.eCountry) }
     if (!HOTEL && !fn && !LINK) return bad(F, t.eName);
     if (!ph) { H.textContent = t.ePhone; H.classList.add('red'); return bad(P, t.ePhone) }
     B.disabled = true; var bt = B.textContent; B.textContent = t.sending;
@@ -186,6 +345,7 @@
     try {
       var r = await fetch(SB + '/rest/v1/rpc/express_request', { method: 'POST', headers: HDR, body: JSON.stringify(body0) });
       if (!r.ok) throw new Error(await r.text());
+      if (!LINK) try { fetch(SB + '/rest/v1/rpc/express_geo', { method: 'POST', headers: HDR, body: JSON.stringify({ p_phone: ph, p_lat: GEO && !hn ? GEO.lat : null, p_lng: GEO && !hn ? GEO.lng : null, p_lang: L }) }) } catch (e) { }
       var nm = esc((fn || '').split(' ')[0]);
       body.classList.remove('xpon'); var xb = document.querySelector('.xbar'); if (xb) xb.remove();
       var dd = sel === 'today' ? t.today.toLowerCase() : (D.addDays(now.iso, 1) === sel ? t.tom.toLowerCase() : dlabel(sel).a + ' ' + dlabel(sel).b);
