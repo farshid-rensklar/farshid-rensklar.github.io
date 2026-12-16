@@ -186,6 +186,8 @@ function show(v){view=v;if(scanCtl&&v!=='scan'){try{scanCtl.stop&&scanCtl.stop()
 /* kundens skærm: «Næste» på navn → mobil; «Færdig/Gå» på mobil → luk tastaturet og vis betaling */
 function custEnter(el){if(!el)return;if(el.id==='cn'){const p=$('cp');p&&p.focus();return}if(el.id==='cp'){if(cleanPhone(el.value).length!==8){el.classList.add('bad');const m=$('cpmsg');if(m)m.hidden=false;el.focus();return}el.blur();const b=document.querySelector('.cust .cpay');b&&setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),150)}}
 document.addEventListener('submit',e=>{if(e.target&&e.target.id==='cform'){e.preventDefault();custEnter(document.activeElement)}},true);
+function tcName(v){return v.replace(/(^|[\s\-'])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())}
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='cn')return;const v=t.value,n=tcName(v);if(n!==v){const a=t.selectionStart,b=t.selectionEnd;t.value=n;try{t.setSelectionRange(a,b)}catch(_){}}},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.keyCode===13)&&e.target&&(e.target.id==='cn'||e.target.id==='cp')){e.preventDefault();custEnter(e.target)}},true);
 const BACK={flash:'home',note:'home',new:'note',cust:'new',list:'home',find:'home',scan:'home',kund:'find',gal:'find',kvit:'home',done:'home'};
 const canBack=()=>view==='res'||(!!BACK[view]&&!((view==='kvit'||view==='done')&&typeof pph!=='undefined'&&pph));
@@ -231,7 +233,7 @@ new(){const d=draft,c=d.cur,sv=SVC[d.service];
   <p class="msg" id="nmsg" style="margin:0"></p>
   <div id="pfit"><button class="btn" data-act="tocust">بده دست مشتری ←</button></div>`},
 cust(){const c=draft.cust||{},pp=draft.cpay;return `<div class="cust"><h2>Velkommen!</h2><p>Skriv dit navn og mobilnummer – så sender vi en SMS, når dit tøj er klar.</p>
-  <form id="cform" action="#" novalidate><label for="cn">Navn</label><input class="in" id="cn" name="sk-n-${Date.now()}" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" autocapitalize="words" enterkeyhint="next" value="${esc(c.name||'')}">
+  <form id="cform" action="#" novalidate><label for="cn">Navn</label><input class="in" id="cn" name="sk-n-${Date.now()}" inputmode="url" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" autocapitalize="off" enterkeyhint="next" value="${esc(c.name||'')}">
   <label for="cp">Mobilnummer</label><input class="in" id="cp" name="sk-p-${Date.now()}" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" enterkeyhint="done" placeholder="12 34 56 78" value="${esc(c.phone||'')}"><p id="cpmsg" style="color:#B3261E;font-size:15px;margin-top:6px" hidden>Skriv dit mobilnummer – 8 cifre</p></form>
   <label>Betaling</label><div class="cpay"><button type="button" data-cpay="1" aria-pressed="${pp===true}">💳 Betal nu</button><button type="button" data-cpay="0" aria-pressed="${pp===false}">Betal senere</button></div>
   <label>Billeder af dit tøj</label><p style="font-size:15px;margin-top:4px">Må vi vise billeder af dit tøj på vores hjemmeside og Facebook? Uden navn og ansigt.</p><div class="cpay"><button type="button" data-cmkt="1" aria-pressed="${draft.cmkt===true}">✓ Ja, gerne</button><button type="button" data-cmkt="0" aria-pressed="${draft.cmkt===false}">Nej tak</button></div>
@@ -438,7 +440,7 @@ $('main').addEventListener('click',async e=>{const g=e.target.closest('[data-go]
   if(a==='tonote'){show('note');return}
   if(a==='more'){if(!curOk())return;draft.items.push(draft.cur);draft.cur={...DEF[draft.service],kind:draft.cur.kind,task:draft.cur.task};show('new');return}
   if(a==='tocust'){if(draft.cur.photo){draft.items.push(draft.cur);draft.cur={...DEF[draft.service]}}if(!draft.items.length){curOk();return}show('cust');setTimeout(()=>{const x=$('cn');x&&x.focus()},50);return}
-  if(a==='godkend'){const name=$('cn').value.trim().replace(/\s+/g,' ').slice(0,80),ph=cleanPhone($('cp').value);draft.cust={name:$('cn').value,phone:$('cp').value};
+  if(a==='godkend'){const name=tcName($('cn').value).trim().replace(/\s+/g,' ').slice(0,80),ph=cleanPhone($('cp').value);draft.cust={name:$('cn').value,phone:$('cp').value};
     if(!name){$('cmsg').textContent='Skriv dit navn.';snd(0);return}if(ph.length!==8){$('cmsg').textContent='Mobilnummeret skal være 8 cifre.';$('cp').classList.remove('good');snd(0);return}
     if(draft.cpay!==true&&draft.cpay!==false){$('cmsg').textContent='Vælg: Betal nu eller Betal senere.';snd(0);return}
     draft.cust={name,phone:ph};b.disabled=true;b.textContent='Gemmer …';
