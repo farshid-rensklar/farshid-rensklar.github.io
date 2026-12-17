@@ -188,7 +188,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     <button class="pwa-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/><path d="M10.5 18.5h3"/></svg>Installer appen</button>
   </div>
 </footer>
-<script src="config.js?v=c6f1f825"></script>
+<script src="config.js?v=67bd98ef"></script>
 <script src="assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="assets/js/chat.js?v=504a44ca" defer></script>
 <script>window.JD_APP={"and_steps": ["Tryk p\u00e5 \u22ee (de tre prikker) \u00f8verst til h\u00f8jre i Chrome.", "V\u00e6lg \u00abInstaller app\u00bb eller \u00abF\u00f8j til startsk\u00e6rm\u00bb.", "Tryk \u00abInstaller\u00bb. Nu ligger appen blandt dine apps."], "and_title": "Installer appen", "desc": "Renseri med afhentning og levering i Nordsj\u00e6lland", "get_app": "Hent appen", "install": "Installer appen", "ios_note": "Kan du ikke finde knappen? \u00c5bn justdry.dk i Safari.", "ios_steps": ["Tryk p\u00e5 Del-knappen (firkanten med pilen op) nederst i Safari.", "V\u00e6lg \u00abF\u00f8j til hjemmesk\u00e6rm\u00bb.", "Tryk \u00abTilf\u00f8j\u00bb. Nu ligger JustDry blandt dine apps."], "ios_title": "L\u00e6g JustDry p\u00e5 din hjemmesk\u00e6rm", "name": "JustDry", "off_text": "Der er ingen internetforbindelse lige nu. Pr\u00f8v igen om lidt, eller ring til os.", "off_title": "Du er offline", "ok": "Forst\u00e5et", "retry": "Pr\u00f8v igen"};</script>
@@ -277,7 +277,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 }
 </script>
 
-<script src="config.js?v=c6f1f825"></script>
+<script src="config.js?v=67bd98ef"></script>
 <script src="assets/js/push.js?v=29cde113"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
@@ -385,7 +385,7 @@ async function load(note){
     pay=`<span class="badge">✓ ${esc(T.paid)}${o.payment_method?' · '+esc(T.method[o.payment_method]||o.payment_method):''}</span>`+
       (q.get('paid')?`<p class="alert">${esc(T.paid_thanks)}</p>`:'')+
       (o.refunded?`<p class="alert">${esc(fill(T.refunded,{amount:money(o.refunded/100)}))}</p>`:'')+
-      (o.receipt_url&&/^https:\/\//.test(o.receipt_url)?`<p style="margin-top:12px"><a href="${esc(o.receipt_url)}" target="_blank" rel="noopener">${esc(T.receipt)}</a></p>`:'');
+      (cfg.paymentsEnabled?'<div id="dueBox"></div>':'')+(o.receipt_url&&/^https:\/\//.test(o.receipt_url)?`<p style="margin-top:12px"><a href="${esc(o.receipt_url)}" target="_blank" rel="noopener">${esc(T.receipt)}</a></p>`:'');
   }else if(!cancelled){
     if(q.get('paid'))pay=`<p class="alert">${esc(T.pay_pending)}</p>`;
     else if(!o.amount_confirmed)pay=`<p class="alert">${esc(T.waiting_count)}</p>`;
@@ -442,6 +442,14 @@ async function load(note){
   if(window.JDPush)JDPush.mount($('pushBox'),{db,token,status:o.status,T:T.push});
   moveMount(o);
   garments(o).catch(()=>{});
+  /* v12.83: betalt ved bestilling, men kontoret har bekræftet et højere beløb (fx flere kg) → betal resten */
+  if(paid&&cfg.paymentsEnabled&&o.amount_confirmed&&db)db.rpc('order_due',{p_token:token}).then(({data:due})=>{const box=$('dueBox');if(!box||!(due>0))return;
+    box.innerHTML=`<p class="alert" style="margin-top:12px">${esc("Vi har talt og vejet dit tøj – der mangler {amount} i forhold til det, du har betalt.".replace('{amount}',money(due)))}</p><button class="btn main big" id="dueBtn" type="button">${esc(fill(T.pay,{amount:money(due)}))}</button><p class="alert err" id="dueErr" hidden></p>`;
+    const d=$('dueBtn');d.addEventListener('click',async()=>{d.disabled=true;d.textContent=T.paying;
+      try{const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/create-payment',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+cfg.supabaseAnonKey},body:JSON.stringify({token})});
+        const j=await r.json().catch(()=>({}));if(r.ok&&j.url&&/^https:\/\/checkout\.stripe\.com\//.test(j.url)){location.href=j.url;return}
+        if(j.error==='already_paid'){load();return}throw new Error(j.error||'pay')}
+      catch(_){d.disabled=false;d.textContent=fill(T.pay,{amount:money(due)});const e=$('dueErr');e.hidden=false;e.textContent=T.pay_error}})}).catch(()=>{});
   const b=$('payBtn');
   if(b)b.addEventListener('click',async()=>{
     b.disabled=true;b.textContent=T.paying;

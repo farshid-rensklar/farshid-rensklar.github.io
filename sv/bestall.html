@@ -365,7 +365,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
     <button class="pwa-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/><path d="M10.5 18.5h3"/></svg>Installera appen</button>
   </div>
 </footer>
-<script src="../config.js?v=c6f1f825"></script>
+<script src="../config.js?v=67bd98ef"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="../assets/js/chat.js?v=504a44ca" defer></script>
 <script>window.JD_APP={"and_steps": ["Tryck p\u00e5 \u22ee (de tre prickarna) uppe till h\u00f6ger i Chrome.", "V\u00e4lj \u201dInstallera app\u201d eller \u201dL\u00e4gg till p\u00e5 startsk\u00e4rmen\u201d.", "Tryck \u201dInstallera\u201d. Nu finns appen bland dina appar."], "and_title": "Installera appen", "desc": "Kemtv\u00e4tt med h\u00e4mtning och leverans p\u00e5 Nordsj\u00e4lland", "get_app": "H\u00e4mta appen", "install": "Installera appen", "ios_note": "Hittar du inte knappen? \u00d6ppna justdry.dk i Safari.", "ios_steps": ["Tryck p\u00e5 Dela-knappen (rutan med pilen upp\u00e5t) l\u00e4ngst ner i Safari.", "V\u00e4lj \u201dL\u00e4gg till p\u00e5 hemsk\u00e4rmen\u201d.", "Tryck \u201dL\u00e4gg till\u201d. Nu finns JustDry bland dina appar."], "ios_title": "L\u00e4gg JustDry p\u00e5 hemsk\u00e4rmen", "name": "JustDry", "off_text": "Det finns ingen internetanslutning just nu. F\u00f6rs\u00f6k igen om en stund eller ring oss.", "off_title": "Du \u00e4r offline", "ok": "Uppfattat", "retry": "F\u00f6rs\u00f6k igen"};</script>
@@ -455,7 +455,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
 </script>
 
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
-<script src="../config.js?v=c6f1f825"></script>
+<script src="../config.js?v=67bd98ef"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script>
@@ -529,6 +529,8 @@ $('tipBtn').addEventListener('click',()=>{const k=$('tipBtn').dataset.k;if(k)cha
 /* Supabase */
 const cfg=window.JUSTDRY||{};
 const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;window.__jdDb=db;
+/* v12.83: betal ved bestilling (config prepay:true + paymentsEnabled:true) */
+const PP={on:!!(cfg.paymentsEnabled&&cfg.prepay),t:{"pay": "Gå till betalning", "going": "Öppnar betalningen …", "trust": "<b>Säker betalning nu</b> – MobilePay, kort, Apple Pay eller Google Pay. Hämtar vi färre plagg får du mellanskillnaden tillbaka – väger tvätten mer betalar du bara resten.", "ok_small": "Betalt ✓ – spara länken. Här kan du följa din beställning och se bilder på dina kläder.", "wait": "Vi bekräftar din betalning …", "paid": "Betalningen är mottagen ✓", "full": "Tyvärr blev tiden bokad medan du betalade. Pengarna har skickats tillbaka till dig (5–10 bankdagar). Välj en annan tid och försök igen.", "fail": "Beställningen kunde inte genomföras. Pengarna har skickats tillbaka till dig (5–10 bankdagar). Ring +45 53 25 67 70 om du har frågor.", "cancel": "Betalningen avbröts – inget har dragits. Din varukorg är sparad, så du kan försöka igen.", "slow": "Tack! Bekräftelsen tar lite längre tid än vanligt. Du får ett sms med länken så snart din beställning är skapad."}};
 let qt=0;
 function requote(){
   if(!db||!live)return;clearTimeout(qt);
@@ -808,7 +810,14 @@ confirmBtn.addEventListener('click',async()=>{
     coupon:coupon?coupon.code:(v('kode')?v('kode').toUpperCase():null),note:v('besk')||null,
     want_bag:!HAS_BAG&&$('wantbag').checked,attr:window.JD_ATTR||null,offers:$('offers').checked,lang:LANG};
   let res;
-  try{res=await db.rpc('place_order',{p:payload})}catch(_){res={error:{message:'network'}}}
+  if(PP.on){let pr;try{let tok=cfg.supabaseAnonKey;try{const se=(await db.auth.getSession()).data.session;if(se)tok=se.access_token}catch(_){}
+      const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/prepay-checkout',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+tok},body:JSON.stringify({p:payload})});pr=await r.json()}catch(_){pr={error:'network'}}
+    if(pr&&pr.url){rememberContact();try{const c={};CONTACT.concat(['besk']).forEach(id=>c[id]=$(id).value);sessionStorage.setItem('jd_pp',JSON.stringify(c))}catch(_){}
+      confirmBtn.textContent=PP.t.going;location.href=pr.url;return}
+    if(pr&&pr.duplicate)res={data:{token:pr.token,tracking:pr.tracking}};
+    else if(!(pr&&pr.free))res={error:{message:'JD:'+((pr&&pr.error)||'network')}};
+  }
+  if(!res){try{res=await db.rpc('place_order',{p:payload})}catch(_){res={error:{message:'network'}}}}
   busy=false;confirmBtn.disabled=false;confirmBtn.textContent=T.confirm;
   if(res.error){
     const m=/JD:(\w+)/.exec(res.error.message||''),code=m?m[1]:'network';
@@ -832,6 +841,33 @@ confirmBtn.addEventListener('click',async()=>{
   $('review').hidden=true;$('ok').hidden=false;$('mbar').hidden=true;document.body.classList.remove('cart-on');$('ok').focus();$('ok').scrollIntoView({block:'center'});jdChat(v('navn'),o.token);
   cart.clear();coupon=null;quote=null;ref=uuid();drawItems();drawCart();
 });
+/* v12.83: betal ved bestilling – tekster, tilbage fra Stripe (?pp=…&k=…) og afbrudt betaling (?ppc=1) */
+if(PP.on){
+  try{const li=document.querySelectorAll('#review .trust2 li')[2];if(li)li.querySelector('span').innerHTML=PP.t.trust}catch(_){}
+  T.confirm=PP.t.pay;confirmBtn.textContent=PP.t.pay;try{mbarText()}catch(_){}
+  try{const sm=$('ok').querySelector('small');if(sm)sm.textContent=PP.t.ok_small}catch(_){}
+  const qs=new URLSearchParams(location.search),ppId=qs.get('pp'),ppK=qs.get('k');
+  const box=t=>{let b=$('ppBox');if(!b){b=document.createElement('p');b.id='ppBox';b.className='alert';b.setAttribute('role','status');b.style.margin='0 0 16px';$('whenPanel').before(b)}b.textContent=t;b.hidden=!t;b.scrollIntoView({block:'center'});return b};
+  const restore=()=>{try{const c=JSON.parse(sessionStorage.getItem('jd_pp')||'null');if(c)Object.keys(c).forEach(id=>{const el=$(id);if(el&&!el.value)el.value=c[id]})}catch(_){}};
+  if(qs.get('ppc')){history.replaceState(null,'',location.pathname);restore();box(PP.t.cancel)}
+  else if(ppId&&ppK&&db){history.replaceState(null,'',location.pathname);
+    $('whenPanel').hidden=true;f.hidden=true;$('mbar').hidden=true;box(PP.t.wait);
+    (async()=>{for(let i=0;i<40;i++){let r=null;try{r=(await db.rpc('prepay_status',{p_id:ppId,p_key:ppK})).data}catch(_){}
+      if(r&&r.status==='placed'){$('ppBox').remove();sessionStorage.removeItem('jd_pp');
+        try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x.token!==r.token);a.unshift({id:r.id,token:r.token,code:r.tracking,date:r.date});localStorage.setItem(k,JSON.stringify(a.slice(0,10)));localStorage.removeItem('jd_cart')}catch(_){}
+        const dateTxt=new Date(r.date+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});
+        $('okTxt').textContent=PP.t.paid+' '+fill(T.ok_txt,{id:r.tracking||r.id,date:dateTxt,slot:slotTxt(),phone:r.phone||''})+(r.tracking?' '+fill(T.ok_track,{code:r.tracking}):'')+(T.ok_sms?' '+T.ok_sms:'');
+        $('okLink').href=STATUS_URL+'?t='+encodeURIComponent(r.token);$('ok').hidden=false;document.body.classList.remove('cart-on');$('ok').focus();$('ok').scrollIntoView({block:'center'});
+        try{cart.clear();coupon=null;quote=null;ref=uuid();drawItems();drawCart()}catch(_){}
+        try{jdChat(r.name,r.token)}catch(_){}
+        return}
+      if(r&&(r.status==='failed'||r.status==='expired')){restore();$('whenPanel').hidden=false;f.hidden=false;$('mbar').hidden=false;
+        box(r.status==='expired'?PP.t.cancel:(r.error==='full'||r.error==='closed'||r.error==='slot'?PP.t.full:PP.t.fail));if(r.error==='full')try{slots()}catch(_){}
+        return}
+      await new Promise(z=>setTimeout(z,1500))}
+    box(PP.t.slow)})();
+  }
+}
 $('copy').addEventListener('click',async()=>{const c=$('copy');try{await navigator.clipboard.writeText(text);c.textContent=T.copied}catch(_){c.textContent=T.copy_manual}});
 }
 </script>

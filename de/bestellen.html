@@ -365,7 +365,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
     <button class="pwa-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/><path d="M10.5 18.5h3"/></svg>App installieren</button>
   </div>
 </footer>
-<script src="../config.js?v=c6f1f825"></script>
+<script src="../config.js?v=67bd98ef"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="../assets/js/chat.js?v=504a44ca" defer></script>
 <script>window.JD_APP={"and_steps": ["Tippen Sie in Chrome oben rechts auf \u22ee (die drei Punkte).", "W\u00e4hlen Sie \u201eApp installieren\u201c oder \u201eZum Startbildschirm hinzuf\u00fcgen\u201c.", "Tippen Sie auf \u201eInstallieren\u201c. Jetzt ist die App bei Ihren Apps."], "and_title": "App installieren", "desc": "Reinigung mit Abholung und Lieferung in Nordseeland", "get_app": "App holen", "install": "App installieren", "ios_note": "Sie finden die Taste nicht? \u00d6ffnen Sie justdry.dk in Safari.", "ios_steps": ["Tippen Sie unten in Safari auf \u201eTeilen\u201c (das Quadrat mit dem Pfeil nach oben).", "W\u00e4hlen Sie \u201eZum Home-Bildschirm\u201c.", "Tippen Sie auf \u201eHinzuf\u00fcgen\u201c. Jetzt ist JustDry bei Ihren Apps."], "ios_title": "JustDry zum Home-Bildschirm hinzuf\u00fcgen", "name": "JustDry", "off_text": "Gerade besteht keine Internetverbindung. Versuchen Sie es gleich noch einmal oder rufen Sie uns an.", "off_title": "Sie sind offline", "ok": "Verstanden", "retry": "Erneut versuchen"};</script>
@@ -455,7 +455,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
 </script>
 
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
-<script src="../config.js?v=c6f1f825"></script>
+<script src="../config.js?v=67bd98ef"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script>
@@ -529,6 +529,8 @@ $('tipBtn').addEventListener('click',()=>{const k=$('tipBtn').dataset.k;if(k)cha
 /* Supabase */
 const cfg=window.JUSTDRY||{};
 const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;window.__jdDb=db;
+/* v12.83: betal ved bestilling (config prepay:true + paymentsEnabled:true) */
+const PP={on:!!(cfg.paymentsEnabled&&cfg.prepay),t:{"pay": "Zur Zahlung", "going": "Zahlung wird geöffnet …", "trust": "<b>Sicher jetzt bezahlen</b> – MobilePay, Karte, Apple Pay oder Google Pay. Nehmen wir weniger Teile mit, erhalten Sie die Differenz zurück – wiegt die Wäsche mehr, zahlen Sie nur den Rest.", "ok_small": "Bezahlt ✓ – bewahren Sie den Link auf. Hier verfolgen Sie Ihre Bestellung und sehen Fotos Ihrer Kleidung.", "wait": "Wir bestätigen Ihre Zahlung …", "paid": "Zahlung erhalten ✓", "full": "Leider wurde der Termin während Ihrer Zahlung vergeben. Das Geld wurde Ihnen zurückerstattet (5–10 Bankarbeitstage). Bitte wählen Sie eine andere Zeit.", "fail": "Die Bestellung konnte nicht abgeschlossen werden. Das Geld wurde Ihnen zurückerstattet (5–10 Bankarbeitstage). Rufen Sie +45 53 25 67 70 an, wenn Sie Fragen haben.", "cancel": "Die Zahlung wurde abgebrochen – es wurde nichts abgebucht. Ihr Warenkorb ist gespeichert.", "slow": "Danke! Die Bestätigung dauert etwas länger als üblich. Sie erhalten eine SMS mit dem Link, sobald Ihre Bestellung angelegt ist."}};
 let qt=0;
 function requote(){
   if(!db||!live)return;clearTimeout(qt);
@@ -808,7 +810,14 @@ confirmBtn.addEventListener('click',async()=>{
     coupon:coupon?coupon.code:(v('kode')?v('kode').toUpperCase():null),note:v('besk')||null,
     want_bag:!HAS_BAG&&$('wantbag').checked,attr:window.JD_ATTR||null,offers:$('offers').checked,lang:LANG};
   let res;
-  try{res=await db.rpc('place_order',{p:payload})}catch(_){res={error:{message:'network'}}}
+  if(PP.on){let pr;try{let tok=cfg.supabaseAnonKey;try{const se=(await db.auth.getSession()).data.session;if(se)tok=se.access_token}catch(_){}
+      const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/prepay-checkout',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+tok},body:JSON.stringify({p:payload})});pr=await r.json()}catch(_){pr={error:'network'}}
+    if(pr&&pr.url){rememberContact();try{const c={};CONTACT.concat(['besk']).forEach(id=>c[id]=$(id).value);sessionStorage.setItem('jd_pp',JSON.stringify(c))}catch(_){}
+      confirmBtn.textContent=PP.t.going;location.href=pr.url;return}
+    if(pr&&pr.duplicate)res={data:{token:pr.token,tracking:pr.tracking}};
+    else if(!(pr&&pr.free))res={error:{message:'JD:'+((pr&&pr.error)||'network')}};
+  }
+  if(!res){try{res=await db.rpc('place_order',{p:payload})}catch(_){res={error:{message:'network'}}}}
   busy=false;confirmBtn.disabled=false;confirmBtn.textContent=T.confirm;
   if(res.error){
     const m=/JD:(\w+)/.exec(res.error.message||''),code=m?m[1]:'network';
@@ -832,6 +841,33 @@ confirmBtn.addEventListener('click',async()=>{
   $('review').hidden=true;$('ok').hidden=false;$('mbar').hidden=true;document.body.classList.remove('cart-on');$('ok').focus();$('ok').scrollIntoView({block:'center'});jdChat(v('navn'),o.token);
   cart.clear();coupon=null;quote=null;ref=uuid();drawItems();drawCart();
 });
+/* v12.83: betal ved bestilling – tekster, tilbage fra Stripe (?pp=…&k=…) og afbrudt betaling (?ppc=1) */
+if(PP.on){
+  try{const li=document.querySelectorAll('#review .trust2 li')[2];if(li)li.querySelector('span').innerHTML=PP.t.trust}catch(_){}
+  T.confirm=PP.t.pay;confirmBtn.textContent=PP.t.pay;try{mbarText()}catch(_){}
+  try{const sm=$('ok').querySelector('small');if(sm)sm.textContent=PP.t.ok_small}catch(_){}
+  const qs=new URLSearchParams(location.search),ppId=qs.get('pp'),ppK=qs.get('k');
+  const box=t=>{let b=$('ppBox');if(!b){b=document.createElement('p');b.id='ppBox';b.className='alert';b.setAttribute('role','status');b.style.margin='0 0 16px';$('whenPanel').before(b)}b.textContent=t;b.hidden=!t;b.scrollIntoView({block:'center'});return b};
+  const restore=()=>{try{const c=JSON.parse(sessionStorage.getItem('jd_pp')||'null');if(c)Object.keys(c).forEach(id=>{const el=$(id);if(el&&!el.value)el.value=c[id]})}catch(_){}};
+  if(qs.get('ppc')){history.replaceState(null,'',location.pathname);restore();box(PP.t.cancel)}
+  else if(ppId&&ppK&&db){history.replaceState(null,'',location.pathname);
+    $('whenPanel').hidden=true;f.hidden=true;$('mbar').hidden=true;box(PP.t.wait);
+    (async()=>{for(let i=0;i<40;i++){let r=null;try{r=(await db.rpc('prepay_status',{p_id:ppId,p_key:ppK})).data}catch(_){}
+      if(r&&r.status==='placed'){$('ppBox').remove();sessionStorage.removeItem('jd_pp');
+        try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x.token!==r.token);a.unshift({id:r.id,token:r.token,code:r.tracking,date:r.date});localStorage.setItem(k,JSON.stringify(a.slice(0,10)));localStorage.removeItem('jd_cart')}catch(_){}
+        const dateTxt=new Date(r.date+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});
+        $('okTxt').textContent=PP.t.paid+' '+fill(T.ok_txt,{id:r.tracking||r.id,date:dateTxt,slot:slotTxt(),phone:r.phone||''})+(r.tracking?' '+fill(T.ok_track,{code:r.tracking}):'')+(T.ok_sms?' '+T.ok_sms:'');
+        $('okLink').href=STATUS_URL+'?t='+encodeURIComponent(r.token);$('ok').hidden=false;document.body.classList.remove('cart-on');$('ok').focus();$('ok').scrollIntoView({block:'center'});
+        try{cart.clear();coupon=null;quote=null;ref=uuid();drawItems();drawCart()}catch(_){}
+        try{jdChat(r.name,r.token)}catch(_){}
+        return}
+      if(r&&(r.status==='failed'||r.status==='expired')){restore();$('whenPanel').hidden=false;f.hidden=false;$('mbar').hidden=false;
+        box(r.status==='expired'?PP.t.cancel:(r.error==='full'||r.error==='closed'||r.error==='slot'?PP.t.full:PP.t.fail));if(r.error==='full')try{slots()}catch(_){}
+        return}
+      await new Promise(z=>setTimeout(z,1500))}
+    box(PP.t.slow)})();
+  }
+}
 $('copy').addEventListener('click',async()=>{const c=$('copy');try{await navigator.clipboard.writeText(text);c.textContent=T.copied}catch(_){c.textContent=T.copy_manual}});
 }
 </script>
