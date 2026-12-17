@@ -54,6 +54,7 @@ document.documentElement.classList.add('js');
 .lines span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .lines .tot{font-weight:700;font-size:19px;border-bottom:0}
 .pay .btn{width:100%;margin-top:14px}
+.pay .mpb{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#5A78FF;border-color:#5A78FF;color:#fff}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:600;font-size:14px;background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--tealInk)}
 .alert{border-radius:12px;padding:12px 14px;margin-top:12px;background:var(--tint)}
 .alert.err{color:var(--err)}
@@ -388,6 +389,7 @@ async function load(note){
   }else if(!cancelled){
     if(q.get('paid'))pay=`<p class="alert">${esc(T.pay_pending)}</p>`;
     else if(!o.amount_confirmed)pay=`<p class="alert">${esc(T.waiting_count)}</p>`;
+    else if(o.mp&&!cfg.paymentsEnabled){/* v12.81 MobilePay MyShop */const MP={"b": "Pay {a} with MobilePay", "n": "MobilePay {n} · tracking number {c} is already in the message. We mark the order as paid once we see the payment."},a=Math.round(+amount||0);pay=`<a class="btn main big mpb" rel="noopener" href="https://qr.mobilepay.dk/paymentlink?phone=${encodeURIComponent(o.mp)}${a>0?'&amount='+a:''}&comment=${encodeURIComponent(o.tracking||'')}&lock=1">${esc(MP.b.replace('{a}',money(amount)))}</a><p class="alert" style="margin-top:10px">${esc(MP.n.replace('{n}',o.mp).replace('{c}',o.tracking||''))}</p>`}
     else if(!cfg.paymentsEnabled)pay=`<p class="alert">${esc(T.pay_off)}</p>`;
     else pay=`<button class="btn main big" id="payBtn" type="button">${esc(fill(T.pay,{amount:money(amount)}))}</button><p class="alert err" id="payErr" hidden></p>`;
   }
