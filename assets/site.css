@@ -196,3 +196,12 @@ html.rev-open .scta,html.rev-open .jdc-b{display:none!important}
 .site-h .btn.main:after{content:"";position:absolute;top:0;left:-60%;width:28%;height:100%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.42),transparent);transform:skewX(-20deg);animation:jdShine 4s ease-in-out 1.5s infinite}
 @keyframes jdShine{0%,62%{left:-60%}100%{left:130%}}
 @media(prefers-reduced-motion:reduce){.spill:after,.site-h .btn.main:after{animation:none;display:none}}
+
+/* v12.86 (18. dec, Farshid «فیتیل پیچش کن»): bestil-knappen i menuen = samme kapsel som den flydende pille (glas, guldkant, lysstreg, guld-cirkel med pil); header-knappen rund */
+.btn.mcta{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:8px 8px 8px 24px;border-radius:999px;color:#fff;background:linear-gradient(135deg,rgba(18,52,84,.8),rgba(7,29,50,.74) 55%,rgba(201,164,90,.18));border:2px solid rgba(233,204,136,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 18px rgba(233,204,136,.35),0 14px 34px -10px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%)}
+.btn.mcta:hover,.btn.mcta:active{background:linear-gradient(135deg,rgba(24,64,100,.85),rgba(7,29,50,.78) 55%,rgba(201,164,90,.24));transform:none}
+.mcta .htx{flex:1;min-width:0;text-align:left;font:600 16px/1.2 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcta .harr{flex:none;width:48px;height:48px;border-radius:50%;background:var(--tealBtn);display:grid;place-items:center}
+.mcta .harr svg{width:22px;height:22px;fill:none;stroke:var(--onGold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mcta:active .harr{transform:scale(.96)}
+.site-h .btn.main{border-radius:999px}
