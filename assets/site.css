@@ -89,7 +89,7 @@ img,svg{max-width:100%}
 
 
 /* forms (light surfaces) */
-.field{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+.field{display:grid;gap:6px;align-content:start;font-size:14px;color:var(--soft)}
 .field input,.field select,.field textarea{font:16px Inter,system-ui,sans-serif;min-height:50px;padding:12px 14px;border-radius:4px;border:1px solid var(--field);background:var(--bg);color:var(--ink);width:100%;transition:border-color .15s,box-shadow .15s}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(201,164,90,.22)}
 .field textarea{min-height:92px;resize:vertical}
