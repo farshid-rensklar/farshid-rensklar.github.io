@@ -290,7 +290,7 @@ const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const day=d=>d?new Date(d+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'}):'';
 /* v12.92: «Ikke hjemme?» – kunden vælger KUN et fast sted på ordrens egen adresse (ingen fritekst, ingen anden adresse, ingen tidsændring). Gemmes via RPC order_set_place (DB-check låser værdierne). */
-const PL={"h": "Inte hemma?", "lp": "Välj var på adressen vi får hämta kläderna.", "ld": "Välj var på adressen vi får ställa kläderna.", "front": "Vid ytterdörren", "back": "Vid bakdörren / i carporten", "stairs": "I trapphuset / vid lägenhetsdörren", "save": "Spara", "ok": "✓ Tack! Chauffören får besked: {p}", "err": "Det gick inte. Ring oss på +45 53 25 67 70.", "when": "Vi kommer {day} kl. {w}", "tom": "i morgon", "btw": "mellan kl. {a} och {b}"};
+const PL={"h": "Inte hemma?", "lp": "Välj var på adressen vi får hämta kläderna.", "ld": "Välj var på adressen vi får ställa kläderna.", "front": "Vid ytterdörren", "back": "Vid bakdörren / i carporten", "stairs": "I trapphuset / vid lägenhetsdörren", "save": "Spara", "ok": "✓ Tack! Chauffören får besked: {p}", "err": "Det gick inte. Ring oss på +45 53 25 67 70.", "when": "Vi kommer {day} kl. {w}", "tom": "i morgon", "btw": "mellan kl. {a} och {b}", "photo": "Ta en bild av påsen (valfritt)", "photo_lead": "Då hittar chauffören den direkt.", "photo_ok": "✓ Bilden har skickats till chauffören.", "photo_err": "Bilden kunde inte skickas. Försök igen.", "photo_busy": "Skickar bilden …"};
 async function moveMount(o){const box=$('moveBox');if(!box||!db)return;
   const pick=['ny','bekræftet'].includes(o.status),dlv=o.status==='klar';if(!pick&&!dlv)return;
   const w=pick?o.pickup_slot:o.delivery_slot,dd=pick?o.pickup_date:o.delivery_date,m=/^(\d{2})\.(\d{2})-(\d{2})\.(\d{2})$/.exec(String(w||''));
@@ -302,11 +302,18 @@ async function moveMount(o){const box=$('moveBox');if(!box||!db)return;
   box.hidden=false;box.innerHTML=`<section class="panel" style="border:2px solid var(--gold,#C9A45A)">${when?`<p style="margin:0;font-weight:700">${esc(cap(when))}</p>`:''}${adr?`<p style="margin:6px 0 0;color:var(--soft)">🔒 ${adr}</p>`:''}
    <h2 style="margin:14px 0 4px;color:var(--gold,#C9A45A)">${esc(PL.h)}</h2><p style="color:var(--soft);margin:0 0 10px">${esc(pick?PL.lp:PL.ld)}</p>
    <div id="plOpts" style="display:flex;flex-direction:column;gap:8px">${['front','back','stairs'].map(k=>`<label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid ${k===cur?'var(--gold,#C9A45A)':'var(--line,rgba(255,255,255,.2))'};border-radius:10px;cursor:pointer"><input type="radio" name="pl" value="${k}"${k===cur?' checked':''}> ${esc(PL[k])}</label>`).join('')}</div>
+   ${pick?`<label id="phBox" style="display:block;margin-top:12px;border:1px dashed var(--gold,#C9A45A);border-radius:10px;padding:12px;text-align:center;color:var(--gold,#C9A45A);cursor:pointer">📷 ${esc(PL.photo)}<input type="file" id="phIn" accept="image/*" capture="environment" hidden></label><p id="phMsg" role="status" style="margin:6px 0 0;font-size:13px;color:var(--soft)">${esc(o.place_photo?PL.photo_ok:PL.photo_lead)}</p><img id="phPrev" alt="" hidden style="margin-top:8px;max-width:100%;border-radius:10px">`:''}
    <button type="button" class="btn main" id="plSave" style="margin-top:12px;width:100%">${esc(PL.save)}</button><p id="plMsg" role="status" style="margin:10px 0 0"></p></section>`;
   box.querySelectorAll('input[name=pl]').forEach(r=>r.onchange=()=>box.querySelectorAll('#plOpts label').forEach(lb=>lb.style.borderColor=lb.querySelector('input').checked?'var(--gold,#C9A45A)':'var(--line,rgba(255,255,255,.2))'));
   $('plSave').onclick=async()=>{const c=(box.querySelector('input[name=pl]:checked')||{}).value,msg=$('plMsg');if(!c){msg.textContent=PL.lp;return}
     $('plSave').disabled=true;let r=null;try{r=(await db.rpc('order_set_place',{p_token:token,p_choice:c})).data}catch(_){}
     $('plSave').disabled=false;if(r&&r.ok){msg.className='alert ok';msg.textContent=fill(PL.ok,{p:PL[c]})}else{msg.className='alert err';msg.textContent=PL.err}};
+  const phIn=$('phIn');if(phIn)phIn.onchange=async()=>{const f=phIn.files&&phIn.files[0],msg=$('phMsg');if(!f)return;msg.textContent=PL.photo_busy;
+    try{const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+      const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));const path=token+'/'+crypto.randomUUID()+'.jpg';
+      const up=await db.storage.from('customer-place').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
+      const r=(await db.rpc('order_set_place_photo',{p_token:token,p_path:path})).data;if(!r||!r.ok)throw new Error('rpc');
+      const pv=$('phPrev');pv.src=URL.createObjectURL(blob);pv.hidden=false;msg.textContent=PL.photo_ok}catch(e){msg.textContent=PL.photo_err}finally{phIn.value=''}};
   if(new URLSearchParams(location.search).get('flyt')==='1')setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),300)}
 const slot=s=>s==='Tid følger'?T.time_follows:(LANG==='da'?s:String(s||'').replace(/\./g,':'));
 const cap=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
