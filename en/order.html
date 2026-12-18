@@ -889,10 +889,10 @@ $('copy').addEventListener('click',async()=>{const c=$('copy');try{await navigat
 /* v12.59 (10. dec, «شب بخیر»): samme kontakt-chat som stjerneskraedderi.dk – kunden vælger Ring/SMS (gemmes via RPC order_contact), kan ikke lukke før valget (tilbage-knap ryster knapperne + «Vælg venligst én»), lukker selv efter 5 s, derefter stjerner på tak-kortet. */
 {const K=document.getElementById('jdk'),B=document.getElementById('jdkB'),X=document.getElementById('jdkX');
  const L=(document.documentElement.lang||'da').slice(0,2);
- const D={da:{l1:'Tak for din bestilling{n}! 🙏',ask:'Vælg, hvordan du helst vil kontaktes:',ring:'📞 Ring til mig',sms:'💬 Send mig en SMS',pick:'Vælg venligst én',err:'Det lykkedes ikke at gemme dit valg. Prøv igen.',fin:'Tak{n} – vi kontakter dig snarest. {g}',g:['God morgen! ✨','God dag! ✨','God eftermiddag! ✨','God aften! ✨','God weekend! 🌿'],x:'Luk'},
-  en:{l1:'Thank you for your order{n}! 🙏',ask:'How would you like us to contact you?',ring:'📞 Call me',sms:'💬 Send me a text',pick:'Please choose one',err:'We could not save your choice. Please try again.',fin:'Thank you{n} – we will be in touch soon. {g}',g:['Good morning! ✨','Have a nice day! ✨','Good afternoon! ✨','Good evening! ✨','Have a great weekend! 🌿'],x:'Close'},
-  de:{l1:'Danke für Ihre Bestellung{n}! 🙏',ask:'Wie möchten Sie am liebsten kontaktiert werden?',ring:'📞 Rufen Sie mich an',sms:'💬 Schicken Sie mir eine SMS',pick:'Bitte wählen Sie eine Option',err:'Ihre Wahl konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.',fin:'Danke{n} – wir melden uns in Kürze. {g}',g:['Guten Morgen! ✨','Einen schönen Tag! ✨','Einen schönen Nachmittag! ✨','Einen schönen Abend! ✨','Ein schönes Wochenende! 🌿'],x:'Schließen'},
-  sv:{l1:'Tack för din beställning{n}! 🙏',ask:'Hur vill du helst bli kontaktad?',ring:'📞 Ring mig',sms:'💬 Skicka ett sms',pick:'Välj ett alternativ',err:'Vi kunde inte spara ditt val. Försök igen.',fin:'Tack{n} – vi hör av oss snart. {g}',g:['God morgon! ✨','Ha en fin dag! ✨','Trevlig eftermiddag! ✨','Trevlig kväll! ✨','Trevlig helg! 🌿'],x:'Stäng'}}[L]||null;
+ const D={da:{info:'Du får en SMS med tidspunktet aftenen før.',l1:'Tak for din bestilling{n}! 🙏',ask:'Vælg, hvordan du helst vil kontaktes:',ring:'📞 Ring til mig',sms:'💬 Send mig en SMS',pick:'Vælg venligst én',err:'Det lykkedes ikke at gemme dit valg. Prøv igen.',fin:'Tak{n} – vi kontakter dig snarest. {g}',g:['God morgen! ✨','God dag! ✨','God eftermiddag! ✨','God aften! ✨','God weekend! 🌿'],x:'Luk'},
+  en:{info:'You will get a text with the time the evening before.',l1:'Thank you for your order{n}! 🙏',ask:'How would you like us to contact you?',ring:'📞 Call me',sms:'💬 Send me a text',pick:'Please choose one',err:'We could not save your choice. Please try again.',fin:'Thank you{n} – we will be in touch soon. {g}',g:['Good morning! ✨','Have a nice day! ✨','Good afternoon! ✨','Good evening! ✨','Have a great weekend! 🌿'],x:'Close'},
+  de:{info:'Sie erhalten am Vorabend eine SMS mit der Uhrzeit.',l1:'Danke für Ihre Bestellung{n}! 🙏',ask:'Wie möchten Sie am liebsten kontaktiert werden?',ring:'📞 Rufen Sie mich an',sms:'💬 Schicken Sie mir eine SMS',pick:'Bitte wählen Sie eine Option',err:'Ihre Wahl konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.',fin:'Danke{n} – wir melden uns in Kürze. {g}',g:['Guten Morgen! ✨','Einen schönen Tag! ✨','Einen schönen Nachmittag! ✨','Einen schönen Abend! ✨','Ein schönes Wochenende! 🌿'],x:'Schließen'},
+  sv:{info:'Du får ett sms med tiden kvällen innan.',l1:'Tack för din beställning{n}! 🙏',ask:'Hur vill du helst bli kontaktad?',ring:'📞 Ring mig',sms:'💬 Skicka ett sms',pick:'Välj ett alternativ',err:'Vi kunde inte spara ditt val. Försök igen.',fin:'Tack{n} – vi hör av oss snart. {g}',g:['God morgon! ✨','Ha en fin dag! ✨','Trevlig eftermiddag! ✨','Trevlig kväll! ✨','Trevlig helg! 🌿'],x:'Stäng'}}[L]||null;
  const T=D||{};const wait=ms=>new Promise(r=>setTimeout(r,ms)),down=()=>{B.scrollTop=B.scrollHeight},RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const hilsen=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',weekday:'short',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value])),h=+p.hour,wd=p.weekday;
    if((wd==='Fri'&&h>=12)||wd==='Sat')return T.g[4];return T.g[h>=5&&h<11?0:h>=11&&h<14?1:h>=14&&h<18?2:3]};
@@ -923,12 +923,9 @@ $('copy').addEventListener('click',async()=>{const c=$('copy');try{await navigat
   luk()},true);
  window.jdChat=async(n,tok)=>{if(!D)return;if(K.parentNode!==document.body)document.body.appendChild(K);const fn=String(n||'').trim().split(/\s+/)[0]||'';const nn=fn?', '+fn:'';
   clearTimeout(lukT);K.classList.add('valg');try{history.pushState({jdk:1},'')}catch(_){}delete K.dataset.ud;K.getAnimations().forEach(a=>a.cancel());K.style.cssText='';B.innerHTML='';K.hidden=false;document.body.style.overflow='hidden';
-  await say(T.l1.replace('{n}',nn));await say(T.ask);
-  for(;;){const [v,l]=await choices([['ring',T.ring],['sms',T.sms]]);const k=me(l);
-   if(!(await save(tok,v))){await say(T.err);continue}
-   k.textContent='✓✓';K.classList.remove('valg');
-   await say(T.fin.replace('{n}',nn).replace('{g}',hilsen())+'\nJustDry');
-   lukT=setTimeout(luk,5000);break}
+  K.classList.remove('valg');
+  await say(T.l1.replace('{n}',nn));await say(T.info);
+  lukT=setTimeout(luk,5000);
  };
 }
 </script>
