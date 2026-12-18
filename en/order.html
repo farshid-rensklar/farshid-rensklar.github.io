@@ -307,7 +307,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
       <label class="field" for="email" id="emailRow" hidden>Email (optional)<input id="email" type="email" autocomplete="email" maxlength="200" aria-describedby="email-h"><span class="hint" id="email-h">Only if you want the receipt and invoice by email. You always get a link by text message.</span><span class="msg" id="email-m"></span><span class="hint fix" id="email-fix" hidden></span></label>
       <input id="kode" type="hidden"><!-- rabatkode kommer kun via link (?kode=…) eller kundens egen konto -->
       <p id="codeMsg" aria-live="polite"></p>
-      <label class="chk2" for="wantbag" id="wantbagRow"><input id="wantbag" type="checkbox"> <span><b>Free JustDry bag</b> – the driver brings one.</span></label>
+      <label class="chk2" for="wantbag" id="wantbagRow" hidden><input id="wantbag" type="checkbox"> <span><b>Free JustDry bag</b> – the driver brings one.</span></label>
       <p class="hint" id="bagHave" hidden>✓ You have a JustDry bag.</p>
       <label class="chk2" for="ffree" id="ffRow" hidden><input id="ffree" type="checkbox"> <span><b>🌿 Wash without perfume</b> – for allergies or sensitive skin.</span></label>
       <label class="field" for="besk">Message (optional)<textarea id="besk" maxlength="1000" placeholder="E.g. stains, door code or where we can collect"></textarea></label>
@@ -625,7 +625,7 @@ $('dato').addEventListener('change',slots);slots();
 if(db)db.rpc('closed_dates',{p_from:$('dato').min,p_to:$('dato').max}).then(r=>{if(r&&r.data){JDDays.addClosed(r.data);if(JDDays.isClosed($('dato').value)){$('dato').value=firstOpen();slots()}}}).catch(()=>{});
 const CONTACT=['navn','tlf','email','adr','post'];
 try{const c=JSON.parse(localStorage.getItem('jd_contact')||'null');if(c){CONTACT.forEach(id=>{if(c[id])$(id).value=c[id]});$('remember').checked=true}}catch(_){}
-function bagUi(){$('wantbagRow').hidden=HAS_BAG;$('bagHave').hidden=!HAS_BAG}
+function bagUi(){$('wantbagRow').hidden=true;$('bagHave').hidden=true} /* v12.88: gratis pose fjernet (Farshid 18. dec) */
 bagUi();
 /* v12.43: logget ind med mobil (Min konto) → tomme felter udfyldes fra seneste bestilling */
 try{const ps=localStorage.getItem('jd_ps');if(db&&ps&&/^[0-9a-f]{48}$/.test(ps))db.rpc('my_orders_phone',{p_session:ps}).then(r=>{const l=r&&r.data&&r.data.last;if(!l)return;
