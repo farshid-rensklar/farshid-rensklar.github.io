@@ -10,16 +10,16 @@
   };
   var P = {
     da: { bolt: '⚡ Ekspres for hotelgæster', h1: 'Ekspres rens – inden for 24 timer', lead: 'Bestil i aften – vi henter dit tøj i receptionen i morgen tidlig og afleverer det rent i receptionen samme aften.',
-      tip: 'Tryk på tøjet for at lægge det i kurven.', g1: 'Rens af tøj', g2: 'Frakker & kjoler', min: 'Minimumsbestilling 500 kr. · Betaling ved levering · Søndag lukket.', fh: 'Bestil ekspres',
+      tip: 'Tryk på tøjet for at lægge det i kurven.', g1: 'Rens af tøj', g2: 'Frakker & kjoler', min: 'Minimumsbestilling 500 kr. · Betaling ved bestilling · Søndag lukket.', fh: 'Bestil ekspres',
       hotel: 'Hotel', room: 'Værelsesnummer', name: 'Navn', phone: 'Mobilnummer', addr: 'Adresse (vej, nr., postnr.)', tdh: 'Ekspres i dag?', tdp: 'Det aftaler vi personligt. Ring til os – eller skriv dit navn og nummer, så ringer vi dig op.', bar: 'Bestil →' },
     en: { bolt: '⚡ Express for hotel guests', h1: 'Express dry cleaning – within 24 hours', lead: 'Order tonight – we collect your garments from the reception tomorrow morning and return them, freshly cleaned, to the reception the same evening.',
-      tip: 'Tap a garment to add it to your basket.', g1: 'Dry cleaning', g2: 'Coats & dresses', min: 'Minimum order DKK 500 · Payment on delivery · Closed on Sundays.', fh: 'Order express',
+      tip: 'Tap a garment to add it to your basket.', g1: 'Dry cleaning', g2: 'Coats & dresses', min: 'Minimum order DKK 500 · Payment when you order · Closed on Sundays.', fh: 'Order express',
       hotel: 'Hotel', room: 'Room number', name: 'Name', phone: 'Mobile number', addr: 'Address (street, no., postcode)', tdh: 'Express today?', tdp: 'We arrange this personally. Call us – or leave your name and number and we will call you back.', bar: 'Order →' },
     de: { bolt: '⚡ Express für Hotelgäste', h1: 'Express-Reinigung – innerhalb von 24 Stunden', lead: 'Heute Abend bestellen – wir holen Ihre Kleidung morgen früh an der Rezeption ab und bringen sie am selben Abend frisch gereinigt zurück.',
-      tip: 'Tippen Sie auf ein Kleidungsstück, um es in den Warenkorb zu legen.', g1: 'Reinigung', g2: 'Mäntel & Kleider', min: 'Mindestbestellung 500 DKK · Zahlung bei Lieferung · Sonntags geschlossen.', fh: 'Express bestellen',
+      tip: 'Tippen Sie auf ein Kleidungsstück, um es in den Warenkorb zu legen.', g1: 'Reinigung', g2: 'Mäntel & Kleider', min: 'Mindestbestellung 500 DKK · Zahlung bei der Bestellung · Sonntags geschlossen.', fh: 'Express bestellen',
       hotel: 'Hotel', room: 'Zimmernummer', name: 'Name', phone: 'Handynummer', addr: 'Adresse (Straße, Nr., PLZ)', tdh: 'Express heute?', tdp: 'Das vereinbaren wir persönlich. Rufen Sie uns an – oder hinterlassen Sie Name und Nummer, wir rufen zurück.', bar: 'Bestellen →' },
     sv: { bolt: '⚡ Express för hotellgäster', h1: 'Expresstvätt – inom 24 timmar', lead: 'Beställ i kväll – vi hämtar dina kläder i receptionen i morgon bitti och lämnar tillbaka dem nytvättade i receptionen samma kväll.',
-      tip: 'Tryck på ett plagg för att lägga det i varukorgen.', g1: 'Kemtvätt', g2: 'Rockar & klänningar', min: 'Minsta beställning 500 kr · Betalning vid leverans · Stängt på söndagar.', fh: 'Beställ express',
+      tip: 'Tryck på ett plagg för att lägga det i varukorgen.', g1: 'Kemtvätt', g2: 'Rockar & klänningar', min: 'Minsta beställning 500 kr · Betalning vid beställning · Stängt på söndagar.', fh: 'Beställ express',
       hotel: 'Hotell', room: 'Rumsnummer', name: 'Namn', phone: 'Mobilnummer', addr: 'Adress (gata, nr, postnr)', tdh: 'Express i dag?', tdp: 'Det ordnar vi personligen. Ring oss – eller lämna namn och nummer så ringer vi upp.', bar: 'Beställ →' }
   };
   var N = {

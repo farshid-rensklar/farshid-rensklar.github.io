@@ -42,6 +42,14 @@
       ok: 'Tack, {n}!', okP: 'Vi hämtar dina kläder {d} på morgonen{h} och lämnar tillbaka dem samma kväll.', okRec: ' i receptionen', okCb: 'Tack, {n}! Vi ringer dig så snart som möjligt.', fee: 'Tillägg för samma dag', full: 'Fullbokat i dag', expired: 'Länken har gått ut. Ring oss på +45 53 25 67 70.', pick: 'Välj ditt hotell', other: 'Annat hotell / annan adress', tdHotel: 'Skriv ditt rumsnummer och mobilnummer och tryck «Ring nu» – du pratar direkt med oss.', tdAddr: 'Skriv din adress och ditt mobilnummer och tryck «Ring nu» – du pratar direkt med oss.', calling: 'Tack! Vi ringer upp …', okTh: 'Lämna dina kläder i receptionen nu – vår chaufför hämtar dem i dag och lämnar tillbaka dem samma kväll.', okTa: 'Vår chaufför hämtar dina kläder i dag. Vi ringer när vi är nära.', todayLock: 'I dag – enligt överenskommelse i telefon', name2: 'Namn (valfritt)', ring: 'Ring i dag', fullT: 'Fullbokat i dag', showAll: 'Visa alla ({n})', showLess: 'Visa färre', fillS: 'Fyll i namn, adress och mobil – sedan kan du ringa', fillH: 'Fyll i rumsnummer och mobil – sedan kan du ringa', eAddrFull: 'Skriv hela adressen: gata, nummer och postnummer.', eArea: 'Tyvärr kör vi inte till {p} än. Ring oss på +45 53 25 67 70.', country: 'Land', pickC: 'Välj land', eCountry: 'Välj landet för ditt mobilnummer.', ePhLen: 'Numret passar inte {c} – kontrollera det.', addrPh: 'Börja skriva – välj din adress i listan' }
   };
   var L = X.lang && T[X.lang] ? X.lang : 'da', t = T[L];
+  /* v12.98: betal ved bestilling (Stripe) – ordren oprettes først, når betalingen er gennemført */
+  var PXT = {
+    da: { pay: 'Gå til betaling', going: 'Åbner betaling …', note: '🔒 Sikker betaling – MobilePay, kort, Apple Pay eller Google Pay. Vi henter først, når du har betalt.', wait: 'Vi bekræfter din betaling …', paid: 'Betaling modtaget ✓', cancel: 'Betalingen blev afbrudt – der er ikke trukket noget. Din kurv er gemt.', fail: 'Bestillingen kunne ikke gennemføres. Pengene er sendt tilbage til dig (5–10 bankdage). Ring til os på 53 25 67 70.', slow: 'Tak! Bekræftelsen tager lidt længere end normalt – du får en SMS, så snart bestillingen er oprettet.' },
+    en: { pay: 'Go to payment', going: 'Opening payment …', note: '🔒 Secure payment – MobilePay, card, Apple Pay or Google Pay. We only collect once you have paid.', wait: 'We are confirming your payment …', paid: 'Payment received ✓', cancel: 'The payment was cancelled – nothing has been charged. Your basket is saved.', fail: 'The order could not be completed. Your money has been refunded (5–10 banking days). Call us on +45 53 25 67 70.', slow: 'Thank you! The confirmation is taking a little longer than usual – you will get a text as soon as your order is created.' },
+    de: { pay: 'Zur Zahlung', going: 'Zahlung wird geöffnet …', note: '🔒 Sichere Zahlung – MobilePay, Karte, Apple Pay oder Google Pay. Wir holen erst ab, wenn Sie bezahlt haben.', wait: 'Wir bestätigen Ihre Zahlung …', paid: 'Zahlung erhalten ✓', cancel: 'Die Zahlung wurde abgebrochen – es wurde nichts abgebucht. Ihr Warenkorb ist gespeichert.', fail: 'Die Bestellung konnte nicht abgeschlossen werden. Das Geld wurde Ihnen zurückerstattet (5–10 Bankarbeitstage). Rufen Sie +45 53 25 67 70 an.', slow: 'Danke! Die Bestätigung dauert etwas länger als üblich – Sie erhalten eine SMS, sobald Ihre Bestellung angelegt ist.' },
+    sv: { pay: 'Gå till betalning', going: 'Öppnar betalning …', note: '🔒 Säker betalning – MobilePay, kort, Apple Pay eller Google Pay. Vi hämtar först när du har betalat.', wait: 'Vi bekräftar din betalning …', paid: 'Betalning mottagen ✓', cancel: 'Betalningen avbröts – inget har dragits. Din varukorg är sparad.', fail: 'Beställningen kunde inte genomföras. Pengarna har betalats tillbaka (5–10 bankdagar). Ring oss på +45 53 25 67 70.', slow: 'Tack! Bekräftelsen tar lite längre tid än vanligt – du får ett sms så snart beställningen är skapad.' }
+  }, px = PXT[L], PPX = !!(window.JUSTDRY && window.JUSTDRY.paymentsEnabled);
+  if (PPX) t.send = px.pay;
   var LOC = { da: 'da-DK', en: 'en-GB', de: 'de-DE', sv: 'sv-SE' }[L];
   function f(s, o) { return s.replace(/\{(\w)\}/g, function (_, k) { return o[k] }) }
   function fmt(n) { return L === 'da' || L === 'sv' ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + t.kr : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + t.kr }
@@ -342,6 +350,21 @@
     var items = []; for (var n in C) items.push({ n: n, q: C[n].q, p: C[n].p });
     var body0 = { p_first: fn, p_last: '', p_phone: LINK ? null : ph, p_src: src || null, p_kind: 'order', p_items: items, p_total: s.t + FEE,
       p_hotel: hn, p_room: hn ? room : null, p_address: hn ? null : addr, p_link: LINK, p_lang: L, p_for: LINK ? null : sel };
+    if (PPX) {
+      B.textContent = px.going;
+      try {
+        var rp = await fetch(SB + '/functions/v1/prepay-checkout', { method: 'POST', headers: HDR, body: JSON.stringify({ x: body0, page: HOTEL ? 'hotel.html' : 'ekspres.html', q: location.search.slice(1) }) });
+        var jp = await rp.json().catch(function () { return {} });
+        if (!jp.url) throw new Error('JD:' + (jp.error || 'err'));
+        try { sessionStorage.setItem('jd_xcart', JSON.stringify({ C: C, sel: sel, fn: fn, ph: LINK ? '' : P.value, room: room, addr: addr })) } catch (e) { }
+        try { if (!LINK) localStorage.setItem('jd_xgeo', JSON.stringify({ ph: ph, lat: GEO && !hn ? GEO.lat : null, lng: GEO && !hn ? GEO.lng : null, L: L })) } catch (e) { }
+        location.href = jp.url; return;
+      } catch (e) {
+        B.disabled = false; B.textContent = bt; var m0 = String(e);
+        E.textContent = /JD:link/.test(m0) ? t.expired : /JD:room/.test(m0) ? t.eRoom : /JD:address/.test(m0) ? t.eAddr : /JD:limit/.test(m0) ? t.eLimit : /JD:late|JD:date/.test(m0) ? t.eLate : /JD:min/.test(m0) ? f(t.eEmpty, { m: fmt(MIN) }) : /JD:phone/.test(m0) ? t.ePhone : t.eErr;
+        return;
+      }
+    }
     try {
       var r = await fetch(SB + '/rest/v1/rpc/express_request', { method: 'POST', headers: HDR, body: JSON.stringify(body0) });
       if (!r.ok) throw new Error(await r.text());
@@ -360,4 +383,35 @@
   if (!LINK) buildDays();
   getCfg();
   draw();
+  /* v12.98: note om betaling under knappen + tilbage fra Stripe */
+  if (PPX && B) { var pn = document.createElement('p'); pn.className = 'xpPayNote'; pn.style.cssText = 'margin:10px 0 0;font-size:14px;opacity:.85;text-align:center'; pn.textContent = px.note; B.parentNode.insertBefore(pn, B.nextSibling) }
+  (function () {
+    var u; try { u = new URL(location.href) } catch (e) { return }
+    var id = u.searchParams.get('xpp'), key = u.searchParams.get('k'), cx = u.searchParams.get('xppc');
+    if (!id && !cx) return;
+    u.searchParams.delete('xpp'); u.searchParams.delete('k'); u.searchParams.delete('xppc');
+    try { history.replaceState(null, '', u.pathname + (u.search || '') + u.hash) } catch (e) { }
+    var saved = null; try { saved = JSON.parse(sessionStorage.getItem('jd_xcart') || 'null') } catch (e) { }
+    if (cx) {
+      if (saved && saved.C) { C = saved.C; if (saved.sel && days.indexOf(saved.sel) >= 0) { sel = saved.sel; mode() } if (F && saved.fn) F.value = saved.fn; if (P && saved.ph) P.value = saved.ph; if (R && saved.room) R.value = saved.room; if (A && saved.addr) A.value = saved.addr; draw() }
+      E.style.color = '#E9CC88'; E.textContent = px.cancel; f0.scrollIntoView({ block: 'center' }); return;
+    }
+    body.classList.remove('xpon'); var xb = document.querySelector('.xbar'); if (xb) xb.remove();
+    f0.innerHTML = '<div class="ok"><b>' + px.wait + '</b></div>'; f0.scrollIntoView({ block: 'center' });
+    var n = 0;
+    (function poll() {
+      fetch(SB + '/rest/v1/rpc/xprepay_status', { method: 'POST', headers: HDR, body: JSON.stringify({ p_id: id, p_key: key }) }).then(function (r) { return r.json() }).then(function (j) {
+        if (j && j.status === 'placed') {
+          try { sessionStorage.removeItem('jd_xcart') } catch (e) { }
+          try { var g = JSON.parse(localStorage.getItem('jd_xgeo') || 'null'); localStorage.removeItem('jd_xgeo'); if (g && g.ph) fetch(SB + '/rest/v1/rpc/express_geo', { method: 'POST', headers: HDR, body: JSON.stringify({ p_phone: g.ph, p_lat: g.lat, p_lng: g.lng, p_lang: g.L }) }) } catch (e) { }
+          var nm = esc(String(j.first || '').split(' ')[0]); if (nm === 'Gæst') nm = '';
+          var iso = j['for'] || '', dd = j.today ? t.today.toLowerCase() : (D.addDays(now.iso, 1) === iso ? t.tom.toLowerCase() : (iso ? dlabel(iso).a + ' ' + dlabel(iso).b : ''));
+          f0.innerHTML = '<div class="ok"><b>' + px.paid + '</b><br><b>' + (nm ? f(t.ok, { n: nm }) : f(t.ok, { n: '' }).replace(', !', '!')) + '</b>' + (j.today ? (j.hotel ? t.okTh : t.okTa) : f(t.okP, { d: dd, h: j.hotel ? t.okRec : '' })) + '</div>';
+          return;
+        }
+        if (j && (j.status === 'failed' || j.status === 'expired')) { f0.innerHTML = '<div class="ok"><b>' + px.fail + '</b></div>'; return }
+        if (++n < 40) setTimeout(poll, 1500); else f0.innerHTML = '<div class="ok"><b>' + px.slow + '</b></div>';
+      }).catch(function () { if (++n < 40) setTimeout(poll, 1500) });
+    })();
+  })();
 })();
