@@ -332,12 +332,12 @@ async function garments(o){const box=$('gBox');if(!box||!db)return;
   if(['ny','bekræftet','annulleret'].includes(o.status))return;
   /* v12.43: linket er nok – ingen login. Edge Function order-photos giver signerede billeder (1 time). */
   let g=[];try{const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/order-photos',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+cfg.supabaseAnonKey},body:JSON.stringify({t:token})});
-    const j=await r.json();g=j&&j.ok&&Array.isArray(j.items)?j.items:[]}catch(_){}
-  if(!g.length)return;
+    var allUrl=null;const j=await r.json();g=j&&j.ok&&Array.isArray(j.items)?j.items:[];allUrl=j&&j.ok&&/^https:\/\//.test(j.all||'')?j.all:null}catch(_){}
+  if(!g.length&&!allUrl)return;
   const oi=STEPS.indexOf(o.status);
   box.hidden=false;
   box.innerHTML=`<h2>${esc(T.g.h)} <small style="font:600 15px Inter,sans-serif;color:var(--soft)">· ${esc(fill(T.g.pieces,{n:g.length}))}</small></h2><p style="color:var(--soft);margin-top:6px;font-size:14px">${esc(T.g.lead)}</p>
-   <div class="gl">${g.map(x=>{const nm=T.g.cat[x.category]||x.category,col=LANG==='da'&&x.color?' · '+x.color:'';
+   ${allUrl?`<figure style="margin:12px 0 0"><img alt="" loading="lazy" src="${esc(allUrl)}" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px"><figcaption style="color:var(--soft);font-size:14px;margin-top:6px">📷 Ihre gesamte Kleidung bei der Abholung</figcaption></figure>`:''}<div class="gl">${g.map(x=>{const nm=T.g.cat[x.category]||x.category,col=LANG==='da'&&x.color?' · '+x.color:'';
      const st=x.status==='issue'?T.g.st.issue:GLBL[Math.max(GSTEP[x.status]||2,oi)]||'';
      const ps=(x.photos||[]),before=ps.filter(p=>p.type!=='after_cleaning').slice(0,1),after=ps.filter(p=>p.type==='after_cleaning').slice(0,1);
      return `<figure><div class="pics">${before.length?before.concat(after).map(p=>/^(https:\/\/|\/mockfile\/)/.test(p.url||'')?`<img alt="${esc(nm)}" loading="lazy" src="${esc(p.url)}">`:'<span class="ph"></span>').join(''):'<span class="ph"></span>'}</div>

@@ -9,26 +9,28 @@ const I={
   da:{rd_btn:'🧺 Aflever på renseriet',rd_h:'🧺 Aflever på renseriet',rd_close:'Luk',rd_count:'{d} af {n} kunder afleveret',rd_none:'Intet tøj at aflevere lige nu.',
     rd_load:'Henter …',rd_open:'Tryk for at åbne',rd_pcs:'{n} stk.',rd_give:'Giv disse {n} stykker til renseriet',rd_photo:'📷 Foto: kvittering ved siden af kundens QR',
     rd_photo2:'📷 Tag fotoet igen',rd_read:'Læser nummeret …',rd_pick:'Er det nummeret?',rd_ticket:'Kvitteringsnummer',rd_cnt:'Antal på kvitteringen',rd_price:'Pris (kr., valgfri)',
-    rd_done:'✓ Done',rd_need:'Tag fotoet og skriv nummeret',rd_mis:'Kvitteringen siger {c} stk. – vi har {n} stk. Tjek posen sammen med renseriet.',rd_force:'Gem alligevel',
+    rd_done:'✓ Afleveret',rd_need:'Tag fotoet og skriv nummeret',rd_short:'Nummeret skal have mindst 4 cifre',rd_all:'✓ Alt tøjet er afleveret',rd_mis:'Kvitteringen siger {c} stk. – vi har {n} stk. Tjek posen sammen med renseriet.',rd_force:'Gem alligevel',
     rd_taken:'Nummeret hører allerede til {o}',rd_err:'Kunne ikke gemme – prøv igen',rd_ok:'✓ {name} afleveret · kvittering {t}',rd_up:'Gemmer …',
     rd_lock:'Aflever først alt tøjet (kvittering pr. kunde)',rd_noocr:'Kunne ikke læse nummeret – skriv det'},
   en:{rd_btn:'🧺 Drop off at the cleaner',rd_h:'🧺 Drop off at the cleaner',rd_close:'Close',rd_count:'{d} of {n} customers dropped off',rd_none:'Nothing to drop off right now.',
     rd_load:'Loading …',rd_open:'Tap to open',rd_pcs:'{n} pcs',rd_give:'Give these {n} pieces to the cleaner',rd_photo:'📷 Photo: receipt next to the customer\'s QR',
     rd_photo2:'📷 Retake photo',rd_read:'Reading the number …',rd_pick:'Is this the number?',rd_ticket:'Receipt number',rd_cnt:'Count on the receipt',rd_price:'Price (kr., optional)',
-    rd_done:'✓ Done',rd_need:'Take the photo and type the number',rd_mis:'The receipt says {c} pcs – we have {n} pcs. Check the bag with the cleaner.',rd_force:'Save anyway',
+    rd_done:'✓ Dropped off',rd_need:'Take the photo and type the number',rd_short:'The number must have at least 4 digits',rd_all:'✓ All clothes are dropped off',rd_mis:'The receipt says {c} pcs – we have {n} pcs. Check the bag with the cleaner.',rd_force:'Save anyway',
     rd_taken:'That number already belongs to {o}',rd_err:'Could not save – try again',rd_ok:'✓ {name} dropped off · receipt {t}',rd_up:'Saving …',
     rd_lock:'Drop off all clothes first (one receipt per customer)',rd_noocr:'Could not read the number – type it'},
   fa:{rd_btn:'🧺 تحویل به خشکشویی',rd_h:'🧺 تحویل به خشکشویی',rd_close:'بستن',rd_count:'{d} از {n} مشتری تحویل شد',rd_none:'فعلاً لباسی برای تحویل نیست.',
     rd_load:'در حال بارگذاری …',rd_open:'برای باز کردن بزن',rd_pcs:'{n} تکه',rd_give:'این {n} تکه را به خشکشویی بده',rd_photo:'📷 عکس: رسید کنار QR مشتری',
     rd_photo2:'📷 دوباره عکس بگیر',rd_read:'در حال خواندن شماره …',rd_pick:'شماره همین است؟',rd_ticket:'شمارهٔ رسید',rd_cnt:'تعداد روی رسید',rd_price:'قیمت (کرون، اختیاری)',
-    rd_done:'✓ Done',rd_need:'عکس بگیر و شماره را بنویس',rd_mis:'روی رسید {c} تکه نوشته – ما {n} تکه داریم. کیسه را با خشکشویی چک کن.',rd_force:'با این حال ذخیره کن',
+    rd_done:'✓ تحویل شد',rd_need:'عکس بگیر و شماره را بنویس',rd_short:'شماره باید حداقل ۴ رقم باشد',rd_all:'✓ همهٔ لباس‌ها تحویل شد',rd_mis:'روی رسید {c} تکه نوشته – ما {n} تکه داریم. کیسه را با خشکشویی چک کن.',rd_force:'با این حال ذخیره کن',
     rd_taken:'این شماره مال {o} است',rd_err:'ذخیره نشد – دوباره امتحان کن',rd_ok:'✓ {name} تحویل شد · رسید {t}',rd_up:'در حال ذخیره …',
     rd_lock:'اول همهٔ لباس‌ها را تحویل بده (یک رسید برای هر مشتری)',rd_noocr:'شماره خوانده نشد – بنویسش'}};
 if(window.JD_DRV_I18N)for(const l in I)Object.assign(window.JD_DRV_I18N[l]=window.JD_DRV_I18N[l]||{},I[l]);
 const X=()=>window.JDDRV,T=(k,v)=>X().T(k,v),e=s=>X().esc(s);
 function beep(ok){try{const a=new (window.AudioContext||window.webkitAudioContext)(),t=a.currentTime;(ok?[[880,0],[1320,.14]]:[[230,0],[170,.24]]).forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type=ok?'sine':'square';g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.12);o.connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.14)})}catch(_){}
   try{navigator.vibrate&&navigator.vibrate(ok?90:[220,120,220])}catch(_){}}
-function small(file,max=1600){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),'image/jpeg',.85)};img.onerror=()=>{URL.revokeObjectURL(u);res(file)};img.src=u})}
+async function small(file,max=1600){try{let im,w,h;if(window.createImageBitmap){im=await createImageBitmap(file)}else{im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+  w=im.width||im.naturalWidth;h=im.height||im.naturalHeight;const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(im.close)im.close();
+  return await new Promise(res=>c.toBlob(b=>res(b||file),'image/jpeg',.85))}catch(_){return file}}
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
 
 // --- nummeret læses i fotoet (Tesseract.js, kun cifre; hentes først når der skal læses) ---
@@ -50,7 +52,7 @@ async function load(){const r=await X().db.rpc('driver_drop_list');if(r.error)th
 const allPhotos=()=>st.list.flatMap(o=>o.garments.map(g=>g.photo)).filter(Boolean);
 
 function ov(){let o=document.getElementById('rdOv');if(!o){o=document.createElement('div');o.id='rdOv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
-  o.style.cssText='position:fixed;inset:0;z-index:61;background:#071D32;color:#fff;overflow:auto;padding:14px 14px 60px';
+  o.style.cssText='position:fixed;inset:0;z-index:61;background:#071D32;color:#fff;overflow:auto;padding:14px 14px calc(90px + env(safe-area-inset-bottom))';
   o.innerHTML=`<style>
   #rdOv .w{max-width:560px;margin:0 auto;display:grid;gap:12px}#rdOv button,#rdOv input{font:inherit}
   #rdOv .top{display:flex;justify-content:space-between;align-items:center;gap:8px}#rdOv h2{margin:0;font-size:22px}
@@ -66,7 +68,7 @@ function ov(){let o=document.getElementById('rdOv');if(!o){o=document.createElem
   #rdOv .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
   #rdOv .card{border-radius:14px;background:#fff;color:#071D32;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:rdIn .25s ease both}
   #rdOv .card img{display:block;width:100%;height:150px;object-fit:cover;background:#eef1f4}#rdOv .card .nf{height:150px;display:grid;place-items:center;background:#eef1f4;font-size:40px}
-  #rdOv .card .in{padding:8px 10px;font-size:14px;font-weight:700}#rdOv .card .tag{font-size:12px;color:#506070;font-weight:400}
+  #rdOv .card .in{padding:8px 10px;font-size:14px;font-weight:700}#rdOv .card .tg{font-size:28px;font-weight:900;letter-spacing:.06em;color:#1E5B45;margin-top:2px}#rdOv .card .tag{font-size:12px;color:#506070;font-weight:400}
   #rdOv .tk{background:#0C2A45;border-radius:16px;padding:14px;display:grid;gap:10px}
   #rdOv .cam{display:flex;align-items:center;justify-content:center;min-height:64px;border-radius:14px;background:#C9A45A;color:#071D32;font-weight:800;font-size:19px;cursor:pointer;text-align:center;padding:0 10px}
   #rdOv .prev{width:100%;max-height:34vh;object-fit:contain;border-radius:12px;background:#000}
@@ -75,7 +77,7 @@ function ov(){let o=document.getElementById('rdOv');if(!o){o=document.createElem
   #rdOv .cand{display:flex;flex-wrap:wrap;gap:8px}#rdOv .cand button{min-height:52px;padding:0 18px;border-radius:12px;border:2px solid #E9CC88;background:transparent;color:#fff;font-size:22px;font-weight:800;letter-spacing:.06em}
   #rdOv .cand button.on{background:#E9CC88;color:#071D32}
   #rdOv .warn{background:#7a1f1a;border-radius:12px;padding:12px 14px;font-weight:800}
-  #rdOv .okb{position:sticky;bottom:10px;min-height:66px;border-radius:18px;border:0;font-weight:900;font-size:21px;background:#1E9A62;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  #rdOv .okb{position:static;min-height:66px;border-radius:18px;border:0;font-weight:900;font-size:21px;background:#1E9A62;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4)}
   #rdOv .okb[disabled]{background:#3a4f63;color:#c9d3dd}#rdOv .force{min-height:52px;border-radius:12px;border:0;background:#B3261E;color:#fff;font-weight:800}
   @keyframes rdIn{from{transform:translateY(-30px) scale(.96);opacity:0}to{transform:none;opacity:1}}
   </style><div class="w"><div class="top"><h2 id="rdH"></h2><button type="button" class="x" data-rd="close"></button></div><div id="rdBody"></div></div>`;
@@ -86,6 +88,7 @@ function stackHtml(o){const n=o.garments.length,imgs=o.garments.slice(0,3);
     ${imgs.map((g,i)=>`<div class="pc" style="transform:translateY(${(imgs.length-1-i)*6}px) scale(${1-(imgs.length-1-i)*.03});z-index:${i+1}">${g.photo&&st.urls[g.photo]?`<img src="${e(st.urls[g.photo])}" alt="">`:''}</div>`).join('')}
     <div class="lab"><b>${e(o.name||'')} · ${e(T('rd_pcs',{n}))}</b><span dir="ltr">${e(o.tracking||'')}${o.town?' · '+e(o.town):''}</span>
     <span>${o.done?'✓ 🧾 <span dir="ltr">'+e(o.ticket||'')+'</span>':e(T('rd_open'))}</span></div></div></button>`}
+function btnTxt(){const f=st.f||{};return ready()?T('rd_done'):(f.file&&f.ticket&&f.ticket.length<4)?T('rd_short'):T('rd_need')}
 function ready(){const f=st.f;return !!(f&&f.file&&/^\d{4,12}$/.test(f.ticket||''))}
 function draw(){const O=ov(),L=st.list;O.querySelector('#rdH').textContent=T('rd_h');O.querySelector('[data-rd=close]').textContent=T('rd_close');
   const body=O.querySelector('#rdBody'),msg=st.msg?`<div class="msg" role="status" style="background:${st.bad?'#7a1f1a':'#1E7A52'}">${e(st.msg)}</div>`:'';
@@ -97,7 +100,7 @@ function draw(){const O=ov(),L=st.list;O.querySelector('#rdH').textContent=T('rd
     h+=`<div style="font-size:20px;font-weight:800">${e(cur.name||'')} <span dir="ltr" style="color:#C9D3DD;font-size:15px">${e(cur.tracking||'')}</span></div>
       <div style="color:#E9CC88;font-weight:800">${e(T('rd_give',{n}))}</div>
       <div class="cards">${cur.garments.map(g=>{const url=g.photo&&st.urls[g.photo],cat=(X().cats()||{})[g.category]||g.category||'';
-        return `<div class="card">${url?`<img src="${e(url)}" alt="">`:`<div class="nf">👕</div>`}<div class="in">${e(cat)}${g.color?' · '+e(g.color):''}<div class="tag" dir="ltr">${e(g.code)}</div></div></div>`}).join('')}</div>
+        return `<div class="card">${url?`<img src="${e(url)}" alt="">`:`<div class="nf">👕</div>`}<div class="in">${e(cat)}${g.color?' · '+e(g.color):''}${g.tag?`<div class="tg" dir="ltr">🏷 ${e(g.tag)}</div>`:''}</div></div>`}).join('')}</div>
       <div class="tk"><label class="cam">${e(T(f.file?'rd_photo2':'rd_photo'))}<input type="file" accept="image/*" capture="environment" hidden data-rd="photo"></label>
       ${f.preview?`<img class="prev" src="${e(f.preview)}" alt="">`:''}
       ${f.reading?`<p style="margin:0">${e(T('rd_read'))}</p>`:''}
@@ -108,13 +111,13 @@ function draw(){const O=ov(),L=st.list;O.querySelector('#rdH').textContent=T('rd
       <label class="f">${e(T('rd_price'))}<input data-rd="price" inputmode="decimal" maxlength="8" autocomplete="off" dir="ltr" value="${e(f.price||'')}"></label></div>
       ${mis?`<div class="warn" role="alert">${e(T('rd_mis',{c:f.count,n}))}</div>${f.force?'':`<button type="button" class="force" data-rd="force">${e(T('rd_force'))}</button>`}`:''}
       </div>
-      <button type="button" class="okb" data-rd="done" ${ready()&&(!mis||f.force)?'':'disabled'}>${e(ready()?T('rd_done'):T('rd_need'))}</button>`}
+      ${mis&&!f.force?'':`<button type="button" class="okb" data-rd="done" ${ready()&&(!mis||f.force)?'':'disabled'}>${e(btnTxt())}</button>`}`}
   h+=L.filter(o=>o!==cur).map(stackHtml).join('');
   body.innerHTML=h+'</div>'}
 function say(m,bad){st.msg=m;st.bad=!!bad;beep(!bad)}
 // tasterne må ikke tegne skærmen om (fokus/tastatur bevares) – kun knappen opdateres
 function refreshBtn(){const O=ov(),b=O.querySelector('[data-rd=done]');if(!b)return;const cur=st.list.find(o=>o.id===st.open),n=cur?cur.garments.length:0,f=st.f||{},mis=f.count&&+f.count!==n;
-  const want=ready()&&(!mis||f.force);b.disabled=!want;b.textContent=ready()?T('rd_done'):T('rd_need');
+  const want=ready()&&(!mis||f.force);b.disabled=!want;b.textContent=btnTxt();
   const had=!!O.querySelector('.warn');if(had!==!!mis){const a=document.activeElement&&document.activeElement.dataset.rd;draw();const el=a&&ov().querySelector(`[data-rd=${a}]`);if(el){el.focus();const v=el.value;el.value='';el.value=v}}}
 
 function onInput(ev){const t=ev.target,k=t.dataset.rd;if(!st||!st.f||!['ticket','count','price'].includes(k))return;
@@ -137,7 +140,7 @@ async function onClick(ev){const b=ev.target.closest('[data-rd]');if(!b||!st)ret
     if(!r.data.ok){say(r.data.reason==='taken'?T('rd_taken',{o:r.data.other}):T('rd_err'),true);draw();return}
     cur.done=true;cur.ticket=r.data.ticket;if(f.preview)try{URL.revokeObjectURL(f.preview)}catch(_){}
     st.open=null;st.f=null;say(T('rd_ok',{name:cur.name||cur.tracking,t:r.data.ticket}));
-    const next=st.list.find(o=>!o.done);if(next){st.open=next.id;st.f={}}draw();ov().scrollTo({top:0,behavior:'smooth'});return}}
+    const next=st.list.find(o=>!o.done);if(next){st.open=next.id;st.f={}}else{st.msg=T('rd_all');setTimeout(()=>{if(st&&!st.list.some(o=>!o.done))close()},1600)}draw();ov().scrollTo({top:0,behavior:'smooth'});return}}
 
 function close(){const o=document.getElementById('rdOv');if(o)o.remove();document.body.style.overflow='';if(st&&st.f&&st.f.preview)try{URL.revokeObjectURL(st.f.preview)}catch(_){}st=null;if(X()&&X().reload)X().reload()}
 async function open(){if(!X())return;st={list:[],open:null,urls:{},msg:'',bad:false,f:null,loading:true};document.body.style.overflow='hidden';draw();
