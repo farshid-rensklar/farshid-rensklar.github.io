@@ -48,7 +48,7 @@
       var seen = {};
       function check() {
         if (!seen.soon && shown($("soon"))) { seen.soon = 1; ev("lukket"); }
-        if (!seen.ok && shown($("ok"))) { seen.ok = 1; ev("bestilt"); }
+        if (!seen.ok && shown($("ok"))) { seen.ok = 1; ev("bestilt"); try { var l = $("okLink"), t = l && new URL(l.href, location.href).searchParams.get("t"); if (window.jdConv) window.jdConv(0, t || null); } catch (e) {} }
         if (!seen.rev && shown($("review"))) { seen.rev = 1; ev("oversigt"); }
       }
       new MutationObserver(check).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden", "class", "style"] });

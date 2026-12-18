@@ -225,7 +225,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 {
   /* Hvor kom kunden fra? Læses fra linket (utm_*, gclid, fbclid) eller den henvisende side – og føres videre i
      sidens egne links (?jd_src=…), så den kan gemmes med bestillingen. Ingen cookies, intet gemt på enheden. */
-  (()=>{const q=new URLSearchParams(location.search);let a=null;const ok=s=>String(s||'').toLowerCase().replace(/[^a-z0-9._-]/g,'').slice(0,60);
+  (()=>{const q=new URLSearchParams(location.search);let a=null;window.JD_GCLID=q.get('gclid')||null;const ok=s=>String(s||'').toLowerCase().replace(/[^a-z0-9._-]/g,'').slice(0,60);
     const jd=q.get('jd_src');
     if(jd){const [s,m,c,r]=jd.split('~');a={source:ok(s),medium:ok(m),campaign:(c||'').slice(0,80),ref:(r||'').slice(0,120)}}
     else if(q.get('utm_source'))a={source:ok(q.get('utm_source')),medium:ok(q.get('utm_medium')),campaign:(q.get('utm_campaign')||'').slice(0,80)};
@@ -382,5 +382,6 @@ showAcct();
 
 <script>/* sidst set på justdry.dk – bruges til logo-intro (kun ved nyt besøg) */try{localStorage.setItem('jd_seen',Date.now())}catch(e){}</script>
 <script src="/assets/visit.js?v=3" defer></script>
+<script src="/assets/js/consent.js?v=b09e8431" defer></script>
 </body>
 </html>

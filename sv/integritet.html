@@ -135,7 +135,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
   <h2 id="s5">Vem ser uppgifterna</h2><p>Våra leverantörer av hosting och databas, betalning (kort/MobilePay) och e-post behandlar uppgifterna för vår räkning enligt personuppgiftsbiträdesavtal. Kemtvätten vi samarbetar med ser bara dina kläder och beställningsnumret. Vi säljer aldrig dina uppgifter. Skriver du i chatten på vår webbplats skickas meddelandet till vår AI-leverantör Anthropic, så att chatten kan svara. Vi sparar inte samtalet – bara om du själv ber oss kontakta dig skickar vi det, med ditt namn och telefonnummer, till vår egen inkorg. Om du anmäler dig för att få besked när vi öppnar sparar vi bara din e-post och raderar den när vi har skickat det enda meddelandet.</p>
   <h2 id="s6">Mitt konto</h2><p>Du behöver inget konto. När du beställer får du en personlig länk via sms (skickad via vår sms-leverantör GatewayAPI i EU) där du kan följa din beställning och se bilderna av dina kläder från upphämtningen. Alla med länken kan se beställningen, så dela den inte. Under Mitt konto loggar du in med ditt mobilnummer och en engångskod via sms – vi sparar inget lösenord, och sidan visar bara beställningar med ditt nummer. E-post är frivilligt och används bara till kvitto och faktura. Skriv till oss om du vill att dina uppgifter raderas.</p>
   <h2 id="s7">Personliga erbjudanden</h2><p>Bara om du själv kryssar i &#34;Ja tack till personliga erbjudanden&#34; skickar vi ibland ett erbjudande via e-post eller sms (samtycke, GDPR art. 6.1 a). Du kan alltid tacka nej igen – på Mitt konto, genom att svara på meddelandet eller genom att skriva till info@justdry.dk.</p>
-  <h2 id="s8">Cookies</h2><p>Vi använder inga spårnings- eller reklamcookies. Om du väljer &#34;Kom ihåg mina uppgifter&#34; eller byter språk sparas det bara i din egen webbläsare. Om du installerar JustDry som app sparar telefonen bara en offlinesida och webbplatsens egna filer så att appen öppnas snabbt – inga uppgifter om dig. Om du slår på aviseringar på din beställningssida sparar vi bara telefonens aviseringsadress tillsammans med beställningen och raderar den när beställningen är levererad.</p>
+  <h2 id="s8">Cookies</h2><p>Vi använder bara cookies för att mäta våra annonser om du säger ja. Vid ditt första besök väljer du «Acceptera alla» eller «Endast nödvändiga» – båda knapparna är lika stora. Säger du ja laddas Google Ads (Google Ireland Ltd.), som sätter cookies och registrerar om ett klick på vår annons ledde till en beställning (beställningens kod, inte ditt namn eller dina uppgifter). Säger du nej laddas inget från Google. Ditt val sparas i 12 månader i din webbläsare och du kan ändra det när som helst under «Cookie-inställningar» längst ner på sidan. Om du väljer &#34;Kom ihåg mina uppgifter&#34; eller byter språk sparas det bara i din egen webbläsare. Om du installerar JustDry som app sparar telefonen bara en offlinesida och webbplatsens egna filer så att appen öppnas snabbt – inga uppgifter om dig. Om du slår på aviseringar på din beställningssida sparar vi bara telefonens aviseringsadress tillsammans med beställningen och raderar den när beställningen är levererad.</p>
   <h2 id="s9">Dina rättigheter</h2><p>Du har rätt till tillgång, rättelse, radering, begränsning, dataportabilitet och att invända. Skriv till info@justdry.dk.</p>
   <h2 id="s10">Klagomål</h2><p>Du kan klaga till den danska dataskyddsmyndigheten (Datatilsynet), Carl Jacobsens Vej 35, 2500 Valby, Danmark, datatilsynet.dk.</p>
   
@@ -168,7 +168,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 {
   /* Hvor kom kunden fra? Læses fra linket (utm_*, gclid, fbclid) eller den henvisende side – og føres videre i
      sidens egne links (?jd_src=…), så den kan gemmes med bestillingen. Ingen cookies, intet gemt på enheden. */
-  (()=>{const q=new URLSearchParams(location.search);let a=null;const ok=s=>String(s||'').toLowerCase().replace(/[^a-z0-9._-]/g,'').slice(0,60);
+  (()=>{const q=new URLSearchParams(location.search);let a=null;window.JD_GCLID=q.get('gclid')||null;const ok=s=>String(s||'').toLowerCase().replace(/[^a-z0-9._-]/g,'').slice(0,60);
     const jd=q.get('jd_src');
     if(jd){const [s,m,c,r]=jd.split('~');a={source:ok(s),medium:ok(m),campaign:(c||'').slice(0,80),ref:(r||'').slice(0,120)}}
     else if(q.get('utm_source'))a={source:ok(q.get('utm_source')),medium:ok(q.get('utm_medium')),campaign:(q.get('utm_campaign')||'').slice(0,80)};
@@ -250,5 +250,6 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 
 <script>/* sidst set på justdry.dk – bruges til logo-intro (kun ved nyt besøg) */try{localStorage.setItem('jd_seen',Date.now())}catch(e){}</script>
 <script src="/assets/visit.js?v=3" defer></script>
+<script src="/assets/js/consent.js?v=b09e8431" defer></script>
 </body>
 </html>
