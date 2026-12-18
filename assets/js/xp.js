@@ -5,7 +5,7 @@
   var TEL = '53 25 67 70', TELH = '+4553256770';
   var T = {
     da: { kr: ' kr.', stk: ' stk. · ', miss: 'Mangler {x} til minimum', okbar: 'Ekspres inden for 24 timer', sumTot: 'I alt', sumMiss: 'Mangler {x} til minimum {m}',
-      day: 'Hvornår skal vi hente?', today: 'I dag', tom: 'I morgen', dayNote: 'Bestil inden kl. 21 – vi henter næste morgen og leverer samme aften. I dag: ring til os. Søndag lukket.',
+      day: 'Hvornår skal vi hente?', today: 'I dag', tom: 'I morgen', dayNote: 'Bestil inden kl. 21 – vi henter næste morgen og leverer samme aften. Søndag lukket.',
       todayH: 'Ekspres i dag?', todayP: 'Det aftaler vi personligt. Ring til os – eller skriv dit navn og nummer, så ringer vi dig op.', call: '📞 Ring nu', callMe: 'Ring mig op',
       hotel: 'Hotel', room: 'Værelsesnummer', addr: 'Adresse (vej, nr., postnr.)', name: 'Navn', phone: 'Mobilnummer', phPh: '8 cifre', phPhH: 'Fx 53 25 67 70 eller +46 …',
       send: 'Send bestilling', sending: 'Sender …',
@@ -14,7 +14,7 @@
       eLate: 'Klokken er over 21 – vælg venligst en senere dag, eller ring til os.', eLimit: 'Vi har allerede modtaget din bestilling – vi kontakter dig snart.', eErr: 'Noget gik galt. Ring til os på ' + TEL + '.',
       ok: 'Tak, {n}!', okP: 'Vi henter dit tøj {d} om morgenen{h} og leverer det samme aften. Du hører fra os, hvis der er noget.', okRec: ' i receptionen', okCb: 'Tak, {n}! Vi ringer til dig hurtigst muligt.', fee: 'Samme dag-tillæg', full: 'Fuldt booket i dag', expired: 'Linket er udløbet. Ring til os på 53 25 67 70.', pick: 'Vælg dit hotel', other: 'Andet hotel / anden adresse', tdHotel: 'Skriv dit værelsesnummer og mobilnummer, og tryk «Ring nu» – så taler du direkte med os.', tdAddr: 'Skriv din adresse og dit mobilnummer, og tryk «Ring nu» – så taler du direkte med os.', calling: 'Tak! Vi ringer op nu …', okTh: 'Aflever venligst dit tøj i receptionen nu – vores chauffør henter det i dag og leverer det samme aften.', okTa: 'Vores chauffør henter dit tøj i dag. Vi ringer, når vi er tæt på.', todayLock: 'I dag – efter aftale i telefonen', name2: 'Navn (valgfrit)', ring: 'Ring i dag', fullT: 'Fuldt booket i dag', showAll: 'Vis alle ({n})', showLess: 'Vis færre', fillS: 'Udfyld navn, adresse og mobil – så kan du ringe', fillH: 'Udfyld værelsesnummer og mobil – så kan du ringe', eAddrFull: 'Skriv hele adressen: vej, husnummer og postnummer – fx Stjernegade 16, 3000 Helsingør.', eArea: 'Vi kører desværre ikke til {p} endnu. Ring til os på 53 25 67 70.', country: 'Land', pickC: 'Vælg land', eCountry: 'Vælg venligst landet for dit mobilnummer.', ePhLen: 'Nummeret passer ikke til {c} – tjek det venligst.', addrPh: 'Begynd at skrive – vælg din adresse på listen' },
     en: { kr: ' DKK', stk: ' pcs · ', miss: '{x} to minimum', okbar: 'Express within 24 hours', sumTot: 'Total', sumMiss: '{x} left to reach the minimum of {m}',
-      day: 'When should we collect?', today: 'Today', tom: 'Tomorrow', dayNote: 'Order before 9 pm – we collect the next morning and deliver the same evening. Today: call us. Closed on Sundays.',
+      day: 'When should we collect?', today: 'Today', tom: 'Tomorrow', dayNote: 'Order before 9 pm – we collect the next morning and deliver the same evening. Closed on Sundays.',
       todayH: 'Express today?', todayP: 'We arrange this personally. Call us – or leave your name and number and we will call you back.', call: '📞 Call now', callMe: 'Call me back',
       hotel: 'Hotel', room: 'Room number', addr: 'Address', name: 'Name', phone: 'Mobile number', phPh: '8 digits', phPhH: 'e.g. +46 70 123 45 67',
       send: 'Send order', sending: 'Sending …',
@@ -23,7 +23,7 @@
       eLate: 'It is past 9 pm – please choose a later day or call us.', eLimit: 'We have already received your order – we will contact you soon.', eErr: 'Something went wrong. Please call us on +45 ' + TEL + '.',
       ok: 'Thank you, {n}!', okP: 'We collect your garments {d} in the morning{h} and return them the same evening. We will contact you if needed.', okRec: ' from the reception', okCb: 'Thank you, {n}! We will call you as soon as possible.', fee: 'Same-day surcharge', full: 'Fully booked today', expired: 'This link has expired. Please call us on +45 53 25 67 70.', pick: 'Choose your hotel', other: 'Other hotel / other address', tdHotel: 'Enter your room number and mobile number and tap «Call now» – you will speak directly with us.', tdAddr: 'Enter your address and mobile number and tap «Call now» – you will speak directly with us.', calling: 'Thank you! Calling now …', okTh: 'Please hand in your clothes at the reception now – our driver collects them today and returns them the same evening.', okTa: 'Our driver collects your clothes today. We call you when we are close.', todayLock: 'Today – as agreed on the phone', name2: 'Name (optional)', ring: 'Call today', fullT: 'Fully booked today', showAll: 'Show all ({n})', showLess: 'Show fewer', fillS: 'Fill in name, address and mobile – then you can call', fillH: 'Fill in room number and mobile – then you can call', eAddrFull: 'Please enter the full address: street, number and postcode.', eArea: 'Sorry, we do not deliver to {p} yet. Call us on +45 53 25 67 70.', country: 'Country', pickC: 'Choose country', eCountry: 'Please choose the country of your mobile number.', ePhLen: 'The number does not match {c} – please check it.', addrPh: 'Start typing – pick your address from the list' },
     de: { kr: ' DKK', stk: ' Stk. · ', miss: 'Noch {x} bis zum Minimum', okbar: 'Express innerhalb von 24 Stunden', sumTot: 'Gesamt', sumMiss: 'Noch {x} bis zum Mindestbetrag von {m}',
-      day: 'Wann sollen wir abholen?', today: 'Heute', tom: 'Morgen', dayNote: 'Bestellen Sie bis 21 Uhr – wir holen am nächsten Morgen ab und liefern am selben Abend. Heute: rufen Sie uns an. Sonntags geschlossen.',
+      day: 'Wann sollen wir abholen?', today: 'Heute', tom: 'Morgen', dayNote: 'Bestellen Sie bis 21 Uhr – wir holen am nächsten Morgen ab und liefern am selben Abend. Sonntags geschlossen.',
       todayH: 'Express heute?', todayP: 'Das vereinbaren wir persönlich. Rufen Sie uns an – oder hinterlassen Sie Name und Nummer, wir rufen zurück.', call: '📞 Jetzt anrufen', callMe: 'Rückruf bitte',
       hotel: 'Hotel', room: 'Zimmernummer', addr: 'Adresse', name: 'Name', phone: 'Handynummer', phPh: '8 Ziffern', phPhH: 'z. B. +49 151 …',
       send: 'Bestellung senden', sending: 'Wird gesendet …',
@@ -32,7 +32,7 @@
       eLate: 'Es ist nach 21 Uhr – bitte wählen Sie einen späteren Tag oder rufen Sie uns an.', eLimit: 'Wir haben Ihre Bestellung bereits erhalten – wir melden uns bald.', eErr: 'Etwas ist schiefgelaufen. Bitte rufen Sie +45 ' + TEL + ' an.',
       ok: 'Vielen Dank, {n}!', okP: 'Wir holen Ihre Kleidung {d} morgens{h} ab und bringen sie am selben Abend zurück.', okRec: ' an der Rezeption', okCb: 'Vielen Dank, {n}! Wir rufen Sie so schnell wie möglich an.', fee: 'Zuschlag für heute', full: 'Heute ausgebucht', expired: 'Dieser Link ist abgelaufen. Bitte rufen Sie +45 53 25 67 70 an.', pick: 'Wählen Sie Ihr Hotel', other: 'Anderes Hotel / andere Adresse', tdHotel: 'Zimmernummer und Handynummer eingeben und «Jetzt anrufen» tippen – Sie sprechen direkt mit uns.', tdAddr: 'Adresse und Handynummer eingeben und «Jetzt anrufen» tippen – Sie sprechen direkt mit uns.', calling: 'Danke! Wir verbinden …', okTh: 'Bitte geben Sie Ihre Kleidung jetzt an der Rezeption ab – unser Fahrer holt sie heute ab und bringt sie am selben Abend zurück.', okTa: 'Unser Fahrer holt Ihre Kleidung heute ab. Wir rufen an, wenn wir in der Nähe sind.', todayLock: 'Heute – wie telefonisch vereinbart', name2: 'Name (optional)', ring: 'Heute anrufen', fullT: 'Heute ausgebucht', showAll: 'Alle anzeigen ({n})', showLess: 'Weniger anzeigen', fillS: 'Name, Adresse und Handynummer ausfüllen – dann können Sie anrufen', fillH: 'Zimmernummer und Handynummer ausfüllen – dann können Sie anrufen', eAddrFull: 'Bitte die vollständige Adresse eingeben: Straße, Hausnummer und PLZ.', eArea: 'Leider fahren wir noch nicht nach {p}. Rufen Sie +45 53 25 67 70 an.', country: 'Land', pickC: 'Land wählen', eCountry: 'Bitte wählen Sie das Land Ihrer Handynummer.', ePhLen: 'Die Nummer passt nicht zu {c} – bitte prüfen.', addrPh: 'Tippen Sie los – wählen Sie Ihre Adresse aus der Liste' },
     sv: { kr: ' kr', stk: ' st · ', miss: '{x} kvar till minimum', okbar: 'Express inom 24 timmar', sumTot: 'Totalt', sumMiss: '{x} kvar till minimum {m}',
-      day: 'När ska vi hämta?', today: 'I dag', tom: 'I morgon', dayNote: 'Beställ före kl. 21 – vi hämtar nästa morgon och levererar samma kväll. I dag: ring oss. Stängt på söndagar.',
+      day: 'När ska vi hämta?', today: 'I dag', tom: 'I morgon', dayNote: 'Beställ före kl. 21 – vi hämtar nästa morgon och levererar samma kväll. Stängt på söndagar.',
       todayH: 'Express i dag?', todayP: 'Det ordnar vi personligen. Ring oss – eller lämna namn och nummer så ringer vi upp.', call: '📞 Ring nu', callMe: 'Ring upp mig',
       hotel: 'Hotell', room: 'Rumsnummer', addr: 'Adress', name: 'Namn', phone: 'Mobilnummer', phPh: '8 siffror', phPhH: 't.ex. +46 70 123 45 67',
       send: 'Skicka beställning', sending: 'Skickar …',
@@ -114,7 +114,7 @@
   })();
   function ringDraw() {
     if (!RING) return;
-    if (LINK) { RING.hidden = true; return }
+    RING.hidden = true; return; /* v12.95: ekspres «i dag» lukket – ingen ring-knap */
     RING.classList.toggle('live', TODAY_OK); RING.classList.toggle('off', !TODAY_OK); RING.disabled = !TODAY_OK;
     RING.innerHTML = '<i>' + (TODAY_OK ? '📞' : '☎') + '</i>' + (TODAY_OK ? t.ring : t.fullT);
   }
@@ -126,9 +126,9 @@
       if (i === 1 && now.hour >= CFG.cut) continue;
       days.push(iso);
     }
-    var todayOk = now.iso >= CFG.open && !closed(now.iso) && now.hour < CFG.tcut; TODAY_OK = todayOk; ringDraw();
+    var todayOk = false; TODAY_OK = false; ringDraw(); /* v12.95: ekspres samme dag lukket (én bil, én mand) */
     DY.innerHTML = '<p class="dq">' + t.day + '</p><div class="chips">' +
-      (todayOk ? '<button type="button" class="tday" data-d="today"><b>' + t.today + '</b><small>📞 ' + TEL + '</small></button>' : '<button type="button" class="tfull" disabled><b>' + t.today + '</b><small>' + t.full + '</small></button>') +
+
       days.map(function (iso) { var l = dlabel(iso, true); return '<button type="button" data-d="' + iso + '"><b>' + esc(l.a) + '</b><small>' + esc(l.b) + '</small></button>' }).join('') +
       '</div><p class="dn">' + t.dayNote + '</p>';
     if (sel && days.indexOf(sel) < 0) sel = null;
