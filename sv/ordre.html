@@ -289,20 +289,25 @@ const money=v=>new Intl.NumberFormat(LOCALE,{style:'currency',currency:'DKK',cur
 const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const day=d=>d?new Date(d+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'}):'';
-/* v12.51: «Passer tiden ikke?» – kunden flytter selv (2 forslag fra ruteplanen) */
+/* v12.92: «Ikke hjemme?» – kunden vælger KUN et fast sted på ordrens egen adresse (ingen fritekst, ingen anden adresse, ingen tidsændring). Gemmes via RPC order_set_place (DB-check låser værdierne). */
+const PL={"h": "Inte hemma?", "lp": "Välj var på adressen vi får hämta kläderna.", "ld": "Välj var på adressen vi får ställa kläderna.", "front": "Vid ytterdörren", "back": "Vid bakdörren / i carporten", "stairs": "I trapphuset / vid lägenhetsdörren", "save": "Spara", "ok": "✓ Tack! Chauffören får besked: {p}", "err": "Det gick inte. Ring oss på +45 53 25 67 70.", "when": "Vi kommer {day} kl. {w}", "tom": "i morgon", "btw": "mellan kl. {a} och {b}"};
 async function moveMount(o){const box=$('moveBox');if(!box||!db)return;
-  const w=['ny','bekræftet'].includes(o.status)?o.pickup_slot:o.status==='klar'?o.delivery_slot:null,dd=['ny','bekræftet'].includes(o.status)?o.pickup_date:o.delivery_date;
-  if(!w||!/^\d{2}\.\d{2}-\d{2}\.\d{2}$/.test(w))return;
-  const auto=new URLSearchParams(location.search).get('flyt')==='1';
-  box.hidden=false;box.innerHTML=`<section class="panel" style="border:2px solid var(--gold,#C9A45A)"><p style="margin:0;font-weight:700">${esc(fill(T.your_time,{day:cap(day(dd)),w:slot(w)}))}</p><button type="button" class="btn line" id="mvOpen" style="margin-top:10px">${esc(T.move_btn)}</button><div id="mvBody"></div></section>`;
-  const open=async()=>{const b=$('mvBody');$('mvOpen').hidden=true;b.innerHTML='<p>…</p>';
-    let r=null;try{r=(await db.functions.invoke('route-plan',{body:{action:'alts',k:'jd',t:token}})).data}catch(_){}
-    if(!r||!r.ok||!(r.options||[]).length){b.innerHTML=`<p class="alert err">${esc(T.move_err)}</p>`;return}
-    b.innerHTML=`<h2 style="margin:12px 0 4px">${esc(T.move_h)}</h2><p style="color:var(--soft)">${esc(T.move_lead)}</p><div class="acts" style="flex-direction:column;align-items:stretch">${r.options.map(x=>`<button type="button" class="btn main" data-mv="${esc(x.opt)}">${esc(x.window?fill(T.move_late,{day:cap(day(x.day)),w:slot(x.window)}):fill(T.move_next,{day:cap(day(x.day))}))}</button>`).join('')}</div><p id="mvMsg" role="status"></p>`;
-    b.querySelectorAll('[data-mv]').forEach(btn=>btn.onclick=async()=>{b.querySelectorAll('[data-mv]').forEach(x=>x.disabled=true);
-      let m=null;try{m=(await db.functions.invoke('route-plan',{body:{action:'move',k:'jd',t:token,opt:btn.dataset.mv}})).data}catch(_){}
-      if(m&&m.ok){b.innerHTML=`<p class="alert ok">${esc(fill(T.move_ok,{when:cap(day(m.day))+(m.window?' '+slot(m.window):' – '+T.time_follows)}))}</p>`}else{$('mvMsg').textContent=T.move_err;b.querySelectorAll('[data-mv]').forEach(x=>x.disabled=false)}})};
-  $('mvOpen').onclick=open;if(auto)open()}
+  const pick=['ny','bekræftet'].includes(o.status),dlv=o.status==='klar';if(!pick&&!dlv)return;
+  const w=pick?o.pickup_slot:o.delivery_slot,dd=pick?o.pickup_date:o.delivery_date,m=/^(\d{2})\.(\d{2})-(\d{2})\.(\d{2})$/.exec(String(w||''));
+  const hm=(h,mm)=>String(Number(h))+(mm==='00'?'':(LANG==='en'?':':'.')+mm);
+  const tm=new Date(Date.now()+864e5).toLocaleDateString('en-CA',{timeZone:'Europe/Copenhagen'});
+  const when=m?fill(PL.when.replace(' kl. {w}',' {w}').replace(' at {w}',' {w}').replace(' um {w}',' {w}'),{day:dd===tm?PL.tom:day(dd),w:fill(PL.btw,{a:hm(m[1],m[2]),b:hm(m[3],m[4])})}):'';
+  const cur={'Ved hoveddøren':'front','Ved bagdøren / i carporten':'back','I opgangen / ved lejlighedsdøren':'stairs'}[o.customer_place||'']||'';
+  const adr=esc([o.address,[o.postcode,o.city].filter(Boolean).join(' ')].filter(Boolean).join(', '));
+  box.hidden=false;box.innerHTML=`<section class="panel" style="border:2px solid var(--gold,#C9A45A)">${when?`<p style="margin:0;font-weight:700">${esc(cap(when))}</p>`:''}${adr?`<p style="margin:6px 0 0;color:var(--soft)">🔒 ${adr}</p>`:''}
+   <h2 style="margin:14px 0 4px;color:var(--gold,#C9A45A)">${esc(PL.h)}</h2><p style="color:var(--soft);margin:0 0 10px">${esc(pick?PL.lp:PL.ld)}</p>
+   <div id="plOpts" style="display:flex;flex-direction:column;gap:8px">${['front','back','stairs'].map(k=>`<label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid ${k===cur?'var(--gold,#C9A45A)':'var(--line,rgba(255,255,255,.2))'};border-radius:10px;cursor:pointer"><input type="radio" name="pl" value="${k}"${k===cur?' checked':''}> ${esc(PL[k])}</label>`).join('')}</div>
+   <button type="button" class="btn main" id="plSave" style="margin-top:12px;width:100%">${esc(PL.save)}</button><p id="plMsg" role="status" style="margin:10px 0 0"></p></section>`;
+  box.querySelectorAll('input[name=pl]').forEach(r=>r.onchange=()=>box.querySelectorAll('#plOpts label').forEach(lb=>lb.style.borderColor=lb.querySelector('input').checked?'var(--gold,#C9A45A)':'var(--line,rgba(255,255,255,.2))'));
+  $('plSave').onclick=async()=>{const c=(box.querySelector('input[name=pl]:checked')||{}).value,msg=$('plMsg');if(!c){msg.textContent=PL.lp;return}
+    $('plSave').disabled=true;let r=null;try{r=(await db.rpc('order_set_place',{p_token:token,p_choice:c})).data}catch(_){}
+    $('plSave').disabled=false;if(r&&r.ok){msg.className='alert ok';msg.textContent=fill(PL.ok,{p:PL[c]})}else{msg.className='alert err';msg.textContent=PL.err}};
+  if(new URLSearchParams(location.search).get('flyt')==='1')setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),300)}
 const slot=s=>s==='Tid følger'?T.time_follows:(LANG==='da'?s:String(s||'').replace(/\./g,':'));
 const cap=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
 const STEPS=['ny','bekræftet','hentet','i rens','klar','leveret'];

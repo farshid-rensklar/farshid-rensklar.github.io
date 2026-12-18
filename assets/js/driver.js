@@ -79,7 +79,7 @@ async function start(){
 let loadSeq=0;
 async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må ikke overskrive en nyere
   // RLS: en chauffør får kun ordrer, hvor driver_id = sit eget id
-  let q=db.from('orders').select('id,tracking_code,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,expert,donate,want_bag,fragrance_free,items,total,coupon_code,paid,payment_status,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
+  let q=db.from('orders').select('id,tracking_code,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,customer_place,expert,donate,want_bag,fragrance_free,items,total,coupon_code,paid,payment_status,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
   if(me.role!=='driver')q=q.eq('driver_id',me.user_id);
   const [o,l,sv]=await Promise.all([q,db.from('locations').select('postcode,town,zone'),db.from('services').select('id,code,name,price,category,sort').eq('active',true).order('sort')]);
   if(seq!==loadSeq)return;
@@ -165,7 +165,7 @@ function drawNext(){const el=$('next'),n=todays()[0];
     <button type="button" class="go2" data-n="ready">${esc(T('day_btn'))}</button>`;return}
   const st=stopOf(o),bag=st.some(x=>x.want_bag&&['ny','bekræftet'].includes(x.status));
   el.innerHTML=`<span class="k">${esc(T(n.pick?'n_pick':'n_del'))} · <bdi dir="ltr">${esc((n.pick?o.pickup_slot:o.delivery_slot)||'')}</bdi></span>
-  <h2>${esc(o.name)}</h2><p>${esc(addr(o))}</p>${bag?`<p class="bagbar">${esc(T('n_bag'))}</p>`:''}${st.length>1?`<p class="twobar">${esc(T('n_both'))}</p>`:''}${o.note?`<p class="note" style="color:inherit;background:rgba(255,255,255,.08)">${esc(o.note)}</p>`:''}
+  <h2>${esc(o.name)}</h2><p>${esc(addr(o))}</p>${bag?`<p class="bagbar">${esc(T('n_bag'))}</p>`:''}${st.length>1?`<p class="twobar">${esc(T('n_both'))}</p>`:''}${o.customer_place&&['ny','bekræftet','klar'].includes(o.status)?`<p class="note ff">📍 Ikke hjemme: ${esc(o.customer_place)}</p>`:''}${o.note?`<p class="note" style="color:inherit;background:rgba(255,255,255,.08)">${esc(o.note)}</p>`:''}
   ${ow?`<button type="button" class="go2" data-n="go" data-id="${Number(o.id)}" data-pick="${n.pick?1:0}">${esc(T('n_here'))}</button><p class="ow">${esc(T('n_onway_at',{t:tm(o.on_way_at)}))}</p>${o._smsFail?`<a class="go2" style="margin-top:8px" href="${esc(smsUrl(o))}">💬 SMS</a>`:''}`
        :`<a class="go2" data-n="onway" data-id="${Number(o.id)}" href="${esc(smsUrl(o))}">${esc(T('n_onway'))}</a>`}
   <div class="sm"><a href="tel:${esc(o.phone)}">${esc(T('ring'))}</a><a href="${esc(navUrl(o))}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;
@@ -516,7 +516,7 @@ function draw(){
     return zh+`<article class="stop ${done?'done':''}" data-id="${Number(o.id)}">
       <span class="t">${done?'':`<b class="sn">${++n}</b> `}<bdi dir="ltr">${esc(when||'')}</bdi></span> · #${Number(o.id)}
       <h2>${esc(o.name)}</h2><p>${esc(addr(o))}</p>
-      ${o.note?`<p class="note">${esc(o.note)}</p>`:''}${o.expert?`<p class="note">${esc(T('expert'))}</p>`:''}${o.donate?`<p class="note">${esc(T('donate'))}</p>`:''}${o.want_bag&&!o.picked_up_at?`<p class="note"><b>${esc(T('bring_bag'))}</b></p>`:''}${o.fragrance_free?`<p class="note ff">${esc(T('ff_badge'))}</p>`:''}${!isP&&pockets[o.id]&&!pockets[o.id].returned_at?`<p class="note"><b>${esc(T('pk_badge'))}</b></p>`:''}
+      ${o.customer_place&&['ny','bekræftet','klar'].includes(o.status)?`<p class="note ff">📍 Ikke hjemme: ${esc(o.customer_place)}</p>`:''}${o.note?`<p class="note">${esc(o.note)}</p>`:''}${o.expert?`<p class="note">${esc(T('expert'))}</p>`:''}${o.donate?`<p class="note">${esc(T('donate'))}</p>`:''}${o.want_bag&&!o.picked_up_at?`<p class="note"><b>${esc(T('bring_bag'))}</b></p>`:''}${o.fragrance_free?`<p class="note ff">${esc(T('ff_badge'))}</p>`:''}${!isP&&pockets[o.id]&&!pockets[o.id].returned_at?`<p class="note"><b>${esc(T('pk_badge'))}</b></p>`:''}
       <div class="acts"><a href="tel:${esc(o.phone)}">${esc(T('ring'))}</a><a href="${esc(mapUrl(o))}" target="_blank" rel="noopener">${esc(T('map'))}</a>
       ${done?`<p style="grid-column:1/-1;text-align:center;color:var(--soft)">✓ ${esc(T(isP?'picked':'delivered'))} ${at?esc(tm(at)):''}${isP?' · '+docsOf(o.id).length+' '+esc(T('reg_count')):''}</p>`:`<button class="go" type="button" data-a="${isP?'picked_up':'delivered'}" ${isP&&docsOf(o.id).length<needOf(o)?`disabled title="${esc(T('reg_first'))}"`:''}${!isP&&allOf(o.id).some(g=>g.status!=='delivered')?`disabled title="${esc(T('scan_first'))}"`:''}>${esc(T(isP?'mark_pick':'mark_del'))}</button>`}</div>
       ${isP&&['ny','bekræftet','hentet'].includes(o.status)&&!o.paid?JDItems.html(o,services,{addOnly:true}):''}
