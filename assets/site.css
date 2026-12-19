@@ -205,3 +205,6 @@ html.rev-open .scta,html.rev-open .jdc-b{display:none!important}
 .mcta .harr svg{width:22px;height:22px;fill:none;stroke:var(--onGold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mcta:active .harr{transform:scale(.96)}
 .site-h .btn.main{border-radius:999px}
+/* v13.05 fast bundknap = som Stjerne: kun «BESTIL AFHENTNING» + pil */
+.spill .sp{display:none!important}
+.spill .slbl{flex:1;min-width:0;padding:0 8px 0 10px;font:500 17px/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#F3EAD7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

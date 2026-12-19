@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,700&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=88c6a16d">
+<link rel="stylesheet" href="../assets/site.css?v=8195d0c6">
 <script>
 document.documentElement.classList.add('js');
 /* Keep the visitor's chosen language: if they picked another language earlier and arrive here from outside the site, send them to the same page in that language. */
@@ -174,12 +174,11 @@ var n=0;for(var k in c.items)n+=+c.items[k]||0;if(n<1)return;var b=document.getE
 document.getElementById('cartTxt').textContent="{n} st. i varukorgen".replace('{n}',n);b.hidden=false;
 document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionStorage.setItem('jd_cart_hide','1')}catch(e){}}}catch(e){}})();</script>
 
-<div class="top"><div class="in"><h1>Mitt konto</h1><p id="sub">Se alla dina beställningar – bara med ditt mobilnummer. Inget lösenord.</p></div></div>
+<div class="top"><div class="in"><h1>Mitt konto</h1><p id="sub">Se alla dina beställningar.</p></div></div>
 <div class="page" id="page" aria-live="polite">
   <section class="panel" id="login" hidden>
     <form class="form lv" id="f1" novalidate>
       <h2>Logga in med ditt mobilnummer</h2>
-      <p class="hint" style="margin:0">Inget konto och inget lösenord. Vi skickar en kod via sms till numret du beställde med.</p>
       <label for="ph">Mobilnummer<input id="ph" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required></label>
       <button class="btn main wide" type="submit" id="b1">Skicka kod</button>
       <p class="msg" id="m1" role="status"></p>
@@ -191,8 +190,6 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
       <p class="msg" id="m2" role="status"></p>
       <button class="link" type="button" id="other">Använd ett annat nummer</button>
     </form>
-    <p class="hint">Du kan också alltid använda länken i sms:et du fick.</p>
-    <p class="hint">Vi använder bara ditt mobilnummer för att skicka koden och visa dina beställningar.</p>
   </section>
   <div id="acct" hidden>
     <section class="panel">
