@@ -1026,8 +1026,8 @@ new MutationObserver(draw).observe(cart,{childList:true,subtree:true,characterDa
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,0)})();</script>
 <!-- v13.10: knappen i bunden ruller til kortet «Bestil afhentning» (som ekspres) -->
 <script>(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#mbar a');if(!a||a.dataset.rv)return;/* v13.11: altid kun til kortets top – aldrig «send» fra bjælken */
-var t=document.getElementById('formPanel');if(!t)return;e.preventDefault();e.stopImmediatePropagation();
-var h=document.querySelector('header');var off=(h?h.getBoundingClientRect().height:70)+12;
+var t=document.querySelector('.jsum');if(!t||t.hidden||!t.offsetParent)t=document.getElementById('formPanel');if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+var h=document.querySelector('header');var off=(h?h.getBoundingClientRect().height:70)+10;
 window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-off,behavior:'smooth'})},true)})();</script>
 <!-- 19. dec (v13.10, Farshid: «همین مدل اکسپرس رو میاری توی عادی»): bestil i ekspres-look – flad tøjliste med «Vis alle», guld-stepper, flydende kurv-bjælke «N stk. · X kr. / Mangler …  Bestil →», guld-kort -->
 <style>
