@@ -426,18 +426,6 @@ async function load(note){
   page.innerHTML=`
   ${note?`<p class="alert ok" role="status">${esc(note)}</p>`:''}
   <div id="pushBox" hidden></div>
-  <!-- v12.99d: «Din bestilling» med tøjets navne øverst (Farshid 19.12) -->
-  <section class="panel sum">
-    <h2>${esc(T.items)}</h2>
-    <div class="lines">
-      ${items.length?items.map(x=>`<div><span>${Number(x.qty)||0} × ${esc(names.get(x.id)||x.name)}</span><span>${money((Number(x.qty)||0)*(Number(x.price)||0))}</span></div>`).join(''):`<div><span>${esc(T.count_later)}</span><span></span></div>`}
-      ${o.discount?`<div><span>${esc(T.discount)}${o.coupon_code?' ('+esc(o.coupon_code)+')':''}</span><span>−${money(o.discount)}</span></div>`:''}
-      <div><span>${esc(T.delivery_fee)}</span><span>${o.delivery_fee?money(o.delivery_fee):esc(T.free)}</span></div>
-      <div class="tot"><span>${esc(o.amount_confirmed?T.final:T.total)}</span><span>${money(amount)}</span></div>
-    </div>
-    ${canReorder?`<div class="acts" style="margin-top:14px"><button class="btn line" type="button" id="reorder">${esc(T.reorder)}</button></div>`:''}
-  </section>
-  <div id="moveBox" hidden></div>
   <section class="panel">
     <h2>${esc(cap(day(o.pickup_date)))}</h2>
     ${o.on_way&&!cancelled?`<p class="alert ok onway" role="status" style="margin:10px 0 0">${esc(T.on_way)}</p>`:''}${o.delivery_note&&o.status==='leveret'?`<p style="margin:10px 0 0;color:var(--soft)">${esc(T.left_at.replace('{note}',o.delivery_note))}</p>`:''}
@@ -448,9 +436,21 @@ async function load(note){
     </div>
     <p style="margin:14px 0 0;font-size:13px;color:var(--soft)">${esc(T.tracking)}: <span class="code" style="font-size:13px;margin:0;padding:3px 7px">${esc(o.tracking||'#'+o.id)}</span></p>
   </section>
-  ${change}
-  <section class="panel" id="gBox" hidden></section>
+  <!-- v12.99e: rækkefølge set fra kunden: status/dato → tøj → betaling → ikke hjemme → fotos → flyt/annullér → hjælp -->
+  <section class="panel sum">
+    <h2>${esc(T.items)}</h2>
+    <div class="lines">
+      ${items.length?items.map(x=>`<div><span>${Number(x.qty)||0} × ${esc(names.get(x.id)||x.name)}</span><span>${money((Number(x.qty)||0)*(Number(x.price)||0))}</span></div>`).join(''):`<div><span>${esc(T.count_later)}</span><span></span></div>`}
+      ${o.discount?`<div><span>${esc(T.discount)}${o.coupon_code?' ('+esc(o.coupon_code)+')':''}</span><span>−${money(o.discount)}</span></div>`:''}
+      <div><span>${esc(T.delivery_fee)}</span><span>${o.delivery_fee?money(o.delivery_fee):esc(T.free)}</span></div>
+      <div class="tot"><span>${esc(o.amount_confirmed?T.final:T.total)}</span><span>${money(amount)}</span></div>
+    </div>
+    ${canReorder?`<div class="acts" style="margin-top:14px"><button class="btn line" type="button" id="reorder">${esc(T.reorder)}</button></div>`:''}
+  </section>
   ${cancelled?'':`<section class="panel pay">${pay}</section>`}
+  <div id="moveBox" hidden></div>
+  <section class="panel" id="gBox" hidden></section>
+  ${change}
   ${fb}
   ${recent()}`;
   /* v12.99c: «Få besked på telefonen» fjernet – kunden får SMS (Farshid 19.12) */
