@@ -431,7 +431,7 @@ function docsPanel(o){const exp=expected(o),list=docsOf(o.id),n=Math.max(exp.len
   ${rows?`<ul class="exp">${rows}</ul>`:''}
   <p class="hint">${esc(T('q_next'))}</p><div class="qcats">${Object.entries(CATS()).map(([k,v])=>`<button type="button" class="qc" data-qcat="${k}" aria-pressed="${k===cur}">${esc(v)}</button>`).join('')}</div>
   <label class="cam"><span>${esc(T('q_cam'))}</span><input class="q-photo" type="file" accept="image/*" capture="environment"></label>
-  ${list.length?`<div class="tagl"><p class="hint">${esc(T('t_list'))}</p>${list.map((g,i)=>`<label>${i+1}. ${esc(CATS()[g.category]||g.category)}<input class="g-tag" data-u="${esc(g.garment_uuid)}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="${esc(T('t_ph'))}" value="${esc(g.tag_no||'')}"></label>`).join('')}</div>`:''}
+  ${list.length?`<div class="tagl"><p class="hint">${esc(T('t_list'))}</p>${list.map((g,i)=>`<label>${i+1}. ${esc(CATS()[g.category]||g.category)}<input class="g-tag" data-u="${esc(g.garment_uuid)}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${esc(T('t_ph'))}" value="${esc(g.tag_no||'')}"></label>`).join('')}</div>`:''}
   ${exp.length>list.length&&list.length?`<p class="qwarn">⚠ ${esc(T('q_missing',{n:exp.length-list.length}))}</p>`:''}</section>`}
 /* v12.99: hurtig afkodning af store telefonfotos */
 async function decodeImg(file){if(window.createImageBitmap){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(_){try{return await createImageBitmap(file)}catch(__){}}}
@@ -447,7 +447,7 @@ async function stampPhoto(file,o,max=2000){if(!/^image\//.test(file.type||'image
   x.textBaseline='middle';x.font=`italic 600 ${Math.round(h*.55)}px Georgia,serif`;x.fillStyle='#E9CC88';x.fillText('JustDry',Math.round(h*.4),c.height-h/2);
   x.font=`600 ${Math.round(h*.45)}px Arial,sans-serif`;x.fillStyle='#fff';x.textAlign='right';x.fillText(txt,c.width-Math.round(h*.4),c.height-h/2);
   const b=await toJpg(c,.86);return new File([b],'p.jpg',{type:'image/jpeg'})}
-const tagNorm=v=>{const t=String(v||'').replace(/\D/g,'').replace(/^0+/,'');return /^\d{1,8}$/.test(t)?t:''};
+const tagNorm=v=>{const t=String(v||'').replace(/\D/g,'').replace(/^0+/,'');return /^[1-9]\d{3}$/.test(t)?t:''};
 async function saveTag(uuid,tag){const {data,error}=await db.rpc('set_garment_tag',{p_uuid:uuid,p_tag:tag});if(error)throw error;
   if(data&&data.ok===false){toast(T('t_taken',{n:data.tag}),true);return false}toast(data.tag?T('t_saved',{n:data.tag}):'✓');return true}
 async function quickPhoto(id,file,lab,uuid0,tag){const o=orders.find(x=>x.id===id);if(!o)return; // v12.99: vises med det samme – upload i baggrunden
