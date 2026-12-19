@@ -972,5 +972,11 @@ days.forEach(function(s){var b=document.createElement('button');b.type='button';
 more.onclick=function(){try{if(dt.showPicker){dt.style.pointerEvents='auto';dt.showPicker();return}}catch(e){}lbl.style.height='auto';lbl.style.overflow='visible';dt.classList.remove('dpick');dt.focus()};
 ch.appendChild(more);dt.addEventListener('change',paint);dt.addEventListener('input',paint);paint()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,0)})();</script>
+<!-- 19. dec: intet synligt postnummer – det tages fra adressen; svar om området vises under adressen -->
+<style>#postLine,label[for=post]{display:none!important}#f .r2:has(#adr){grid-template-columns:1fr!important}</style>
+<script>(function(){var $=function(i){return document.getElementById(i)};function go(){var a=$('adr'),p=$('post');if(!a||!p)return;var al=a.closest('label');['post-ok','post-m'].forEach(function(i){var e=$(i);if(e&&al)al.appendChild(e)});
+function sync(){var m=(a.value||'').match(/\b(\d{4})\b(?!.*\b\d{4}\b)/);if(m&&p.value!==m[1]){p.value=m[1];p.dispatchEvent(new Event('input',{bubbles:true}));p.dispatchEvent(new Event('change',{bubbles:true}))}var ok=$('post-ok'),mm=$('post-m');if(m&&ok&&mm){var L=(document.documentElement.lang||'da').slice(0,2),N={da:'Vi kører desværre ikke til {p} endnu.',en:'Sorry, we do not deliver to {p} yet.',de:'Leider fahren wir noch nicht nach {p}.',sv:'Tyvärr kör vi inte till {p} än.'}[L]||'';if(!ok.textContent.trim()){mm.textContent=N.replace('{p}',m[1]);mm.style.display='block';mm.dataset.xp='1'}else if(mm.dataset.xp){mm.textContent='';mm.dataset.xp=''}}}
+a.addEventListener('input',sync);a.addEventListener('change',sync);a.addEventListener('blur',sync)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,0)})();</script>
 </body>
 </html>
