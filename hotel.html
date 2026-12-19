@@ -312,7 +312,7 @@ body.xpon .jdc-b{display:none!important}
       lm.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const L=[...lm.querySelectorAll('a')],i=L.indexOf(document.activeElement);L[(i+(e.key==='ArrowDown'?1:L.length-1))%L.length].focus()});
       lm.addEventListener('focusout',e=>{if(e.relatedTarget&&!e.relatedTarget.closest('.lpick'))set(false)}); /* iPhone/Safari: et tryk på et link flytter ikke fokus (relatedTarget=null), så menuen må ikke lukke før klikket. Klik udenfor lukkes af click-lytteren. */}}
   /* Logget ind? Supabase gemmer sessionen i browseren (sb-…-auth-token). Så bliver ikonet udfyldt. */
-  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k)||'null');if(v&&(v.refresh_token||(v.currentSession&&v.currentSession.refresh_token))){document.documentElement.classList.add('jd-in');break}}}}catch(e){}
+  try{if(/^[0-9a-f]{40,}$/i.test(localStorage.getItem('jd_ps')||''))document.documentElement.classList.add('jd-in')}catch(e){} /* kun kundens mobil-login (jd_ps) fylder ikonet – ikke personalets */
   document.querySelectorAll('.langs a').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('jd_lang',a.dataset.lang)}catch(e){}}));
   const io='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}},{threshold:.08}):null;
   document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.add('in'));
