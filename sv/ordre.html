@@ -451,7 +451,7 @@ async function load(note){
   ${cancelled?'':`<section class="panel pay">${pay}</section>`}
   ${fb}
   ${recent()}`;
-  if(window.JDPush)JDPush.mount($('pushBox'),{db,token,status:o.status,T:T.push});
+  /* v12.99c: «Få besked på telefonen» fjernet – kunden får SMS (Farshid 19.12) */
   moveMount(o);
   garments(o).catch(()=>{});
   /* v12.83: betalt ved bestilling, men kontoret har bekræftet et højere beløb (fx flere kg) → betal resten */
