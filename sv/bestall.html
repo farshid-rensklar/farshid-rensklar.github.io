@@ -1023,5 +1023,10 @@ h+='<span class="f">'+e(lf+(/\d/.test(fee)?' – '+EL+' '+fee:''))+'</span>';
 box.innerHTML=h;box.hidden=false}catch(_){}}
 new MutationObserver(draw).observe(cart,{childList:true,subtree:true,characterData:true});draw()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,0)})();</script>
+<!-- 19. dec (v13.09): knappen i bunden («Dine oplysninger») ruller direkte ned til adresse/navn/telefon – ikke til toppen af kortet -->
+<script>(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#mbar a');if(!a||a.dataset.rv||a.dataset.form)return;
+var t=document.getElementById('adr');t=t&&(t.closest('label')||t);if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+var h=document.querySelector('header');var off=(h?h.getBoundingClientRect().height:70)+12;
+window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-off,behavior:'smooth'})},true)})();</script>
 </body>
 </html>

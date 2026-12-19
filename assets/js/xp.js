@@ -180,7 +180,7 @@
     li.querySelector('.mn').addEventListener('click', function (e) { e.stopPropagation(); var n = li.dataset.n; if (C[n]) { C[n].q--; if (C[n].q < 1) delete C[n] } draw() });
     li.addEventListener('click', function () { if (!C[li.dataset.n]) add(li) });
   });
-  $('xbA').addEventListener('click', function (e) { e.preventDefault(); $('xpForm').scrollIntoView({ behavior: 'smooth', block: 'start' }) });
+  $('xbA').addEventListener('click', function (e) { e.preventDefault(); var t = $('xpAddrL'); if (!t || !t.offsetParent) { $('xpForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); return } var h = document.querySelector('header'); window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - ((h ? h.getBoundingClientRect().height : 70) + 12), behavior: 'smooth' }) }); /* v13.09: direkte til adresse/navn/mobil */
 
   /* ---- felter ---- */
   var F = $('xpF'), P = $('xpP'), H = $('xpPh'), R = $('xpR'), A = $('xpA'), E = $('xpE'), B = $('xpB'), f0 = $('xpForm');
