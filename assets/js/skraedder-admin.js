@@ -216,7 +216,7 @@ SK.click=async b=>{const a=b.dataset.sk,id=+b.dataset.id,o=S.orders.find(x=>x.id
     const kind=a==='sendOffers'?'pickup':'delivery';await upd(id,{offers:pick.map(x=>({date:x.date,slot:x.slot,kind})),...(kind==='pickup'?{status:'tider_sendt'}:{})},'Gemt – tryk «Send SMS»');delete S.sug[id];S.open=id;C.rerender();return}
   if(a==='chose'){const x=(o.offers||[])[+b.dataset.i];if(x)await upd(id,{pickup_date:x.date,pickup_slot:x.slot,status:'bekraeftet'},'Tid valgt – send bekræftelse');return}
   if(a==='choseDel'){const x=(o.offers||[])[+b.dataset.i];if(x)await upd(id,{delivery_date:x.date,delivery_slot:x.slot},'Leveringstid gemt – send SMS');return}
-  if(a==='st'){const to=NEXT[o.status]||(o.status==='klar'?(o.source==='butik'?'udleveret':'leveret'):null);if(to)await upd(id,{status:to},'✓ '+ST[to]);return}
+  if(a==='st'){const to=NEXT[o.status]||(o.status==='klar'?(o.source==='butik'?'udleveret':'leveret'):null);if(!to)return;if(['udleveret','leveret'].includes(to)){const now=confirm('Er kunden her nu og henter tøjet?\n\nOK = ja, kunden er her (tak-SMS sendes)\nAnnuller = allerede hentet tidligere (ingen SMS)');await upd(id,now?{status:to}:{status:to,skip_review_sms:true},now?'✓ '+ST[to]:'✓ '+ST[to]+' – ingen SMS');return}await upd(id,{status:to},'✓ '+ST[to]);return}
   if(a==='paid'){await upd(id,{paid:!o.paid},o.paid?'Ikke betalt':'✓ Betalt');return}
   if(a==='cancel'){if(!confirm('Annullér '+o.code+'?'))return;await upd(id,{status:'annulleret'},'Annulleret');return}
   if(a==='labels'){labels(o);return}
