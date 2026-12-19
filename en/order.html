@@ -653,7 +653,7 @@ const qd=new URLSearchParams(location.search).get('dato');if(qd&&/^\d{4}-\d{2}-\
 function postInfo(){const v=$('post').value,o=$('post-ok');const hit=/^\d{4}$/.test(v)&&(places||T.locations).find(p=>p.postcode===v);o.textContent=hit?'✓ '+fill(T.post_ok,{town:hit.town}):'';const k=/^\d{4}$/.test(v)?v:null;if(k!==slotPc){slotPc=k;slots()}}
 $('post').addEventListener('input',postInfo);postInfo();
 /* "Kommer vi til dig?" øverst: svar med det samme og udfyld postnummeret i formularen */
-{const PC={"bad": "Enter 4 digits, e.g. 3000.", "btn": "Check", "go": "Start your order", "label": "Do we come to you?", "next": "Choose your clothes below.", "no": "We do not cover {postcode} yet. Write to info@justdry.dk and we will find a solution.", "ph": "Your postcode", "yes": "Yes \u2013 we collect and deliver in {town}."},pcf=$('pcheck'),pci=$('pc'),pco=$('pcOut');
+{const PC={"bad": "Enter 4 digits, e.g. 3000.", "btn": "Check", "go": "Start your order", "label": "Do we come to you?", "next": "Choose your clothes below.", "no": "Sorry, we do not deliver to {postcode} yet.", "ph": "Your postcode", "yes": "Yes \u2013 we collect and deliver in {town}."},pcf=$('pcheck'),pci=$('pc'),pco=$('pcOut');
  function check(v,quiet){pco.textContent='';pco.className='';postVis(false);
   if(!/^\d{4}$/.test(v)){if(!quiet){pco.textContent=PC.bad;pci.focus()}return}
   const hit=(places||T.locations).find(p=>p.postcode===v);
