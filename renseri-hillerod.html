@@ -50,8 +50,7 @@ document.documentElement.classList.add('js');
 .top .in{max-width:1040px;margin:0 auto}
 .top .eyebrow{color:var(--mint)}
 .top h1{font-size:clamp(40px,6.4vw,76px);font-weight:500;margin-top:14px}
-.top .in{text-align:center}.top .eyebrow::after{content:"";width:28px;height:1px;background:currentColor;opacity:.7}.top.photo{position:relative;overflow:hidden;isolation:isolate}.top.photo:before{content:"";position:absolute;inset:-24px;z-index:-2;background:var(--hero-s) var(--pos)/cover no-repeat;filter:blur(3px) brightness(.9);transform:scale(1.04)}@media (min-width:801px){.top.photo:before{background-image:var(--hero)}}.top.photo:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(7,29,50,.55) 0%,rgba(7,29,50,.40) 45%,rgba(7,29,50,.92) 100%)}.top.photo h1{text-shadow:0 4px 30px rgba(0,0,0,.6)}.top.photo p{color:#E6ECF2;text-shadow:0 2px 12px rgba(0,0,0,.6)}.top .credit{position:absolute;right:12px;bottom:8px;font:11px/1.3 Inter,sans-serif;color:rgba(255,255,255,.55);text-align:right}.top .credit a{color:inherit;text-decoration:none}
-.top p{margin-left:auto;margin-right:auto}.gbtn{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden;width:min(62%,540px);min-width:240px;min-height:clamp(52px,8.5vw,72px);margin:30px auto 0;padding:0 14px;border:2px solid rgba(233,204,136,.95);color:#fff;text-decoration:none;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(16px,3.9vw,28px);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.4);background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(201,164,90,.10) 50%,rgba(255,255,255,.05));-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.25),0 0 18px rgba(233,204,136,.28),0 10px 26px rgba(0,0,0,.35);transition:background .2s,box-shadow .2s}.gbtn:after{content:"";position:absolute;top:0;left:-60%;width:28%;height:100%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:jdShine 4s ease-in-out 1.5s infinite}@keyframes jdShine{0%,62%{left:-60%}100%{left:130%}}@media (prefers-reduced-motion:reduce){.gbtn:after{animation:none;left:30%}}.gbtn:hover{background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.08) 55%,rgba(7,29,50,.30));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 24px rgba(233,204,136,.45),0 10px 26px rgba(0,0,0,.35)}.gbtn:focus-visible{outline:3px solid #E9CC88;outline-offset:3px}
+.top .in{text-align:center}.top .eyebrow::after{content:"";width:28px;height:1px;background:currentColor;opacity:.7}.top p{margin-left:auto;margin-right:auto}.gbtn{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden;width:min(62%,540px);min-width:240px;min-height:clamp(52px,8.5vw,72px);margin:30px auto 0;padding:0 14px;border:2px solid rgba(233,204,136,.95);color:#fff;text-decoration:none;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(16px,3.9vw,28px);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.4);background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(201,164,90,.10) 50%,rgba(255,255,255,.05));-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.25),0 0 18px rgba(233,204,136,.28),0 10px 26px rgba(0,0,0,.35);transition:background .2s,box-shadow .2s}.gbtn:after{content:"";position:absolute;top:0;left:-60%;width:28%;height:100%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:jdShine 4s ease-in-out 1.5s infinite}@keyframes jdShine{0%,62%{left:-60%}100%{left:130%}}@media (prefers-reduced-motion:reduce){.gbtn:after{animation:none;left:30%}}.gbtn:hover{background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.08) 55%,rgba(7,29,50,.30));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 24px rgba(233,204,136,.45),0 10px 26px rgba(0,0,0,.35)}.gbtn:focus-visible{outline:3px solid #E9CC88;outline-offset:3px}
 .top p{color:#C9D4DF;font-size:18px;margin-top:16px;max-width:58ch}
 .top .btn{margin-top:28px}
 .in{max-width:1040px;margin:0 auto}
@@ -74,8 +73,6 @@ td:last-child{text-align:right;white-space:nowrap;font-weight:600;font-variant-n
 .steps,.cols{grid-template-columns:1fr}
 </style>
 
-<link rel="preload" as="image" href="/assets/img/town-frederiksborg-800.webp" media="(max-width:800px)">
-<link rel="preload" as="image" href="/assets/img/town-frederiksborg-1600.webp" media="(min-width:801px)">
 </head>
 <body data-pc="3400">
 <a class="skip" href="#main">Spring til indhold</a>
@@ -149,14 +146,13 @@ var n=0;for(var k in c.items)n+=+c.items[k]||0;if(n<1)return;var b=document.getE
 document.getElementById('cartTxt').textContent="{n} stk. i kurven".replace('{n}',n);b.hidden=false;
 document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionStorage.setItem('jd_cart_hide','1')}catch(e){}}}catch(e){}})();</script>
 
-<div class="top photo" style="--hero:url(/assets/img/town-frederiksborg-1600.webp);--hero-s:url(/assets/img/town-frederiksborg-800.webp);--pos:center 40%">
+<div class="top">
   <div class="in">
     <span class="eyebrow">3400 Hillerød</span>
     <h1>Renseri i Hillerød – vi henter og bringer</h1>
     <p>Tøjrens uden turen til renseriet: JustDry henter dit tøj hjemme eller på arbejdet i Hillerød – jakkesæt, frakker, kjoler og dyner – og bringer det rent tilbage, presset og på bøjle.</p>
     <a class="gbtn" href="bestil.html?post=3400">Bestil afhentning</a>
   </div>
-<span class="credit">Foto: Frederiksborg Slot · <a href="https://commons.wikimedia.org/wiki/File:Frederiksborg_Slot_i_sol.jpg" target="_blank" rel="noopener">Kresten Hartvig Klit / Wikimedia Commons</a>, CC BY-SA 2.5 (beskåret, sløret)</span>
 </div>
 <section class="band">
   <div class="in">
