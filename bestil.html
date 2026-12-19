@@ -1025,7 +1025,7 @@ box.innerHTML=h;box.hidden=false}catch(_){}}
 new MutationObserver(draw).observe(cart,{childList:true,subtree:true,characterData:true});draw()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,0)})();</script>
 <!-- v13.10: knappen i bunden ruller til kortet «Bestil afhentning» (som ekspres) -->
-<script>(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#mbar a');if(!a||a.dataset.rv||a.dataset.form)return;
+<script>(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#mbar a');if(!a||a.dataset.rv)return;/* v13.11: altid kun til kortets top – aldrig «send» fra bjælken */
 var t=document.getElementById('formPanel');if(!t)return;e.preventDefault();e.stopImmediatePropagation();
 var h=document.querySelector('header');var off=(h?h.getBoundingClientRect().height:70)+12;
 window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-off,behavior:'smooth'})},true)})();</script>
