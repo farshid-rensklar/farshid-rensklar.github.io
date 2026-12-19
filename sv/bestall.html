@@ -941,5 +941,13 @@ $('copy').addEventListener('click',async()=>{const c=$('copy');try{await navigat
 <script>{const w=document.getElementById('wantbag'),r=document.getElementById('emailRow');if(w&&r){const f=()=>{r.hidden=!w.checked};w.addEventListener('change',f);f()}}</script>
 <script src="/assets/visit.js?v=3" defer></script>
 <script src="/assets/js/consent.js?v=b09e8431" defer></script><script src="/assets/js/funnel.js?v=09bb8d4e" defer></script>
+<!-- 19. dec (Farshid «fitil»): bestil = som ekspres – tøjliste straks, dag, adresse/navn/mobil, betal. Ingen hero, intet «Kommer vi til dig?», ingen trin-numre. -->
+<style>main>.top{display:none}.page{margin-top:22px}.panel.where,#catOpen,#catalog .opt,.page .num,#toForm,label[for=remember],label[for=offers]{display:none!important}#catalog{order:-2}#whenPanel{order:-1}.page>aside.cart{order:0!important}#cart #bh,#cart #lines{display:none}</style>
+<script>(function(){var $=function(i){return document.getElementById(i)};
+function go(){try{if(typeof openCat==='function')openCat(false);else{var b=$('catBody');if(b){b.hidden=false;document.body.classList.add('cat-open')}}}catch(e){}
+var pg=document.querySelector('.page'),cat=$('catalog'),wh=$('whenPanel'),cart=$('cart'),fp=$('formPanel'),sn=$('staffNote'),so=$('soon');
+if(pg&&cat&&wh){pg.insertBefore(cat,wh);if(so)pg.insertBefore(so,cat);if(sn)pg.insertBefore(sn,cat);if(cart&&fp)pg.insertBefore(cart,fp);if(wh&&cart)pg.insertBefore(wh,cart)}
+var f=$('f');if(f){var rows=f.querySelectorAll(':scope > .r2');if(rows.length>=2){f.insertBefore(rows[1],rows[0]);var pl=$('postLine');if(pl)f.insertBefore(pl,rows[0])}}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();</script>
 </body>
 </html>
