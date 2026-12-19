@@ -50,6 +50,7 @@ document.documentElement.classList.add('js');
 .top .in{max-width:1040px;margin:0 auto}
 .top .eyebrow{color:var(--mint)}
 .top h1{font-size:clamp(40px,6.4vw,76px);font-weight:500;margin-top:14px}
+.top .in{text-align:center}.top p{margin-left:auto;margin-right:auto}.gbtn{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden;width:min(100%,480px);min-height:66px;margin:30px auto 0;padding:0 22px;border:2px solid rgba(233,204,136,.95);color:#fff;text-decoration:none;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(18px,4.6vw,26px);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.4);background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.04) 55%,rgba(7,29,50,.25));-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.25),0 0 18px rgba(233,204,136,.28),0 10px 26px rgba(0,0,0,.35);transition:background .2s,box-shadow .2s}.gbtn:after{content:"";position:absolute;top:0;left:-60%;width:28%;height:100%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:jdShine 4s ease-in-out 1.5s infinite}@keyframes jdShine{0%,62%{left:-60%}100%{left:130%}}@media (prefers-reduced-motion:reduce){.gbtn:after{animation:none;left:30%}}.gbtn:hover{background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.08) 55%,rgba(7,29,50,.30));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 24px rgba(233,204,136,.45),0 10px 26px rgba(0,0,0,.35)}.gbtn:focus-visible{outline:3px solid #E9CC88;outline-offset:3px}
 .top p{color:#C9D4DF;font-size:18px;margin-top:16px;max-width:58ch}
 .top .btn{margin-top:28px}
 .in{max-width:1040px;margin:0 auto}
@@ -150,7 +151,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     <span class="eyebrow">3250 Gilleleje</span>
     <h1>Renseri i Gilleleje – vi henter og bringer</h1>
     <p>Tøjrens uden turen til renseriet: JustDry henter dit tøj hjemme eller på arbejdet i Gilleleje – jakkesæt, frakker, kjoler og dyner – og bringer det rent tilbage, presset og på bøjle.</p>
-    <a class="btn main big" href="bestil.html?post=3250">Bestil afhentning<svg class="arr" width="18" height="18" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="gbtn" href="bestil.html?post=3250">Bestil afhentning</a>
   </div>
 </div>
 <section class="band">
