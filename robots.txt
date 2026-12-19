@@ -7,4 +7,29 @@ Disallow: /ordre.html
 Disallow: /faktura.html
 Disallow: /en/ordre.html
 Disallow: /de/ordre.html
+Disallow: /sv/ordre.html
+
+# AI-søgemaskiner og assistenter er velkomne (se /llms.txt)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+Disallow: /admin.html
+Disallow: /driver.html
+Disallow: /scan.html
+Disallow: /labels.html
+Disallow: /ordre.html
+Disallow: /faktura.html
+Disallow: /en/ordre.html
+Disallow: /de/ordre.html
+Disallow: /sv/ordre.html
+
 Sitemap: https://justdry.dk/sitemap.xml
