@@ -367,7 +367,10 @@ $('f1').addEventListener('submit',async e=>{e.preventDefault();const m=$('m1'),b
   try{const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/phone-code',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+cfg.supabaseAnonKey},body:JSON.stringify({phone:p})});j=await r.json()}catch(_){j={error:'net'}}
   b.disabled=false;b.textContent=T.ph_send;
   if(!j.ok){m.className='msg err';m.textContent=j.error==='rate'||j.error==='busy'?T.ph_rate:j.error==='off'?T.ph_off:j.error==='phone'?T.ph_bad:T.err;return}
-  PHONE=p;$('f1').hidden=true;$('f2').hidden=false;$('code').value='';$('code').focus()});
+  PHONE=p;$('f1').hidden=true;$('f2').hidden=false;$('code').value='';$('code').focus();otpWait()});
+/* v12.99b: Android/Chrome udfylder koden selv fra SMS'en (WebOTP – SMS slutter med «@justdry.dk #kode») */
+let otpAC=null;function otpWait(){if(!('OTPCredential' in window))return;try{otpAC&&otpAC.abort()}catch(_){}otpAC=new AbortController();
+  navigator.credentials.get({otp:{transport:['sms']},signal:otpAC.signal}).then(o=>{if(o&&o.code){const c=$('code');c.value=o.code;c.dispatchEvent(new Event('input'))}}).catch(()=>{})}
 $('f2').addEventListener('submit',async e=>{e.preventDefault();const m=$('m2'),b=$('b2'),c=$('code').value.trim();m.className='msg';m.textContent='';
   if(!/^\d{6}$/.test(c)){m.className='msg err';m.textContent=T.bad_code;$('code').focus();return}
   b.disabled=true;const {data,error}=await db.rpc('phone_login',{p_phone:PHONE,p_code:c});b.disabled=false;
