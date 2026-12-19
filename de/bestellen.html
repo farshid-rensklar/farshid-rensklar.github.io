@@ -490,7 +490,8 @@ const keyOf=s=>s.id!=null?'i'+s.id:'c'+s.code;
 let cur='popular',coupon=null,quote=null,places=null,live=false;
 
 function cats(){return [{key:'popular',name:T.popular}].concat(CATS)}
-function list(){return (cur==='popular'?SERVICES.filter(s=>s.popular):SERVICES.filter(s=>s.cat===cur)).filter(bagOk)}
+window.JD_NSERV=()=>SERVICES.filter(bagOk).length;
+function list(){return (cur==='all'?SERVICES.slice():cur==='popular'?SERVICES.filter(s=>s.popular):SERVICES.filter(s=>s.cat===cur)).filter(bagOk)}
 function qtyBtns(s,q){const n=esc(s.name);return `<span class="q"><button type="button" data-k="${keyOf(s)}" data-d="-1" aria-label="${esc(fill(T.remove,{name:s.name}))}" ${q?'':'disabled'}>−</button><output aria-live="polite">${q}</output><button type="button" class="plus" data-k="${keyOf(s)}" data-d="1" aria-label="${esc(fill(T.add,{name:s.name}))}" ${q>=50?'disabled':''}>+</button></span>`}
 function drawTabs(){$('tabs').innerHTML=cats().map(c=>`<button type="button" data-c="${esc(c.key)}" aria-pressed="${c.key===cur}">${esc(c.name)}</button>`).join('')}
 function drawItems(){$('items').innerHTML=list().map(s=>{const q=cart.get(keyOf(s))||0;return `<li class="${q?'on':''}"><span class="n">${esc(s.name)}</span><span class="p">${money(s.price)}</span>${qtyBtns(s,q)}</li>`}).join('')}
@@ -1023,10 +1024,58 @@ h+='<span class="f">'+e(lf+(/\d/.test(fee)?' – '+EL+' '+fee:''))+'</span>';
 box.innerHTML=h;box.hidden=false}catch(_){}}
 new MutationObserver(draw).observe(cart,{childList:true,subtree:true,characterData:true});draw()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,0)})();</script>
-<!-- 19. dec (v13.09): knappen i bunden («Dine oplysninger») ruller direkte ned til adresse/navn/telefon – ikke til toppen af kortet -->
+<!-- v13.10: knappen i bunden ruller til kortet «Bestil afhentning» (som ekspres) -->
 <script>(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#mbar a');if(!a||a.dataset.rv||a.dataset.form)return;
-var t=document.getElementById('adr');t=t&&(t.closest('label')||t);if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+var t=document.getElementById('formPanel');if(!t)return;e.preventDefault();e.stopImmediatePropagation();
 var h=document.querySelector('header');var off=(h?h.getBoundingClientRect().height:70)+12;
 window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-off,behavior:'smooth'})},true)})();</script>
+<!-- 19. dec (v13.10, Farshid: «همین مدل اکسپرس رو میاری توی عادی»): bestil i ekspres-look – flad tøjliste med «Vis alle», guld-stepper, flydende kurv-bjælke «N stk. · X kr. / Mangler …  Bestil →», guld-kort -->
+<style>
+#tabs,#ch{display:none!important}
+#catalog{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#items{list-style:none;margin:0;padding:0}
+#items li{display:flex!important;align-items:center;gap:10px;min-height:54px;border:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important;border-radius:0!important;background:none!important;padding:0!important;font-size:15px;color:#E8EEF4}
+#items li .n{flex:1;font-weight:400!important}#items li .p{color:#E9CC88;font-weight:600;white-space:nowrap}
+#items .q{display:flex;align-items:center;flex:none;gap:0!important;border:0!important;background:none!important;padding:0!important}
+#items .q button{width:36px;height:36px;border-radius:99px;border:1.5px solid rgba(201,164,90,.75);background:none;color:#E9CC88;font:700 20px/1 Inter,sans-serif;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#items .q button[data-d="-1"],#items .q output{display:none}
+#items li.on .q{background:#C9A45A!important;border-radius:99px;padding:2px!important}
+#items li.on .q button{border:0;color:#071D32;width:34px;height:34px}
+#items li.on .q button[data-d="-1"]{display:flex}
+#items li.on .q output{display:block;min-width:22px;text-align:center;color:#071D32;font:700 16px Inter,sans-serif}
+#items .q button:active{transform:scale(.88)}
+.jdMore{display:block;width:100%;min-height:48px;margin:10px 0 8px;border:1px solid #C9A45A;border-radius:14px;background:transparent;color:#E9CC88;font:600 16px Inter,sans-serif;cursor:pointer}
+#formPanel{border:1.5px solid #C9A45A!important;border-radius:18px!important;padding:22px!important;background:linear-gradient(180deg,rgba(201,164,90,.10),rgba(201,164,90,.02))!important;margin-top:30px!important}
+#formPanel #fh{font:600 28px/1.15 "Cormorant Garamond",serif!important;color:#fff;margin:0 0 6px!important}
+.jsum{border-radius:12px!important;padding:10px 14px!important;margin:8px 0 16px!important;font-size:14px!important;line-height:1.6!important;color:#C9D4DF!important}
+.jsum .t{color:#E9CC88!important}.jsum .f{font-size:14px!important;color:#C9D4DF!important;line-height:1.6!important;margin:0!important}
+#f .field{font-size:14px!important;color:#C9D4DF!important;margin:0 0 12px!important}
+#f .field input,#f .field textarea{border-radius:12px!important;border:1px solid rgba(255,255,255,.18)!important;background:#0B2540!important;min-height:50px;font-size:16px!important}
+#f .field input:focus,#f .field textarea:focus{border-color:#C9A45A!important;outline:none}
+#send{width:100%;min-height:56px;border:0;border-radius:14px!important;background:#C9A45A!important;color:#071D32!important;font:600 18px Inter,sans-serif!important}
+.mbar{left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;max-width:756px;margin:0 auto;padding:12px 12px 12px 18px!important;border-radius:18px;background:#0B2540!important;border:1.5px solid #C9A45A;box-shadow:0 8px 28px rgba(0,0,0,.45)!important}
+.mbar>div>small#mbPcs,.mbar>div>b#mbTot{display:none!important}
+.mbar .jb1{display:block;font-size:17px;font-weight:700;color:#fff}.mbar .jb2{color:#C9D4DF;font-size:13px}.mbar .jb2.lo{color:#E9CC88}
+.mbar a{min-height:48px!important;padding:0 18px!important;border-radius:12px!important;background:#C9A45A!important;color:#071D32!important;font-weight:600!important;white-space:nowrap}
+body.jdform .mbar{transform:translateY(160%);opacity:0;pointer-events:none}
+</style>
+<script>(function(){var $=function(i){return document.getElementById(i)};
+var L=(document.documentElement.lang||'da').slice(0,2),S={da:['Vis alle ({n})','Vis færre','Bestil →','Mangler {x} til gratis levering','Gratis afhentning og levering ✓'],en:['Show all ({n})','Show fewer','Order →','{x} more for free delivery','Free pickup and delivery ✓'],de:['Alle anzeigen ({n})','Weniger anzeigen','Bestellen →','Noch {x} bis zur Gratis-Lieferung','Gratis Abholung und Lieferung ✓'],sv:['Visa alla ({n})','Visa färre','Beställ →','{x} kvar till fri leverans','Fri hämtning och leverans ✓']}[L];
+function go(){var items=$('items'),tabs=$('tabs'),mb=$('mbar');if(!items||!tabs||!mb||$('jdMore'))return;
+/* «Vis alle» – som ekspres */
+var all=false,btn=document.createElement('button');btn.type='button';btn.id='jdMore';btn.className='jdMore';items.insertAdjacentElement('afterend',btn);
+function setCat(c){var b=document.createElement('button');b.type='button';b.dataset.c=c;b.style.display='none';tabs.appendChild(b);b.click()}
+function lab(){var n=0;try{n=window.JD_NSERV()}catch(_){n=0}btn.textContent=all?S[1]:S[0].replace('{n}',n||'')}
+btn.onclick=function(){var y=btn.getBoundingClientRect().top;all=!all;setCat(all?'all':'popular');lab();if(!all){var c=$('catalog');c&&c.scrollIntoView({block:'start'})}else window.scrollBy(0,btn.getBoundingClientRect().top-y)};
+setTimeout(lab,0);new MutationObserver(function(){if(!all)lab()}).observe(items,{childList:true});
+/* Flydende kurv-bjælke som ekspres */
+var d=mb.querySelector('div'),b1=document.createElement('b'),b2=document.createElement('small');b1.className='jb1';b2.className='jb2';d.appendChild(b1);d.appendChild(b2);
+var a=mb.querySelector('a');
+function bar(){var n=($('mbPcs').textContent||'').trim(),tt=($('mbTot').textContent||'').trim();var v1=n+(tt?' · '+tt:'');if(b1.textContent!==v1)b1.textContent=v1;var lf=$('left'),fee=$('fee');var tx=lf?lf.textContent.trim():'';var mo=tx.match(/DKK\s?[\d.,]+|[\d.,]+\s?(?:DKK|kr\.?)/);if(tx)tx=(fee&&/\d/.test(fee.textContent)&&mo)?S[3].replace('{x}',mo[0]):S[4];if(b2.textContent!==tx)b2.textContent=tx;var cl='jb2'+(fee&&/\d/.test(fee.textContent)?' lo':'');if(b2.className!==cl)b2.className=cl;
+  if(!a.dataset.rv&&a.textContent!==S[2])a.textContent=S[2]}
+new MutationObserver(bar).observe(mb,{childList:true,subtree:true,characterData:true});var c=$('cart');if(c)new MutationObserver(bar).observe(c,{childList:true,subtree:true,characterData:true});bar();
+/* Bjælken skjules, når kortet «Bestil afhentning» er i syne (som ekspres) */
+var fp=$('formPanel');if(fp&&'IntersectionObserver' in window)new IntersectionObserver(function(es){document.body.classList.toggle('jdform',es[0].isIntersecting)},{threshold:.25}).observe(fp)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,0)})();</script>
 </body>
 </html>
