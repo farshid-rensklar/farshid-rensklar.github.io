@@ -815,7 +815,7 @@ confirmBtn.addEventListener('click',async()=>{
   if(PP.on){let pr;try{let tok=cfg.supabaseAnonKey;try{const se=(await db.auth.getSession()).data.session;if(se)tok=se.access_token}catch(_){}
       const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/prepay-checkout',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+tok},body:JSON.stringify({p:payload})});pr=await r.json()}catch(_){pr={error:'network'}}
     if(pr&&pr.url){rememberContact();try{const c={};CONTACT.concat(['besk']).forEach(id=>c[id]=$(id).value);sessionStorage.setItem('jd_pp',JSON.stringify(c))}catch(_){}
-      confirmBtn.textContent=PP.t.going;location.href=pr.url;return}
+      confirmBtn.textContent=PP.t.going;(()=>{try{localStorage.removeItem('jd_cart')}catch(_){}})(),location.href=pr.url;return}
     if(pr&&pr.duplicate)res={data:{token:pr.token,tracking:pr.tracking}};
     else if(!(pr&&pr.free))res={error:{message:'JD:'+((pr&&pr.error)||'network')}};
   }
