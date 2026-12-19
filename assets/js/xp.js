@@ -180,7 +180,7 @@
     li.querySelector('.mn').addEventListener('click', function (e) { e.stopPropagation(); var n = li.dataset.n; if (C[n]) { C[n].q--; if (C[n].q < 1) delete C[n] } draw() });
     li.addEventListener('click', function () { if (!C[li.dataset.n]) add(li) });
   });
-  $('xbA').addEventListener('click', function (e) { e.preventDefault(); var sm = $('xpSum'), t = (sm && !sm.hidden && sm.offsetParent) ? sm : $('xpForm'), h = document.querySelector('header'); window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - ((h ? h.getBoundingClientRect().height : 70) + 10), behavior: 'smooth' }) }); /* v13.12: kurv-boksen lige under toppen – hele kortet til «Gå til betaling» i syne */
+  $('xbA').addEventListener('click', function (e) { e.preventDefault(); var sm = $('xpSum'), t = (sm && !sm.hidden && sm.offsetParent) ? sm : $('xpForm'), h = document.querySelector('header'), man = false; function y() { return t.getBoundingClientRect().top + window.scrollY - ((h ? h.getBoundingClientRect().height : 70) + 10) } function stop() { man = true } ['touchstart', 'wheel'].forEach(function (k) { addEventListener(k, stop, { once: true, passive: true }) }); window.scrollTo({ top: y(), behavior: 'smooth' }); [500, 1000, 1600].forEach(function (ms) { setTimeout(function () { if (!man && Math.abs(t.getBoundingClientRect().top - ((h ? h.getBoundingClientRect().height : 70) + 10)) > 6) window.scrollTo({ top: y(), behavior: ms < 1600 ? 'smooth' : 'auto' }) }, ms) }) }); /* v13.12: kurv-boksen lige under toppen – hele kortet til «Gå til betaling» i syne */
 
   /* ---- felter ---- */
   var F = $('xpF'), P = $('xpP'), H = $('xpPh'), R = $('xpR'), A = $('xpA'), E = $('xpE'), B = $('xpB'), f0 = $('xpForm');
