@@ -806,6 +806,8 @@ if('IntersectionObserver' in window){const seen=new Set(),io=new IntersectionObs
 $('back').addEventListener('click',()=>{$('review').hidden=true;f.hidden=false;$('whenPanel').hidden=false;mbarMode(false);$('send').focus()});
 function rememberContact(){try{if($('remember').checked){const c={};CONTACT.forEach(id=>c[id]=$(id).value.trim());localStorage.setItem('jd_contact',JSON.stringify(c))}else localStorage.removeItem('jd_contact')}catch(_){}}
 const confirmBtn=$('confirm'),err2=$('err2');
+/* v13.07: kommer kunden tilbage fra betalingen med «tilbage», er siden låst fra før – lås op igen */
+addEventListener('pageshow',e=>{if(e.persisted){busy=false;confirmBtn.disabled=false;confirmBtn.textContent=T.confirm}});
 $('startnow').addEventListener('change',e=>{if(e.target.checked){e.target.removeAttribute('aria-invalid');if(err2.textContent===T.start_err)err2.textContent=''}});
 confirmBtn.addEventListener('click',async()=>{
   if(busy)return;
@@ -994,9 +996,11 @@ if(lb){lb.classList.add('jdin');var href=ln?ln.getAttribute('href'):'#';sp.inner
 if(err2)f.insertBefore(err2,err||send);
 var arr=send.querySelector('svg');send.textContent=S.pay+' ';if(arr)send.appendChild(arr);var label=send.innerHTML;
 var pend=false;function reset(){pend=false;send.disabled=false;send.innerHTML=label}
+addEventListener('pageshow',function(e){if(e.persisted)reset()});
 f.addEventListener('submit',function(e){
   var sub=$('sub');if(!sub||!/\d/.test(sub.textContent)){e.preventDefault();e.stopImmediatePropagation();if(err)err.textContent=S.empty;var c=$('catalog');if(c)c.scrollIntoView({block:'start',behavior:'smooth'});return}
   if(!sn.checked){e.preventDefault();e.stopImmediatePropagation();if(err2)err2.textContent=S.start;sn.setAttribute('aria-invalid','true');lb&&lb.scrollIntoView({block:'center'});return}
+  if(typeof validate==='function'){try{if(Object.keys(validate()).length)return}catch(_){}}
   if(err2)err2.textContent='';pend=true;send.disabled=true;send.textContent='…';setTimeout(function(){if(pend&&!rv.hidden)return;if(pend)reset()},15000)},true);
 new MutationObserver(function(){if(!rv.hidden&&pend){rv.hidden=true;f.hidden=false;var c=$('confirm');if(c)c.click();setTimeout(function(){if(f.hidden===false&&(err&&err.textContent||err2&&err2.textContent))reset()},400)}}).observe(rv,{attributes:true,attributeFilter:['hidden']});
 [err,err2].forEach(function(x){if(x)new MutationObserver(function(){if(x.textContent.trim()&&pend)reset()}).observe(x,{childList:true,characterData:true,subtree:true})});
