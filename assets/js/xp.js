@@ -384,7 +384,7 @@
   getCfg();
   draw();
   /* v12.98: note om betaling under knappen + tilbage fra Stripe */
-  if (PPX && B) { var pn = document.createElement('p'); pn.className = 'xpPayNote'; pn.style.cssText = 'margin:10px 0 0;font-size:14px;opacity:.85;text-align:center'; pn.textContent = px.note; B.parentNode.insertBefore(pn, B.nextSibling) }
+  /* 19. dec (Farshid): ingen betalingsnote under «Gå til betaling» */
   (function () {
     var u; try { u = new URL(location.href) } catch (e) { return }
     var id = u.searchParams.get('xpp'), key = u.searchParams.get('k'), cx = u.searchParams.get('xppc');
