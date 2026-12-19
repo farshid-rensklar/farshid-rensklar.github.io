@@ -1020,7 +1020,8 @@ var h=Ls.map(function(x){return x.q+'× '+e(x.s.name)}).join('<br>');
 if(!$('discRow').hidden)h+='<span class="d">'+e($('discLbl').textContent)+' '+e($('disc').textContent)+'</span>';
 h+='<span class="t">'+TL+' '+e(tot)+'</span>';
 var fee=$('fee').textContent.trim(),lf=$('left').textContent.trim();
-h+='<span class="f">'+e(lf+(/\d/.test(fee)?' – '+EL+' '+fee:''))+'</span>';
+var mo=lf.match(/DKK\s?[\d.,]+|[\d.,]+\s?(?:DKK|kr\.?)/),SH={da:['Mangler {x} til gratis levering','Gratis afhentning og levering'],en:['{x} more for free delivery','Free pickup and delivery'],de:['Noch {x} bis zur Gratis-Lieferung','Gratis Abholung und Lieferung'],sv:['{x} kvar till fri leverans','Fri hämtning och leverans']}[L]||['Mangler {x} til gratis levering','Gratis afhentning og levering'];
+h+='<span class="f">'+e((/\d/.test(fee)&&mo)?SH[0].replace('{x}',mo[0]):SH[1])+'</span>';
 box.innerHTML=h;box.hidden=false}catch(_){}}
 new MutationObserver(draw).observe(cart,{childList:true,subtree:true,characterData:true});draw()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,0)})();</script>
@@ -1077,5 +1078,20 @@ new MutationObserver(bar).observe(mb,{childList:true,subtree:true,characterData:
 /* Bjælken skjules, når kortet «Bestil afhentning» er i syne (som ekspres) */
 var fp=$('formPanel');if(fp&&'IntersectionObserver' in window)new IntersectionObserver(function(es){document.body.classList.toggle('jdform',es[0].isIntersecting)},{threshold:.25}).observe(fp)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,0)})();</script>
+<!-- 20. dec (v13.14): kortet lige så kompakt som ekspres – hele kortet til «Gå til betaling» på én skærm -->
+<style>
+#f{gap:10px!important}#f .r2{gap:10px!important;margin:0!important}#f .field{margin:0!important}
+#tlf-h{display:none!important}
+#f label[for=besk].jdhide{display:none!important}
+.jdNote{background:none;border:0;padding:2px 0;color:#E9CC88;font:500 14px Inter,sans-serif;text-align:left;cursor:pointer;justify-self:start}
+#f .chk2.startnow{padding:0!important;border:0!important;background:none!important;font-size:13px!important;line-height:1.45!important;margin:0 0 2px!important}#f .field .msg:empty{display:none!important}#f .field input{margin-top:6px!important}
+.xpd{margin-bottom:8px!important}.xpd .dh{margin:6px 0 0!important}
+</style>
+<script>(function(){var $=function(i){return document.getElementById(i)};
+var L=(document.documentElement.lang||'da').slice(0,2),N={da:'+ Tilføj besked (valgfri)',en:'+ Add a note (optional)',de:'+ Nachricht hinzufügen (optional)',sv:'+ Lägg till meddelande (valfritt)'}[L]||'+ Tilføj besked (valgfri)';
+function go(){var b=$('besk'),lb=b&&b.closest('label');if(!lb||$('jdNote'))return;
+if(b.value.trim())return;lb.classList.add('jdhide');var k=document.createElement('button');k.type='button';k.id='jdNote';k.className='jdNote';k.textContent=N;lb.parentNode.insertBefore(k,lb);
+k.onclick=function(){lb.classList.remove('jdhide');k.remove();b.focus()}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,50)});else setTimeout(go,50)})();</script>
 </body>
 </html>
