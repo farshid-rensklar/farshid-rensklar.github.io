@@ -51,7 +51,7 @@ async function flush(){if(flushing||!me||!navigator.onLine)return;const q=qGet()
 /* v13.15: fotokø på telefonen (IndexedDB) – intet net → fotoet gemmes og sendes selv, når der er net igen */
 let phN=0,phItems=[];const PQ={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('jd_photoq',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'k'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
   async tx(m,f){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('q',m),st=t.objectStore('q');const r=f(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
-  add(x){x.k=x.k||Date.now()+'-'+Math.random().toString(16).slice(2);x.u=me&&me.user_id;return this.tx('readwrite',st=>st.put(x)).then(phCount)},
+  add(x){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}x.k=x.k||Date.now()+'-'+Math.random().toString(16).slice(2);x.u=me&&me.user_id;return this.tx('readwrite',st=>st.put(x)).then(phCount)},
   all(){return this.tx('readonly',st=>st.getAll()).then(a=>(a||[]).filter(x=>!x.u||!me||x.u===me.user_id))},
   del(k){return this.tx('readwrite',st=>st.delete(k))}};
 async function phCount(){try{phItems=await PQ.all();phN=phItems.length}catch(_){phItems=[];phN=0}netBar()}
