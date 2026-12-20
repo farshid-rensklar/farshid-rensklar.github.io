@@ -1029,7 +1029,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script>(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#mbar a');if(!a||a.dataset.rv)return;/* v13.11: altid kun til kortets top – aldrig «send» fra bjælken */
 var t=document.querySelector('.jsum');if(!t||t.hidden||!t.offsetParent)t=document.getElementById('formPanel');if(!t)return;e.preventDefault();e.stopImmediatePropagation();
 var h=document.querySelector('header');var off=(h?h.getBoundingClientRect().height:70)+10;
-var man=false;['touchstart','wheel'].forEach(function(k){addEventListener(k,function(){man=true},{once:true,passive:true})});window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-off,behavior:'smooth'});[500,1000,1600].forEach(function(ms){setTimeout(function(){var d=t.getBoundingClientRect().top-off;if(!man&&Math.abs(d)>6)window.scrollTo({top:window.scrollY+d,behavior:ms<1600?'smooth':'auto'})},ms)})},true)})();</script>
+/* v13.16: lidt længere ned, så «Gå til betaling» ses helt */var s=document.getElementById('send');function dd(){var d=t.getBoundingClientRect().top-off;if(s&&s.offsetParent){var b=s.getBoundingClientRect().bottom+16-window.innerHeight;if(b>d)d=b}return d}
+var man=false;['touchstart','wheel'].forEach(function(k){addEventListener(k,function(){man=true},{once:true,passive:true})});window.scrollTo({top:window.scrollY+dd(),behavior:'smooth'});[500,1000,1600].forEach(function(ms){setTimeout(function(){var d=dd();if(!man&&Math.abs(d)>6)window.scrollTo({top:window.scrollY+d,behavior:ms<1600?'smooth':'auto'})},ms)})},true)})();</script>
 <!-- 19. dec (v13.10, Farshid: «همین مدل اکسپرس رو میاری توی عادی»): bestil i ekspres-look – flad tøjliste med «Vis alle», guld-stepper, flydende kurv-bjælke «N stk. · X kr. / Mangler …  Bestil →», guld-kort -->
 <style>
 #tabs,#ch{display:none!important}
