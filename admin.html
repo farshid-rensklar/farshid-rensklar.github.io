@@ -285,6 +285,7 @@ async function start(){
   const {data:st}=await db.from('staff').select('user_id,name,role,active,phone');
   D.staff=st||[];me=D.staff.find(s=>s.user_id===session.user.id&&s.active);
   if(!me){$('lmsg').textContent='Din bruger er ikke tilføjet som medarbejder.';await db.auth.signOut();$('login').hidden=false;$('app').hidden=true;return}
+  try{localStorage.setItem('jd_me','1')}catch(e){} /* personalets enhed tælles ikke i besøgsstatistik */
   if(me.role==='driver'){location.replace('driver.html');return}
   if(me.role==='revisor'){location.replace('regnskab.html');return}
   if(me.role==='skraedder'){location.replace('skraedder.html');return}

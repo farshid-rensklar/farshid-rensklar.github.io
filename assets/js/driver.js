@@ -92,6 +92,7 @@ async function start(){
   me=(st||[]).find(s=>s.active);
   if(me&&me.role==='revisor'){location.replace('regnskab.html');return}
   if(!me){$('lmsg').textContent=T('not_driver');await db.auth.signOut();$('login').hidden=false;return}
+  try{localStorage.setItem('jd_me','1')}catch(e){} /* personalets telefon tælles ikke i besøgsstatistik */
   $('login').hidden=true;$('app').hidden=false;hist(false);$('who').textContent=me.name;netBar();
   await Promise.all([load(),work()]);flush();phCount().then(phFlush);
 }
