@@ -48,8 +48,27 @@ async function flush(){if(flushing||!me||!navigator.onLine)return;const q=qGet()
     if(r.error)toast(T('e_generic'),true);
     q.shift();qSet(q);sent++}
   flushing=false;if(sent){toast(T('net_sent'));load()}}
-function netBar(){const n=qGet().length,b=$('net');b.hidden=!n;if(n)b.textContent=T('net',{n})}
-window.addEventListener('online',flush);setInterval(flush,20000);
+/* v13.15: fotokø på telefonen (IndexedDB) – intet net → fotoet gemmes og sendes selv, når der er net igen */
+let phN=0,phItems=[];const PQ={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('jd_photoq',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'k'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async tx(m,f){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('q',m),st=t.objectStore('q');const r=f(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+  add(x){x.k=x.k||Date.now()+'-'+Math.random().toString(16).slice(2);x.u=me&&me.user_id;return this.tx('readwrite',st=>st.put(x)).then(phCount)},
+  all(){return this.tx('readonly',st=>st.getAll()).then(a=>(a||[]).filter(x=>!x.u||!me||x.u===me.user_id))},
+  del(k){return this.tx('readwrite',st=>st.delete(k))}};
+async function phCount(){try{phItems=await PQ.all();phN=phItems.length}catch(_){phItems=[];phN=0}netBar()}
+let phBusy=false;
+async function phFlush(){if(phBusy||!me||!navigator.onLine||!window.indexedDB)return;phBusy=true;let sent=0;
+  try{for(const x of await PQ.all()){try{
+      const up=await db.storage.from(x.bucket||'garment-intake').upload(x.path,x.blob,{contentType:'image/jpeg',upsert:false});
+      if(up.error&&!/exists|duplicate/i.test(up.error.message||''))throw up.error;
+      if(x.kind==='garment'){const {error}=await db.rpc('register_garment',{p_order_id:x.order,p_uuid:x.uuid,p_category:x.cat,p_color:'',p_brand:'',p_condition:'',p_photos:[x.path]});if(error&&!/duplicate|exists/i.test(error.message||''))throw error;
+        if(x.tag)try{await db.rpc('set_garment_tag',{p_uuid:x.uuid,p_tag:x.tag})}catch(_){}
+        if(db.functions)db.functions.invoke('describe-garment',{body:{uuid:x.uuid}}).catch(()=>{})}
+      else if(x.kind==='all'){const {error}=await db.rpc('driver_pickup_photo',{p_order:x.order,p_path:x.path});if(error)throw error}
+      await PQ.del(x.k);sent++}
+    catch(err){if(isNet(err))break;toast(T('save_err')+' '+(err.message||''),true);await PQ.del(x.k)}}}
+  finally{phBusy=false;await phCount()}if(sent){toast(T('net_sent'));load()}}
+function netBar(){const n=qGet().length+phN,b=$('net');b.hidden=!n;if(n)b.textContent=T('net',{n})}
+window.addEventListener('online',()=>{flush();phFlush()});setInterval(()=>{flush();phFlush()},20000);
 
 /* ---------- position (kun i arbejdstiden) ---------- */
 function pos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);
@@ -59,7 +78,7 @@ async function ping(kind='ping',order=null){const p=await pos();if(!p)return;
 setInterval(()=>{if(wst&&wst.open&&!wst.paused&&document.visibilityState==='visible')ping()},120000);
 // v12.52: planen kan ændre sig i løbet af dagen (samme-dags-kunder, renseriet) – hent den hvert minut, når appen er åben og intet kort er i gang
 setInterval(()=>{if(me&&!flow&&navigator.onLine&&document.visibilityState==='visible'&&!document.querySelector('.sheet:not([hidden])'))load()},60000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me){flush();if(wst&&wst.open&&!wst.paused)ping()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me){flush();phFlush();if(wst&&wst.open&&!wst.paused)ping()}});
 function gpsInfo(){return new Promise(res=>{const k='jd_gps_ok_'+me.user_id;try{if(localStorage.getItem(k))return res()}catch(e){return res()}
   sheet(`<h2>📍 ${esc(T('gps_h'))}</h2><p>${esc(T('gps_text'))}</p><button class="big" type="button" id="gpsOk">${esc(T('gps_ok'))}</button>`);
   $('gpsOk').onclick=()=>{try{localStorage.setItem(k,'1')}catch(e){}closeSheet();res()}})}
@@ -74,7 +93,7 @@ async function start(){
   if(me&&me.role==='revisor'){location.replace('regnskab.html');return}
   if(!me){$('lmsg').textContent=T('not_driver');await db.auth.signOut();$('login').hidden=false;return}
   $('login').hidden=true;$('app').hidden=false;hist(false);$('who').textContent=me.name;netBar();
-  await Promise.all([load(),work()]);flush();
+  await Promise.all([load(),work()]);flush();phCount().then(phFlush);
 }
 let loadSeq=0;
 async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må ikke overskrive en nyere
@@ -99,7 +118,7 @@ async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må
     const gp=g.data&&g.data.length?await db.from('garment_photos').select('garment_id').in('garment_id',g.data.map(x=>x.id)):{data:[]};
     if(seq!==loadSeq)return;
     garments=(g.data||[]).map(x=>({...x,photos:(gp.data||[]).filter(p=>p.garment_id===x.id).length}))}
-  pendG=pendG.filter(t=>!garments.some(g=>g.garment_uuid===t.garment_uuid));garments.push(...pendG);
+  pendG=pendG.filter(t=>!garments.some(g=>g.garment_uuid===t.garment_uuid));garments.push(...pendG);for(const x of phItems)if(x.kind==='garment'&&!garments.some(g=>g.garment_uuid===x.uuid))garments.push({id:-1,order_id:x.order,garment_uuid:x.uuid,garment_code:labCode(x.order,x.uuid),tag_no:x.tag,category:x.cat,status:'collected',photos:1});
   // «Spørg om anmeldelse»: serveren afgør hvem (1. og 3. levering, aldrig hvis kunden har anmeldt)
   const dIds=orders.filter(x=>x.delivery_date===today()&&['klar','leveret'].includes(x.status)).map(x=>x.id);
   if(dIds.length&&navigator.onLine){let r=null;try{r=await db.rpc('driver_review_due',{p_ids:dIds})}catch(e){}if(seq!==loadSeq)return;
@@ -357,7 +376,8 @@ function wire(x){const C=$('flCard'),o=x.o;
     const s=fsGet();s.allp=s.allp||{};s.allp[o.id]=1;fsSave(s);if(navigator.vibrate)navigator.vibrate(40);toast('✓');flowRender();
     upChain=upChain.then(async()=>{try{const path=o.id+'/samlet/'+crypto.randomUUID()+'.jpg';const up=await db.storage.from('garment-intake').upload(path,b,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
       const r=await db.rpc('driver_pickup_photo',{p_order:o.id,p_path:path});if(r.error)throw r.error;o.pickup_photo=path}
-      catch(err){const s2=fsGet();if(s2.allp)delete s2.allp[o.id];fsSave(s2);toast(isNet(err)?T('q_nonet'):T('save_err'),true);flowRender()}}).catch(()=>{})}}
+      catch(err){if(isNet(err)&&window.indexedDB){try{await PQ.add({kind:'all',order:o.id,path:o.id+'/samlet/'+crypto.randomUUID()+'.jpg',blob:b});toast(T('q_later'));return}catch(_){}}
+        const s2=fsGet();if(s2.allp)delete s2.allp[o.id];fsSave(s2);toast(isNet(err)?T('q_nonet'):T('save_err'),true);flowRender()}}).catch(()=>{})}}
   if(x.t==='odo'){const inp=C.querySelector('.fodo');inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;const km=parseInt(($('fOdoKm').value||'').replace(/\D/g,''),10);
     if(!(km>=0)){toast(T('c_odo_need'),true);return}if(x.kind==='end'&&odo.start!=null){if(km<odo.start){toast(T('c_odo_low',{s:odo.start}),true);return}if(km-odo.start>1500){toast(T('c_odo_high'),true);return}}
     odo[x.kind]=km;toast(T('c_odo_ok',{km:km.toLocaleString('da-DK')}));if(navigator.vibrate)navigator.vibrate(40);flowRender();drawNext();drawWork();
@@ -466,7 +486,8 @@ async function upGarment(id,f,uuid,cat,tag,tmp){try{
     prettyLater([path],f,true);
     if(db.functions)db.functions.invoke('describe-garment',{body:{uuid}}).catch(()=>{});
     load()
-  }catch(err){pendG=pendG.filter(g=>g!==tmp);garments=garments.filter(g=>g!==tmp);toast((isNet(err)?T('q_nonet'):T('save_err')+' '+(err.message||'')),true);flowRender();draw()}}
+  }catch(err){if(isNet(err)&&window.indexedDB){try{await PQ.add({kind:'garment',order:id,uuid,cat,tag:tag||null,path:`${id}/${uuid}/${crypto.randomUUID()}.jpg`,blob:f});toast(T('q_later'));return}catch(_){}}
+    pendG=pendG.filter(g=>g!==tmp);garments=garments.filter(g=>g!==tmp);toast((isNet(err)?T('q_nonet'):T('save_err')+' '+(err.message||'')),true);flowRender();draw()}}
 /* 📸 pæn version (v12.29, test) i baggrunden – Photoroom + JustDry-baggrund; originalen er uændret */
 async function prettyLater(paths,blob,stamp){if(!window.JDPretty||!db.functions)return;try{
   const {data}=await db.from('garment_photos').select('id,storage_path').in('storage_path',paths);
@@ -546,7 +567,7 @@ function draw(){
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==tab){tab=b.dataset.t;hist(true);draw();window.scrollTo(0,0)}});
 $('day').addEventListener('change',draw);
-$('reload').addEventListener('click',()=>{load();work();flush()});
+$('reload').addEventListener('click',()=>{load();work();flush();phFlush()});
 $('lang').addEventListener('change',e=>setLang(e.target.value));
 document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 
