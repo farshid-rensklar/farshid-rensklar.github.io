@@ -45,7 +45,7 @@ async function flush(){if(flushing||!me||!navigator.onLine)return;const q=qGet()
     try{if(x.photo){const blob=await (await fetch(x.photo)).blob();const up=await db.storage.from('garment-intake').upload(x.path,blob,{contentType:'image/jpeg',upsert:false});if(up.error&&!/exists|duplicate/i.test(up.error.message||''))throw up.error;delete x.photo}
       r=await db.rpc(x.fn,x.args)}catch(e){r={error:{message:String(e&&e.message||e)}}}
     if(r.error&&isNet(r.error))break;
-    if(r.error)toast(T('e_generic'),true);
+    if(r.error){toast(T('e_generic'),true);try{const f=JSON.parse(localStorage.getItem(QK()+'_fail')||'[]');f.push(Object.assign({},x,{err:String(r.error.message||''),failed_at:new Date().toISOString()}));localStorage.setItem(QK()+'_fail',JSON.stringify(f.slice(-50)))}catch(_){}}
     q.shift();qSet(q);sent++}
   flushing=false;if(sent){toast(T('net_sent'));load()}}
 /* v13.15: fotokø på telefonen (IndexedDB) – intet net → fotoet gemmes og sendes selv, når der er net igen */
@@ -54,10 +54,10 @@ let phN=0,phItems=[];const PQ={db:null,open(){return this.db||(this.db=new Promi
   add(x){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}x.k=x.k||Date.now()+'-'+Math.random().toString(16).slice(2);x.u=me&&me.user_id;return this.tx('readwrite',st=>st.put(x)).then(phCount)},
   all(){return this.tx('readonly',st=>st.getAll()).then(a=>(a||[]).filter(x=>!x.u||!me||x.u===me.user_id))},
   del(k){return this.tx('readwrite',st=>st.delete(k))}};
-async function phCount(){try{phItems=await PQ.all();phN=phItems.length}catch(_){phItems=[];phN=0}netBar()}
+async function phCount(){try{phItems=await PQ.all();phN=phItems.filter(x=>!x.dead).length}catch(_){phItems=[];phN=0}netBar()}
 let phBusy=false;
 async function phFlush(){if(phBusy||!me||!navigator.onLine||!window.indexedDB)return;phBusy=true;let sent=0;
-  try{for(const x of await PQ.all()){try{
+  try{for(const x of await PQ.all()){if(x.dead)continue;try{
       const up=await db.storage.from(x.bucket||'garment-intake').upload(x.path,x.blob,{contentType:'image/jpeg',upsert:false});
       if(up.error&&!/exists|duplicate/i.test(up.error.message||''))throw up.error;
       if(x.kind==='garment'){const {error}=await db.rpc('register_garment',{p_order_id:x.order,p_uuid:x.uuid,p_category:x.cat,p_color:'',p_brand:'',p_condition:'',p_photos:[x.path]});if(error&&!/duplicate|exists/i.test(error.message||''))throw error;
@@ -65,7 +65,7 @@ async function phFlush(){if(phBusy||!me||!navigator.onLine||!window.indexedDB)re
         if(db.functions)db.functions.invoke('describe-garment',{body:{uuid:x.uuid}}).catch(()=>{})}
       else if(x.kind==='all'){const {error}=await db.rpc('driver_pickup_photo',{p_order:x.order,p_path:x.path});if(error)throw error}
       await PQ.del(x.k);sent++}
-    catch(err){if(isNet(err))break;toast(T('save_err')+' '+(err.message||''),true);await PQ.del(x.k)}}}
+    catch(err){if(isNet(err))break;x.fail=(x.fail||0)+1;x.err=String(err.message||'');if(x.fail>=5)x.dead=1;await PQ.tx('readwrite',st=>st.put(x));toast(T('save_err')+' '+(err.message||''),true)}}}
   finally{phBusy=false;await phCount()}if(sent){toast(T('net_sent'));load()}}
 function netBar(){const n=qGet().length+phN,b=$('net');b.hidden=!n;if(n)b.textContent=T('net',{n})}
 window.addEventListener('online',()=>{flush();phFlush()});setInterval(()=>{flush();phFlush()},20000);
