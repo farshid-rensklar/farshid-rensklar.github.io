@@ -35,10 +35,10 @@ function toast(m,bad){const t=document.createElement('div');t.className='toast'+
 /* ---------- uden net: kø på telefonen ---------- */
 const QK=()=>'jd_q_'+(me?me.user_id:'x');
 const qGet=()=>{try{return JSON.parse(localStorage.getItem(QK())||'[]')}catch(e){return []}};
-const qSet=q=>{try{localStorage.setItem(QK(),JSON.stringify(q))}catch(e){}netBar()};
+const qSet=q=>{let ok=true;try{localStorage.setItem(QK(),JSON.stringify(q))}catch(e){ok=false;toast(T('q_full'),true)}netBar();return ok}; // v13.18: fuld hukommelse → ikke tavst tab
 const isNet=e=>!navigator.onLine||/fetch|network|load failed|timeout|offline/i.test(String(e&&e.message||e||''));
 async function rpc(fn,args,{queue=false}={}){let r;try{r=await db.rpc(fn,args)}catch(e){r={error:{message:String(e)}}}
-  if(r.error&&queue&&isNet(r.error)){const q=qGet();q.push({fn,args,at:new Date().toISOString()});qSet(q);return {queued:true}}return r}
+  if(r.error&&queue&&isNet(r.error)){const q=qGet();q.push({fn,args,at:new Date().toISOString()});if(qSet(q))return {queued:true}}return r}
 let flushing=false;
 async function flush(){if(flushing||!me||!navigator.onLine)return;const q=qGet();if(!q.length)return;flushing=true;let sent=0;
   while(q.length){const x=q[0];let r;
@@ -376,7 +376,7 @@ function wire(x){const C=$('flCard'),o=x.o;
     const s=fsGet();s.allp=s.allp||{};s.allp[o.id]=1;fsSave(s);if(navigator.vibrate)navigator.vibrate(40);toast('✓');flowRender();
     upChain=upChain.then(async()=>{try{const path=o.id+'/samlet/'+crypto.randomUUID()+'.jpg';const up=await db.storage.from('garment-intake').upload(path,b,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
       const r=await db.rpc('driver_pickup_photo',{p_order:o.id,p_path:path});if(r.error)throw r.error;o.pickup_photo=path}
-      catch(err){if(isNet(err)&&window.indexedDB){try{await PQ.add({kind:'all',order:o.id,path:o.id+'/samlet/'+crypto.randomUUID()+'.jpg',blob:b});toast(T('q_later'));return}catch(_){}}
+      catch(err){if(window.indexedDB){try{await PQ.add({kind:'all',order:o.id,path:o.id+'/samlet/'+crypto.randomUUID()+'.jpg',blob:b});toast(isNet(err)?T('q_later'):T('save_err')+' '+(err.message||'')+' – '+T('q_kept'),!isNet(err));return}catch(_){}}
         const s2=fsGet();if(s2.allp)delete s2.allp[o.id];fsSave(s2);toast(isNet(err)?T('q_nonet'):T('save_err'),true);flowRender()}}).catch(()=>{})}}
   if(x.t==='odo'){const inp=C.querySelector('.fodo');inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;const km=parseInt(($('fOdoKm').value||'').replace(/\D/g,''),10);
     if(!(km>=0)){toast(T('c_odo_need'),true);return}if(x.kind==='end'&&odo.start!=null){if(km<odo.start){toast(T('c_odo_low',{s:odo.start}),true);return}if(km-odo.start>1500){toast(T('c_odo_high'),true);return}}
@@ -486,7 +486,7 @@ async function upGarment(id,f,uuid,cat,tag,tmp){try{
     prettyLater([path],f,true);
     if(db.functions)db.functions.invoke('describe-garment',{body:{uuid}}).catch(()=>{});
     load()
-  }catch(err){if(isNet(err)&&window.indexedDB){try{await PQ.add({kind:'garment',order:id,uuid,cat,tag:tag||null,path:`${id}/${uuid}/${crypto.randomUUID()}.jpg`,blob:f});toast(T('q_later'));return}catch(_){}}
+  }catch(err){if(window.indexedDB){try{await PQ.add({kind:'garment',order:id,uuid,cat,tag:tag||null,path:`${id}/${uuid}/${crypto.randomUUID()}.jpg`,blob:f});toast(isNet(err)?T('q_later'):T('save_err')+' '+(err.message||'')+' – '+T('q_kept'),!isNet(err));return}catch(_){}}
     pendG=pendG.filter(g=>g!==tmp);garments=garments.filter(g=>g!==tmp);toast((isNet(err)?T('q_nonet'):T('save_err')+' '+(err.message||'')),true);flowRender();draw()}}
 /* 📸 pæn version (v12.29, test) i baggrunden – Photoroom + JustDry-baggrund; originalen er uændret */
 async function prettyLater(paths,blob,stamp){if(!window.JDPretty||!db.functions)return;try{
