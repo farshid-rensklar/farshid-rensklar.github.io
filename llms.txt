@@ -1,6 +1,6 @@
 # JustDry
 
-> JustDry is a dry cleaning (renseri) and laundry service with pickup and delivery at the door in all of North Zealand (Nordsjælland), Denmark. Customers order online at justdry.dk, we collect the clothes at their home, hotel or office, they are cleaned at a Swan-labelled (Svanemærket), perfume-free dry cleaner, and we bring them back to the door. JustDry is run by a family from Helsingør with more than 10 years of experience in dry cleaning and textile care (sister company: Stjerne Skrædderi, Helsingør). Opening soon.
+> JustDry is a dry cleaning (renseri) and laundry service with pickup and delivery at the door in all of North Zealand (Nordsjælland), Denmark. Customers order online at justdry.dk, we collect the clothes at their home, hotel or office, they are cleaned at a perfume-free dry cleaner, and we bring them back to the door. JustDry is run by a family from Helsingør with more than 10 years of experience in dry cleaning and textile care (sister company: Stjerne Skrædderi, Helsingør). Opening soon.
 
 ## Key facts
 - Service: dry cleaning, laundry (wash & fold), duvets/bedding, leather and fur, wedding and party dresses, express dry cleaning, hotel-guest express
@@ -9,7 +9,7 @@
 - Turnaround: normally 3–4 working days; express = picked up in the morning, delivered clean the same evening (order online before 21:00 the evening before)
 - Delivery: free pickup and delivery on orders from 500 kr; otherwise 129 kr
 - Payment: online when ordering – MobilePay, card, Apple Pay or Google Pay
-- Eco: Swan-labelled (Svanemærket) dry cleaner, no perfume – good for allergy sufferers and sensitive skin
+- Eco: no perfume – good for allergy sufferers and sensitive skin
 - Every garment is photographed and registered at pickup
 - Languages: Danish, English, German, Swedish
 - Address: Stjernegade 16F, 3000 Helsingør, Denmark · CVR 46637771
