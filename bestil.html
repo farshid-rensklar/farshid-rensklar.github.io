@@ -521,7 +521,7 @@ function drawCart(){
    $('tip').hidden=!best;if(best){$('tipTx').textContent=fill(T.tip,{name:best.name,price:money(best.price),fee:money(FEE)});$('tipBtn').textContent=T.tip_btn;$('tipBtn').dataset.k=keyOf(best)}}
   $('mbar').hidden=!n;document.body.classList.toggle('cart-on',!!n);document.body.classList.toggle('cart-empty',!n);if(n)openCat();
   $('mbPcs').textContent=fill(T.pieces,{n});$('mbTot').textContent=money(v.total);
-  if(window.jdWF)jdWF(L,v);
+  if(window.jdWF)jdWF(L,v,{keyOf,SERVICES,lines,money,T});
 }
 /* Tøjlisten er valgfri: lukket, til kunden åbner den (eller der allerede ligger noget i kurven) */
 function openCat(focus){if(!$('catBody').hidden)return;$('catBody').hidden=false;document.body.classList.add('cat-open');$('catOpen').setAttribute('aria-expanded','true');if(focus){const b=$('tabs').querySelector('button');if(b)b.focus()}}
@@ -1099,13 +1099,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <!-- 21. dec (Farshid «بزن»): Vask & fold – betales ved afhentning efter vejning (min. 500 kr.). Ekspres har ikke vask & fold. -->
 <style>.wfn{margin:6px 0 10px;padding:10px 12px;border:1px solid #C9A45A;border-radius:12px;background:rgba(201,164,90,.10);color:#F3EBDD;font:14px/1.45 Inter,system-ui,sans-serif}#items li.wfnli{display:block!important;min-height:0;border-bottom:0!important}</style>
 <script>
-(function(){var X={"n1": "Vask & fold: Vi vejer dit tøj ved afhentning, og du betaler først der. Minimum 500 kr. (ca. 6,5 kg) inkl. afhentning og levering.", "n2": "Din ordre indeholder Vask & fold, så du betaler det samlede beløb ved afhentning efter vejning.", "btn": "Bekræft bestilling – betal ved afhentning", "tot": "Betales ved afhentning"};
-window.jdWF=function(L,v){var wf=L.some(function(x){return x.s.code==='wash-fold'}),only=wf&&L.every(function(x){return x.s.code==='wash-fold'});
+(function(){var X={"n1": "Vask & fold: Vi vejer dit tøj ved afhentning, og du betaler først der. Minimum 500 kr. (ca. 6,5 kg) inkl. afhentning og levering.", "n2": "Din ordre indeholder Vask & fold, så du betaler det samlede beløb ved afhentning efter vejning.", "btn": "Bestil – betal ved afhentning", "tot": "Betales ved afhentning"};
+window.jdWF=function(L,v,H){H=H||{};var keyOf=H.keyOf,SERVICES=H.SERVICES||[],lines=H.lines,money=H.money,T=H.T||{};window.__jdWFH=H;var wf=L.some(function(x){return x.s.code==='wash-fold'}),only=wf&&L.every(function(x){return x.s.code==='wash-fold'});
  var it=document.getElementById('items');if(it){var old=it.querySelector('.wfnli');if(old)old.remove();
   if(wf){var b=it.querySelector('.q button[data-k="'+keyOf(SERVICES.find(function(s){return s.code==='wash-fold'}))+'"]');var li=b&&b.closest('li');
    if(li){var n=document.createElement('li');n.className='wfnli';n.innerHTML='<p class="wfn"></p>';n.firstChild.textContent=X.n1;li.after(n)}}}
- var sd=document.getElementById('send');if(sd){if(!sd.dataset.wfo)sd.dataset.wfo='1',sd.__wfh=null,new MutationObserver(function(){var c=lines().some(function(x){return x.s.code==='wash-fold'});if(c&&!sd.disabled&&sd.textContent!==X.btn){sd.__wfh=sd.innerHTML;sd.textContent=X.btn}}).observe(sd,{childList:true,characterData:true,subtree:true});var pn=document.getElementById('wfSendNote');
-  if(wf){if(sd.textContent!==X.btn){sd.__wfh=sd.innerHTML;sd.textContent=X.btn}if(!pn){pn=document.createElement('p');pn.id='wfSendNote';pn.className='wfn';sd.parentNode.insertBefore(pn,sd)}pn.textContent=only?X.n1:X.n2}
+ var sd=document.getElementById('send');if(sd){if(!sd.dataset.wfo)sd.dataset.wfo='1',sd.__wfh=null,new MutationObserver(function(){var c=(window.__jdWFH&&window.__jdWFH.lines?window.__jdWFH.lines():[]).some(function(x){return x.s.code==='wash-fold'});if(c&&!sd.disabled&&sd.textContent!==X.btn){sd.__wfh=sd.innerHTML;sd.textContent=X.btn}}).observe(sd,{childList:true,characterData:true,subtree:true});var pn=document.getElementById('wfSendNote');
+  if(wf){if(sd.textContent!==X.btn){sd.__wfh=sd.innerHTML;sd.textContent=X.btn}if(only){if(pn)pn.remove()}else{if(!pn){pn=document.createElement('p');pn.id='wfSendNote';pn.className='wfn';sd.parentNode.insertBefore(pn,sd)}pn.textContent=X.n2}}
   else{if(sd.textContent===X.btn&&sd.__wfh)sd.innerHTML=sd.__wfh;if(pn)pn.remove()}}
  if(!wf)return;
  var set=function(id,t){var e=document.getElementById(id);if(e)e.textContent=t};
@@ -1113,7 +1113,6 @@ window.jdWF=function(L,v){var wf=L.some(function(x){return x.s.code==='wash-fold
  set('tot',X.tot);set('mbTot',X.tot);set('fee',T.free);set('left','');var tp=document.getElementById('tip');if(tp)tp.hidden=true;
  var br=document.getElementById('bar');if(br)br.style.width='100%';
 };
-try{drawCart()}catch(_){}
 })();
 </script>
 </body>
