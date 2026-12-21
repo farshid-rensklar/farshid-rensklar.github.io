@@ -655,14 +655,17 @@ function kFor(f){const pr=['','🔴 Vigtig','🟡 Normal','⚪ Kan vente'][f.pri
 function kontorCard(){const r=D.kr[0],nf=D.kf.filter(f=>f.status==='ny'&&!kMk(f)).length,n=kUnread();
   return `<div class="card" id="kontorCard" style="margin-top:12px"><div class="rh"><h2>🧑‍💼 Kontor ${n?`<span class="kbadge">${n}</span>`:''}</h2><button class="btn sm" type="button" data-act="goKontor">Åbn Kontor →</button></div>
   ${r?`<p class="kbidi" dir="${kd(r.title+r.summary)}" style="margin:6px 0 0">${(KST[r.status]||KST.green)[0]} <b>${esc(r.title)}</b> – ${esc(r.summary)}</p><p class="hint" style="margin:4px 0 0">${esc(dt(r.created_at))} · ${nf} ${nf===1?'nyt forslag':'nye forslag'}</p>`:'<p class="hint" style="margin:6px 0 0">Claude skriver den første rapport i morgen tidlig.</p>'}</div>`}
-function goalCard(){const t=today(),m=t.slice(0,7),live=D.orders.filter(o=>o.status!=='annulleret');
-  const gm=+setting('goal_orders_month','230')||230,gd=+setting('goal_orders_day','11')||11;
-  const nm=live.filter(o=>(o.pickup_date||'').startsWith(m)).length,nd=live.filter(o=>o.pickup_date===t).length;
-  const dim=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(),exp=Math.round(gm*(+t.slice(8,10))/dim),pct=Math.min(100,Math.round(nm/gm*100));
+function goalCard(){/* pkt 23 (21.12): målet starter på åbningsdagen (settings orders_open_from) – før det vises åbningsmåneden med forudbestillinger */
+  const t0=today(),of=setting('orders_open_from','')||'',pre=!!of&&t0<of,t=pre?of:t0,m=t.slice(0,7),live=D.orders.filter(o=>o.status!=='annulleret');
+  const gm0=+setting('goal_orders_month','230')||230,gd=+setting('goal_orders_day','11')||11;
+  const dim=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(),d1=(of&&of.slice(0,7)===m)?+of.slice(8,10):1,span=dim-d1+1;
+  const gm=Math.round(gm0*span/dim),nm=live.filter(o=>(o.pickup_date||'').startsWith(m)).length,nd=pre?0:live.filter(o=>o.pickup_date===t0).length;
+  const exp=pre?0:Math.round(gm*Math.max(0,+t0.slice(8,10)-d1+1)/span),pct=Math.min(100,Math.round(nm/gm*100));
   const closed=setting('orders_open','true')==='false';
+  const ofTxt=of?new Date(of+'T12:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'}):'';
   return `<div class="card" id="goalCard" style="margin-top:12px"><h2>🎯 Mål – ${esc(new Date(m+'-15T12:00').toLocaleDateString('da-DK',{month:'long'}))}</h2><div class="gbar" role="progressbar" aria-label="Ordrer denne måned" aria-valuemin="0" aria-valuemax="${gm}" aria-valuenow="${nm}"><i style="width:${pct}%"></i></div>
-  <p style="margin:8px 0 0"><b>${nm}</b> af ${gm} ordrer (${pct} %)${closed?' · <span class="pill off">starter når I åbner</span>':nm>=exp?' · <span class="pill ok">foran planen</span>':` · <span class="pill new">${exp-nm} bagud</span>`}</p>
-  <p class="hint" style="margin:4px 0 0">I dag: <b>${nd}</b> af ${gd} · ${gm} ordrer om måneden svarer til ca. 40.000 kr. i overskud.</p></div>`}
+  <p style="margin:8px 0 0"><b>${nm}</b> af ${gm} ordrer (${pct} %)${pre?` · <span class="pill off">starter ${esc(ofTxt)}</span>`:closed?' · <span class="pill off">starter når I åbner</span>':nm>=exp?' · <span class="pill ok">foran planen</span>':` · <span class="pill new">${exp-nm} bagud</span>`}</p>
+  <p class="hint" style="margin:4px 0 0">${pre?`Forudbestillinger med afhentning i ${esc(new Date(m+'-15T12:00').toLocaleDateString('da-DK',{month:'long'}))} tæller allerede med.`:`I dag: <b>${nd}</b> af ${gd}.`}${span<dim?` Målet er regnet fra åbningsdagen (${span} af ${dim} dage).`:''} ${gm0} ordrer om måneden svarer til ca. 40.000 kr. i overskud.</p></div>`}
 let kReading=false;
 async function kMarkRead(){if(kReading||!isAdmin())return;const un=D.kr.filter(r=>!r.read_at);if(!un.length)return;kReading=true;
   for(const r of un){const {error}=await db.rpc('kontor_read',{p_id:r.id});if(!error)r.read_at=new Date().toISOString()}kReading=false;$('nav').innerHTML=navHtml()}
