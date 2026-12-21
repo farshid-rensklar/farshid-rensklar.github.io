@@ -492,19 +492,19 @@ let cur='popular',coupon=null,quote=null,places=null,live=false;
 function cats(){return [{key:'popular',name:T.popular}].concat(CATS)}
 window.JD_NSERV=()=>SERVICES.filter(bagOk).length;
 function list(){return (cur==='all'?SERVICES.slice():cur==='popular'?SERVICES.filter(s=>s.popular):SERVICES.filter(s=>s.cat===cur)).filter(bagOk)}
-function qtyBtns(s,q){const n=esc(s.name);return `<span class="q"><button type="button" data-k="${keyOf(s)}" data-d="-1" aria-label="${esc(fill(T.remove,{name:s.name}))}" ${q?'':'disabled'}>−</button><output aria-live="polite">${q}</output><button type="button" class="plus" data-k="${keyOf(s)}" data-d="1" aria-label="${esc(fill(T.add,{name:s.name}))}" ${q>=50?'disabled':''}>+</button></span>`}
+function qtyBtns(s,q){const n=esc(s.name);return `<span class="q"><button type="button" data-k="${keyOf(s)}" data-d="-1" aria-label="${esc(fill(T.remove,{name:s.name}))}" ${q?'':'disabled'}>−</button><output aria-live="polite">${q}</output><button type="button" class="plus" data-k="${keyOf(s)}" data-d="1" aria-label="${esc(fill(T.add,{name:s.name}))}" ${q>=50||(s.code==='wash-fold'&&q>=1)?'disabled':''}>+</button></span>`}
 function drawTabs(){$('tabs').innerHTML=cats().map(c=>`<button type="button" data-c="${esc(c.key)}" aria-pressed="${c.key===cur}">${esc(c.name)}</button>`).join('')}
-function drawItems(){$('items').innerHTML=list().map(s=>{const q=cart.get(keyOf(s))||0;return `<li class="${q?'on':''}"><span class="n">${esc(s.name)}</span><span class="p">${money(s.price)}</span>${qtyBtns(s,q)}</li>`}).join('')}
+function drawItems(){$('items').innerHTML=list().map(s=>{const q=cart.get(keyOf(s))||0;return `<li class="${q?'on':''}"><span class="n">${esc(s.name)}</span><span class="p">${money(s.price)}${s.code==='wash-fold'?'/kg':''}</span>${qtyBtns(s,q)}</li>`}).join('')}
 function lines(){return [...cart].map(([k,q])=>({s:SERVICES.find(x=>keyOf(x)===k),q})).filter(x=>x.s)}
 function local(){
-  const L=lines(),sub=L.reduce((a,x)=>a+x.q*x.s.price,0);
+  const L=lines(),WF=L.some(x=>x.s.code==='wash-fold'),sub=L.reduce((a,x)=>a+(x.s.code==='wash-fold'?0:x.q*x.s.price),0);
   const disc=!coupon||!sub?0:Math.min(sub,coupon.kind==='percent'?Math.round(sub*coupon.value/100):coupon.value);
-  const fee=sub>0&&sub-disc<FREE?FEE:0;/* 21.12 (pkt 40): gratis levering regnes efter rabat */
+  const fee=!WF&&sub>0&&sub-disc<FREE?FEE:0;/* 21.12 (pkt 40): gratis levering regnes efter rabat */
   return {sub,disc,fee,total:sub-disc+fee,count:L.reduce((a,x)=>a+x.q,0)};
 }
 function drawCart(){
   const L=lines(),v=quote||local();
-  $('lines').innerHTML=L.map(({s,q})=>`<li><span>${esc(s.name)}</span><span class="lp">${money(q*s.price)}</span>${qtyBtns(s,q)}</li>`).join('');
+  $('lines').innerHTML=L.map(({s,q})=>`<li><span>${esc(s.name)}</span><span class="lp">${s.code==='wash-fold'?money(s.price)+'/kg':money(q*s.price)}</span>${qtyBtns(s,q)}</li>`).join('');
   $('empty').hidden=!!L.length;
   const n=L.reduce((a,x)=>a+x.q,0);
   $('pcs').textContent=n?fill(T.pieces,{n}):'';
@@ -521,6 +521,7 @@ function drawCart(){
    $('tip').hidden=!best;if(best){$('tipTx').textContent=fill(T.tip,{name:best.name,price:money(best.price),fee:money(FEE)});$('tipBtn').textContent=T.tip_btn;$('tipBtn').dataset.k=keyOf(best)}}
   $('mbar').hidden=!n;document.body.classList.toggle('cart-on',!!n);document.body.classList.toggle('cart-empty',!n);if(n)openCat();
   $('mbPcs').textContent=fill(T.pieces,{n});$('mbTot').textContent=money(v.total);
+  if(window.jdWF)jdWF(L,v);
 }
 /* Tøjlisten er valgfri: lukket, til kunden åbner den (eller der allerede ligger noget i kurven) */
 function openCat(focus){if(!$('catBody').hidden)return;$('catBody').hidden=false;document.body.classList.add('cat-open');$('catOpen').setAttribute('aria-expanded','true');if(focus){const b=$('tabs').querySelector('button');if(b)b.focus()}}
@@ -824,7 +825,7 @@ confirmBtn.addEventListener('click',async()=>{
     coupon:coupon?coupon.code:(v('kode')?v('kode').toUpperCase():null),note:v('besk')||null,
     want_bag:!HAS_BAG&&$('wantbag').checked,attr:window.JD_ATTR||null,offers:$('offers').checked,lang:LANG};
   let res;
-  if(PP.on){let pr;try{let tok=cfg.supabaseAnonKey;try{const se=(await db.auth.getSession()).data.session;if(se)tok=se.access_token}catch(_){}
+  if(PP.on&&!lines().some(({s})=>s.code==='wash-fold')){let pr;try{let tok=cfg.supabaseAnonKey;try{const se=(await db.auth.getSession()).data.session;if(se)tok=se.access_token}catch(_){}
       const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/prepay-checkout',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+tok},body:JSON.stringify({p:payload})});pr=await r.json()}catch(_){pr={error:'network'}}
     if(pr&&pr.url){rememberContact();try{const c={};CONTACT.concat(['besk']).forEach(id=>c[id]=$(id).value);sessionStorage.setItem('jd_pp',JSON.stringify(c))}catch(_){}
       confirmBtn.textContent=PP.t.going;(()=>{try{localStorage.removeItem('jd_cart')}catch(_){}})(),location.href=pr.url;return}
@@ -1095,5 +1096,25 @@ function go(){var b=$('besk'),lb=b&&b.closest('label');if(!lb||$('jdNote'))retur
 if(b.value.trim())return;lb.classList.add('jdhide');var k=document.createElement('button');k.type='button';k.id='jdNote';k.className='jdNote';k.textContent=N;lb.parentNode.insertBefore(k,lb);
 k.onclick=function(){lb.classList.remove('jdhide');k.remove();b.focus()}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,50)});else setTimeout(go,50)})();</script>
+<!-- 21. dec (Farshid «بزن»): Vask & fold – betales ved afhentning efter vejning (min. 500 kr.). Ekspres har ikke vask & fold. -->
+<style>.wfn{margin:6px 0 10px;padding:10px 12px;border:1px solid #C9A45A;border-radius:12px;background:rgba(201,164,90,.10);color:#F3EBDD;font:14px/1.45 Inter,system-ui,sans-serif}#items li.wfnli{display:block!important;min-height:0;border-bottom:0!important}</style>
+<script>
+(function(){var X={"n1": "Waschen & Falten: Wir wiegen Ihre Wäsche bei der Abholung, und Sie bezahlen erst dort. Mindestens 500 kr. (ca. 6,5 kg) inkl. Abholung und Lieferung.", "n2": "Ihre Bestellung enthält Waschen & Falten – Sie bezahlen den Gesamtbetrag bei der Abholung nach dem Wiegen.", "btn": "Bestellung bestätigen – bei Abholung bezahlen", "tot": "Zahlung bei Abholung"};
+window.jdWF=function(L,v){var wf=L.some(function(x){return x.s.code==='wash-fold'}),only=wf&&L.every(function(x){return x.s.code==='wash-fold'});
+ var it=document.getElementById('items');if(it){var old=it.querySelector('.wfnli');if(old)old.remove();
+  if(wf){var b=it.querySelector('.q button[data-k="'+keyOf(SERVICES.find(function(s){return s.code==='wash-fold'}))+'"]');var li=b&&b.closest('li');
+   if(li){var n=document.createElement('li');n.className='wfnli';n.innerHTML='<p class="wfn"></p>';n.firstChild.textContent=X.n1;li.after(n)}}}
+ var sd=document.getElementById('send');if(sd){if(!sd.dataset.wfo)sd.dataset.wfo='1',sd.__wfh=null,new MutationObserver(function(){var c=lines().some(function(x){return x.s.code==='wash-fold'});if(c&&!sd.disabled&&sd.textContent!==X.btn){sd.__wfh=sd.innerHTML;sd.textContent=X.btn}}).observe(sd,{childList:true,characterData:true,subtree:true});var pn=document.getElementById('wfSendNote');
+  if(wf){if(sd.textContent!==X.btn){sd.__wfh=sd.innerHTML;sd.textContent=X.btn}if(!pn){pn=document.createElement('p');pn.id='wfSendNote';pn.className='wfn';sd.parentNode.insertBefore(pn,sd)}pn.textContent=only?X.n1:X.n2}
+  else{if(sd.textContent===X.btn&&sd.__wfh)sd.innerHTML=sd.__wfh;if(pn)pn.remove()}}
+ if(!wf)return;
+ var set=function(id,t){var e=document.getElementById(id);if(e)e.textContent=t};
+ if(!v.sub){var ws=SERVICES.find(function(s){return s.code==='wash-fold'});set('sub',money(ws?ws.price:79)+'/kg')}
+ set('tot',X.tot);set('mbTot',X.tot);set('fee',T.free);set('left','');var tp=document.getElementById('tip');if(tp)tp.hidden=true;
+ var br=document.getElementById('bar');if(br)br.style.width='100%';
+};
+try{drawCart()}catch(_){}
+})();
+</script>
 </body>
 </html>

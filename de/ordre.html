@@ -392,7 +392,7 @@ async function load(note){
   const [{data,error},svc]=await Promise.all([db.rpc('get_order_public',{p_token:token}),db.from('services').select('id,code,name,names,active')]);
   if(error||!data){empty(T.notfound);return}
   SVC=svc.data||[];
-  const o=data,names=new Map(SVC.map(s=>[s.id,(s.names&&s.names[LANG])||s.name]));
+  const o=data,names=new Map(SVC.map(s=>[s.id,(s.names&&s.names[LANG])||s.name])),WFID=new Set(SVC.filter(s=>s.code==='wash-fold').map(s=>s.id)),hasWF=(Array.isArray(o.items)?o.items:[]).some(x=>WFID.has(x.id));
   sub.textContent='';sub.hidden=true;
   try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]');if(!a.some(x=>x.token===token)){a.unshift({id:o.id,token,code:o.tracking,date:o.pickup_date});localStorage.setItem(k,JSON.stringify(a.slice(0,10)))}}catch(_){}
   const idx=STEPS.indexOf(o.status),cancelled=o.status==='annulleret';
@@ -446,10 +446,10 @@ async function load(note){
   <section class="panel sum">
     <h2>${esc(T.items)}</h2>
     <div class="lines">
-      ${items.length?items.map(x=>`<div><span>${Number(x.qty)||0} × ${esc(names.get(x.id)||x.name)}</span><span>${money((Number(x.qty)||0)*(Number(x.price)||0))}</span></div>`).join(''):`<div><span>${esc(T.count_later)}</span><span></span></div>`}
+      ${items.length?items.map(x=>WFID.has(x.id)?`<div><span>${o.wash_kg!=null?String(o.wash_kg).replace('.',LANG==='en'?'.':',')+' kg':''} ${esc(names.get(x.id)||x.name)}</span><span>${o.wash_kg!=null?money(Math.round(o.wash_kg*(Number(x.price)||0))):money(Number(x.price)||0)+'/kg'}</span></div>`:`<div><span>${Number(x.qty)||0} × ${esc(names.get(x.id)||x.name)}</span><span>${money((Number(x.qty)||0)*(Number(x.price)||0))}</span></div>`).join(''):`<div><span>${esc(T.count_later)}</span><span></span></div>`}
       ${o.discount?`<div><span>${esc(T.discount)}${o.coupon_code?' ('+esc(o.coupon_code)+')':''}</span><span>−${money(o.discount)}</span></div>`:''}
       <div><span>${esc(T.delivery_fee)}</span><span>${o.delivery_fee?money(o.delivery_fee):esc(T.free)}</span></div>
-      <div class="tot"><span>${esc(o.amount_confirmed?T.final:T.total)}</span><span>${money(amount)}</span></div>
+      <div class="tot"><span>${esc(o.amount_confirmed?T.final:T.total)}</span><span>${hasWF&&!o.amount_confirmed?esc('Zahlung bei Abholung'):money(amount)}</span></div>
     </div>
     ${canReorder?`<div class="acts" style="margin-top:14px"><button class="btn line" type="button" id="reorder">${esc(T.reorder)}</button></div>`:''}
   </section>

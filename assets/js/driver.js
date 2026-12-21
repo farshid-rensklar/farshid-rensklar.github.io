@@ -9,6 +9,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const SLOTS=['10.00–12.00','12.00–14.00','14.00–16.00','16.00–18.00'];
 const ALL=window.JD_DRV_I18N;
+/* 21.12: vask & fold vejes ved døren – kunden betaler efter vejning (min. 500 kr.) */
+Object.assign(ALL.da,{w_h:'⚖️ Vej vasketøjet',w_p:'Vej posen foran kunden. Skriv kilo og tag et foto af vægtens tal.',w_kg:'Kilo (fx 6,4)',w_cam:'📷 Foto af vægten',w_need:'Skriv kilo først (fx 6,4)',w_ok:'{kg} kg · {kr}',w_min:'Minimum 500 kr. inkl. afhentning og levering',w_qr:'Kunden scanner koden og betaler med MobilePay eller kort. Linket ligger også i kundens SMS.',w_paid:'✓ Betalt',w_wait:'Venter på betaling …',w_sw:'Videre',w_fix:'Ret vægten',w_reason:'Hvorfor rettes vægten?',w_err:'Kunne ikke gemme vægten'});
+Object.assign(ALL.en,{w_h:'⚖️ Weigh the laundry',w_p:'Weigh the bag in front of the customer. Type the kilos and take a photo of the scale.',w_kg:'Kilos (e.g. 6.4)',w_cam:'📷 Photo of the scale',w_need:'Type the kilos first (e.g. 6.4)',w_ok:'{kg} kg · {kr}',w_min:'Minimum DKK 500 incl. pickup and delivery',w_qr:'The customer scans the code and pays with MobilePay or card. The link is also in their SMS.',w_paid:'✓ Paid',w_wait:'Waiting for payment …',w_sw:'Next',w_fix:'Correct the weight',w_reason:'Why is the weight corrected?',w_err:'Could not save the weight'});
+if(ALL.fa)Object.assign(ALL.fa,{w_h:'⚖️ وزن کردن لباس‌ها',w_p:'کیسه را جلوی مشتری وزن کن. کیلو را بنویس و از عدد ترازو عکس بگیر.',w_kg:'کیلو (مثلاً 6.4)',w_cam:'📷 عکس ترازو',w_need:'اول کیلو را بنویس (مثلاً 6.4)',w_ok:'{kg} کیلو · {kr}',w_min:'حداقل ۵۰۰ کرون با جمع‌آوری و تحویل',w_qr:'مشتری کد را اسکن می‌کند و با MobilePay یا کارت پرداخت می‌کند. لینک در SMS مشتری هم هست.',w_paid:'✓ پرداخت شد',w_wait:'منتظر پرداخت …',w_sw:'ادامه',w_fix:'اصلاح وزن',w_reason:'چرا وزن اصلاح می‌شود؟',w_err:'وزن ذخیره نشد'});
+const hasWF=o=>(Array.isArray(o.items)?o.items:[]).some(x=>{const sv=services.find(v=>Number(v.id)===Number(x.id));return sv&&sv.code==='wash-fold'});
+const payUrl=o=>{const P={da:'ordre.html',en:'en/ordre.html',de:'de/ordre.html',sv:'sv/ordre.html'};return 'https://justdry.dk/'+(P[o.lang]||P.da)+'?t='+encodeURIComponent(o.public_token||'')};
 let LANG=(()=>{try{const s=localStorage.getItem('jd_drv_lang');if(ALL[s])return s}catch(e){}return 'da'})();
 const LOC={da:'da-DK',en:'en-GB',fa:'fa-IR-u-ca-gregory-nu-latn'};
 const T=(k,v)=>{let s=(ALL[LANG]&&ALL[LANG][k]);if(s==null)s=ALL.da[k];if(s==null)return k;if(v)for(const x in v)s=String(s).split('{'+x+'}').join(v[x]);return s};
@@ -99,7 +105,7 @@ async function start(){
 let loadSeq=0;
 async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må ikke overskrive en nyere
   // RLS: en chauffør får kun ordrer, hvor driver_id = sit eget id
-  let q=db.from('orders').select('id,tracking_code,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,customer_place,customer_place_photo,pickup_photo,expert,donate,want_bag,fragrance_free,items,total,coupon_code,paid,payment_status,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
+  let q=db.from('orders').select('id,tracking_code,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,customer_place,customer_place_photo,pickup_photo,expert,donate,want_bag,fragrance_free,items,total,coupon_code,paid,payment_status,public_token,wash_kg,final_amount,amount_confirmed,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
   if(me.role!=='driver')q=q.or('driver_id.eq.'+me.user_id+',driver_id.is.null'); // v12.99: admin som chauffør ser også ordrer uden chauffør
   const [o,l,sv]=await Promise.all([q,db.from('locations').select('postcode,town,zone'),db.from('services').select('id,code,name,price,category,sort').eq('active',true).order('sort')]);
   if(seq!==loadSeq)return;
@@ -281,7 +287,7 @@ function stopSteps(ids){const s=fsGet(),os=ids.map(i=>orders.find(o=>o.id===i)).
     S.push({k:o.id+':hand',t:'hand',o,done:o.status==='leveret'});
     if(revDue[o.id])S.push({k:o.id+':review',t:'review',o,done:!!s.sw[o.id+':review']})});
   picks.forEach(o=>{if(dels.length)S.push({k:o.id+':dirty',t:'dirty',o});
-    S.push({k:o.id+':count',t:'count',o},{k:o.id+':all',t:'all',o,done:picked(o)||!!o.pickup_photo||!!(s.allp||{})[o.id]},{k:o.id+':photo',t:'photo',o,done:picked(o)||docsOf(o.id).length>=needOf(o)},{k:o.id+':pocket',t:'pocket',o,done:picked(o)||!!pockets[o.id]||!!s.sw[o.id+':pocket']},{k:o.id+':done',t:'done',o,done:picked(o)})});
+    S.push({k:o.id+':count',t:'count',o});if(hasWF(o))S.push({k:o.id+':weigh',t:'weigh',o,done:picked(o)||(o.wash_kg!=null&&o.amount_confirmed&&(o.payment_status!=='unpaid'||!!s.sw[o.id+':weigh']))});S.push({k:o.id+':all',t:'all',o,done:picked(o)||!!o.pickup_photo||!!(s.allp||{})[o.id]},{k:o.id+':photo',t:'photo',o,done:picked(o)||docsOf(o.id).length>=needOf(o)},{k:o.id+':pocket',t:'pocket',o,done:picked(o)||!!pockets[o.id]||!!s.sw[o.id+':pocket']},{k:o.id+':done',t:'done',o,done:picked(o)})});
   // datastyrede trin (foto, scan, aflevering, færdig) er klaret, når databasen siger det; de andre, når de er strøget
   const closed=o=>flow.kind[o.id]==='pick'?picked(o):o.status==='leveret';
   return S.map(x=>({...x,done:x.done!=null?x.done:(!!s.sw[x.k]||closed(x.o))}))}
@@ -337,6 +343,9 @@ function card(x){const o=x.o,s=fsGet();
       ${on?`<p class="okline" id="fLabSt">${esc(pr>=n?T('s_lab_done',{n}):T('s_lab_printing'))}</p><button type="button" class="big line" id="fReprint">${esc(T('s_lab_again'))}</button>`
           :sup&&!s.noprint?`<button type="button" class="big gold" id="fPrn">${esc(T('s_lab_conn'))}</button><p class="soft">${esc(T('s_lab_none'))}</p>`:`<p class="soft">${esc(T('s_lab_none'))}</p>`}
       ${swHtml(x.k,T('s_lab_sw'))}`}
+  case 'weigh':{if(o.wash_kg==null||!o.amount_confirmed||flow.wfix===o.id)return `<h2>${esc(T('w_h'))}</h2><p>${esc(T('w_p'))}</p><p class="soft">${esc(T('w_min'))}</p><label class="field"><input id="fWKg" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(T('w_kg'))}" style="width:100%;min-height:56px;border-radius:14px;font-size:22px;padding:0 16px"></label><label class="cam big gold" style="margin-top:10px"><span>${esc(T('w_cam'))}</span><input class="fweigh" type="file" accept="image/*" capture="environment"></label>`;
+    const paid=o.payment_status!=='unpaid',kr=new Intl.NumberFormat('da-DK').format(o.final_amount||0)+' kr.';
+    return `<h2>${esc(T('w_h'))}</h2><p class="okline" style="font-size:22px">${esc(T('w_ok',{kg:String(o.wash_kg).replace('.',','),kr}))}</p>${paid?`<p class="okline">${esc(T('w_paid'))}</p>`:`<div class="revqr">${window.JDQR?JDQR.svg(payUrl(o),240):''}</div><p>${esc(T('w_qr'))}</p><p class="soft">${esc(T('w_wait'))}</p>`}${swHtml(x.k,T('w_sw'))}<button type="button" class="lnk" id="fWFix">${esc(T('w_fix'))}</button>`}
   case 'all':return `<h2>${esc(T('s_all_h'))}</h2><p>${esc(T('s_all_p'))}</p><label class="cam big gold"><span>${esc(T('q_cam'))}</span><input class="fall" type="file" accept="image/*" capture="environment"></label>`;
   case 'photo':{const n=needOf(o),k=Math.min(docsOf(o.id).length+1,n),u=nextUuid(o.id),cur=pickCat.get(o.id)||nextCat(o);
     return `<h2>${esc(T('s_ph_h',{k,n}))}</h2><p>${esc(T('s_ph_p'))}</p>
@@ -372,6 +381,18 @@ function wire(x){const C=$('flCard'),o=x.o;
       if(garments.some(g=>g.tag_no===t&&g.status!=='delivered')){toast(T('t_taken',{n:t}),true);tg.focus();return null}return t};
     inp.closest('.cam').addEventListener('click',e=>{if(!tagOk())e.preventDefault()},true);
     inp.onchange=()=>{const f=inp.files[0];const u=inp.dataset.u;inp.value='';const t=tagOk();if(f&&t)quickPhoto(o.id,f,inp.closest('.cam'),u,t)}}
+  if(x.t==='weigh'){const fx=$('fWFix');if(fx)fx.onclick=()=>{flow.wfix=o.id;flowRender()};
+    const inp=C.querySelector('.fweigh');if(inp){const kgOf=()=>{const v=parseFloat(String($('fWKg').value||'').replace(',','.'));return v>=0.1&&v<=200?Math.round(v*10)/10:null};
+      inp.closest('.cam').addEventListener('click',e=>{if(!kgOf()){e.preventDefault();toast(T('w_need'),true);$('fWKg').focus()}},true);
+      inp.onchange=async()=>{const f=inp.files[0];inp.value='';const kg=kgOf();if(!f||!kg)return;let reason=null;if(o.wash_kg!=null){reason=prompt(T('w_reason'))||'';if(reason.trim().length<3)return}
+        const lab=inp.closest('.cam');lab.classList.add('busy');lab.querySelector('span').textContent=T('saving');
+        try{let b;try{b=await stampPhoto(f,o)}catch(_){b=f}const path=o.id+'/vaegt/'+crypto.randomUUID()+'.jpg';
+          const up=await db.storage.from('garment-intake').upload(path,b,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
+          const r=await db.rpc('driver_weigh',{p_order:o.id,p_kg:kg,p_path:path,p_reason:reason});if(r.error)throw r.error;
+          o.wash_kg=r.data.kg;o.final_amount=r.data.final;o.amount_confirmed=true;if(r.data.token)o.public_token=r.data.token;flow.wfix=null;if(navigator.vibrate)navigator.vibrate(40);flowRender()}
+        catch(err){toast((isNet(err)?T('q_nonet'):T('w_err'))+' '+(err&&err.message||''),true);flowRender()}}}
+    if(o.wash_kg!=null&&o.payment_status==='unpaid'&&!flow.wpoll){flow.wpoll=setInterval(async()=>{if(!flow||!document.querySelector('[data-sw="'+x.k+'"]')){clearInterval(flow&&flow.wpoll);if(flow)flow.wpoll=null;return}
+      try{const {data}=await db.from('orders').select('payment_status,paid').eq('id',o.id).single();if(data&&data.payment_status!=='unpaid'){o.payment_status=data.payment_status;o.paid=data.paid;clearInterval(flow.wpoll);flow.wpoll=null;if(navigator.vibrate)navigator.vibrate([40,60,40]);flowRender()}}catch(_){}},5000)}}
   if(x.t==='all'){const inp=C.querySelector('.fall');inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;const lab=inp.closest('.cam');lab.classList.add('busy');lab.querySelector('span').textContent=T('saving');
     let b;try{b=await stampPhoto(f,o)}catch(_){b=f}
     const s=fsGet();s.allp=s.allp||{};s.allp[o.id]=1;fsSave(s);if(navigator.vibrate)navigator.vibrate(40);toast('✓');flowRender();
