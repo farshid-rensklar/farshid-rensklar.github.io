@@ -452,7 +452,7 @@ async function load(note){
       ${o.min_fill>0?`<div><span>${esc('Top-up to minimum {n}'.replace('{n}',money(amount)))}</span><span>${money(o.min_fill)}</span></div>`:''}
       <div class="tot"><span>${esc(o.amount_confirmed?T.final:T.total)}</span><span>${hasWF&&!o.amount_confirmed?esc('Paid at pickup'):money(amount)}</span></div>
     </div>
-    ${o.wash_kg!=null&&o.weighed?`<p class="soft" style="margin:10px 0 0;font-size:14px">${esc('⚖️ Weighed at your door {t} · {kg} kg – the driver showed you the scale'.replace('{t}',o.weighed_at?new Date(o.weighed_at).toLocaleString('en-GB',{timeZone:'Europe/Copenhagen',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'').replace('{kg}',String(o.wash_kg).replace('.',LANG==='en'?'.':',')))}</p>`:''}
+    ${o.wash_kg!=null&&o.weighed?`<p class="soft" style="margin:10px 0 0;font-size:14px">${esc('⚖️ Weighed at your door {t} · {kg} kg – the driver showed you the scale'.replace('{t}',o.weighed_at?new Date(o.weighed_at).toLocaleString('en-GB',{timeZone:'Europe/Copenhagen',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'').replace('{kg}',String(o.wash_kg).replace('.',LANG==='en'?'.':',')))}</p><div id="wImg" hidden style="margin-top:8px"></div>`:''}
     ${canReorder?`<div class="acts" style="margin-top:14px"><button class="btn line" type="button" id="reorder">${esc(T.reorder)}</button></div>`:''}
   </section>
   ${cancelled?'':`<section class="panel pay">${pay}</section>`}
@@ -463,6 +463,8 @@ async function load(note){
   ${recent()}`;
   /* v12.99c: «Få besked på telefonen» fjernet – kunden får SMS (Farshid 19.12) */
   moveMount(o);
+  /* Codex 6 (21.12): foto af vægten (Vask & fold) – signeret link fra order-photos, kun til den med linket */
+  if(o.weighed&&db)fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/order-photos',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+cfg.supabaseAnonKey},body:JSON.stringify({t:token})}).then(r=>r.json()).then(j=>{const w=$('wImg');if(!w||!j||!j.ok||!/^https:\/\//.test(j.weigh||''))return;w.innerHTML=`<a href="${esc(j.weigh)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit"><img src="${esc(j.weigh)}" alt="" loading="lazy" style="width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line,#ddd)"><span style="font-size:14px;text-decoration:underline">📷 Photo of the scale</span></a>`;w.hidden=false}).catch(()=>{});
   if(window.JDRate)JDRate.mount(db,token,o,LANG);
   garments(o).catch(()=>{});
   /* v12.83: betalt ved bestilling, men kontoret har bekræftet et højere beløb (fx flere kg) → betal resten */
