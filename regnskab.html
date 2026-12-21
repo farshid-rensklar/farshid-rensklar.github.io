@@ -124,7 +124,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 
 /* Regnskab */
 .top .rtitle{font-size:18px}
-@media(max-width:600px){#app .top{flex-wrap:nowrap;gap:6px;padding:8px 10px}#app .top .rtitle{font-size:16px;white-space:nowrap}#app .top .who{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#app .top .btn{white-space:nowrap;padding:0 10px}
+@media(max-width:600px){#app .top{flex-wrap:nowrap;gap:6px;padding:8px 10px}#app .top .rtitle{font-size:16px;white-space:nowrap}#app .top .who{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#app .top .btn{white-space:nowrap;padding:0 10px}#app .top .pwa-btn{font-size:0;gap:0;padding:0 9px}#app .top .pwa-btn svg{margin:0}#app .top .btn{flex:0 0 auto}#app .top .sp{flex:1 1 0;min-width:0}
 .rtabs{flex-wrap:wrap;overflow:visible}
 .stackt tfoot tr{display:grid;padding:8px 0}.stackt tfoot th{display:flow-root;text-align:left;padding:2px 0;border:0}.stackt tfoot th:empty{display:none}.stackt tfoot th[data-l]::before{content:attr(data-l);float:left;width:8.5em;color:var(--soft);font-size:13px;font-weight:400}}
 .rtabs{margin-bottom:12px}
@@ -138,9 +138,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .pickb{display:grid;place-items:center;gap:6px;min-height:104px;border-radius:16px;border:1px solid var(--line);background:var(--tint);cursor:pointer;font-size:34px;color:var(--ink)}
 .pickb span{font-size:15px;font-weight:600}.pickb:hover{border-color:var(--teal)}
 .pick3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.mere{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.mere button{display:grid;gap:4px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;color:var(--ink)}.mere button b{font-size:16px}.mere button small{color:var(--soft);font-size:13px}
+.mere{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.mere button{display:grid;gap:4px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:inherit;color:var(--ink)}.mere button b{font-size:16px;color:var(--ink)}.mere button small{color:var(--soft);font-size:13px}
 .pickb.sm{min-height:64px;font-size:24px;grid-auto-flow:column;gap:10px}
-.amtf{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}.amtf input{width:130px;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font-size:16px;background:#fff}.amtf select{min-height:40px;border-radius:10px;border:1px solid var(--line);font-size:14px;background:#fff}
+.amtf{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px}.amtf input{width:130px;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font-size:16px;background:var(--card);color:var(--ink)}.amtf select{min-height:40px;border-radius:10px;border:1px solid var(--line);font-size:14px;background:#fff}
 .qa{grid-column:1/-1;display:grid;gap:6px;border-top:1px dashed var(--line);padding-top:8px;font-size:14px}.qa .q b{color:var(--ink)}.qa .a{color:var(--soft);padding-left:14px}.qa form{display:flex;gap:6px;flex-wrap:wrap}.qa input{flex:1;min-width:160px;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font-size:16px}
 .check{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.check li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.mrow b{font-variant-numeric:tabular-nums}.mrow.tot{border:0;font-size:18px}
@@ -152,6 +152,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .brow .bact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 tfoot th{color:var(--ink)}
 @media(max-width:700px){.brow{grid-template-columns:60px minmax(0,1fr)}.brow .th{width:60px;height:60px}.brow .bact{grid-column:1/-1;justify-content:flex-start}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){#app .top .who{display:none}}
 </style>
 </head>
 <body>
@@ -173,7 +174,7 @@ tfoot th{color:var(--ink)}
     <a class="btn line sm" id="toAdmin" href="admin.html" hidden>← Admin</a>
     <span class="sp"></span>
     <span class="who" id="who"></span>
-    <button class="btn line sm pwa-btn" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/></svg>Installer app</button>
+    <button class="btn line sm pwa-btn" type="button" aria-label="Installer app" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/></svg>Installer app</button>
     <button class="btn line sm" id="logout" type="button">Log ud</button>
   </div>
   <main id="main">
