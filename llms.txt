@@ -26,7 +26,7 @@
 ## Pages
 - [Home / order dry cleaning](https://justdry.dk/): service overview, prices, FAQ (Danish)
 - [Order](https://justdry.dk/bestil.html): online order with prices
-- [Express dry cleaning](https://justdry.dk/ekspres.html): same-day evening delivery
+- [Express dry cleaning](https://justdry.dk/ekspres.html): order by 21:00, collected next morning and returned clean the same evening (no same-day ordering)
 - [Hotel guests](https://justdry.dk/hotel.html): express for hotel guests, collected from and returned to the reception
 - [Dry cleaning in Helsingør](https://justdry.dk/renseri-helsingor.html)
 - [Dry cleaning in Hillerød](https://justdry.dk/renseri-hillerod.html)
