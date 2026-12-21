@@ -1,0 +1,62 @@
+# JustDry robot-testkunde + udgivelses-port (Farshid «فوق حرفه‌ای», 21. dec 2026)
+# 1) Hver nat: robotten tester det LIVE site (4 sprog, bestilling → Stripe). Fejl → push til ejeren (RPC robot_report).
+# 2) Ved hver push: robotten tester de NYE filer (under adressen justdry.dk, rigtig database) FØR de udgives.
+#    Udgivelsen (deploy) kører kun hvis testen består. Kræver: Settings → Pages → Source = «GitHub Actions».
+name: Robot-test og udgivelse
+on:
+  schedule:
+    - cron: '41 2 * * *'     # hver nat kl. 03.41 dansk tid
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: robot-${{ github.event_name }}
+  cancel-in-progress: false
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer browser
+        run: |
+          mkdir -p /tmp/rb && cd /tmp/rb && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Robot-testkunde
+        env:
+          ROBOT_LOCAL: ${{ github.event_name == 'push' && github.workspace || '' }}
+          ROBOT_KIND: ${{ github.event_name == 'push' && 'gate' || 'nightly' }}
+          SHOTS: ${{ github.workspace }}/robot-shots
+          NODE_PATH: /tmp/rb/node_modules
+        run: |
+          cp .github/robot/robot.mjs /tmp/rb/robot.mjs
+          cd /tmp/rb && node robot.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: robot-shots
+          path: robot-shots
+          retention-days: 7
+  deploy:
+    needs: robot
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fjern ikke-offentlige mapper
+        run: rm -rf .github
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: d
+        uses: actions/deploy-pages@v4
