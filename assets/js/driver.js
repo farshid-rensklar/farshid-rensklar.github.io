@@ -211,7 +211,7 @@ $('next').addEventListener('click',async e=>{const b=e.target.closest('[data-n]'
     if(r&&r.data&&r.data.ok)toast('✓ SMS');else toast(T('e_generic'),true);return}
   if(b.dataset.n==='skDone'){b.disabled=true;const r=await db.rpc('driver_sk_done',{p_id:+b.dataset.id,p_action:b.dataset.a});b.disabled=false;
     if(r.error){toast(T('e_generic'),true);return}const x=plan&&plan.stops.find(y=>y.k==='sk'&&y.id===+b.dataset.id);if(x)x.done=true;drawNext();return}
-  if(b.dataset.n==='end'){flow={mode:'end'};flowShow();return}
+  if(b.dataset.n==='end'){(flow&&flow.wpoll&&clearInterval(flow.wpoll)),flow={mode:'end'};flowShow();return}
   const id=+b.dataset.id,o=orders.find(x=>x.id===id);if(!o)return;
   if(b.dataset.n==='onway'&&autoSms&&navigator.onLine){ // v12.51: SMS'en sendes automatisk; går det galt, får chaufføren SMS-appen som før
     e.preventDefault();db.functions.invoke('route-plan',{body:{action:'onway',k:'jd',id:id,min:15}}).then(r=>{if(r&&r.data&&r.data.ok)toast('✓ SMS');else showSmsLink(o)}).catch(()=>showSmsLink(o))}
@@ -289,16 +289,16 @@ function stopSteps(ids){const s=fsGet(),os=ids.map(i=>orders.find(o=>o.id===i)).
     S.push({k:o.id+':hand',t:'hand',o,done:o.status==='leveret'});
     if(revDue[o.id])S.push({k:o.id+':review',t:'review',o,done:!!s.sw[o.id+':review']})});
   picks.forEach(o=>{if(dels.length)S.push({k:o.id+':dirty',t:'dirty',o});
-    S.push({k:o.id+':count',t:'count',o});if(hasWF(o))S.push({k:o.id+':weigh',t:'weigh',o,done:picked(o)||(o.wash_kg!=null&&o.amount_confirmed&&(isPaidSt(o.payment_status)||!!s.sw[o.id+':weigh']))});S.push({k:o.id+':all',t:'all',o,done:picked(o)||!!o.pickup_photo||!!(s.allp||{})[o.id]},{k:o.id+':photo',t:'photo',o,done:picked(o)||docsOf(o.id).length>=needOf(o)},{k:o.id+':pocket',t:'pocket',o,done:picked(o)||!!pockets[o.id]||!!s.sw[o.id+':pocket']},{k:o.id+':done',t:'done',o,done:picked(o)})});
+    S.push({k:o.id+':count',t:'count',o});if(hasWF(o))S.push({k:o.id+':weigh',t:'weigh',o,done:picked(o)||(o.wash_kg!=null&&o.amount_confirmed&&(fullyPaid(o)||!!s.sw[o.id+':weigh']))});S.push({k:o.id+':all',t:'all',o,done:picked(o)||!!o.pickup_photo||!!(s.allp||{})[o.id]},{k:o.id+':photo',t:'photo',o,done:picked(o)||docsOf(o.id).length>=needOf(o)},{k:o.id+':pocket',t:'pocket',o,done:picked(o)||!!pockets[o.id]||!!s.sw[o.id+':pocket']},{k:o.id+':done',t:'done',o,done:picked(o)})});
   // datastyrede trin (foto, scan, aflevering, færdig) er klaret, når databasen siger det; de andre, når de er strøget
   const closed=o=>flow.kind[o.id]==='pick'?picked(o):o.status==='leveret';
   return S.map(x=>({...x,done:x.done!=null?x.done:(!!s.sw[x.k]||closed(x.o))}))}
-function openDay(){flow={mode:'day'};flowShow()}
+function openDay(){(flow&&flow.wpoll&&clearInterval(flow.wpoll)),flow={mode:'day'};flowShow()}
 function openFlow(o){const L=stopOf(o).filter(x=>['ny','bekræftet','klar'].includes(x.status));if(!L.length)return;
-  flow={mode:'stop',ids:L.map(x=>x.id),kind:Object.fromEntries(L.map(x=>[x.id,x.status==='klar'?'del':'pick']))};flowShow()}
+  (flow&&flow.wpoll&&clearInterval(flow.wpoll)),flow={mode:'stop',ids:L.map(x=>x.id),kind:Object.fromEntries(L.map(x=>[x.id,x.status==='klar'?'del':'pick']))};flowShow()}
 function flowShow(){$('flow').hidden=false;document.documentElement.classList.add('fl-open');
   if(!flowPushed){try{history.pushState({jd:1,tab,flow:1},'',location.pathname);flowPushed=true}catch(e){}}flowRender();window.scrollTo(0,0)}
-function flowHide(){flow=null;$('flow').hidden=true;$('flCard').innerHTML='';document.documentElement.classList.remove('fl-open');
+function flowHide(){if(flow&&flow.wpoll){clearInterval(flow.wpoll);flow.wpoll=null}/* Codex 8: tæl-timer stoppes straks */flow=null;$('flow').hidden=true;$('flCard').innerHTML='';document.documentElement.classList.remove('fl-open');
   if(flowPushed){flowPushed=false;pendingBack++;try{history.back()}catch(e){pendingBack--}}drawNext()}
 $('flX').addEventListener('click',flowHide);
 const swHtml=(k,label,off)=>`<div class="sw${off?' off':''}" data-sw="${esc(k)}"><span class="sw-t">${esc(label)}</span><button type="button" class="sw-k" aria-label="${esc(label)}"${off?' disabled':''}>➜</button></div>`;
@@ -346,8 +346,8 @@ function card(x){const o=x.o,s=fsGet();
           :sup&&!s.noprint?`<button type="button" class="big gold" id="fPrn">${esc(T('s_lab_conn'))}</button><p class="soft">${esc(T('s_lab_none'))}</p>`:`<p class="soft">${esc(T('s_lab_none'))}</p>`}
       ${swHtml(x.k,T('s_lab_sw'))}`}
   case 'weigh':{if(o.wash_kg==null||!o.amount_confirmed||flow.wfix===o.id)return `<h2>${esc(T('w_h'))}</h2><p>${esc(T('w_p'))}</p><p class="soft">${esc(T('w_min'))}</p><label class="field"><input id="fWKg" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(T('w_kg'))}" style="width:100%;min-height:56px;border-radius:14px;font-size:22px;padding:0 16px"></label><label class="cam big gold" style="margin-top:10px"><span>${esc(T('w_cam'))}</span><input class="fweigh" type="file" accept="image/*" capture="environment"></label>`;
-    const paid=isPaidSt(o.payment_status),kr=new Intl.NumberFormat('da-DK').format(o.final_amount||0)+' kr.';
-    return `<h2>${esc(T('w_h'))}</h2><p class="okline" style="font-size:22px">${esc(T('w_ok',{kg:String(o.wash_kg).replace('.',','),kr}))}</p>${paid?`<p class="okline">${esc(T('w_paid'))}</p>`:`<div class="revqr">${window.JDQR?JDQR.svg(payUrl(o),240):''}</div><p>${esc(T('w_qr'))}</p>${o.payment_status==='pending'?`<p class="warn">${esc(T('w_pend'))}</p>`:o.payment_status==='failed'?`<p class="warn">${esc(T('w_fail'))}</p>`:''}<p class="soft">${esc(T('w_wait'))}</p>`}${swHtml(x.k,T('w_sw'))}<button type="button" class="lnk" id="fWFix">${esc(T('w_fix'))}</button>`}
+    const paid=fullyPaid(o),due=PAYS[o.id]&&PAYS[o.id].state==='due'?PAYS[o.id].due:0,kr=new Intl.NumberFormat('da-DK').format(o.final_amount||0)+' kr.';
+    return `<h2>${esc(T('w_h'))}</h2><p class="okline" style="font-size:22px">${esc(T('w_ok',{kg:String(o.wash_kg).replace('.',','),kr}))}</p>${paid?`<p class="okline">${esc(T('w_paid'))}</p>`:`<div class="revqr">${window.JDQR?JDQR.svg(payUrl(o),240):''}</div>${due?`<p class="warn">${esc(T('pb_due',{n:new Intl.NumberFormat('da-DK').format(due)+' kr.'}))}</p>`:''}<p>${esc(T('w_qr'))}</p>${o.payment_status==='pending'?`<p class="warn">${esc(T('w_pend'))}</p>`:o.payment_status==='failed'?`<p class="warn">${esc(T('w_fail'))}</p>`:''}<p class="soft">${esc(T('w_wait'))}</p>`}${swHtml(x.k,T('w_sw'))}<button type="button" class="lnk" id="fWFix">${esc(T('w_fix'))}</button>`}
   case 'all':return `<h2>${esc(T('s_all_h'))}</h2><p>${esc(T('s_all_p'))}</p><label class="cam big gold"><span>${esc(T('q_cam'))}</span><input class="fall" type="file" accept="image/*" capture="environment"></label>`;
   case 'photo':{const n=needOf(o),k=Math.min(docsOf(o.id).length+1,n),u=nextUuid(o.id),cur=pickCat.get(o.id)||nextCat(o);
     return `<h2>${esc(T('s_ph_h',{k,n}))}</h2><p>${esc(T('s_ph_p'))}</p>
@@ -391,9 +391,9 @@ function wire(x){const C=$('flCard'),o=x.o;
         try{let b;try{b=await stampPhoto(f,o)}catch(_){b=f}const path=o.id+'/vaegt/'+crypto.randomUUID()+'.jpg';
           const up=await db.storage.from('garment-intake').upload(path,b,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
           const r=await db.rpc('driver_weigh',{p_order:o.id,p_kg:kg,p_path:path,p_reason:reason});if(r.error)throw r.error;
-          o.wash_kg=r.data.kg;o.final_amount=r.data.final;o.amount_confirmed=true;if(r.data.token)o.public_token=r.data.token;flow.wfix=null;if(navigator.vibrate)navigator.vibrate(40);flowRender()}
+          o.wash_kg=r.data.kg;o.final_amount=r.data.final;o.amount_confirmed=true;if(r.data.token)o.public_token=r.data.token;o.payment_status='unpaid';/* Codex 8: luk gamle betalingslinks med det gamle beløb */try{db.functions.invoke('create-payment',{body:{token:o.public_token,expire_only:true}}).catch(()=>{})}catch(_){}flow.wfix=null;if(navigator.vibrate)navigator.vibrate(40);flowRender()}
         catch(err){toast((isNet(err)?T('q_nonet'):T('w_err'))+' '+(err&&err.message||''),true);flowRender()}}}
-    if(o.wash_kg!=null&&!isPaidSt(o.payment_status)&&!flow.wpoll){flow.wpoll=setInterval(async()=>{if(!flow||!document.querySelector('[data-sw="'+x.k+'"]')){clearInterval(flow&&flow.wpoll);if(flow)flow.wpoll=null;return}
+    if(o.wash_kg!=null&&!fullyPaid(o)&&!flow.wpoll){let myPoll=0;myPoll=flow.wpoll=setInterval(async()=>{if(!flow||!document.querySelector('[data-sw="'+x.k+'"]')){clearInterval(myPoll);if(flow&&flow.wpoll===myPoll)flow.wpoll=null;return}
       try{const {data}=await db.from('orders').select('payment_status,paid').eq('id',o.id).single();if(data&&data.payment_status!==o.payment_status&&!isPaidSt(data.payment_status)){o.payment_status=data.payment_status;flowRender()}if(data&&isPaidSt(data.payment_status)){o.payment_status=data.payment_status;o.paid=data.paid;clearInterval(flow.wpoll);flow.wpoll=null;if(navigator.vibrate)navigator.vibrate([40,60,40]);flowRender()}}catch(_){}},5000)}}
   if(x.t==='all'){const inp=C.querySelector('.fall');inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;const lab=inp.closest('.cam');lab.classList.add('busy');lab.querySelector('span').textContent=T('saving');
     let b;try{b=await stampPhoto(f,o)}catch(_){b=f}
@@ -555,6 +555,8 @@ async function saveGarment(orderId,btn){
 /* ---------- listen ---------- */
 /* Codex runde 7: kun paid/partially_refunded = betalt (pending = kunden er i gang, failed = fejlet) */
 const isPaidSt=s=>s==='paid'||s==='partially_refunded';
+/* Codex 8: betalt OG intet restbeløb (driver_pay_state 'due' = der mangler penge) */
+const fullyPaid=o=>isPaidSt(o.payment_status)&&!(PAYS[o.id]&&PAYS[o.id].state==='due');
 let PAYS={};function payBadge(o){const p=PAYS[o.id];if(!p)return '';const kr=n=>new Intl.NumberFormat('da-DK').format(n||0)+' kr.';const M={pending:['pb_pend','wf'],failed:['pb_fail','bad'],prepaid:['pb_pre','ok'],paid_topup:['pb_top','ok'],pay_pickup:['pb_pick','wf'],due:['pb_due','bad'],weighed_unpaid:['pb_wun','wf'],unpaid:['pb_un','bad'],refunded:['pb_ref','soft']}[p.state];if(!M)return '';const c={ok:'background:#E3F4EC;color:#1E7A52',wf:'background:#FFF4DC;color:#7A5A12',bad:'background:#FDE8E8;color:#A33',soft:'background:#EEF1F4;color:#55606B'}[M[1]];return `<p class="paystate" style="display:inline-block;margin:6px 0 2px;padding:5px 10px;border-radius:999px;font-weight:700;font-size:14px;${c}">${esc(T(M[0],{n:kr(p.state==='due'?p.due:p.amount)}))}</p>`}
 function draw(){
   const d=$('day').value,L=$('list');
