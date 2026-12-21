@@ -242,9 +242,9 @@ function setHist(push){try{history[push?'pushState':'replaceState']({jd:1,tab:ui
 window.addEventListener('popstate',async e=>{const st=e.state;if(!me||!st||!st.jd)return;
   ui.tab=st.tab;ui.open=st.open||null;if(ui.open)ui.month=ui.open;ui.ask=null;ui.editAmt=null;ui.pick=null;ui.attach=null;ui.edit=null;await load();window.scrollTo(0,0)});
 async function loadBilag(){
-  const [b,f,c,qq,bs,br]=await Promise.all([db.from('bilag').select('*').order('bilag_date',{ascending:false}).limit(5000),db.from('faste_udgifter').select('*').order('name'),db.from('maaned_lukket').select('*'),db.from('bilag_q').select('*').order('id').limit(5000),db.from('books_settings').select('*'),db.from('books_reports').select('*').order('month')]);
+  const [b,f,c,qq,bs,br,bm]=await Promise.all([db.from('bilag').select('*').order('bilag_date',{ascending:false}).limit(5000),db.from('faste_udgifter').select('*').order('name'),db.from('maaned_lukket').select('*'),db.from('bilag_q').select('*').order('id').limit(5000),db.from('books_settings').select('*'),db.from('books_reports').select('*').order('month'),db.from('books_msg').select('*').order('id',{ascending:false}).limit(50)]);
   const err=[b,f,c].find(r=>r.error);if(err){toast('Kunne ikke hente: '+friendly(err.error.message),true)}
-  D.bilag=b.data||[];D.faste=f.data||[];D.q=qq.data||[];D.bset={};(bs.data||[]).forEach(x=>D.bset[x.key]=x.value);D.brep=br.data||[];D.closed=(c.data||[]).map(x=>x.month.slice(0,7));
+  D.bilag=b.data||[];D.faste=f.data||[];D.q=qq.data||[];D.bset={};(bs.data||[]).forEach(x=>D.bset[x.key]=x.value);D.brep=br.data||[];D.msg=bm&&bm.data||[];D.closed=(c.data||[]).map(x=>x.month.slice(0,7));
 }
 let loadSeq=0; /* kun den sidste indlæsning må tegne siden (hurtige klik på måned/faner) */
 async function load(){
@@ -311,6 +311,13 @@ function moms(){
   <p class="hint">Bogføringsfilen har alle salg og bilag i perioden med dato, bilagsnummer, tekst, beløb, moms og momskode – revisor kan indlæse den i sit eget program (fx e-conomic eller Dinero) i stedet for at taste.</p>`;
 }
 
+function missCard(){const ms=D.bilag.filter(b=>!b.file_path).sort((a,b)=>String(a.bilag_date).localeCompare(String(b.bilag_date)));if(!ms.length)return '';
+  return `<div class="card scroll" style="margin-top:12px"><h2>📎 Manglende bilag (${ms.length})</h2><p class="hint" style="margin:4px 0 8px">Alle måneder – poster uden fil.</p><table class="stackt"><thead><tr><th>Dato</th><th>Leverandør</th><th class="n">Beløb</th><th></th></tr></thead><tbody>${ms.slice(0,100).map(b=>`<tr><td data-l="Dato">${esc(b.bilag_date||'')}</td><td data-l="Leverandør">${esc(b.supplier||b.category||'–')}</td><td data-l="Beløb" class="n">${kr(num(b.amount))}</td><td><button class="btn line sm" type="button" data-act="openm" data-v="${esc(String(b.month||b.bilag_date||'').slice(0,7))}">Se måned</button></td></tr>`).join('')}</tbody></table></div>`}
+function msgCard(){const L=(D.msg||[]).slice(0,10),adm=isAdmin(),unread=L.filter(x=>!x.read_at).length;
+  if(adm&&!L.length)return '';
+  return `<div class="card" style="margin-top:12px"><h2>✉️ ${adm?'Beskeder fra revisor':'Besked til ejer'}${adm&&unread?` <span class="pill new">${unread} ny</span>`:''}</h2>
+  ${adm?'':`<form data-form="bmsg" class="form" style="margin-top:8px"><label style="grid-column:1/-1">Skriv til ejeren (han får besked på telefonen)<textarea name="t" maxlength="1000" rows="3" placeholder="Fx mangler kvittering for diesel 12. dec."></textarea></label><button class="btn sm" type="submit">Send</button></form>`}
+  ${L.map(x=>`<p class="note" style="margin:8px 0 0"><small class="hint" style="margin:0">${esc(x.by_name||'')} · ${esc(String(x.created_at).slice(0,16).replace('T',' '))}${x.read_at?' · læst':''}</small><br>${esc(x.msg)}${adm&&!x.read_at?` <button class="btn line sm" type="button" data-act="msgread" data-v="${Number(x.id)}">Markér som læst</button>`:''}</p>`).join('')}</div>`}
 function overblik(){
   const m=ui.month,cur=D.sales.filter(s=>String(s.date).slice(0,7)===m),rows=monthRows(m);
   const omz=cur.reduce((a,s)=>a+num(s.amount),0),smoms=cur.reduce((a,s)=>a+num(s.vat),0),udg=sumB(rows,'amount'),kmoms=sumB(rows,'vat');
@@ -325,6 +332,7 @@ function overblik(){
   <div style="margin-top:12px">${checklist()}</div>
   <div class="card stat big" style="margin-top:12px"><span>Moms at betale – skøn</span><b>${kr(smoms-kmoms)}</b><small>Salgsmoms minus købsmoms. Kun et skøn – revisoren laver den rigtige momsangivelse.</small></div>
   ${miss||notb?`<p class="warnbox">${miss?`⚠ ${miss} bilag mangler fil. `:''}${notb?`${notb} bilag er ikke bogført endnu.`:''} <button class="btn line sm" type="button" data-act="openm" data-v="${m}">Se bilag</button></p>`:''}
+  ${missCard()}${msgCard()}
   <div class="card scroll" style="margin-top:12px"><h2>Seneste 6 måneder</h2><table class="stackt"><thead><tr><th>Måned</th><th class="n">Omsætning</th><th class="n">Udgifter</th><th class="n">Moms at betale (skøn)</th></tr></thead><tbody>${hist}</tbody></table></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn line" type="button" data-act="tab" data-v="moms">Moms for perioden →</button><button class="btn line" type="button" data-act="tab" data-v="salg">Alle salg →</button></div>`;
 }
@@ -417,7 +425,7 @@ const kbRate=y=>KB_RATES[y]||KB_RATES[Math.max(...Object.keys(KB_RATES).map(Numb
 const KB_KIND={hjem_renseri:'Hjem → renseri',kunde:'Kunderute',renseri_hjem:'Renseri → hjem'};
 const kmf=v=>num(v).toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
 async function loadKm(){
-  const [s,t,o]=await Promise.all([db.from('koerebog_steder').select('*'),db.from('koerebog_tur').select('*').order('day').order('seq').limit(20000),db.from('odometer').select('day,kind,km,photo_path,taken_at').order('day').limit(5000)]);
+  const [s,t,o]=await Promise.all([db.from('koerebog_steder').select('*'),db.rpc('kb_list'),db.from('odometer').select('day,kind,km,photo_path,taken_at').order('day').limit(5000)]);
   D.odo={};(o.data||[]).forEach(x=>{(D.odo[x.day]=D.odo[x.day]||{})[x.kind]=x});
   if(t.error)toast('Kunne ikke hente kørebogen: '+friendly(t.error.message),true);
   D.kbSted={};(s.data||[]).forEach(x=>D.kbSted[x.kind]=x);D.kb=t.data||[];
@@ -568,6 +576,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
     const {data,error}=await db.functions.invoke('books-report',{body:{test:true,month:m}});b.disabled=false;
     if(error||!data||data.error)toast('Kunne ikke sende: '+((data&&(data.detail||data.error))||(error&&error.message)||''),true);else if(data.sent===false)toast('E-mail er ikke sat op endnu (SMTP_PASS mangler).',true);else toast('📧 Prøve sendt til info@justdry.dk ✓');return}
   if(a==='editamt'){ui.editAmt=+v;render();const i=document.querySelector(`[data-form=amt][data-id="${v}"] input`);if(i)i.focus();return}
+  if(a==='msgread'){const {error}=await db.from('books_msg').update({read_at:new Date().toISOString()}).eq('id',+v);if(error){toast(friendly(error.message),true);return}await load();return}
   if(a==='ask'){ui.ask=+v;render();const i=document.querySelector(`[data-form=ask][data-id="${v}"] input`);if(i)i.focus();return}
   if(a==='mper'){const P=mPeriod();ui.mstart=mAdd(P.from,P.len*+v);await load();return}
   if(a==='mtype'){ui.mtype=v;ui.mstart=null;if(isAdmin())await db.from('settings').upsert({key:'moms_periode',value:v});await load();return}
@@ -591,7 +600,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='csv'){const m=ui.month;let rows=v==='salg'?D.sales:v==='timer'?D.hours:v==='km'?D.kb.filter(x=>x.day.startsWith(ui.open||m)):monthRows(ui.open||m);dl(v==="km"?`Koerebog-${ui.open||m}.csv`:`justdry-${v}-${ui.open||m}.csv`,new Blob([CSV[v](rows,ui.open||m)],{type:'text/csv;charset=utf-8'}));return}
   if(a==='zipm'){b.disabled=true;b.textContent='Pakker …';const rows=monthRows(v);const files=await zipFiles(rows,false);files.push({name:'bilag.csv',data:enc(CSV.bilag(rows))});dl(`justdry-bilag-${v}.zip`,JDZIP.make(files));b.disabled=false;b.textContent='⬇ Download alt (ZIP)';return}
   if(a==='zipy'){const y=+$('byear').value;ui.year=y;const out=$('zipmsg');b.disabled=true;out.textContent='Henter salg, timer og kørsel …';
-    const [s,h,k]=await Promise.all([db.rpc('books_sales',{p_from:y+'-01-01',p_to:y+'-12-31'}),db.rpc('books_hours',{p_from:y+'-01-01',p_to:y+'-12-31'}),db.from('koerebog_tur').select('*').order('day').order('seq').limit(20000)]);
+    const [s,h,k]=await Promise.all([db.rpc('books_sales',{p_from:y+'-01-01',p_to:y+'-12-31'}),db.rpc('books_hours',{p_from:y+'-01-01',p_to:y+'-12-31'}),db.rpc('kb_list')]);
     const rows=D.bilag.filter(x=>x.bilag_date.startsWith(String(y)));out.textContent=`Henter ${rows.filter(x=>x.file_path).length} bilag …`;
     const files=await zipFiles(rows,true);files.push({name:'salg.csv',data:enc(CSV.salg(s.data||[]))},{name:'bilag.csv',data:enc(CSV.bilag(rows))},{name:'timer.csv',data:enc(CSV.timer(h.data||[]))},{name:'koerebog.csv',data:enc(CSV.km((k.data||[]).filter(x=>x.day.startsWith(String(y)))))});
     dl(`justdry-regnskab-${y}.zip`,JDZIP.make(files));out.textContent=`✓ ZIP med ${files.length} filer er hentet.`;b.disabled=false;return}
@@ -605,6 +614,7 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('form[data
     const row={amount:am,vat:mv==='25'?Math.round(am*20)/100:0,category:mv==='udland'?'udland':x&&x.category==='udland'?'andet':x?x.category:'andet'};
     btn.disabled=true;const {error}=await db.from('bilag').update(row).eq('id',+f.dataset.id);btn.disabled=false;if(error){toast(friendly(error.message),true);return}
     ui.editAmt=null;toast('Beløb gemt ✓');await load();return}
+  if(k==='bmsg'){const t=f.t.value.trim();if(!t)return;btn.disabled=true;const {error}=await db.rpc('books_message',{p_text:t});btn.disabled=false;if(error){toast(friendly(error.message),true);return}toast('Besked sendt ✓');await load();return}
   if(k==='ask'||k==='ans'){const t=f.t.value.trim();if(!t)return;btn.disabled=true;
     const {error}=k==='ask'?await db.rpc('bilag_ask',{p_id:+f.dataset.id,p_text:t}):await db.rpc('bilag_answer',{p_qid:+f.dataset.id,p_text:t});btn.disabled=false;
     if(error){toast(friendly(error.message),true);return}ui.ask=null;toast(k==='ask'?'Spørgsmål sendt ✓':'Svar sendt ✓');await load();return}
