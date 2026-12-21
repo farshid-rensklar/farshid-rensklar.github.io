@@ -1,0 +1,2 @@
+-- 21.12.2026 pkt 40: gratis levering regnes på beløb EFTER rabat (price_quote + staff_set_items)
+-- anvendt live: replace '(sub < free_from or af)' -> '((sub - disc) < free_from or af)'
