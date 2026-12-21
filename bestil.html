@@ -1096,10 +1096,10 @@ function go(){var b=$('besk'),lb=b&&b.closest('label');if(!lb||$('jdNote'))retur
 if(b.value.trim())return;lb.classList.add('jdhide');var k=document.createElement('button');k.type='button';k.id='jdNote';k.className='jdNote';k.textContent=N;lb.parentNode.insertBefore(k,lb);
 k.onclick=function(){lb.classList.remove('jdhide');k.remove();b.focus()}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,50)});else setTimeout(go,50)})();</script>
-<!-- 21. dec (Farshid «بزن»): Vask & fold – betales ved afhentning efter vejning (min. 500 kr.). Ekspres har ikke vask & fold. -->
+<!-- 21. dec (Farshid «بزن»): Vask & fold – betales ved afhentning efter vejning (min. 6,5 kg = 514 kr.). Ekspres har ikke vask & fold. -->
 <style>.wfn{margin:6px 0 10px;padding:10px 12px;border:1px solid #C9A45A;border-radius:12px;background:rgba(201,164,90,.10);color:#F3EBDD;font:14px/1.45 Inter,system-ui,sans-serif}#items li.wfnli{display:block!important;min-height:0;border-bottom:0!important}</style>
 <script>
-(function(){var X={"n1": "Vask & fold: Vi vejer dit tøj ved afhentning, og du betaler først der. Minimum 500 kr. (ca. 6,5 kg) inkl. afhentning og levering.", "n2": "Din ordre indeholder Vask & fold, så du betaler det samlede beløb ved afhentning efter vejning.", "btn": "Bestil – betal ved afhentning", "tot": "Betales ved afhentning"};
+(function(){var X={"n1": "Vask & fold: Vi vejer dit tøj ved afhentning, og du betaler først der. Minimum 6,5 kg (514 kr.) inkl. afhentning og levering.", "n2": "Din ordre indeholder Vask & fold, så du betaler det samlede beløb ved afhentning efter vejning.", "btn": "Bestil – betal ved afhentning", "tot": "Betales ved afhentning"};
 window.jdWF=function(L,v,H){H=H||{};var keyOf=H.keyOf,SERVICES=H.SERVICES||[],lines=H.lines,money=H.money,T=H.T||{};window.__jdWFH=H;var wf=L.some(function(x){return x.s.code==='wash-fold'}),only=wf&&L.every(function(x){return x.s.code==='wash-fold'});
  var it=document.getElementById('items');if(it){var old=it.querySelector('.wfnli');if(old)old.remove();
   if(wf){var b=it.querySelector('.q button[data-k="'+keyOf(SERVICES.find(function(s){return s.code==='wash-fold'}))+'"]');var li=b&&b.closest('li');
