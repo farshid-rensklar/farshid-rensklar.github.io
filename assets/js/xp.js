@@ -55,6 +55,7 @@
   function fmt(n) { return L === 'da' || L === 'sv' ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + t.kr : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + t.kr }
   function esc(s) { return String(s).replace(/[<>&"]/g, '') }
   function $(id) { return document.getElementById(id) }
+  function qBack() { if (HOTEL) return location.search.slice(1); var q = new URLSearchParams(location.search); q.delete('lang'); return q.toString() }
   function tot() { var s = 0, k = 0; for (var n in C) { s += C[n].q * C[n].p; k += C[n].q } return { t: s, k: k } }
   function label(n) { return (X.names && X.names[n]) || n }
 
@@ -353,11 +354,13 @@
     if (PPX) {
       B.textContent = px.going;
       try {
-        var rp = await fetch(SB + '/functions/v1/prepay-checkout', { method: 'POST', headers: HDR, body: JSON.stringify({ x: body0, page: HOTEL ? 'hotel.html' : 'ekspres.html', q: location.search.slice(1) }) });
+        var rp = await fetch(SB + '/functions/v1/prepay-checkout', { method: 'POST', headers: HDR, body: JSON.stringify({ x: body0, page: HOTEL ? 'hotel.html' : 'ekspres.html', q: qBack() }) });
         var jp = await rp.json().catch(function () { return {} });
         if (!jp.url) throw new Error('JD:' + (jp.error || 'err'));
         try { sessionStorage.setItem('jd_xcart', JSON.stringify({ C: C, sel: sel, fn: fn, ph: LINK ? '' : P.value, room: room, addr: addr })) } catch (e) { }
         try { if (!LINK) localStorage.setItem('jd_xgeo', JSON.stringify({ ph: ph, lat: GEO && !hn ? GEO.lat : null, lng: GEO && !hn ? GEO.lng : null, L: L })) } catch (e) { }
+        /* tilbage fra Stripe lander man på ekspres.html, som sender videre til kundens sprog (jd_lang) */
+        try { if (!HOTEL) localStorage.setItem('jd_lang', L) } catch (e) { }
         location.href = jp.url; return;
       } catch (e) {
         B.disabled = false; B.textContent = bt; var m0 = String(e);
@@ -383,6 +386,20 @@
   if (!LINK) buildDays();
   getCfg();
   draw();
+  /* v13.71: sprogskift på ekspres-siden – kurv, dag, felter og plads på siden følger med */
+  if (!HOTEL) (function () {
+    var KEY = 'jd_xlang', w = null;
+    try { w = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY) } catch (e) { }
+    if (w && Date.now() - w.at < 60000) {
+      for (var n in w.C || {}) { var li = [].slice.call(document.querySelectorAll('.xp li[data-n]')).filter(function (z) { return z.dataset.n === n })[0]; if (li && w.C[n].q > 0) C[n] = { q: Math.min(50, +w.C[n].q), p: +li.dataset.p } }
+      if (w.sel && days.indexOf(w.sel) >= 0) { sel = w.sel; mode() }
+      if (F && w.fn) F.value = w.fn; if (P && w.ph) P.value = w.ph; if (A && w.addr) A.value = w.addr;
+      draw();
+      if (w.y > 0) requestAnimationFrame(function () { window.scrollTo({ top: w.y, behavior: 'instant' }) });
+    }
+    document.querySelectorAll('.langs a').forEach(function (a) { a.addEventListener('click', function () {
+      try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), C: C, sel: sel, fn: F && F.value, ph: P && P.value, addr: A && A.value, y: Math.round(scrollY) })) } catch (e) { } }) });
+  })();
   /* v12.98: note om betaling under knappen + tilbage fra Stripe */
   /* 19. dec (Farshid): ingen betalingsnote under «Gå til betaling» */
   (function () {
