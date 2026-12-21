@@ -1,0 +1,63 @@
+# Ekstern vagt (21. dec 2026, ChatGPT-gennemgang punkt 3): tjekker justdry.dk og Supabase UDEFRA hver 30. min.
+# Kører på GitHub (gratis i offentligt repo) – virker også hvis hele Supabase er nede.
+# Fejler den, sender GitHub selv en e-mail til kontoens ejer («Run failed: Ekstern vagt»).
+# Kun offentlige adresser + den publishable key (står også i config.js) – ingen hemmeligheder.
+name: Ekstern vagt
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: ekstern-vagt
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Tjek sitet, databasen og betalingen (2 forsøg med 60 sek. imellem)
+        env:
+          SB: https://kcbhtmhgbdbjtfhyfogb.supabase.co
+          KEY: sb_publishable_vXGCextcplNLrGtkz6p0Mw_KZU9eye0
+        run: |
+          check() {
+            fail=""
+            body=$(curl -s -m 20 -w '\n%{http_code}' "https://justdry.dk/?jd_ext=$(date +%s)") || true
+            code=$(echo "$body" | tail -1); echo "$body" | grep -q JustDry && [ "$code" = 200 ] || fail="$fail forside($code)"
+            body=$(curl -s -m 20 -w '\n%{http_code}' "https://justdry.dk/bestil.html?jd_ext=$(date +%s)") || true
+            code=$(echo "$body" | tail -1); echo "$body" | grep -q JustDry && [ "$code" = 200 ] || fail="$fail bestil($code)"
+            code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' -H "apikey: $KEY" "$SB/auth/v1/health") || true
+            [ "$code" = 200 ] || fail="$fail login/auth($code)"
+            code=$(curl -s -m 20 -o /tmp/db.json -w '%{http_code}' -X POST -H "apikey: $KEY" -H "Content-Type: application/json" \
+                   -d '{"p_token":"00000000-0000-0000-0000-000000000000"}' "$SB/rest/v1/rpc/partner_invite_check") || true
+            [ "$code" = 200 ] && grep -q '"ok"' /tmp/db.json || fail="$fail database($code)"
+            code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$SB/functions/v1/prepay-checkout") || true
+            [ "$code" -ge 200 ] 2>/dev/null && [ "$code" -lt 500 ] || fail="$fail betaling($code)"
+            echo "$fail"
+          }
+          r1=$(check); if [ -z "$r1" ]; then echo "✓ Alt svarer"; exit 0; fi
+          echo "Første forsøg fejlede:$r1 – prøver igen om 60 sek."; sleep 60
+          r2=$(check); if [ -z "$r2" ]; then echo "✓ Alt svarer (andet forsøg)"; exit 0; fi
+          echo "::error::JustDry svarer ikke udefra:$r2"; exit 1
+      - name: Ved fejl – opret en sag (GitHub mailer ejeren af repoet)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --label nede --state open --json number --jq length 2>/dev/null || echo 0)
+          if [ "$open" = "0" ]; then
+            gh label create nede --color B60205 -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+            gh issue create -R "$GITHUB_REPOSITORY" --label nede --title "🔴 JustDry svarer ikke udefra ($(TZ=Europe/Copenhagen date '+%d.%m %H:%M'))" \
+              --body "Den eksterne vagt kunne ikke nå justdry.dk/Supabase 2 gange i træk. Se kørslen: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
+      - name: Alt OK igen – luk åbne sager
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list -R "$GITHUB_REPOSITORY" --label nede --state open --json number --jq '.[].number' 2>/dev/null); do
+            gh issue close "$n" -R "$GITHUB_REPOSITORY" -c "🟢 Virker igen $(TZ=Europe/Copenhagen date '+%d.%m %H:%M')"
+          done
