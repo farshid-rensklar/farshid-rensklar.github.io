@@ -90,13 +90,25 @@ async function start(){
 }
 function loginForm(invite){
   shell(`<form class="card" id="lf" novalidate><h1>${invite?'Velkommen som JustDry-partner':'Log ind'}</h1>
-  <p>${invite?'Du er inviteret til at blive JustDry Certified Partner. Skriv din e-mail – vi sender et login-link. Brug den e-mail, du vil logge ind med fremover.':'Skriv din e-mail – vi sender et login-link.'}</p>
+  <p>${invite?'Du er inviteret til at blive JustDry Certified Partner. Skriv din e-mail – vi sender en 6-cifret kode. Brug den e-mail, du vil logge ind med fremover.':'Skriv din e-mail – vi sender en 6-cifret kode.'}</p>
   <label for="em">E-mail<input id="em" type="email" autocomplete="email" required></label><p class="err" id="le" role="alert"></p>
-  <button class="btn" type="submit" id="lb">Send login-link</button><p class="hint">Ved næste skridt slår du to-trins-login til med en kode-app (fx Google Authenticator). Det er påkrævet for alle partnere.</p></form>`);
-  $('lf').onsubmit=async e=>{e.preventDefault();const em=$('em').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('le').textContent='Skriv en gyldig e-mail.';return}
-    $('lb').disabled=true;const {error}=await db.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href,shouldCreateUser:invite}});$('lb').disabled=false;
-    if(error){$('le').textContent='Kunne ikke sende. Prøv igen om lidt.';return}
-    shell(`<div class="card"><h1>Tjek din e-mail</h1><p>Vi har sendt et login-link til <b>${esc(em)}</b>. Åbn det på denne enhed. Kig også i uønsket post.</p></div>`)};
+  <button class="btn" type="submit" id="lb">Send kode</button><p class="hint">Ved næste skridt slår du to-trins-login til med en kode-app (fx Google Authenticator). Det er påkrævet for alle partnere.</p></form>`);
+  $('lf').onsubmit=async e=>{e.preventDefault();const em=$('em').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('le').textContent='Skriv en gyldig e-mail.';return}
+    $('lb').disabled=true;const {data,error}=await db.functions.invoke('partner-login',{body:{email:em,token:tok||''}});$('lb').disabled=false;
+    if(error||!data||!data.ok){let k='';try{k=(await error.context.json()).error}catch(_){k=data&&data.error}
+      $('le').textContent=k==='too_many'?'For mange forsøg. Vent en time og prøv igen.':k==='email_mismatch'?'Brug den e-mail, invitationen blev sendt til.':k==='invite_invalid'?ERR.invite_invalid:k==='staff_account'?ERR.staff_account:'Kunne ikke sende koden. Prøv igen om lidt.';return}
+    codeForm(em,data.type||'magiclink')};
+}
+function codeForm(em,type){
+  shell(`<form class="card" id="cf" novalidate><h1>Skriv koden</h1><p>Hvis <b>${esc(em)}</b> har adgang, har vi sendt en 6-cifret kode fra <code>info@justdry.dk</code>. Kig også i uønsket post.</p>
+  <label for="cd">Kode<input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="font-size:26px;letter-spacing:.3em;text-align:center"></label><p class="err" id="ce" role="alert"></p>
+  <button class="btn" type="submit" id="cb">Log ind</button><button class="btn line" type="button" id="cx">Brug en anden e-mail</button></form>`);
+  $('cd').focus();$('cx').onclick=()=>loginForm(!!tok);
+  $('cf').onsubmit=async e=>{e.preventDefault();const c=$('cd').value.replace(/\D/g,'');if(c.length!==6){$('ce').textContent='Skriv de 6 cifre.';return}
+    $('cb').disabled=true;let r=await db.auth.verifyOtp({email:em,token:c,type});
+    if(r.error&&type!=='magiclink')r=await db.auth.verifyOtp({email:em,token:c,type:'magiclink'});
+    $('cb').disabled=false;if(r.error){$('ce').textContent='Koden passer ikke eller er udløbet. Prøv igen eller få en ny kode.';return}
+    start()};
 }
 
 function draw(){const n=me.steps.next;
