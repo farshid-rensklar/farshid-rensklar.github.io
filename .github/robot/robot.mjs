@@ -95,7 +95,7 @@ for (const [lang, pg] of Object.entries(ORDER)) {
     // som en kunde: vælg adressen fra forslagene (udfylder postnummeret)
     let picked = false;
     for (let i = 0; i < 30 && !picked; i++) {
-      const opt = p.locator('#adrBox [role=option], #adrBox li, #adrBox button, #adrBox div').filter({ hasText: '3000' }).first();
+      const opt = p.locator('#adrBox [role=option]').filter({ hasText: '3000 Helsingør' }).first();
       if (await opt.count() && await opt.isVisible()) { await opt.click(); picked = true } else await p.waitForTimeout(300);
     }
     ok(picked, `${lang}: adresseforslag vises mens man skriver`);
@@ -117,13 +117,16 @@ for (const [lang, pg] of Object.entries(ORDER)) {
       return null;
     });
     S('dato ' + day); await p.fill('#dato', day, { timeout: 8000 }); await p.dispatchEvent('#dato', 'change'); await p.waitForTimeout(800);
-    S('send'); await p.click('#send', { timeout: 8000 });
-    await p.waitForSelector('#review:not([hidden])', { timeout: 15000 });
-    const rv = (await p.textContent('#rvList')) || '';
-    ok(rv.includes('Stjernegade 16'), `${lang}: oversigten viser adressen`, rv.slice(0, 200));
-    await p.screenshot({ path: `${SHOTS}/${lang}-oversigt.png` });
-    if (await p.locator('#startnow').count()) await p.check('#startnow');
-    await Promise.all([p.waitForURL(/checkout\.stripe\.com/, { timeout: 30000 }), p.click('#confirm')]);
+    S('vilkår'); await p.check('#startnow', { timeout: 8000 });
+    const rvTxt = await p.evaluate(() => document.getElementById('f').innerText);
+    S('send');
+    // ét trin: «Gå til betaling» (ældre to-trins-flow: oversigt → Bekræft)
+    await p.click('#send', { timeout: 8000 });
+    await p.waitForFunction(() => /checkout\.stripe\.com/.test(location.href) || !document.getElementById('review').hidden || (document.getElementById('err2') || {}).textContent || document.getElementById('err').textContent, null, { timeout: 30000 });
+    if (!/checkout\.stripe\.com/.test(p.url()) && await p.isVisible('#review')) {
+      S('confirm'); await Promise.all([p.waitForURL(/checkout\.stripe\.com/, { timeout: 30000 }), p.click('#confirm')]);
+    }
+    if (!/checkout\.stripe\.com/.test(p.url())) await p.waitForURL(/checkout\.stripe\.com/, { timeout: 20000 });
     ok(/checkout\.stripe\.com/.test(p.url()), `${lang}: «Gå til betaling» sender kunden til Stripe`);
   } catch (x) {
     const vis = await p.evaluate(() => ['f','formPanel','whenPanel','navn','tlf','post','postLine','postEdit','adr','email','dato','send','review','soon','catalog'].map(i => { const e = document.getElementById(i); if (!e) return i + ':–'; const r = e.getBoundingClientRect(); return i + ':' + (e.hidden || e.closest('[hidden]') ? 'H' : (r.width ? 'v' : '0')) }).join(' ')).catch(() => '');
