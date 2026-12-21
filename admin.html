@@ -903,6 +903,18 @@ rapporter(){
   const svc={};live.forEach(o=>(o.items||[]).forEach(x=>{const k=x.name;svc[k]=svc[k]||{q:0,v:0};svc[k].q+=Number(x.qty)||0;svc[k].v+=(Number(x.qty)||0)*(Number(x.price)||0)}));
   const top=Object.entries(svc).sort((a,b)=>b[1].v-a[1].v).slice(0,10);
   const csv='data:text/csv;charset=utf-8,'+encodeURIComponent('dag;ordrer;omsætning;betalt\n'+days.map(d=>d.join(';')).join('\n'));
+  /* item 17: 💰 Fortjeneste pr. ordre (kun admin, RPC profit_report – databasen regner, ingen Claude) */
+  let profit='';
+  if(isAdmin()){D.profit=D.profit||{};const P=D.profit[ui.rep];
+    if(P===undefined){D.profit[ui.rep]=null;db.rpc('profit_report',{p_month:ui.rep}).then(r=>{D.profit[ui.rep]=r.error?{err:1}:r.data;if(sec==='rapporter')render()})}
+    if(!P)profit=`<div class="card" style="margin-top:12px"><h2>💰 Fortjeneste pr. ordre</h2><p class="hint">${P&&P.err?'Kunne ikke hente tallene.':'Henter …'}</p></div>`;
+    else{const n=P.orders+P.express_n,po=v=>n?kr(Math.round(v/n)):'–',k2=v=>kr(Math.round(v));
+      const rows=[['Omsætning inkl. moms',P.revenue+P.express_rev,0],['Moms (20 %)',-P.moms,1],['Renseri'+(P.renseri_missing?` <span class="hint">(${P.renseri_missing} ordrer uden renseri-bon)</span>`:''),-P.renseri,1],['Bil & brændstof',-P.car,1],['Annoncer',-P.ads,1],[`Kortgebyrer <span class="hint">(anslået ${String(P.fee_pct).replace('.',',')} % + ${String(P.fee_fixed).replace('.',',')} kr.)</span>`,-P.fees,1],['Andre udgifter (bilag + faste, ex moms)',-P.other,1]];
+      const pr=P.profit;
+      profit=`<div class="card" style="margin-top:12px" id="profitCard"><h2>💰 Fortjeneste pr. ordre – ${esc(ui.rep)}</h2><p class="hint" style="margin:0 0 8px">${P.orders} ordrer${P.express_n?` + ${P.express_n} ekspres`:''} · testordrer tælles ikke med · udgifter fra Regnskab (bilag + faste udgifter)</p>
+      <table><thead><tr><th></th><th class="n">I alt</th><th class="n">Pr. ordre</th></tr></thead><tbody>${rows.map(([t,v,neg])=>`<tr><td>${neg?'− ':''}${t}</td><td class="n">${k2(Math.abs(v))}</td><td class="n">${po(Math.abs(v))}</td></tr>`).join('')}
+      <tr style="font-weight:700;border-top:2px solid currentColor"><td>= Fortjeneste</td><td class="n" style="color:${pr<0?'#B03A48':'#1FA35B'}">${k2(pr)}</td><td class="n" style="color:${pr<0?'#B03A48':'#1FA35B'}">${po(pr)}</td></tr></tbody></table>
+      <div class="grid4" style="margin-top:10px"><div class="card stat"><span>Km pr. ordre</span><b>${n&&P.km?String(Math.round(P.km/n*10)/10).replace('.',','):'–'}</b></div><div class="card stat"><span>Faste kunder</span><b>${P.returning} af ${P.customers}</b></div><div class="card stat"><span>Nye kunder</span><b>${P.new}</b></div><div class="card stat"><span>Pris pr. ny kunde</span><b>${P.new&&P.ads?kr(Math.round(P.ads/P.new)):'–'}</b></div></div></div>`}}
   return head('Rapporter','Omsætning efter afhentningsdag · endeligt beløb når det findes',`<div class="tools" style="margin:0"><input type="month" data-act="rep" value="${esc(ui.rep)}" style="width:auto"><a class="btn line sm" href="${csv}" download="justdry-${esc(ui.rep)}.csv">Hent CSV</a></div>`)+
   `<div class="grid4"><div class="card stat"><span>Omsætning</span><b>${kr(sum(live))}</b></div><div class="card stat"><span>Ordrer</span><b>${live.length}</b></div><div class="card stat"><span>Gns. ordre</span><b>${kr(live.length?Math.round(sum(live)/live.length):0)}</b></div><div class="card stat"><span>Rabatter givet</span><b>${kr(live.reduce((a,o)=>a+(o.discount||0),0))}</b></div></div>
   <div class="grid2" style="margin-top:12px">
@@ -912,7 +924,7 @@ rapporter(){
   <div class="grid2" style="margin-top:12px">
     <div class="card scroll"><h2>Pr. dag</h2><table class="stackt"><thead><tr><th>Dag</th><th class="n">Ordrer</th><th class="n">Omsætning</th><th class="n">Betalt</th></tr></thead><tbody>${days.map(([k,n,v,p])=>`<tr><td data-l="Dag">${esc(dk(k))}</td><td data-l="Ordrer" class="n">${n}</td><td data-l="Omsætning" class="n">${kr(v)}</td><td data-l="Betalt" class="n">${kr(p)}</td></tr>`).join('')||'<tr><td colspan="4">Ingen ordrer i måneden.</td></tr>'}</tbody></table></div>
     <div class="card scroll"><h2>Mest solgte (bestilt online)</h2><table><thead><tr><th>Ydelse</th><th class="n">Stk.</th><th class="n">Beløb</th></tr></thead><tbody>${top.map(([n,x])=>`<tr><td>${esc(n)}</td><td class="n">${x.q}</td><td class="n">${kr(x.v)}</td></tr>`).join('')||'<tr><td colspan="3">–</td></tr>'}</tbody></table></div>
-  </div>`;
+  </div>`+profit;
 },
 kunder(){
   const m=custMap(),all=Object.values(m),q=ui.cq||'',seg=ui.cseg||'all',srt=ui.csort||(isAdmin()?'sum':'recent');const nAcc=all.filter(c=>c.acc).length;
