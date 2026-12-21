@@ -317,6 +317,8 @@ async function loadAll(){
   {const mo=await db.from('email_outbox').select('order_id,kind,sent_at,attempts,error,created_at').order('id',{ascending:false}).limit(3000);D.mails=mo.data||[]}
   const err=q.find(r=>r.error);
   ['orders','staff','services','coupons','reviews','locations','payments','complaints','audit','garments','gphotos','settings','closed','spend','custs'].forEach((k,i)=>D[k]=q[i].data||[]);
+  /* 🧪 Testordrer holdes ude af alle tal (rapporter, betalinger, mål, kunder) – ses kun under fanen Test */
+  D.test=D.orders.filter(o=>o.is_test);D.orders=D.orders.filter(o=>!o.is_test);{const tid=new Set(D.test.map(o=>o.id));D.testPay=D.payments.filter(p=>tid.has(p.order_id));D.payments=D.payments.filter(p=>!tid.has(p.order_id))}
   render(err?('Noget kunne ikke hentes: '+err.error.message):'');
 }
 const setting=(k,d)=>((D.settings.find(x=>x.key===k)||{}).value??d);
@@ -492,11 +494,11 @@ function orderCard(o){
   const items=Array.isArray(o.items)?o.items:[];
   const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((o.address||'')+' '+(o.postcode||''));
   const link=(location.origin+location.pathname).replace(/admin\.html$/,'')+(o.lang&&o.lang!=='da'?o.lang+'/':'')+'ordre.html?t='+o.public_token;
-  const pays=D.payments.filter(p=>p.order_id===o.id);
+  const pays=(o.is_test?D.testPay||[]:D.payments).filter(p=>p.order_id===o.id);
   const canPay=cfg.paymentsEnabled&&!o.paid&&o.status!=='annulleret';
   return `<article class="card ord" data-id="${Number(o.id)}">
     <div>
-      <h3>${esc(o.tracking_code||'#'+o.id)} · ${esc(o.name)} ${pills(o)}${D.complaints.some(c=>c.order_id===o.id&&c.status!=='resolved')?'<span class="pill new">klage</span>':''}${o.expert?'<span class="pill">ekspert</span>':''}${o.donate?'<span class="pill">donation</span>':''}${o.want_bag?'<span class="pill new">medbring pose</span>':''}${o.fragrance_free?'<span class="pill">🌿 uden parfume</span>':''}${o.contact_pref==='ring'?'<span class="pill new">📞 vil ringes op</span>':o.contact_pref==='sms'?'<span class="pill">💬 vil have SMS</span>':''}${(()=>{const pk=(D.pockets||[]).find(x=>x.order_id===o.id);return pk?`<span class="pill${pk.returned_at?'':' new'}">🔍 ${pk.returned_at?'ting fra lommen afleveret':'ting fra lommen – skal afleveres'}</span>${pk.photos.map((ph,i)=>` <button class="btn line sm" type="button" data-act="dphoto" data-p="${esc(ph)}">📷 ${i+1}</button>`).join('')}`:''})()}${o.src?`<span class="pill off">${esc(o.src)}</span>`:''}${o.lang&&o.lang!=='da'?`<span class="pill off">${esc(o.lang.toUpperCase())}</span>`:''}</h3>
+      <h3>${esc(o.tracking_code||'#'+o.id)} · ${esc(o.name)} ${pills(o)}${D.complaints.some(c=>c.order_id===o.id&&c.status!=='resolved')?'<span class="pill new">klage</span>':''}${o.expert?'<span class="pill">ekspert</span>':''}${o.donate?'<span class="pill">donation</span>':''}${o.want_bag?'<span class="pill new">medbring pose</span>':''}${o.fragrance_free?'<span class="pill">🌿 uden parfume</span>':''}${o.contact_pref==='ring'?'<span class="pill new">📞 vil ringes op</span>':o.contact_pref==='sms'?'<span class="pill">💬 vil have SMS</span>':''}${(()=>{const pk=(D.pockets||[]).find(x=>x.order_id===o.id);return pk?`<span class="pill${pk.returned_at?'':' new'}">🔍 ${pk.returned_at?'ting fra lommen afleveret':'ting fra lommen – skal afleveres'}</span>${pk.photos.map((ph,i)=>` <button class="btn line sm" type="button" data-act="dphoto" data-p="${esc(ph)}">📷 ${i+1}</button>`).join('')}`:''})()}${o.src?`<span class="pill off">${esc(o.src)}</span>`:''}${o.lang&&o.lang!=='da'?`<span class="pill off">${esc(o.lang.toUpperCase())}</span>`:''}${o.is_test?'<span class="pill off">🧪 test</span>':''}</h3>${isAdmin()&&(o.is_test||o.status==='annulleret'||o.status==='ny')?`<p class="hint" style="margin:2px 0 0"><button class="btn line sm" type="button" data-act="toggleTest">${o.is_test?'↩ Ikke en test – tæl med':'🧪 Marker som test (tælles ikke med)'}</button></p>`:''}
       <div class="meta">
         <span>Afhentning: <b>${esc(dk(o.pickup_date))}</b> · ${esc(o.pickup_slot)}${o.picked_up_at?` · hentet ${esc(dt(o.picked_up_at))}${o.picked_up_by?' af '+esc(staffName(o.picked_up_by)):''}`:''}</span>
         <span>Levering: <b>${o.delivery_date?esc(dk(o.delivery_date))+' · '+esc(o.delivery_slot||''):'ikke planlagt'}</b>${o.delivered_at?` · leveret ${esc(dt(o.delivered_at))}${o.delivered_by?' af '+esc(staffName(o.delivered_by)):''}`:''}</span>
@@ -822,11 +824,11 @@ kontor(){
 },
 ordrer(){
   const t=today();
-  if(ui.open){const o=D.orders.find(x=>x.id===ui.open);if(o)return head('Ordre #'+Number(o.id),'',`<button class="btn line sm" type="button" data-act="closeOrder">‹ Tilbage</button>`)+orderCard(o)}
+  if(ui.open){const o=D.orders.find(x=>x.id===ui.open)||(D.test||[]).find(x=>x.id===ui.open);if(o)return head('Ordre #'+Number(o.id),'',`<button class="btn line sm" type="button" data-act="closeOrder">‹ Tilbage</button>`)+orderCard(o)}
   const F={today:o=>o.pickup_date===t&&isOpen(o),new:F_NEW,progress:o=>['bekræftet','hentet','i rens'].includes(o.status),ready:o=>o.status==='klar',next:o=>o.pickup_date>t&&isOpen(o),open:isOpen,done:o=>!isOpen(o),all:()=>true};
-  let r=ui.q?search(ui.q):D.orders.filter(F[ui.view]||F.all);
+  let r=ui.view==='test'&&!ui.q?(D.test||[]).slice().reverse():ui.q?search(ui.q):D.orders.filter(F[ui.view]||F.all);
   if(!ui.q&&['done','all'].includes(ui.view))r=r.slice().reverse();
-  return head('Ordrer',r.length+' ordrer'+(ui.q?' · søgning: '+esc(ui.q):''))+`<div class="tools">${tabs([['today','I dag'],['new','Nye'],['progress','I gang'],['ready','Klar'],['next','Kommende'],['open','Alle aktive'],['done','Afsluttede'],['all','Alle']],ui.q?'':ui.view,'view')}</div><div class="stack">${r.length?r.slice(0,100).map(orderCard).join(''):'<div class="empty">Ingen ordrer her.</div>'}${r.length>100?'<p class="hint">Viser de første 100. Brug søgningen for at finde en bestemt ordre.</p>':''}</div>`;
+  return head('Ordrer',r.length+' ordrer'+(ui.q?' · søgning: '+esc(ui.q):''))+`<div class="tools">${tabs([['today','I dag'],['new','Nye'],['progress','I gang'],['ready','Klar'],['next','Kommende'],['open','Alle aktive'],['done','Afsluttede'],['all','Alle'],...((D.test||[]).length?[['test','🧪 Test ('+D.test.length+')']]:[])],ui.q?'':ui.view,'view')}</div><div class="stack">${r.length?r.slice(0,100).map(orderCard).join(''):'<div class="empty">Ingen ordrer her.</div>'}${r.length>100?'<p class="hint">Viser de første 100. Brug søgningen for at finde en bestemt ordre.</p>':''}</div>`;
 },
 kalender(){
   const [y,m]=ui.month.split('-').map(Number),first=new Date(y,m-1,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
@@ -1143,6 +1145,7 @@ main.addEventListener('click',async e=>{{const sk=e.target.closest('[data-sk]');
   if(a==='gov'){ui.view=b.dataset.v;go('ordrer')}
   if(a==='dash'){const k=b.dataset.k,v=b.dataset.v;if(k==='route'){ui.routeDay=today();ui.routeType=v;ui.zone='';go('rute')}else if(k==='gov'){ui.view=v;go('ordrer')}else go(v);return}
   if(a==='closeOrder'){closeOrder();return}
+  if(a==='toggleTest'){const id=+b.closest('[data-id]').dataset.id,o=D.orders.find(x=>x.id===id)||(D.test||[]).find(x=>x.id===id);if(!o)return;const v=!o.is_test;if(v&&!confirm('Marker ordre #'+id+' som test? Den tælles så ikke med i omsætning, rapporter og mål.'))return;if(await act(()=>db.from('orders').update({is_test:v}).eq('id',id))){toast(v?'Markeret som test':'Tælles med igen');await loadAll()}return}
   if(a==='mon'){const v=+b.dataset.v;if(!v){ui.month=today().slice(0,7);ui.day=today()}else{const [y,m]=ui.month.split('-').map(Number);ui.month=iso(new Date(y,m-1+v,15)).slice(0,7)}render()}
   if(a==='day'){ui.day=b.dataset.v;render()}
   if(a==='cseg'){ui.cseg=b.dataset.v;render()}
