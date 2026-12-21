@@ -985,10 +985,12 @@ klager(){
 },
 log(){
   const T={customer_card:'📞 Så kundekort for',orders:'Ordre',services:'Pris/service',coupons:'Rabatkode',staff:'Medarbejder',locations:'Postnummer',settings:'Indstilling',payments:'Betaling',complaints:'Klage',garments:'Tøjstykke',bilag:'Bilag',faste_udgifter:'Fast udgift',time_entries:'Timer',mileage:'Kørsel',maaned_lukket:'Måned lukket'};
-  const F={status:'Status',staff_note:'Intern note',note:'Note',driver_id:'Chauffør',pickup_date:'Afhentningsdag',pickup_slot:'Afhentningstid',delivery_date:'Leveringsdag',delivery_slot:'Leveringstid',final_amount:'Endeligt beløb',amount_confirmed:'Beløb bekræftet',paid:'Betalt',payment_method:'Betalingsmåde',payment_status:'Betaling',items:'Stykker',total:'I alt',subtotal:'Tøj',discount:'Rabat',address:'Adresse',postcode:'Postnummer',phone:'Telefon',email:'E-mail',name:'Navn',price:'Pris',active:'Aktiv',role:'Rolle',value:'Værdi',visible:'Synlig',resolution:'Løsning',expires:'Udløber',max_uses:'Maks. brug',uses:'Brugt',zone:'Zone',town:'By',category:'Kategori',sort:'Rækkefølge',picked_up_at:'Hentet',delivered_at:'Leveret',picked_up_by:'Hentet af',delivered_by:'Leveret af',on_way_at:'På vej',delivery_note:'Leveret hvor',lat:'Kort (bredde)',lng:'Kort (længde)',started_at:'Start',ended_at:'Slut',paused_at:'Pause',break_min:'Pause (min)',amount:'Beløb',vat:'Moms',supplier:'Leverandør',bilag_date:'Dato',bogfort_at:'Bogført',refunded_at:'Refunderet',paid_by:'Betalt med',km_start:'Start km',km_end:'Slut km',purpose:'Formål'};
+  const F={status:'Status',staff_note:'Intern note',note:'Note',driver_id:'Chauffør',pickup_date:'Afhentningsdag',pickup_slot:'Afhentningstid',delivery_date:'Leveringsdag',delivery_slot:'Leveringstid',final_amount:'Endeligt beløb',amount_confirmed:'Beløb bekræftet',paid:'Betalt',payment_method:'Betalingsmåde',payment_status:'Betaling',items:'Stykker',total:'I alt',subtotal:'Tøj',discount:'Rabat',address:'Adresse',postcode:'Postnummer',phone:'Telefon',email:'E-mail',name:'Navn',price:'Pris',active:'Aktiv',role:'Rolle',value:'Værdi',visible:'Synlig',resolution:'Løsning',expires:'Udløber',max_uses:'Maks. brug',uses:'Brugt',zone:'Zone',town:'By',category:'Kategori',sort:'Rækkefølge',picked_up_at:'Hentet',delivered_at:'Leveret',picked_up_by:'Hentet af',delivered_by:'Leveret af',on_way_at:'På vej',delivery_note:'Leveret hvor',lat:'Kort (bredde)',lng:'Kort (længde)',started_at:'Start',ended_at:'Slut',paused_at:'Pause',break_min:'Pause (min)',amount:'Beløb',vat:'Moms',supplier:'Leverandør',bilag_date:'Dato',bogfort_at:'Bogført',refunded_at:'Refunderet',paid_by:'Betalt med',km_start:'Start km',km_end:'Slut km',purpose:'Formål',paid_at:'Betalt',refunded_amount:'Refunderet beløb',cleaning_at:'I rens',renseri_ticket:'Renseri-bon',renseri_ticket_at:'Bon registreret',renseri_ticket_count:'Stk. på bon',renseri_ticket_photo:'Foto af bon',renseri_ticket_price:'Bon-pris',tag_no:'Mærke-nr.',ai_at:'AI-beskrevet',color:'Farve',ai_description:'AI-beskrivelse',method:'Metode',receipt_url:'Kvittering',order_id:'Ordre',garment_id:'Tøjstykke'};
   const LANG={da:'dansk',en:'engelsk',de:'tysk',sv:'svensk'};
   const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-/;
-  const val=(k,v)=>{if(v===null||v===undefined||v==='')return '–';if(typeof v==='boolean')return v?'ja':'nej';
+  const val=(k,v,tb)=>{if(v===null||v===undefined||v==='')return '–';if(typeof v==='boolean')return v?'ja':'nej';
+    if(tb==='payments'&&(k==='amount'||k==='refunded_amount')&&!isNaN(v))return (Number(v)/100).toLocaleString('da-DK',{minimumFractionDigits:2,maximumFractionDigits:2})+' kr.';
+    if(typeof v==='string'&&/\/renseri\/|\.(jpe?g|png|webp)$/i.test(v))return 'foto gemt';
     if(typeof v==='string'&&UUID.test(v))return staffName(v)||'(fjernet person)';
     if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(v))return dt(v);
     if(Array.isArray(v))return k==='items'?v.map(x=>(x.qty||1)+'× '+(x.name||'')).join(', '):v.length+' stk.';
@@ -998,18 +1000,19 @@ log(){
     if(a.action!=='update'){if(a.table_name==='staff')return '';const c=a.changes||{},nm=c.name||(c.names&&c.names.da)||c.town||c.code||'';return nm?esc(String(nm)):''}
     const out=[];for(const [k,[o,n]] of Object.entries(a.changes||{})){
       if(o&&n&&typeof o==='object'&&typeof n==='object'&&!Array.isArray(o)){ // fx navne pr. sprog: vis kun det sprog, der ændrede sig
-        for(const l of new Set([...Object.keys(o),...Object.keys(n)]))if(o[l]!==n[l])out.push(`<b>${esc((F[k]||'Navn')+' ('+(LANG[l]||l)+')')}</b>: ${esc(val(k,o[l]))} → ${esc(val(k,n[l]))}`);continue}
-      out.push(`<b>${esc(F[k]||k)}</b>: ${esc(val(k,o)).slice(0,90)} → ${esc(val(k,n)).slice(0,90)}`)}
+        for(const l of new Set([...Object.keys(o),...Object.keys(n)]))if(o[l]!==n[l])out.push(`<b>${esc((F[k]||'Navn')+' ('+(LANG[l]||l)+')')}</b>: ${esc(val(k,o[l],a.table_name))} → ${esc(val(k,n[l],a.table_name))}`);continue}
+      out.push(`<b>${esc(F[k]||k)}</b>: ${esc(val(k,o,a.table_name)).slice(0,90)} → ${esc(val(k,n,a.table_name)).slice(0,90)}`)}
     return out.join('<br>')};
   const who=a=>a.actor_name==='system/kunde'?(['orders','complaints','payments'].includes(a.table_name)?'Kunde/system':'System'):(a.actor_name||'System');
   const isSys=a=>!a.actor&&['services','locations','settings'].includes(a.table_name)&&(a.actor_name==='system/kunde'||a.actor_name==='System'||!a.actor_name);
   const what=a=>a.table_name==='staff'?(staffName(a.row_id)||(a.changes&&a.changes.name)||'medarbejder'):(a.row_id||'');
   const f=ui.logf??'people';
-  const list=D.audit.filter(a=>f==='all'?true:f==='people'?!isSys(a):a.table_name===f);
+  const lq=(ui.logq||'').trim().toLowerCase();
+  const list=D.audit.filter(a=>f==='all'?true:f==='people'?!isSys(a):a.table_name===f).filter(a=>!lq||(who(a)+' '+(T[a.table_name]||a.table_name)+' '+what(a)+' '+dt(a.at)+' '+lines(a).replace(/<[^>]+>/g,'')).toLowerCase().includes(lq));
   const nSys=D.audit.filter(isSys).length;
-  return head('Revisionslog','Hvem ændrede hvad – de seneste 500 handlinger. Loggen kan ikke ændres eller slettes.',`<select data-act="logf" style="width:auto"><option value="people" ${f==='people'?'selected':''}>Personer (uden systemændringer)</option><option value="all" ${f==='all'?'selected':''}>Alt</option>${Object.entries(T).map(([k,n])=>`<option value="${k}" ${k===f?'selected':''}>${n}</option>`).join('')}</select>`)+
+  return head('Revisionslog','Hvem ændrede hvad – nyeste først ('+D.audit.length+' handlinger hentet). Loggen kan ikke ændres eller slettes.',`<input data-act="logq" type="search" placeholder="Søg: navn, ordre-nr., dato …" value="${esc(ui.logq||'')}" style="width:auto;min-width:200px"> <select data-act="logf" style="width:auto"><option value="people" ${f==='people'?'selected':''}>Personer (uden systemændringer)</option><option value="all" ${f==='all'?'selected':''}>Alt</option>${Object.entries(T).map(([k,n])=>`<option value="${k}" ${k===f?'selected':''}>${n}</option>`).join('')}</select>`)+
   (f==='people'&&nSys?`<p class="hint">${nSys} automatiske systemændringer (fx priser, oversættelser og postnumre ved opsætning) er skjult. Vælg «Alt» for at se dem.</p>`:'')+
-  `<div class="card loglist">${list.map(a=>`<div class="lrow"><div class="lh"><span class="lt">${esc(dt(a.at))}</span> · <b>${esc(who(a))}</b> · ${esc(T[a.table_name]||a.table_name)} ${esc(what(a))} <span class="pill ${a.action==='delete'?'new':'off'}">${esc({insert:'oprettet',update:'ændret',delete:'slettet'}[a.action]||a.action)}</span></div>${(()=>{const l=lines(a);return l?`<div class="lc">${l}</div>`:''})()}</div>`).join('')||'<p class="empty">Intet endnu.</p>'}</div>`;
+  `<div class="card loglist">${list.map(a=>`<div class="lrow"><div class="lh"><span class="lt">${esc(dt(a.at))}</span> · <b>${esc(who(a))}</b> · ${esc(T[a.table_name]||a.table_name)} ${esc(what(a))} <span class="pill ${a.action==='delete'?'new':'off'}">${esc({insert:'oprettet',update:'ændret',delete:'slettet'}[a.action]||a.action)}</span></div>${(()=>{const l=lines(a);return l?`<div class="lc">${l}</div>`:''})()}</div>`).join('')||'<p class="empty">Intet fundet.</p>'}</div>`+(D.audit.length&&!ui.logEnd?`<p style="text-align:center;margin-top:12px"><button class="btn line sm" type="button" data-act="logMore">Hent 500 ældre</button></p>`:'');
 },
 chauffoerer(){return invites('driver')+`<div class="card" style="margin-top:12px"><h2>📍 Besked til chaufførerne om position</h2><p class="hint">Giv chaufførerne denne tekst skriftligt (fx på SMS eller mail), før de begynder. Det kræver persondataloven. Appen viser også selv en kort forklaring første gang.</p><pre class="note" id="gpsTxt" style="white-space:pre-wrap">Når du er på arbejde i JustDry-appen, gemmer appen din position: når du trykker På vej, Hent eller Aflever, og ca. hvert 2. minut, mens din arbejdsdag er startet. Når du holder pause eller trykker Slut for i dag, gemmes din position ikke. Formålet er at planlægge ruten, svare kunder på hvor langt chaufføren er, og dokumentere afhentning og levering. Kun JustDry (ejer og kundeservice) kan se positionen. Den slettes automatisk efter 60 dage. Du kan altid spørge, hvad vi har gemt om dig.</pre><button class="btn line sm" type="button" data-act="gpsCopy">Kopiér tekst</button></div>`},
 kundeservice(){return invites('staff')},
@@ -1081,6 +1084,7 @@ main.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.act==='routeType'){ui.routeType=t.value;ui.zone='';render()}
   if(t.dataset.act==='zone'){ui.zone=t.value;render()}
   if(t.dataset.act==='logf'){ui.logf=t.value;render()}
+  if(t.dataset.act==='logq'){ui.logq=t.value;render()}
   if(t.dataset.act==='rep'){ui.rep=t.value||today().slice(0,7);render()}
   if(t.dataset.act==='mk'){ui.mk=t.value||today().slice(0,7);render()}
   if(t.dataset.act==='base')render();
@@ -1094,6 +1098,7 @@ main.addEventListener('click',async e=>{{const sk=e.target.closest('[data-sk]');
   const cust=e.target.closest('[data-search]');if(cust&&!e.target.closest('a,button')){ui.q=cust.dataset.search;$('gsearch').value=ui.q;go('ordrer');ui.q=cust.dataset.search;render();return}
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act;
   if(a==='goKontor'){go('kontor');return}
+  if(a==='logMore'){b.disabled=true;const minId=Math.min(...D.audit.map(x=>x.id));const r=await db.from('audit_log').select('*').lt('id',minId).order('id',{ascending:false}).limit(500);b.disabled=false;if(r.error){toast(friendly(r.error.message),true);return}D.audit=D.audit.concat(r.data||[]);if((r.data||[]).length<500)ui.logEnd=1;render();return}
   if(a==='goSec'){go(b.dataset.v);return}
   if(a==='mCopy'||a==='mCopyAi'){const t=(a==='mCopy'?b.closest('.mp').querySelector('.mtxt'):b.closest('details').querySelector('.mai')).textContent;try{await navigator.clipboard.writeText(t);toast('Teksten er kopieret')}catch(_){toast('Kopiér teksten manuelt',true)}return}
   if(a==='mDecide'){const box=b.closest('[data-mp]'),id=+box.dataset.mp,v=b.dataset.v,inp=box.querySelector('[data-f=mnote]'),note=inp?inp.value.trim():'';if(b.dataset.note&&!note){toast('Skriv en note først',true);return}b.disabled=true;
