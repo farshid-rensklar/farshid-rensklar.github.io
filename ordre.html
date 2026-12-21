@@ -285,7 +285,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 </script>
 
 <script src="config.js?v=cd66ca26"></script>
-<script src="assets/js/push.js?v=29cde113"></script>
+<script src="assets/js/rate.js?v=9b1ee137"></script><script src="assets/js/push.js?v=29cde113"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script>
@@ -431,6 +431,7 @@ async function load(note){
   page.innerHTML=`
   ${note?`<p class="alert ok" role="status">${esc(note)}</p>`:''}
   <div id="pushBox" hidden></div>
+  ${done?'<section class="panel jdr" id="rateBox" hidden></section>':''}
   <section class="panel">
     <h2>${esc(cap(day(o.pickup_date)))}</h2>
     ${o.on_way&&!cancelled?`<p class="alert ok onway" role="status" style="margin:10px 0 0">${esc(T.on_way)}</p>`:''}${o.delivery_note&&o.status==='leveret'?`<p style="margin:10px 0 0;color:var(--soft)">${esc(T.left_at.replace('{note}',o.delivery_note))}</p>`:''}
@@ -460,6 +461,7 @@ async function load(note){
   ${recent()}`;
   /* v12.99c: «Få besked på telefonen» fjernet – kunden får SMS (Farshid 19.12) */
   moveMount(o);
+  if(window.JDRate)JDRate.mount(db,token,o,LANG);
   garments(o).catch(()=>{});
   /* v12.83: betalt ved bestilling, men kontoret har bekræftet et højere beløb (fx flere kg) → betal resten */
   if(paid&&cfg.paymentsEnabled&&o.amount_confirmed&&db)db.rpc('order_due',{p_token:token}).then(({data:due})=>{const box=$('dueBox');if(!box||!(due>0))return;
