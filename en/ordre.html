@@ -449,8 +449,10 @@ async function load(note){
       ${items.length?items.map(x=>WFID.has(x.id)?`<div><span>${o.wash_kg!=null?String(o.wash_kg).replace('.',LANG==='en'?'.':',')+' kg':''} ${esc(names.get(x.id)||x.name)}</span><span>${o.wash_kg!=null?money(Math.round(o.wash_kg*(Number(x.price)||0))):money(Number(x.price)||0)+'/kg'}</span></div>`:`<div><span>${Number(x.qty)||0} × ${esc(names.get(x.id)||x.name)}</span><span>${money((Number(x.qty)||0)*(Number(x.price)||0))}</span></div>`).join(''):`<div><span>${esc(T.count_later)}</span><span></span></div>`}
       ${o.discount?`<div><span>${esc(T.discount)}${o.coupon_code?' ('+esc(o.coupon_code)+')':''}</span><span>−${money(o.discount)}</span></div>`:''}
       <div><span>${esc(T.delivery_fee)}</span><span>${o.delivery_fee?money(o.delivery_fee):esc(T.free)}</span></div>
+      ${o.min_fill>0?`<div><span>${esc('Top-up to minimum {n}'.replace('{n}',money(amount)))}</span><span>${money(o.min_fill)}</span></div>`:''}
       <div class="tot"><span>${esc(o.amount_confirmed?T.final:T.total)}</span><span>${hasWF&&!o.amount_confirmed?esc('Paid at pickup'):money(amount)}</span></div>
     </div>
+    ${o.wash_kg!=null&&o.weighed?`<p class="soft" style="margin:10px 0 0;font-size:14px">${esc('⚖️ Weighed at your door {t} · {kg} kg – the driver showed you the scale'.replace('{t}',o.weighed_at?new Date(o.weighed_at).toLocaleString('en-GB',{timeZone:'Europe/Copenhagen',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'').replace('{kg}',String(o.wash_kg).replace('.',LANG==='en'?'.':',')))}</p>`:''}
     ${canReorder?`<div class="acts" style="margin-top:14px"><button class="btn line" type="button" id="reorder">${esc(T.reorder)}</button></div>`:''}
   </section>
   ${cancelled?'':`<section class="panel pay">${pay}</section>`}
@@ -501,7 +503,7 @@ async function load(note){
     fbf.reset();m.className='alert ok';m.textContent=T.fb_ok});
 }
 /* v13.52: siden følger med live – tjekker hvert minut, og tegner kun igen når status/«på vej»/betaling har ændret sig og kunden ikke er i gang med at skrive */
-let liveSig=null;const sigOf=o=>o?JSON.stringify([o.status,o.on_way,o.paid,o.payment_status,o.final_amount]):null;
+let liveSig=null;const sigOf=o=>o?JSON.stringify([o.status,o.on_way,o.paid,o.payment_status,o.final_amount,o.wash_kg,o.min_fill]):null;
 setInterval(async()=>{if(!db||!token||!UUID.test(token)||document.visibilityState!=='visible'||!navigator.onLine)return;
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
   try{const {data}=await db.rpc('get_order_public',{p_token:token});const s=sigOf(data);if(!s)return;if(liveSig===null){liveSig=s;return}if(s!==liveSig){liveSig=s;load()}}catch(_){}},60000);

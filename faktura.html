@@ -64,10 +64,10 @@ L=I[f.lang]?f.lang:'da';const T=I[L];document.documentElement.lang=L;document.ti
 const kr=v=>(Number(v)||0).toLocaleString(LOC[L],{minimumFractionDigits:2,maximumFractionDigits:2});
 const d=v=>v?new Date(v+'T12:00:00').toLocaleDateString(LOC[L],{day:'numeric',month:'long',year:'numeric'}):'';
 const items=Array.isArray(f.items)?f.items:[];
-const sub=items.reduce((a,x)=>a+(Number(x.qty)||0)*(Number(x.price)||0),0);
+const isWF=x=>f.wf_id!=null&&Number(x.id)===Number(f.wf_id)&&f.wash_kg!=null,lineAmt=x=>isWF(x)?Math.round(Number(f.wash_kg)*(Number(x.price)||0)):(Number(x.qty)||0)*(Number(x.price)||0);const sub=items.reduce((a,x)=>a+lineAmt(x),0),mfill=Number(f.min_fill)||0,MF={da:'Op til minimum',en:'Top-up to minimum',de:'Aufstockung auf Mindestbetrag',sv:'Upp till minimum'};
 const fee=Number(f.fee)||0,disc=Number(f.discount)||0,total=Number(f.total)||0;
-const adj=items.length?Math.round((total-(sub-disc+fee))*100)/100:0;
-const rows=items.length?items.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${Number(x.qty)||0}</td><td class="n">${kr(x.price)}</td><td class="n">${kr((Number(x.qty)||0)*(Number(x.price)||0))}</td></tr>`).join('')
+const adj=items.length?Math.round((total-(sub-disc+fee+mfill))*100)/100:0;
+const rows=items.length?items.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${isWF(x)?String(f.wash_kg).replace('.',L==='en'?'.':',')+' kg':Number(x.qty)||0}</td><td class="n">${kr(x.price)}${isWF(x)?'/kg':''}</td><td class="n">${kr(lineAmt(x))}</td></tr>`).join('')
   :`<tr><td>${esc(T.counted)}</td><td class="n">1</td><td class="n">${kr(total-fee)}</td><td class="n">${kr(total-fee)}</td></tr>`;
 const ret=(f.lang&&f.lang!=='da'?f.lang+'/':'')+'ordre.html?t='+encodeURIComponent(tok);
 out.innerHTML=`<div class="page">
@@ -81,7 +81,7 @@ out.innerHTML=`<div class="page">
   <table><thead><tr><th>${esc(T.item)}</th><th class="n">${esc(T.qty)}</th><th class="n">${esc(T.price)}</th><th class="n">${esc(T.amount)}</th></tr></thead><tbody>${rows}</tbody>
   <tfoot>${items.length?`<tr><td colspan="3">${esc(T.sub)}</td><td class="n">${kr(sub)}</td></tr>`:''}
    ${disc?`<tr><td colspan="3">${esc(T.disc)}${f.coupon?' ('+esc(f.coupon)+')':''}</td><td class="n">−${kr(disc)}</td></tr>`:''}
-   <tr><td colspan="3">${esc(T.fee)}</td><td class="n">${fee?kr(fee):esc(T.free)}</td></tr>
+   <tr><td colspan="3">${esc(T.fee)}</td><td class="n">${fee?kr(fee):esc(T.free)}</td></tr>    ${mfill>0?`<tr><td colspan="3">${esc((MF[L]||MF.da)+' '+kr(total))}</td><td class="n">${kr(mfill)}</td></tr>`:''}
    ${Math.abs(adj)>=0.01?`<tr><td colspan="3">${esc(T.adj)}</td><td class="n">${adj<0?'−':''}${kr(Math.abs(adj))}</td></tr>`:''}
    <tr class="tot"><td colspan="3">${esc(T.total)}</td><td class="n">${kr(total)}</td></tr>
    <tr><td colspan="3">${esc(T.vat)}</td><td class="n">${kr(f.vat)}</td></tr></tfoot></table>
