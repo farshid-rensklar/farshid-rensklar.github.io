@@ -11,7 +11,7 @@ const e=s=>C.esc(s),kr=n=>(+n||0).toLocaleString('da-DK')+' kr.';
 const dt=d=>d?new Date(d).toLocaleString('da-DK',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'–';
 const dd=d=>d?new Date(String(d).length===10?d+'T12:00:00':d).toLocaleDateString('da-DK',{day:'numeric',month:'short',year:'numeric'}):'–';
 const pill=s=>`<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;background:${STC[s]||'#555'}">${e(ST[s]||s)}</span>`;
-const ERR={'JD:partners_off':'Partnernetværket er slukket – kun testinvitationer.','JD:reason':'Skriv en begrundelse (partneren ser den).','JD:evidence':'Advarsel kræver bevis: foto eller tag-scanning.','JD:no_test_job':'Partneren har ikke lavet en testordre endnu.','JD:signer':'Underskriveren matcher ikke CVR – kan ikke godkendes.','JD:not_test_order':'Ordren skal være en testordre (is_test).','JD:ref':'Skriv bankens reference.'};
+const ERR={'JD:file':'Upload PDF-filen igen.','JD:fields':'Udfyld alle felter.','JD:partners_off':'Partnernetværket er slukket – kun testinvitationer.','JD:reason':'Skriv en begrundelse (partneren ser den).','JD:evidence':'Advarsel kræver bevis: foto eller tag-scanning.','JD:no_test_job':'Partneren har ikke lavet en testordre endnu.','JD:signer':'Underskriveren matcher ikke CVR – kan ikke godkendes.','JD:not_test_order':'Ordren skal være en testordre (is_test).','JD:ref':'Skriv bankens reference.'};
 const msg=m=>{for(const k in ERR)if(String(m).includes(k))return ERR[k];if(String(m).includes('JD:step_order'))return 'Trin mangler først: '+(STEP[String(m).split(' ').pop()]||String(m).split(' ').pop());return C.friendly(m)};
 async function rpc(fn,args){const {data,error}=await C.db.rpc(fn,args||{});if(error){C.toast(msg(error.message),true);throw error}return data}
 async function load(){if(S.loading)return;S.loading=true;S.err='';
@@ -52,6 +52,7 @@ function detHtml(){const p=S.det;if(!p)return '<p>Henter…</p>';const s=p.steps
   <div class="card"><h2>Handlinger</h2>
    ${ins?`<p>Forsikring: ${e(ins.insurer)} nr. ${e(ins.policy_no)} · sum ${kr(ins.sum_insured)} · selvrisiko ${kr(ins.deductible)} · udløber ${dd(ins.expires_on)} · <b>${e(ins.status)}</b> <button class="btn line sm" type="button" data-pa="file" data-f="${e(ins.file_path)}">Se police</button></p>
    ${ins.status==='pending'?`<div class="row"><label>Note<input id="paInsNote"></label><button class="btn sm" type="button" data-pa="act" data-a="insurance" data-ok="1">Godkend forsikring</button><button class="btn del sm" type="button" data-pa="act" data-a="insurance" data-ok="0">Afvis</button></div>`:''}`:'<p class="hint">Ingen forsikring uploadet.</p>'}
+   ${!s.contract&&s.quiz?`<form class="row" data-paform="contract" style="margin-top:8px"><label>Underskrevet kontrakt (PDF fra Addo Sign)<input name="pdf" type="file" accept="application/pdf" required></label><label>Underskriver (navn som i MitID)<input name="signer" value="${e(p.signer_name||'')}" required></label><label>Addo-reference<input name="ref" required></label><button class="btn line sm" type="submit">Registrér underskrift</button><button class="btn line sm" type="button" data-pa="pdf">📄 Kontrakt til Addo (PDF)</button></form><p class="hint">Underskriveren tjekkes automatisk mod ejerne i CVR.</p>`:''}
    <div class="row" style="margin-top:8px"><label>Depositum modtaget (kr.)<input id="paDep" type="number" min="1" value="${e(S.data&&S.data.settings.partner_deposit_dkk)}"></label><button class="btn line sm" type="button" data-pa="act" data-a="deposit">Registrér depositum</button></div>
    <div class="row" style="margin-top:8px"><label>Testordre nr. (is_test)<input id="paTest" type="number" min="1"></label><button class="btn line sm" type="button" data-pa="act" data-a="test_offer">Send testordre</button><button class="btn line sm" type="button" data-pa="act" data-a="test_order_ok">Testordre godkendt</button></div>
    <div class="row" style="margin-top:8px">${p.status==='pending_approval'||s.next==='approval'?'<button class="btn" type="button" data-pa="act" data-a="approve">Godkend → prøveperiode</button>':''}
@@ -89,6 +90,15 @@ P.click=async el=>{const a=el.dataset.pa;
   if(a==='revoke'){if(!confirm('Tilbagekald linket?'))return;try{await rpc('partner_admin_revoke_invite',{p_token:el.dataset.t});load()}catch(_){}return}
   if(a==='file'){const {data,error}=await C.db.storage.from('partner-docs').createSignedUrl(el.dataset.f,300);if(error){C.toast(msg(error.message),true);return}window.open(data.signedUrl,'_blank','noopener');return}
   if(a==='act'){act(el.dataset.a,el);return}
+  if(a==='pdf'){const p=S.det,v=+(S.data.settings.partner_rules_version||1);
+    const {data:r,error}=await C.db.from('partner_rules_versions').select('*').eq('version',v).single();if(error){C.toast(msg(error.message),true);return}
+    const md=e(r.contract_md).replace(/^# (.*)$/gm,'<h1>$1</h1>').replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\*(.*?)\*/g,'<i>$1</i>').replace(/\n\n/g,'</p><p>');
+    const w=window.open('','_blank');if(!w){C.toast('Tillad pop-up for at lave PDF.',true);return}
+    w.document.write(`<!doctype html><html lang="da"><head><meta charset="utf-8"><title>JustDry partneraftale – ${e(p.company_name||'')}</title><style>body{font:11.5pt/1.55 Georgia,serif;color:#111;max-width:720px;margin:28px auto;padding:0 18px}h1{font-size:20pt}h2{font-size:13pt;margin:18px 0 4px}table{border-collapse:collapse;width:100%;margin:10px 0}td{border:1px solid #bbb;padding:6px 8px;vertical-align:top}.k{width:38%;color:#444}@media print{button{display:none}}</style></head><body>
+    <p><button onclick="print()">Gem som PDF / Udskriv</button></p><p>${md}</p>
+    <table><tr><td class="k">Partner</td><td>${e(p.company_name||'')}</td></tr><tr><td class="k">CVR</td><td>${e(p.cvr||'')}</td></tr><tr><td class="k">Adresse</td><td>${e(p.address||'')}, ${e(p.postcode||'')} ${e(p.city||'')}</td></tr><tr><td class="k">Underskriver (ifølge CVR)</td><td>${e(p.signer_name||'')}</td></tr><tr><td class="k">Provision</td><td>${e(p.commission_pct)} % af ordrens værdi</td></tr><tr><td class="k">Depositum</td><td>${kr(S.data.settings.partner_deposit_dkk)}</td></tr><tr><td class="k">Zoner / kapacitet</td><td>${e((p.zones||[]).join(', '))} / ${p.daily_capacity} stk. pr. dag</td></tr><tr><td class="k">Regler</td><td>Version ${v} – accepteret punkt for punkt i JustDry-appen (log med tid og IP)</td></tr></table>
+    <h1>Regler (bilag 1)</h1>${(r.sections||[]).map(x=>`<h2>${e(x.title)}</h2><p>${e(x.text)}</p>`).join('')}
+    <p style="margin-top:30px">Underskrives digitalt med MitID.</p></body></html>`);w.document.close();return}
   if(a==='appeal'){const t=(document.getElementById('paAp'+el.dataset.id)||{}).value||'';if(t.trim().length<5){C.toast('Skriv et svar til partneren.',true);return}
     try{await rpc('partner_admin_appeal',{p_warning:+el.dataset.id,p_revoke:el.dataset.r==='1',p_text:t});load()}catch(_){}return}
   if(a==='pay'){let ref=null;if(el.dataset.a==='paid'){ref=prompt('Bankens reference for overførslen:');if(!ref)return}
@@ -100,6 +110,9 @@ P.submit=async f=>{const k=f.dataset.paform,v=n=>(f.elements[n]&&f.elements[n].v
       S.link=location.origin+'/partner.html?i='+t;load();return}
     if(k==='warn'){if(!confirm('Give advarsel? Partneren kan se den og klage inden for 14 dage.'))return;
       await rpc('partner_admin_warn',{p_partner:S.open,p_order:+v('order')||null,p_severity:v('sev'),p_reason:v('reason'),p_evidence:{photos:list('photos'),tags:list('tags')},p_suspend:f.elements.suspend.checked});C.toast('Advarsel givet');load();return}
+    if(k==='contract'){const f0=f.elements.pdf.files[0];if(!f0)return;const path=`${S.open}/kontrakt/${Date.now()}.pdf`;
+      const up=await C.db.storage.from('partner-docs').upload(path,f0,{contentType:'application/pdf'});if(up.error){C.toast(msg(up.error.message),true);return}
+      const r=await rpc('partner_admin_contract',{p_partner:S.open,p_signer:v('signer'),p_ref:v('ref'),p_pdf:path});C.toast(r&&r.contract?'Underskrift registreret ✓':'Gemt – men underskriveren matcher ikke CVR ⚠️',!(r&&r.contract));load();return}
     if(k==='offset'){if(!confirm('Modregne '+v('amount')+' kr.?'))return;
       await rpc('partner_admin_offset',{p_partner:S.open,p_amount:+v('amount'),p_reason:v('reason'),p_source:v('src'),p_warning:null,p_order:+v('order')||null});C.toast('Modregnet');load();return}
   }catch(_){}};
