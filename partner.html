@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>JustDry Partner</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#071D32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig og tydelig – en partner skal kunne følge med mellem to maskiner
+   IDEA: JustDrys værkstedsbog: tilbud → modtag → scan → klar
+   LAYOUT: navy top med guld-kant, ét kort ad gangen, store knapper til telefon */
+:root{color-scheme:light dark;--bg:light-dark(#F3F1EC,#0B1F33);--ink:light-dark(#12243A,#EEF1F4);--soft:light-dark(#566574,#AFBCC9);--card:light-dark(#FFFFFF,#12304C);--line:light-dark(#E1DCD2,#21405F);--tint:light-dark(#F6F3EC,#0E2740);--teal:#1F9E8F;--tealBtn:#137468;--tealInk:light-dark(#137468,#4CC3B4);--warn:light-dark(#B4541A,#F2A46B);--err:light-dark(#B3261E,#FF8A80);--navy:#0F2A44;--gold:#C9A45A}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1{font-size:24px;letter-spacing:-.01em}h2{font-size:19px}h3{font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--tealInk)}
+.top{background:var(--navy);color:#fff;border-bottom:3px solid var(--gold);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.top b{font-size:19px;letter-spacing:-.02em}.top small{color:var(--gold);font-weight:700;letter-spacing:.08em;font-size:11px;text-transform:uppercase}.top .sp{flex:1}
+.wrap{max-width:760px;margin:0 auto;padding:16px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--tealBtn);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.line{background:transparent;border:1px solid var(--line);color:var(--ink)}.btn.sm{min-height:38px;padding:0 12px;font-size:14px}.btn.del{background:transparent;color:var(--err);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input,select,textarea{min-height:46px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);font-size:16px;width:100%}
+label{display:grid;gap:5px;font-size:14px;color:var(--soft)}
+.chk{display:flex;align-items:flex-start;gap:10px;color:var(--ink);font-size:15px}.chk input{width:22px;height:22px;min-height:22px;flex:none;margin-top:2px;accent-color:var(--tealBtn)}
+.hint{color:var(--soft);font-size:14px}.err{color:var(--err);font-size:14px;min-height:1px}.ok{color:var(--tealInk);font-weight:600}
+.two{display:grid;gap:12px;grid-template-columns:1fr 1fr}@media(max-width:560px){.two{grid-template-columns:1fr}}
+.prog{display:flex;gap:4px}.prog i{flex:1;height:6px;border-radius:9px;background:var(--line)}.prog i.on{background:var(--teal)}
+.rule{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--tint);line-height:1.65}
+.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-weight:600;cursor:pointer;white-space:nowrap}.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.job{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px}.job .r{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--tint)}.tag.x{background:#B4541A;color:#fff}.tag.g{background:#1E9E6A;color:#fff}
+.score{font-size:44px;font-weight:800;letter-spacing:-.03em}.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;z-index:9;max-width:92vw}.toast.err{background:#8A2A22}
+.jds{display:grid;gap:8px}.jds-row{display:flex;gap:8px}.jds-row button{min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600}
+.ph{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;border:2px dashed var(--teal);color:var(--tealInk);font-weight:700;cursor:pointer;position:relative}.ph input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.jds-video video{width:100%;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="top"><svg width="30" height="30" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#0C2A45"/><circle cx="64" cy="64" r="56" fill="none" stroke="#C9A45A" stroke-width="5"/><path d="M56 39a8 8 0 1 1 8 8v8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M64 55L30 86h68z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg>
+ <div><b>JustDry</b><br><small>Certified Partner</small></div><span class="sp"></span><button class="btn line sm" id="out" type="button" hidden style="color:#fff;border-color:#ffffff55">Log ud</button></div>
+<main class="wrap" id="main"><div class="card"><p>Henter…</p></div></main>
+<div id="mfaGate" class="wrap" hidden></div>
+
+<script src="config.js?v=cd66ca26"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
+<script src="assets/js/mfa.js?v=b3129732"></script>
+<script src="assets/js/scanner.js?v=1"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),M=$('main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kr=n=>(+n||0).toLocaleString('da-DK')+' kr.';
+const dd=d=>d?new Date(String(d).length===10?d+'T12:00:00':d).toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'short'}):'–';
+const cfg=window.JUSTDRY||{};const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+const tok=new URLSearchParams(location.search).get('i');
+const ERR={denied:'Du har ikke adgang.',invite_invalid:'Linket er ikke gyldigt eller er brugt.',staff_account:'Denne e-mail bruges af en JustDry-medarbejder. Brug en anden e-mail.',contact:'Tjek navn, telefon og e-mail.',capacity:'Skriv daglig kapacitet (1–500 stk.).',zones_services:'Vælg mindst ét postnummer og én ydelse.',account:'Skriv reg.nr. (4 cifre) og kontonummer.',file:'Upload policen igen.',coverage:'Forsikringen skal dække tøj under behandling, opbevaring og transport.',sum:'Forsikringssummen er for lav.',expiry:'Policen skal være gyldig mindst 30 dage endnu.',fields:'Udfyld forsikringsselskab og policenummer.',scroll:'Læs punktet helt til bunden først.',section_order:'Læs punkterne i rækkefølge.',version:'Reglerne er opdateret – genindlæs siden.',offer_gone:'Tilbuddet er udløbet eller taget.',tag_not_yours:'Mærket hører ikke til dine ordrer.',not_received:'Stykket er ikke scannet ind endnu.',photo:'Tag mindst ét foto.',scan_missing:'Scan alle stykker først.',step:'Det trin er allerede gjort.',appeal_closed:'Klagefristen (14 dage) er udløbet.',text:'Skriv lidt mere.',training:'Sæt flueben ved alle punkter.',step_order:'Gør det forrige trin færdigt først.',login:'Log ind først.'};
+const fr=m=>{m=String(m||'');const k=(m.match(/JD:([a-z_]+)/)||[])[1];return ERR[k]||'Noget gik galt. Prøv igen.'};
+function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' err':'');t.setAttribute('role',bad?'alert':'status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),4200)}
+async function rpc(fn,a){const {data,error}=await db.rpc(fn,a||{});if(error)throw new Error(error.message);return data}
+const STEPS=[['cvr','CVR'],['company','Firma'],['insurance','Forsikring'],['rules','Regler'],['quiz','Quiz'],['contract','Underskrift'],['deposit','Depositum'],['insurance_review','Godkendelse af forsikring'],['training','Oplæring'],['test_order','Testordre'],['approval','Endelig godkendelse']];
+const SERV=[['rens','Rens'],['vask','Vask'],['skjorter','Skjorter'],['dyner','Dyner'],['laeder','Læder/ruskind'],['brudekjoler','Brudekjoler'],['gardiner','Gardiner'],['skraedder','Skrædder'],['ekspres','Ekspres']];
+const TRAIN=[['scan','Hvert stykke scannes ind ved modtagelse og ud, når det er klar – ingen undtagelser.'],['foto','Tag fotos ved modtagelse og af den pakkede ordre. Fotos er dit bevis.'],['pose','Færdigt tøj afleveres altid i JustDry-pose. Ingen andre brands, sedler eller reklamer.'],['uniform','Alle der håndterer JustDry-ordrer bærer JustDry-arbejdstøj.'],['frist','Den lovede dato holdes altid. Ekspres først.'],['skade','Risiko for skade eller plet der ikke kan fjernes: STOP, tag foto og meld det i appen før behandling.'],['kunde','Du kender ikke kunden og må aldrig kontakte en JustDry-kunde. Spørger kunden dig, henvis til JustDry.'],['app','Svar hurtigt på tilbud – din hurtighed tæller i din score.']];
+let me=null,R=null,ui={tab:'tilbud',sec:0},timer=0;
+
+function shell(h){M.innerHTML=h}
+function progress(next){const i=STEPS.findIndex(s=>s[0]===next);return `<div class="prog" aria-label="Trin ${i+1} af ${STEPS.length}">${STEPS.map((_,k)=>`<i class="${k<i?'on':''}"></i>`).join('')}</div><p class="hint">Trin ${i+1} af ${STEPS.length}: <b>${esc(STEPS[i]?STEPS[i][1]:'')}</b></p>`}
+
+async function start(){
+  const {data:{session}}=await db.auth.getSession();
+  if(tok&&!session){const c=await rpc('partner_invite_check',{p_token:tok}).catch(()=>({ok:false}));
+    if(!c.ok){shell(`<div class="card"><h1>Linket virker ikke</h1><p>Linket er udløbet, brugt eller ikke gyldigt. Kontakt JustDry for et nyt.</p></div>`);return}
+    return loginForm(true)}
+  if(!session)return loginForm(false);
+  if(!(await JDMFA.gate(db,$('mfaGate')))){location.reload();return}
+  $('out').hidden=false;
+  me=await rpc('partner_me').catch(()=>null);
+  if(!me&&tok){try{await rpc('partner_claim_invite',{p_token:tok});history.replaceState(null,'',location.pathname);location.reload();return}catch(x){shell(`<div class="card"><h1>Kunne ikke bruge linket</h1><p>${esc(fr(x.message))}</p></div>`);return}}
+  if(!me){shell(`<div class="card"><h1>Ingen partneradgang</h1><p>Din bruger er ikke tilknyttet en JustDry-partner. Brug linket fra din invitation.</p></div>`);return}
+  draw();
+}
+function loginForm(invite){
+  shell(`<form class="card" id="lf" novalidate><h1>${invite?'Velkommen som JustDry-partner':'Log ind'}</h1>
+  <p>${invite?'Du er inviteret til at blive JustDry Certified Partner. Skriv din e-mail – vi sender et login-link. Brug den e-mail, du vil logge ind med fremover.':'Skriv din e-mail – vi sender et login-link.'}</p>
+  <label for="em">E-mail<input id="em" type="email" autocomplete="email" required></label><p class="err" id="le" role="alert"></p>
+  <button class="btn" type="submit" id="lb">Send login-link</button><p class="hint">Ved næste skridt slår du to-trins-login til med en kode-app (fx Google Authenticator). Det er påkrævet for alle partnere.</p></form>`);
+  $('lf').onsubmit=async e=>{e.preventDefault();const em=$('em').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('le').textContent='Skriv en gyldig e-mail.';return}
+    $('lb').disabled=true;const {error}=await db.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.href,shouldCreateUser:invite}});$('lb').disabled=false;
+    if(error){$('le').textContent='Kunne ikke sende. Prøv igen om lidt.';return}
+    shell(`<div class="card"><h1>Tjek din e-mail</h1><p>Vi har sendt et login-link til <b>${esc(em)}</b>. Åbn det på denne enhed. Kig også i uønsket post.</p></div>`)};
+}
+
+function draw(){const n=me.steps.next;
+  if(me.status==='removed'){shell(`<div class="card"><h1>Samarbejdet er ophørt</h1><p>${esc(me.paused_reason||'')}</p></div>`);return}
+  if(['done','test_order','approval'].includes(n)||['trial','active','paused','pending_approval'].includes(me.status))return work();
+  const f={cvr:stCvr,company:stCompany,insurance:stIns,rules:stRules,quiz:stQuiz,contract:stContract,deposit:stDeposit,insurance_review:stWait,training:stTraining}[n];
+  (f||stWait)();
+}
+async function reload(){me=await rpc('partner_me');draw();window.scrollTo(0,0)}
+
+function stCvr(){shell(`<div class="card">${progress('cvr')}<h1>Jeres CVR-nummer</h1><p>Vi henter navn, adresse og ejere direkte fra CVR-registret. Den, der underskriver aftalen, skal eje eller tegne virksomheden.</p>
+  <label for="cvr">CVR-nummer<input id="cvr" inputmode="numeric" maxlength="10" autocomplete="off"></label><p class="err" id="ce" role="alert"></p><div id="cr"></div><button class="btn" id="cb" type="button">Slå op</button></div>`);
+  $('cb').onclick=async()=>{const c=$('cvr').value.replace(/\D/g,'');if(c.length!==8){$('ce').textContent='Et CVR-nummer har 8 cifre.';return}
+    $('cb').disabled=true;$('ce').textContent='';const {data,error}=await db.functions.invoke('partner-cvr',{body:{cvr:c}});$('cb').disabled=false;
+    if(error||!data||!data.ok){const k=data&&data.error;$('ce').textContent=k==='not_found'?'CVR-nummeret findes ikke.':k==='too_many'?'For mange opslag i dag. Prøv i morgen.':'CVR-registret svarer ikke lige nu. Prøv igen om lidt.';return}
+    if(!data.active){$('ce').textContent='Virksomheden er ikke aktiv i CVR og kan ikke blive partner.';return}
+    if(!data.signers.length){$('ce').textContent='CVR viser ingen ejer, vi kan kontrollere. Kontakt JustDry, så klarer vi det sammen.';return}
+    toast('CVR fundet: '+data.name);reload()}}
+
+function stCompany(){const z=(me.zones||[]).join(', ');
+  shell(`<form class="card" id="cf" novalidate>${progress('company')}<h1>${esc(me.company_name||'Firma')}</h1><p class="hint">CVR ${esc(me.cvr)} · ${esc(me.address||'')}, ${esc(me.postcode||'')} ${esc(me.city||'')} · Underskriver: <b>${esc(me.signer_name||'')}</b></p>
+  <div class="two"><label>Kontaktperson<input name="contact_name" value="${esc(me.contact_name||me.signer_name||'')}" required></label><label>Telefon<input name="phone" type="tel" value="${esc(me.phone||'')}" required></label></div>
+  <label>E-mail til ordrer og udbetalinger<input name="email" type="email" value="${esc(me.email||'')}" required></label>
+  <label>Postnumre I dækker (komma)<input name="zones" inputmode="numeric" value="${esc(z)}" placeholder="2100, 2150, 2200"></label>
+  <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend class="hint">Ydelser I kan lave i JustDry-kvalitet</legend>${SERV.map(([k,n])=>`<label class="chk"><input type="checkbox" name="sv" value="${k}" ${(me.services||[]).includes(k)?'checked':''}>${n}</label>`).join('')}</fieldset>
+  <div class="two"><label>Daglig kapacitet (stk. tøj)<input name="daily_capacity" type="number" min="1" max="500" value="${esc(me.daily_capacity||'')}"></label><label class="chk" style="align-self:end"><input type="checkbox" name="open_sunday" ${me.open_sunday?'checked':''}>Vi har åbent om søndagen</label></div>
+  <div class="two"><label>Reg.nr.<input name="payout_reg" inputmode="numeric" maxlength="4" value="${esc(me.payout_reg||'')}"></label><label>Kontonr. til udbetaling${me.payout_account_last4?' (nu ****'+esc(me.payout_account_last4)+')':''}<input name="payout_account" inputmode="numeric" maxlength="10" autocomplete="off"></label></div>
+  <p class="err" id="fe" role="alert"></p><button class="btn" type="submit">Gem og fortsæt</button></form>`);
+  $('cf').onsubmit=async e=>{e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim();
+    const p={contact_name:v('contact_name'),phone:v('phone'),email:v('email'),zones:v('zones').split(/[,\s]+/).filter(Boolean),services:[...f.querySelectorAll('[name=sv]:checked')].map(x=>x.value),
+      daily_capacity:+v('daily_capacity')||0,open_sunday:f.elements.open_sunday.checked,payout_reg:v('payout_reg'),payout_account:v('payout_account')||null};
+    try{await rpc('partner_save_company',{p});reload()}catch(x){$('fe').textContent=fr(x.message)}}}
+
+function stIns(){shell(`<form class="card" id="inf" novalidate>${progress('insurance')}<h1>Forsikring</h1><p>Upload jeres erhvervsforsikring (ansvar og løsøre). Den skal dække kundernes tøj under behandling, opbevaring og transport. Vi godkender den, før I kan få ordrer.</p>
+  <div class="two"><label>Forsikringsselskab<input name="insurer" required></label><label>Policenummer<input name="policy_no" required></label></div>
+  <div class="two"><label>Forsikringssum (kr.)<input name="sum_insured" type="number" min="0" required></label><label>Selvrisiko (kr.)<input name="deductible" type="number" min="0" required></label></div>
+  <label>Gyldig til<input name="expires_on" type="date" required></label>
+  <label class="chk"><input type="checkbox" name="c1">Dækker kundernes tøj under behandling</label><label class="chk"><input type="checkbox" name="c2">Dækker kundernes tøj under opbevaring</label><label class="chk"><input type="checkbox" name="c3">Dækker kundernes tøj under transport</label>
+  <label>Police (PDF eller foto)<input name="file" type="file" accept="application/pdf,image/*" required></label>
+  <p class="err" id="ie" role="alert"></p><button class="btn" type="submit" id="ib">Upload og fortsæt</button></form>`);
+  $('inf').onsubmit=async e=>{e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim(),file=f.elements.file.files[0],er=$('ie');er.textContent='';
+    if(!file){er.textContent='Vælg policen.';return}if(file.size>15e6){er.textContent='Filen er for stor (max 15 MB).';return}
+    if(!(f.elements.c1.checked&&f.elements.c2.checked&&f.elements.c3.checked)){er.textContent=ERR.coverage;return}
+    $('ib').disabled=true;const ext=(file.name.split('.').pop()||'pdf').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5);const path=`${me.id}/forsikring/${Date.now()}.${ext}`;
+    const up=await db.storage.from('partner-docs').upload(path,file,{contentType:file.type,upsert:false});
+    if(up.error){$('ib').disabled=false;er.textContent='Upload fejlede. Prøv igen.';return}
+    try{await rpc('partner_insurance_submit',{p:{insurer:v('insurer'),policy_no:v('policy_no'),sum_insured:+v('sum_insured'),deductible:+v('deductible'),expires_on:v('expires_on'),covers_treatment:true,covers_storage:true,covers_transport:true,file_path:path}});reload()}
+    catch(x){$('ib').disabled=false;er.textContent=fr(x.message)}}}
+
+async function stRules(){R=R||await rpc('partner_rules_get');const acc=new Set(R.accepted||[]);const i=R.sections.findIndex(s=>!acc.has(s.key));const s=R.sections[i];
+  shell(`<div class="card">${progress('rules')}<h1>Reglerne – punkt ${i+1} af ${R.sections.length}</h1><p class="hint">Læs hvert punkt til bunden og bekræft. Alt gemmes med tidspunkt som en del af aftalen.</p>
+  <div class="rule" id="rb" tabindex="0"><h3>${esc(s.title)}</h3><p style="margin-top:8px">${esc(s.text)}</p><p class="hint" style="margin-top:14px">— slut på punkt ${i+1} —</p></div>
+  <label class="chk"><input type="checkbox" id="rc" disabled>Jeg har læst og accepterer punkt ${i+1}: ${esc(s.title.replace(/^\d+\.\s*/,''))}</label><p class="err" id="re" role="alert"></p>
+  <button class="btn" id="rn" type="button" disabled>${i+1<R.sections.length?'Næste punkt':'Til quizzen'}</button></div>`);
+  const rb=$('rb'),rc=$('rc'),rn=$('rn');let seen=false;
+  const chk=()=>{if(rb.scrollTop+rb.clientHeight>=rb.scrollHeight-8){seen=true;rc.disabled=false}};rb.addEventListener('scroll',chk);setTimeout(chk,400);
+  rc.onchange=()=>{rn.disabled=!rc.checked};
+  rn.onclick=async()=>{rn.disabled=true;try{await rpc('partner_accept_section',{p_version:R.version,p_key:s.key,p_scrolled:seen});R.accepted=[...acc,s.key];
+    if(R.accepted.length>=R.sections.length){R=null;reload()}else{stRules();window.scrollTo(0,0)}}catch(x){rn.disabled=false;$('re').textContent=fr(x.message)}}}
+
+async function stQuiz(){R=R||await rpc('partner_rules_get');
+  shell(`<form class="card" id="qf">${progress('quiz')}<h1>Kort quiz</h1><p>Alle svar skal være rigtige. Er et svar forkert, får du at vide hvilket, så du kan læse punktet igen.</p>
+  ${R.quiz.map((q,n)=>`<fieldset style="border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px" id="q_${q.id}"><legend><b>${n+1}. ${esc(q.q)}</b></legend>${q.options.map((o,k)=>`<label class="chk"><input type="radio" name="${q.id}" value="${k}">${esc(o)}</label>`).join('')}</fieldset>`).join('')}
+  <p class="err" id="qe" role="alert"></p><button class="btn" type="submit">Indsend</button>
+  <details><summary class="hint" style="cursor:pointer">Læs reglerne igen</summary>${R.sections.map(s=>`<p style="margin-top:10px"><b>${esc(s.title)}</b><br>${esc(s.text)}</p>`).join('')}</details></form>`);
+  $('qf').onsubmit=async e=>{e.preventDefault();const a={};for(const q of R.quiz){const x=e.target.querySelector(`[name=${q.id}]:checked`);if(!x){$('qe').textContent='Svar på alle spørgsmål.';return}a[q.id]=x.value}
+    try{const r=await rpc('partner_quiz_submit',{p_version:R.version,p_answers:a});
+      if(r.passed){toast('Quiz bestået ✓');R=null;reload();return}
+      document.querySelectorAll('fieldset').forEach(f=>f.style.borderColor='');(r.wrong||[]).forEach(id=>{const f=$('q_'+id);if(f)f.style.borderColor='var(--err)'});
+      $('qe').textContent=`${r.right} af ${r.total} rigtige. Læs de markerede spørgsmål igen.`}catch(x){$('qe').textContent=fr(x.message)}}}
+
+async function stContract(){R=R||await rpc('partner_rules_get');
+  const md=esc(R.contract_md).replace(/^# (.*)$/gm,'<h3>$1</h3>').replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\*(.*?)\*/g,'<i>$1</i>').replace(/\n\n/g,'<br><br>');
+  shell(`<div class="card">${progress('contract')}<h1>Underskriv aftalen med MitID</h1><p>Underskriveren skal være <b>${esc(me.signer_name||'')}</b> (ejer/tegningsberettiget ifølge CVR). Underskrift med en anden person kan ikke godkendes.</p>
+  <div class="rule">${md}</div><p class="hint">Provision: ${esc(me.commission_pct)} % · Depositum: ${kr(me.deposit_dkk)}</p>
+  <p class="err" id="se" role="alert"></p><button class="btn" id="sb" type="button">Underskriv med MitID</button></div>`);
+  $('sb').onclick=async()=>{$('sb').disabled=true;const {data,error}=await db.functions.invoke('partner-sign',{body:{}});$('sb').disabled=false;
+    if(error){$('se').textContent='Kunne ikke starte underskriften. Prøv igen.';return}
+    if(data&&data.url){location.href=data.url;return}
+    shell(`<div class="card"><h1>Tak – vi er klar til din underskrift</h1><p>Underskrift med MitID bliver sendt til dig fra JustDry. Vi kontakter dig snarest.</p></div>`)}}
+
+function stDeposit(){shell(`<div class="card">${progress('deposit')}<h1>Depositum</h1><p>Aftalen er underskrevet ✓. Indbetal depositum på <b>${kr(me.deposit_dkk)}</b>. JustDry sender jer betalingsoplysninger på e-mail. Når beløbet er modtaget, går I videre automatisk.</p></div>`)}
+function stWait(){shell(`<div class="card">${progress(me.steps.next)}<h1>Vi gennemgår jeres oplysninger</h1><p>${me.insurance&&me.insurance.status==='rejected'?'Forsikringen blev ikke godkendt: '+esc(me.insurance.review_note||'')+'. Kontakt JustDry.':'JustDry tjekker forsikringen. I får besked, når I kan fortsætte.'}</p></div>`)}
+function stTraining(){shell(`<form class="card" id="tf">${progress('training')}<h1>Oplæring</h1><p>Sådan arbejder en JustDry-partner. Sæt flueben, når du har forstået hvert punkt.</p>
+  ${TRAIN.map(([k,t],i)=>`<label class="chk" style="border:1px solid var(--line);border-radius:12px;padding:12px"><input type="checkbox" name="t" value="${k}"><span><b>${i+1}.</b> ${esc(t)}</span></label>`).join('')}
+  <p class="err" id="te" role="alert"></p><button class="btn" type="submit">Jeg har forstået det hele</button></form>`);
+  $('tf').onsubmit=async e=>{e.preventDefault();const c=[...e.target.querySelectorAll('[name=t]:checked')].map(x=>x.value);if(c.length<TRAIN.length){$('te').textContent=ERR.training;return}
+    try{await rpc('partner_training_done',{p_cards:c});reload()}catch(x){$('te').textContent=fr(x.message)}}}
+
+/* ===== Arbejde: tilbud, ordrer, score, udbetalinger ===== */
+async function work(){clearTimeout(timer);const n=me.steps.next;
+  const banner=me.status==='paused'?`<div class="card" style="border-color:var(--warn)"><b>⏸ Pause</b><p>${esc(me.paused_reason||'')}</p></div>`
+   :n==='test_order'?`<div class="card"><b>Næste: testordre</b><p>JustDry sender jer en testordre her under «Tilbud». Lav den som en rigtig ordre.</p></div>`
+   :n==='approval'?`<div class="card"><b>Alle trin er gjort ✓</b><p>Send jer til endelig godkendelse.</p><button class="btn" type="button" id="sub">Send til godkendelse</button></div>`
+   :me.status==='pending_approval'?`<div class="card"><b>Venter på JustDrys godkendelse</b></div>`
+   :me.status==='trial'?`<div class="card"><b>Prøveperiode</b><p>${me.trial_orders_left} prøveordre(r) tilbage.</p></div>`:'';
+  const T=[['tilbud','Tilbud'],['ordrer','Ordrer'],['score','Score'],['penge','Udbetalinger'],['mere','Udstyr & regler']];
+  shell(`${me.is_test?'<p class="hint">🧪 Testkonto</p>':''}<h1>${esc(me.company_name||'')}</h1>${banner}<div class="tabs" role="tablist">${T.map(([k,t])=>`<button type="button" role="tab" aria-selected="${ui.tab===k}" class="${ui.tab===k?'on':''}" data-t="${k}">${t}</button>`).join('')}</div><div id="tb"><div class="card"><p>Henter…</p></div></div>`);
+  M.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ui.tab=b.dataset.t;work()});
+  if($('sub'))$('sub').onclick=async()=>{try{await rpc('partner_submit_for_approval');toast('Sendt ✓');reload()}catch(x){toast(fr(x.message),true)}};
+  try{await ({tilbud:tOffers,ordrer:tJobs,score:tScore,penge:tPay,mere:tMore})[ui.tab]()}catch(x){$('tb').innerHTML=`<div class="card"><p class="err">${esc(fr(x.message))}</p></div>`}
+}
+const itemsTxt=j=>(j.items||[]).map(i=>i.qty+'× '+i.name).join(', ');
+async function tOffers(){const L=await rpc('partner_my_offers');
+  $('tb').innerHTML=L.length?L.map(o=>`<div class="job"><div class="r"><b>Ordre #${o.order_id}${o.express?' <span class="tag x">EKSPRES</span>':''}${o.is_test?' <span class="tag">TEST</span>':''}</b><span class="tag" data-exp="${esc(o.expires_at)}">…</span></div>
+   <div>${esc(itemsTxt(o))}</div><div class="hint">Postnr. ${esc(o.postcode)} · Klar senest <b>${dd(o.promised_date)}</b>${o.fragrance_free?' · parfumefri':''}${o.expert?' · ekspert':''}</div>
+   <div>Din udbetaling: <b>${kr(o.pay&&o.pay.payout)}</b> <span class="hint">(ordre ${kr(o.pay&&o.pay.gross)} − provision ${kr(o.pay&&o.pay.commission)})</span></div>
+   <div class="r"><button class="btn" type="button" data-acc="${o.offer_id}">Tag ordren</button><button class="btn line" type="button" data-dec="${o.offer_id}">Afvis</button></div></div>`).join('')
+   :`<div class="card"><p>Ingen tilbud lige nu. Siden opdaterer sig selv.</p></div>`;
+  const tick=()=>{document.querySelectorAll('[data-exp]').forEach(s=>{const ms=new Date(s.dataset.exp)-Date.now();s.textContent=ms>0?Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0'):'udløbet'})};tick();
+  const iv=setInterval(()=>{if(!document.querySelector('[data-exp]'))return clearInterval(iv);tick()},1000);
+  $('tb').querySelectorAll('[data-acc]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('partner_offer_respond',{p_offer:+b.dataset.acc,p_accept:true});toast('Ordren er jeres ✓');ui.tab='ordrer';work()}catch(x){toast(fr(x.message),true);work()}});
+  $('tb').querySelectorAll('[data-dec]').forEach(b=>b.onclick=async()=>{const r=prompt('Hvorfor afviser I? (fx fuld kapacitet)');if(r===null)return;try{await rpc('partner_offer_respond',{p_offer:+b.dataset.dec,p_accept:false,p_reason:r});work()}catch(x){toast(fr(x.message),true)}});
+  timer=setTimeout(()=>{if(ui.tab==='tilbud')work()},30000)}
+
+async function tJobs(){const L=await rpc('partner_my_jobs',{p_done:false}),D=await rpc('partner_my_jobs',{p_done:true});const today=new Date().toISOString().slice(0,10);
+  const ST={accepted:'Afventer modtagelse',received:'I rens',cleaning:'I rens',ready:'Klar – afhentes af JustDry',returned:'Afhentet',cancelled:'Annulleret'};
+  $('tb').innerHTML=`<div class="card"><h2>Scan</h2><p class="hint">Scan ind ved modtagelse, scan ud når stykket er færdigt og pakket.</p><div class="tabs"><button type="button" class="${ui.kind!=='out'?'on':''}" data-k="in">Scan IND</button><button type="button" class="${ui.kind==='out'?'on':''}" data-k="out">Scan UD</button></div><div id="sc"></div><p id="sr" class="hint" role="status"></p></div>
+  ${L.length?L.map(j=>{const g=j.garments||[],nin=g.filter(x=>x.in).length,nout=g.filter(x=>x.out).length,late=j.promised_date<today&&j.status!=='ready';
+   return `<div class="job"><div class="r"><b>Ordre #${j.order_id}${j.express?' <span class="tag x">EKSPRES</span>':''}</b><span class="tag ${late?'x':j.status==='ready'?'g':''}">${esc(ST[j.status]||j.status)}</span></div>
+   <div>${esc(itemsTxt(j))}</div><div class="hint">Klar senest <b>${dd(j.promised_date)}</b>${late?' – <b style="color:var(--err)">OVER FRISTEN</b>':''} · Scannet ind ${nin}/${g.length} · ud ${nout}/${g.length}</div>
+   <details><summary class="hint" style="cursor:pointer">Stykker (${g.length})</summary>${g.map(x=>`<p>${x.in?'✅':'⬜'} ${x.out?'✅':'⬜'} #${esc(x.tag||'')} ${esc(x.category||'')} ${esc(x.color||'')} ${esc(x.brand||'')}${x.condition?'<br><span class="hint">'+esc(x.condition)+'</span>':''}</p>`).join('')}</details>
+   ${j.status==='accepted'?`<label class="ph">📷 Tag fotos – modtaget<input type="file" accept="image/*" capture="environment" multiple data-ph="received" data-o="${j.order_id}" aria-label="Tag fotos ved modtagelse"></label>`:''}
+   ${['received','cleaning'].includes(j.status)?`<label class="ph">📷 Tag fotos – pakket og klar<input type="file" accept="image/*" capture="environment" multiple data-ph="ready" data-o="${j.order_id}" aria-label="Tag fotos af den pakkede ordre"></label>`:''}</div>`}).join('')
+   :'<div class="card"><p>Ingen åbne ordrer.</p></div>'}
+  ${D.length?`<details class="card"><summary style="cursor:pointer;font-weight:600">Afsluttede (60 dage)</summary>${D.map(j=>`<p>#${j.order_id} · ${dd(j.ready_at)} · ${j.on_time?'✅ til tiden':'❌ for sent'} · ${kr(j.payout)}</p>`).join('')}</details>`:''}`;
+  M.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ui.kind=b.dataset.k;tJobs()});
+  if(window.JDScan)JDScan.attach($('sc'),async code=>{try{const r=await rpc('partner_scan',{p_tag:code,p_kind:ui.kind==='out'?'out':'in'});$('sr').innerHTML=`✅ #${esc(r.tag)} (${esc(r.category||'')}) – ordre #${r.order_id}: ${r.left} tilbage`;if(r.left===0)tJobs()}catch(x){$('sr').innerHTML=`<span class="err">${esc(fr(x.message))}</span>`;try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(_){}}},{label:'Scan eller skriv mærkets nummer',placeholder:'fx 1234'});
+  $('tb').querySelectorAll('[data-ph]').forEach(inp=>inp.onchange=async()=>{const files=[...inp.files];if(!files.length)return;inp.disabled=true;const step=inp.dataset.ph,o=inp.dataset.o,folder=step==='received'?'modtag':'klar',paths=[];
+    for(const f of files.slice(0,8)){const p=`${me.id}/${folder}/${o}-${Date.now()}-${paths.length}.jpg`;const up=await db.storage.from('partner-docs').upload(p,await shrink(f),{contentType:'image/jpeg'});if(!up.error)paths.push(p)}
+    try{await rpc('partner_job_step',{p_order:+o,p_step:step,p_photos:paths});toast(step==='received'?'Modtaget ✓':'Klar ✓ – JustDry henter');tJobs()}catch(x){inp.disabled=false;toast(fr(x.message),true)}})}
+async function shrink(f){try{const b=await createImageBitmap(f),s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}catch(_){return f}}
+
+async function tScore(){me=await rpc('partner_me');const p=me.score_parts||{};const W=[['stjerner','Kundernes stjerner',40],['til_tiden','Til tiden',25],['klager_skader','Klager og skader',20],['hurtighed','Hurtighed med svar',15]];
+  $('tb').innerHTML=`<div class="card"><p class="hint">Din score (0–100)</p><div class="score">${me.score??'–'}</div><p class="hint">Ordrer tilbydes først til partnere med højest score i zonen. Scoren beregnes hver nat ud fra de seneste 90 dage.</p>
+  ${W.map(([k,t,w])=>`<div><div class="r" style="display:flex;justify-content:space-between"><span>${t} <span class="hint">(${w} %)</span></span><b>${p[k]??'–'}</b></div><div class="bar"><i style="width:${+p[k]||0}%"></i></div></div>`).join('')}</div>
+  <div class="card"><h2>Advarsler (${(me.warnings||[]).filter(w=>w.status==='active').length} af 3)</h2><p class="hint">3 aktive advarsler betyder udelukkelse. Mindre advarsler udløber efter 90 dage. Du kan klage inden for 14 dage.</p>
+  ${(me.warnings||[]).map(w=>`<div class="job"><div class="r"><b>${w.severity==='serious'?'Alvorlig':'Mindre'} advarsel</b><span class="tag ${w.status==='active'?'x':''}">${esc(w.status==='active'?'aktiv':w.status==='expired'?'udløbet':'tilbagekaldt')}</span></div><p>${esc(w.reason)}${w.order_id?' (ordre #'+w.order_id+')':''}</p><p class="hint">${dd(w.at)}${w.expires_at?' · udløber '+dd(w.expires_at):''}</p>
+   ${w.appeal_text?`<p class="hint">Din klage: ${esc(w.appeal_text)}</p>${w.appeal_decision?`<p><b>JustDrys svar:</b> ${esc(w.appeal_decision)}</p>`:'<p class="hint">Afventer svar.</p>'}`:w.status==='active'&&Date.now()-new Date(w.at)<14*864e5?`<textarea id="ap${w.id}" placeholder="Skriv din klage"></textarea><button class="btn line sm" type="button" data-ap="${w.id}">Send klage</button>`:''}</div>`).join('')||'<p>Ingen advarsler 👏</p>'}</div>`;
+  $('tb').querySelectorAll('[data-ap]').forEach(b=>b.onclick=async()=>{try{await rpc('partner_warning_appeal',{p_id:+b.dataset.ap,p_text:$('ap'+b.dataset.ap).value});toast('Klage sendt');tScore()}catch(x){toast(fr(x.message),true)}})}
+
+async function tPay(){if(me.role!=='owner'){$('tb').innerHTML='<div class="card"><p>Kun ejeren kan se udbetalinger.</p></div>';return}
+  const d=await rpc('partner_my_payouts');
+  $('tb').innerHTML=`<div class="card"><h2>Udbetalinger</h2><p class="hint">Udbetales ugentligt for ordrer, der er leveret til kunden. Konto ****${esc(me.payout_account_last4||'')}.</p>
+  ${(d.payouts||[]).map(x=>`<details class="job"><summary class="r" style="cursor:pointer;display:flex;justify-content:space-between"><span>${dd(x.period_start)} – ${dd(x.period_end)}</span><b>${kr(x.net)}</b></summary>
+   <p>Ordrer ${kr(x.gross)} − provision ${kr(x.commission)}${x.offsets?' − modregning '+kr(x.offsets):''} = <b>${kr(x.net)}</b> · ${x.status==='paid'?'Betalt '+dd(x.paid_at):x.status==='held'?'Holdt til kontrol':'Godkendt'}</p>
+   ${(x.lines||[]).map(l=>`<p class="hint">#${l.order_id} · ${kr(l.payout)} ${l.on_time===false?'· for sent':''}</p>`).join('')}</details>`).join('')||'<p>Ingen udbetalinger endnu.</p>'}</div>
+  ${(d.offsets_open||[]).length?`<div class="card"><h2>Modregning der venter</h2>${d.offsets_open.map(o=>`<p>${dd(o.at)} · ${kr(o.amount)} · ${esc(o.reason)} (${o.source==='deposit'?'depositum':'næste udbetaling'})</p>`).join('')}</div>`:''}
+  <div class="card"><p>Depositum: <b>${kr(d.deposit&&d.deposit.amount)}</b></p></div>`}
+
+async function tMore(){R=R||await rpc('partner_rules_get');
+  $('tb').innerHTML=`<div class="card"><h2>Bestil udstyr og materialer</h2><p class="hint">Vi leverer til jeres adresse.</p>
+  ${[['Arbejdstøj JustDry (sæt)','uniform'],['JustDry-poser (100 stk.)','poser'],['Bøjler JustDry (100 stk.)','boejler'],['Telefon med JustDry-app','telefon'],['Etiketprinter','printer']].map(([n,k])=>`<label class="chk" style="justify-content:space-between"><span>${n}</span><input type="number" min="0" max="50" value="0" data-eq="${k}" data-n="${esc(n)}" style="width:90px"></label>`).join('')}
+  <label>Køb eller leje (telefon/printer)<select id="eqk"><option value="buy">Køb</option><option value="lease">Leje</option></select></label><button class="btn line" type="button" id="eqb">Bestil</button></div>
+  <div class="card"><h2>Regler v${R.version}</h2>${R.sections.map(s=>`<details><summary style="cursor:pointer;font-weight:600">${esc(s.title)}</summary><p style="margin:6px 0 10px">${esc(s.text)}</p></details>`).join('')}</div>
+  <div class="card"><h2>Kontakt JustDry</h2><p>Spørgsmål om ordrer, udbetaling eller regler: <code>info@justdry.dk</code></p></div>`;
+  $('eqb').onclick=async()=>{const items=[...document.querySelectorAll('[data-eq]')].filter(i=>+i.value>0).map(i=>({key:i.dataset.eq,name:i.dataset.n,qty:+i.value}));if(!items.length){toast('Vælg antal.',true);return}
+    try{await rpc('partner_equipment_request',{p_items:items,p_kind:$('eqk').value});toast('Bestilt ✓ – vi vender tilbage');tMore()}catch(x){toast(fr(x.message),true)}}}
+
+$('out').onclick=async()=>{await db.auth.signOut();location.href=location.pathname};
+start().catch(()=>shell('<div class="card"><p class="err">Kunne ikke starte. Genindlæs siden.</p></div>'));
+})();
+</script>
+</body>
+</html>
