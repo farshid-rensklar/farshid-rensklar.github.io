@@ -85,7 +85,7 @@ for (const [lang, pg] of Object.entries(ORDER)) {
     ok(await p.locator('#soon').isHidden().catch(() => true), `${lang}: bestilling er åben (ikke «Vi åbner snart»)`);
     await p.waitForSelector('#catalog[data-live]', { timeout: 15000 });
     if (await p.isVisible('#catOpen')) await p.click('#catOpen');
-    const first = p.locator('#items li button.plus').first();
+    const first = p.locator('#items li button.plus:not([disabled])').first(); // vask & fold (pr. kg) kan kun vælges én gang
     await first.click(); await first.click(); await p.waitForTimeout(600);
     const sub = (await p.textContent('#sub')) || '';
     ok(/\d/.test(sub) && !/^\s*0\s*kr/.test(sub), `${lang}: 2 stk. i kurven giver en pris`, sub);
