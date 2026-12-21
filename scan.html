@@ -80,8 +80,11 @@ if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=f
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
 let mode=new URLSearchParams(location.search).get('mode')||'received',packOrder=null,me=null;const log=[];
 function beep(ok){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?880:220;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+(ok?.12:.5))}catch(_){}if(!ok&&navigator.vibrate)navigator.vibrate([200,100,200])}
-function drawModes(){$('modes').innerHTML=MODES.map(([k,n])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${esc(n)}</button>`).join('');$('issueBox').hidden=mode!=='issue';if(mode!=='packed'){packOrder=null;$('order').hidden=true}}
-$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;drawModes();$('result').innerHTML='';sc.focus()});
+/* v13.52: kun 3 trin er nødvendige – Modtaget, Pak til kunde, Problem. Resten er valgfrie og ligger under «Flere trin». */
+const MAIN=['received','packed','issue'];let more=!MAIN.includes(mode);
+function drawModes(){const b=([k,n])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${esc(n)}</button>`;
+  $('modes').innerHTML=MODES.filter(m=>MAIN.includes(m[0])).map(b).join('')+`<button type="button" data-more="1" aria-expanded="${more}" style="opacity:.75">${more?'▴ Færre trin':'▾ Flere trin (valgfri)'}</button>`+(more?MODES.filter(m=>!MAIN.includes(m[0])).map(b).join(''):'');$('issueBox').hidden=mode!=='issue';if(mode!=='packed'){packOrder=null;$('order').hidden=true}}
+$('modes').addEventListener('click',e=>{if(e.target.closest('[data-more]')){more=!more;drawModes();return}const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;drawModes();$('result').innerHTML='';sc.focus()});
 async function drawOrder(){
   if(!packOrder){$('order').hidden=true;return}
   const {data}=await db.from('garments').select('garment_code,category,color,status').eq('order_id',packOrder.id).order('id');
@@ -89,7 +92,7 @@ async function drawOrder(){
   $('order').hidden=false;
   $('order').innerHTML=`<h2>Pakker ordre ${esc(packOrder.tracking)}</h2><p style="color:var(--soft);margin-top:4px">${done} af ${list.length} stykker pakket</p><div class="prog"><i style="width:${list.length?done/list.length*100:0}%"></i></div>
    <ul>${list.map(g=>{const d=['packed','out_for_delivery','delivered'].includes(g.status);return `<li class="${d?'done':''}"><span>${d?'✓':'○'} ${esc(g.garment_code)} · ${esc(CAT[g.category]||g.category)}${g.color?' · '+esc(g.color):''}</span><span>${esc(STATUS[g.status]||g.status)}</span></li>`}).join('')}</ul>
-   ${done===list.length&&list.length?'<p class="result ok" style="margin-top:12px">✓ Ordren er komplet. Sæt den til "klar" i admin, så chaufføren kan køre den ud.</p>':''}
+   ${done===list.length&&list.length?'<p class="result ok" style="margin-top:12px">✓ Ordren er komplet og står nu som «Klar» – kunden kan se det på sin side, og chaufføren kan køre den ud.</p>':''}
    <button class="big" type="button" id="nextOrder" style="margin-top:12px;width:100%">Færdig – næste ordre</button>`;
   $('nextOrder').onclick=()=>{packOrder=null;$('order').hidden=true;$('result').innerHTML='';sc.focus()};
 }

@@ -1065,7 +1065,7 @@ let st=0;$('gsearch').addEventListener('input',e=>{clearTimeout(st);st=setTimeou
 
 const main=$('main');
 function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' err':'');t.setAttribute('role',bad?'alert':'status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),4000)}
-const friendly=m=>/JD:forbidden|row-level|permission/.test(m)?'Du har ikke adgang til det. Kun admin kan gøre dette.':/JD:self/.test(m)?'Du kan ikke ændre eller fjerne din egen admin-adgang.':/duplicate key/.test(m)?'Findes allerede.':/check constraint/.test(m)?'Værdien er ikke gyldig.':m;
+const friendly=m=>/JD:forbidden|row-level|permission/.test(m)?'Du har ikke adgang til det. Kun admin kan gøre dette.':/JD:notscanned/.test(m)?'Ordren kan ikke sættes til «Leveret», før alle tøjmærker er scannet ved døren (chaufførens app). Kun admin kan overstyre.':/JD:self/.test(m)?'Du kan ikke ændre eller fjerne din egen admin-adgang.':/duplicate key/.test(m)?'Findes allerede.':/check constraint/.test(m)?'Værdien er ikke gyldig.':m;
 async function act(fn,out,ok='Gemt'){if(out)out.textContent='Gemmer …';let r;try{r=await fn()}catch(e){r={error:{message:e.message||'Netværksfejl'}}}if(r.error){const m=friendly(r.error.message);if(out)out.textContent='Fejl: '+m;else toast('Fejl: '+m,true);return null}if(submitting){justSent=submitting;submitting=null}if(out)out.textContent=ok;return r.data??true}
 async function fn(name,body){
   const {data:{session}}=await db.auth.getSession();
