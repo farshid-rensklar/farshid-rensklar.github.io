@@ -91,10 +91,19 @@ for (const [lang, pg] of Object.entries(ORDER)) {
     ok(/\d/.test(sub) && !/^\s*0\s*kr/.test(sub), `${lang}: 2 stk. i kurven giver en pris`, sub);
     S('navn'); await p.fill('#navn', 'Robot Test', { timeout: 8000 });
     S('tlf'); await p.fill('#tlf', '53256770', { timeout: 8000 });
-    if (await p.isVisible('#postEdit')) await p.click('#postEdit').catch(() => {});
-    S('post'); await p.fill('#post', '3000', { timeout: 8000 });
-    S('adr'); await p.fill('#adr', 'Stjernegade 16', { timeout: 8000 }); await p.dispatchEvent('#adr', 'change');
-    S('email'); await p.fill('#email', 'robot-test@justdry.dk', { timeout: 8000 });
+    S('adr'); await p.fill('#adr', 'Stjernegade 16', { timeout: 8000 });
+    // som en kunde: vælg adressen fra forslagene (udfylder postnummeret)
+    let picked = false;
+    for (let i = 0; i < 30 && !picked; i++) {
+      const opt = p.locator('#adrBox [role=option], #adrBox li, #adrBox button, #adrBox div').filter({ hasText: '3000' }).first();
+      if (await opt.count() && await opt.isVisible()) { await opt.click(); picked = true } else await p.waitForTimeout(300);
+    }
+    ok(picked, `${lang}: adresseforslag vises mens man skriver`);
+    await p.waitForTimeout(500);
+    S('post');
+    if (await p.locator('#post').isVisible()) { if ((await p.inputValue('#post')) !== '3000') await p.fill('#post', '3000') }
+    else if (!picked) await p.evaluate(() => { const e = document.getElementById('post'); e.value = '3000'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })) });
+    if (await p.locator('#email').isVisible()) { S('email'); await p.fill('#email', 'robot-test@justdry.dk') }
     const day = await p.evaluate(() => {
       const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
       const min = document.getElementById('dato').min || '';
@@ -118,8 +127,9 @@ for (const [lang, pg] of Object.entries(ORDER)) {
     ok(/checkout\.stripe\.com/.test(p.url()), `${lang}: «Gå til betaling» sender kunden til Stripe`);
   } catch (x) {
     const vis = await p.evaluate(() => ['f','formPanel','whenPanel','navn','tlf','post','postLine','postEdit','adr','email','dato','send','review','soon','catalog'].map(i => { const e = document.getElementById(i); if (!e) return i + ':–'; const r = e.getBoundingClientRect(); return i + ':' + (e.hidden || e.closest('[hidden]') ? 'H' : (r.width ? 'v' : '0')) }).join(' ')).catch(() => '');
+    const box = await p.evaluate(() => (document.getElementById('adrBox') || {}).outerHTML?.slice(0, 300)).catch(() => '');
     const msg = await p.evaluate(() => [...document.querySelectorAll('.msg,#err,#err2')].map(m => m.id + ':' + m.textContent.trim()).filter(t => !t.endsWith(':')).join(' | ')).catch(() => '');
-    ok(false, `${lang}: bestilling kunne gennemføres`, '[' + step + '] ' + x.message.split('\n')[0] + ' · ' + vis + ' · ' + msg + (pp ? ' · prepay ' + pp.s + ' ' + String(pp.b || '').slice(0, 200) : ''));
+    ok(false, `${lang}: bestilling kunne gennemføres`, '[' + step + '] ' + x.message.split('\n')[0] + ' · ' + vis + ' · ' + box + ' · ' + msg + (pp ? ' · prepay ' + pp.s + ' ' + String(pp.b || '').slice(0, 200) : ''));
     await p.screenshot({ path: `${SHOTS}/${lang}-fejl.png`, fullPage: true }).catch(() => {});
   }
   ok(e.filter(x => !/stripe/i.test(x)).length === 0, `${lang}: ingen JS-/netværksfejl under bestillingen`, e.join(' | '));
