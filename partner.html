@@ -220,7 +220,7 @@ async function tOffers(){const L=await rpc('partner_my_offers');
    :`<div class="card"><p>Ingen tilbud lige nu. Siden opdaterer sig selv.</p></div>`;
   const tick=()=>{document.querySelectorAll('[data-exp]').forEach(s=>{const ms=new Date(s.dataset.exp)-Date.now();s.textContent=ms>0?Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0'):'udløbet'})};tick();
   const iv=setInterval(()=>{if(!document.querySelector('[data-exp]'))return clearInterval(iv);tick()},1000);
-  $('tb').querySelectorAll('[data-acc]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('partner_offer_respond',{p_offer:+b.dataset.acc,p_accept:true});toast('Ordren er jeres ✓');ui.tab='ordrer';work()}catch(x){toast(fr(x.message),true);work()}});
+  $('tb').querySelectorAll('[data-acc]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await rpc('partner_offer_respond',{p_offer:+b.dataset.acc,p_accept:true});if(r&&r.ok===false){toast('I har ikke plads til flere stykker den dag – ordren er givet videre.',true);work();return}toast('Ordren er jeres ✓');ui.tab='ordrer';work()}catch(x){toast(fr(x.message),true);work()}});
   $('tb').querySelectorAll('[data-dec]').forEach(b=>b.onclick=async()=>{const r=prompt('Hvorfor afviser I? (fx fuld kapacitet)');if(r===null)return;try{await rpc('partner_offer_respond',{p_offer:+b.dataset.dec,p_accept:false,p_reason:r});work()}catch(x){toast(fr(x.message),true)}});
   timer=setTimeout(()=>{if(ui.tab==='tilbud')work()},30000)}
 

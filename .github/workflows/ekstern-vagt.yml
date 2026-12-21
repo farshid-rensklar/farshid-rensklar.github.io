@@ -34,8 +34,9 @@ jobs:
             code=$(curl -s -m 20 -o /tmp/db.json -w '%{http_code}' -X POST -H "apikey: $KEY" -H "Content-Type: application/json" \
                    -d '{"p_token":"00000000-0000-0000-0000-000000000000"}' "$SB/rest/v1/rpc/partner_invite_check") || true
             [ "$code" = 200 ] && grep -q '"ok"' /tmp/db.json || fail="$fail database($code)"
-            code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$SB/functions/v1/prepay-checkout") || true
-            [ "$code" -ge 200 ] 2>/dev/null && [ "$code" -lt 500 ] || fail="$fail betaling($code)"
+            # v13.62: rigtigt sundhedstjek – kun 200 + {"ok":true} (database og Stripe svarer) tæller som sund
+            code=$(curl -s -m 25 -o /tmp/pay.json -w '%{http_code}' "$SB/functions/v1/prepay-checkout?health=1") || true
+            [ "$code" = 200 ] && grep -q '"ok":true' /tmp/pay.json || fail="$fail betaling($code)"
             echo "$fail"
           }
           r1=$(check); if [ -z "$r1" ]; then echo "✓ Alt svarer"; exit 0; fi
