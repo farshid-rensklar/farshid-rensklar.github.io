@@ -45,6 +45,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:18px/1
 <input id="hand" aria-label="Kode" autocomplete="off" inputmode="none">
 <button type="button" id="tkBtn" hidden>🧾 Kvitteringsnummer</button>
 <div id="tk" hidden><h1>🧾 Kvitteringsnummer</h1><p>Skriv nummeret på kvitteringen – eller hold kvitteringen foran kameraet og tryk «Læs nummeret».</p>
+    <!-- åbningstilbud: fjerner sig selv 9. jan 2027 --><style>.joff{margin:16px auto 0;max-width:max-content;padding:11px 20px 12px;border:1.5px solid #C9A45A;border-radius:16px;background:rgba(201,164,90,.10);text-align:center;color:#fff;font:600 17px/1.35 Inter,sans-serif;text-wrap:balance}.joff[hidden]{display:none}.joff b{display:block;font:600 12px/1.4 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#E9CC88;margin-bottom:3px}.joff small{display:block;font:500 13.5px/1.4 Inter,sans-serif;color:#C9D4DF;margin-top:3px}</style><div class="joff" id="joff" hidden><b>Åbningstilbud</b>Gratis afhentning og levering fra 300 kr.<small>Ved afhentning 4.–9. januar</small></div><script>(function(){try{if(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Copenhagen',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())<'2027-01-09'){document.getElementById('joff').hidden=false;}}catch(e){}})()</script>
 <input id="tkIn" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" aria-label="Kvitteringsnummer">
 <div class="cand" id="tkC"></div>
 <button type="button" class="go" id="tkGo" disabled>✓ Tøjet er klar</button>

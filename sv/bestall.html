@@ -272,6 +272,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
     <h2 id="wnh"><span class="num">1</span>När ska vi hämta?</h2>
     <div class="r2">
         <label class="field" for="dato">Dag för hämtning<span class="dwrap"><input id="dato" form="f" type="date" required aria-describedby="dato-h dato-v"><span class="dshow" id="dato-v" aria-hidden="true"></span></span><span class="hint" id="dato-h">Vi skickar ett SMS med tiden. Vi lämnar tillbaka dina kläder efter 3–4 vardagar.</span><span class="msg" id="dato-m"></span></label>
+        <p class="offn" id="offNote" role="status" hidden></p>
         <select id="tid" form="f" hidden aria-hidden="true"><option value="Tid følger">tid via sms dagen före</option></select><span class="msg" id="tid-m" hidden></span>
     </div>
   </section>
@@ -472,6 +473,14 @@ const T={"add": "L\u00e4gg till {name}", "address": "Gata och nummer", "adr_othe
 T.tip="L\u00e4gg till 1 \u00d7 {name} ({price}) \u2013 s\u00e5 sparar du {fee} p\u00e5 h\u00e4mtning och leverans.";T.tip_btn="+ L\u00e4gg till";
 const LANG='sv',LOCALE='sv-SE',STATUS_URL="ordre.html";
 let FREE=500,FEE=129;
+/* Åbningstilbud (Farshid 21.12): gratis fra 300 kr. – KUN når AFHENTNINGSDAGEN er 4.–9. januar 2027. Serveren regner det samme (free_from_for) og bestemmer prisen. */
+let FREE_STD=500,OFF={on:true,from:'2027-01-04',to:'2027-01-09',min:300};
+const OFFT={"hit": "Öppningserbjudande: gratis hämtning och leverans från 300 DKK – vid hämtning 4–9 januari.", "miss": "Öppningserbjudandet (gratis från 300 DKK) gäller bara vid hämtning 4–9 januari. Den valda dagen är hämtning och leverans gratis från 500 DKK."};
+const offHit=d=>OFF.on&&!!d&&d>=OFF.from&&d<=OFF.to;
+function freeSet(){const el=document.getElementById('dato'),d=el?el.value:'';FREE=offHit(d)?Math.min(OFF.min,FREE_STD):FREE_STD;
+  const fl=document.getElementById('feeLine');if(fl)fl.textContent=fill(T.fee_line,{free:money(FREE),fee:money(FEE)}).replace('kr..','kr.');
+  const n=document.getElementById('offNote');if(!n)return;const L=lines(),wf=L.some(x=>x.s.code==='wash-fold'),open=OFF.on&&!!el&&(!el.min||el.min<=OFF.to);
+  n.hidden=!open||wf||!d;n.classList.toggle('miss',!offHit(d));const tx=offHit(d)?OFFT.hit:OFFT.miss;if(n.textContent!==tx)n.textContent=tx}
 const DAYS=[1,2,3,4,5,6],SLOT_START={'10.00–12.00':10,'12.00–14.00':12,'14.00–16.00':14,'16.00–18.00':16};
 const $=id=>document.getElementById(id);
 const money=v=>new Intl.NumberFormat(LOCALE,{style:'currency',currency:'DKK',currencyDisplay:LOCALE.startsWith('sv')?'code':'symbol',maximumFractionDigits:0}).format(v);
@@ -503,7 +512,7 @@ function local(){
   return {sub,disc,fee,total:sub-disc+fee,count:L.reduce((a,x)=>a+x.q,0)};
 }
 function drawCart(){
-  const L=lines(),v=quote||local();
+  freeSet();const L=lines(),v=quote||local();
   $('lines').innerHTML=L.map(({s,q})=>`<li><span>${esc(s.name)}</span><span class="lp">${s.code==='wash-fold'?money(s.price)+'/kg':money(q*s.price)}</span>${qtyBtns(s,q)}</li>`).join('');
   $('empty').hidden=!!L.length;
   const n=L.reduce((a,x)=>a+x.q,0);
@@ -542,13 +551,13 @@ const cfg=window.JUSTDRY||{};
 const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;window.__jdDb=db;
 /* v12.83: betal ved bestilling (config prepay:true + paymentsEnabled:true) */
 const PP={on:!!(cfg.paymentsEnabled&&cfg.prepay),t:{"pay": "Gå till betalning", "going": "Öppnar betalningen …", "trust": "<b>Säker betalning nu</b> – MobilePay, kort, Apple Pay eller Google Pay. Hämtar vi färre plagg får du mellanskillnaden tillbaka – väger tvätten mer betalar du bara resten.", "ok_small": "Betalt ✓ – spara länken. Här kan du följa din beställning och se bilder på dina kläder.", "wait": "Vi bekräftar din betalning …", "paid": "Betalningen är mottagen ✓", "full": "Tyvärr blev tiden bokad medan du betalade. Pengarna har skickats tillbaka till dig (5–10 bankdagar). Välj en annan tid och försök igen.", "fail": "Beställningen kunde inte genomföras. Pengarna har skickats tillbaka till dig (5–10 bankdagar). Ring +45 53 25 67 70 om du har frågor.", "cancel": "Betalningen avbröts – inget har dragits. Din varukorg är sparad, så du kan försöka igen.", "slow": "Tack! Bekräftelsen tar lite längre tid än vanligt. Du får ett sms med länken så snart din beställning är skapad."}};
-let qt=0;
+let qt=0,qn=0;
 function requote(){
   if(!db||!live)return;clearTimeout(qt);
-  const items=lines().map(({s,q})=>({id:s.id,qty:q}));
+  const items=lines().map(({s,q})=>({id:s.id,qty:q}));const my=++qn;
   qt=setTimeout(async()=>{
-    const {data,error}=await db.rpc('price_quote',{p_items:items,p_code:coupon?coupon.code:null});
-    if(!error&&data){quote={sub:data.subtotal,disc:data.discount,fee:data.delivery_fee,total:data.total};drawCart()}
+    const {data,error}=await db.rpc('price_quote',{p_items:items,p_code:coupon?coupon.code:null,p_date:$('dato').value||null});
+    if(!error&&data&&my===qn){quote={sub:data.subtotal,disc:data.discount,fee:data.delivery_fee,total:data.total};drawCart()}
   },300);
 }
 /* «Vi åbner snart»: bestilling lukket for kunder (settings.orders_open = false). Personale kan stadig teste. */
@@ -581,7 +590,7 @@ if(db){
   ]).then(([s,l,st])=>{
     checkSoon(st.data);
     if(l.data&&l.data.length)places=l.data;
-    if(st.data){const g=k=>{const r=st.data.find(x=>x.key===k);return r?+r.value:null};FREE=g('free_delivery_from')??FREE;FEE=g('delivery_fee')??FEE;$('feeLine').textContent=fill(T.fee_line,{free:money(FREE),fee:money(FEE)}).replace('kr..','kr.')}
+    if(st.data){const g=k=>{const r=st.data.find(x=>x.key===k);return r?+r.value:null};FREE_STD=g('free_delivery_from')??FREE_STD;{const x=k=>(st.data.find(r=>r.key===k)||{}).value;OFF={on:x('opening_offer_on')==='true',from:x('opening_offer_from')||OFF.from,to:x('opening_offer_to')||OFF.to,min:g('opening_offer_free_from')||OFF.min}}FEE=g('delivery_fee')??FEE;freeSet()}
     if(s.data&&s.data.length){
       const old=new Map([...cart].map(([k,q])=>[SERVICES.find(x=>keyOf(x)===k)?.code,q]));
       SERVICES=s.data.map(x=>({id:x.id,code:x.code,cat:x.category,name:(x.names&&x.names[LANG])||x.name,price:x.price,popular:x.popular}));
@@ -633,8 +642,11 @@ async function slots(){dShow();if(!db)return;const d=$('dato').value;if(!d)retur
 function dShow(){const v=$('dato').value,e=$('dato-v');let t='';if(/^\d{4}-\d{2}-\d{2}$/.test(v)){t=new Date(v+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});t=t.charAt(0).toUpperCase()+t.slice(1)}e.textContent=t;$('dato').classList.toggle('has-d',!!t)}
 $('dato').addEventListener('change',dShow);$('dato').addEventListener('input',dShow);dShow();
 $('dato').addEventListener('change',slots);slots();
+/* Ny afhentningsdag = ny pris (åbningstilbud) */
+let offD=null;function offDate(){const d=$('dato').value;if(d===offD)return;offD=d;quote=null;drawCart();requote()}
+$('dato').addEventListener('change',offDate);$('dato').addEventListener('input',offDate);offDate();
 /* Ekstra lukkedage fra kontoret (helligdage kender JDDays selv) */
-if(db)db.rpc('closed_dates',{p_from:$('dato').min,p_to:$('dato').max}).then(r=>{if(r&&r.data){JDDays.addClosed(r.data);if(JDDays.isClosed($('dato').value)){$('dato').value=firstOpen();slots()}}}).catch(()=>{});
+if(db)db.rpc('closed_dates',{p_from:$('dato').min,p_to:$('dato').max}).then(r=>{if(r&&r.data){JDDays.addClosed(r.data);if(JDDays.isClosed($('dato').value)){$('dato').value=firstOpen();slots();offDate()}}}).catch(()=>{});
 const CONTACT=['navn','tlf','email','adr','post'];
 try{const c=JSON.parse(localStorage.getItem('jd_contact')||'null');if(c){CONTACT.forEach(id=>{if(c[id])$(id).value=c[id]});$('remember').checked=true}}catch(_){}
 function bagUi(){$('wantbagRow').hidden=true;$('bagHave').hidden=true} /* v12.88: gratis pose fjernet (Farshid 18. dec) */
@@ -779,7 +791,7 @@ f.addEventListener('submit',async e=>{
   const errs=validate();const first=Object.keys(errs)[0];
   if(first){err.textContent=T.err.required;$(first).focus();return}
   rememberContact();
-  if(db&&live&&lines().length&&!quote){clearTimeout(qt);try{const {data}=await db.rpc('price_quote',{p_items:lines().map(({s,q})=>({id:s.id,qty:q})),p_code:coupon?coupon.code:null});if(data)quote={sub:data.subtotal,disc:data.discount,fee:data.delivery_fee,total:data.total}}catch(_){}drawCart()}
+  if(db&&live&&lines().length&&!quote){clearTimeout(qt);try{const {data}=await db.rpc('price_quote',{p_items:lines().map(({s,q})=>({id:s.id,qty:q})),p_code:coupon?coupon.code:null,p_date:$('dato').value||null});if(data)quote={sub:data.subtotal,disc:data.discount,fee:data.delivery_fee,total:data.total}}catch(_){}drawCart()}
   const v=id=>$(id).value.trim(),x=quote||local(),L=lines();
   const extra=[!HAS_BAG&&$('wantbag').checked?T.want_bag_plain:'',v('besk')].filter(Boolean);
   const dateTxt=new Date(v('dato')+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});
@@ -969,7 +981,7 @@ var box=document.createElement('div');box.className='xpd';box.innerHTML='<p clas
 var ch=box.querySelector('.chips');f.insertBefore(box,f.firstChild);
 var lbl=dt.closest('label');if(lbl){lbl.style.position='relative';box.appendChild(lbl);lbl.style.display='block';lbl.style.height='0';lbl.style.overflow='hidden';lbl.style.margin='0'}
 dt.classList.add('dpick');if(hint){var h=document.createElement('p');h.className='dh';h.textContent=hint.textContent;box.appendChild(h);hint.style.display='none'}
-var tm=$('tid-m');if(tm)box.appendChild(tm);
+var on=$('offNote');if(on)box.appendChild(on);var tm=$('tid-m');if(tm)box.appendChild(tm);
 if(fh){var n=fh.querySelector('.num');fh.textContent=M[1]}
 var days=[],d=new Date((dt.min||iso(new Date()))+'T12:00:00Z');for(var k=0;k<40&&days.length<2;k++){var s=iso(d);if((!dt.max||s<=dt.max)&&!(window.JDDays&&JDDays.isClosed&&JDDays.isClosed(s)))days.push(s);d.setUTCDate(d.getUTCDate()+1)}
 var more=document.createElement('button');more.type='button';
@@ -1097,7 +1109,7 @@ if(b.value.trim())return;lb.classList.add('jdhide');var k=document.createElement
 k.onclick=function(){lb.classList.remove('jdhide');k.remove();b.focus()}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,50)});else setTimeout(go,50)})();</script>
 <!-- 21. dec (Farshid «بزن»): Vask & fold – betales ved afhentning efter vejning (min. 6,5 kg = 514 kr.). Ekspres har ikke vask & fold. -->
-<style>.wfn{margin:6px 0 10px;padding:10px 12px;border:1px solid #C9A45A;border-radius:12px;background:rgba(201,164,90,.10);color:#F3EBDD;font:14px/1.45 Inter,system-ui,sans-serif}#items li.wfnli{display:block!important;min-height:0;border-bottom:0!important}</style>
+<style>.offn{grid-column:1/-1;margin:12px 0 6px;padding:10px 12px;border:1px solid #C9A45A;border-radius:12px;background:rgba(201,164,90,.10);color:#F3EBDD;font:14px/1.45 Inter,system-ui,sans-serif}.offn[hidden]{display:none}.offn.miss{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.04);color:#C9D4DF}.wfn{margin:6px 0 10px;padding:10px 12px;border:1px solid #C9A45A;border-radius:12px;background:rgba(201,164,90,.10);color:#F3EBDD;font:14px/1.45 Inter,system-ui,sans-serif}#items li.wfnli{display:block!important;min-height:0;border-bottom:0!important}</style>
 <script>
 (function(){var X={"n1": "Tvätt & vik: Föraren har med sig en våg, väger tvätten vid dörren och visar dig vikten. Du betalar först där – ingen betalning nu. Minst 6,5 kg (514 kr.) inkl. upphämtning och leverans.", "n2": "Din beställning innehåller tvätt & vik: ingen betalning nu. Föraren väger tvätten vid dörren, visar dig vikten och du betalar hela beställningen på en gång. Minst 500 kr. för hela beställningen – upphämtning och leverans är gratis.", "btn": "Beställ – betala vid upphämtning", "tot": "Betalas vid upphämtning"};
 window.jdWF=function(L,v,H){H=H||{};var keyOf=H.keyOf,SERVICES=H.SERVICES||[],lines=H.lines,money=H.money,T=H.T||{};window.__jdWFH=H;var wf=L.some(function(x){return x.s.code==='wash-fold'}),only=wf&&L.every(function(x){return x.s.code==='wash-fold'});
