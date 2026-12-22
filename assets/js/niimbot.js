@@ -36,14 +36,19 @@
     x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';
     const nm=String(l.name||'').trim().slice(0,14),no=String(l.no||'').replace(/^SK-/,''),ct=String(l.cnt||'');
     /* v12.72: QR og nummer/«N stk.» har altid fast størrelse – kun et langt navn (>6 tegn) bliver mindre */
-    const q=200,tx=6+q+10,tw=W-tx-6,F0=ct?46:56;
-    if(window.JDQR){try{const im=await svgImg(window.JDQR.svg(l.code,q,{L:1,q:1}));x.imageSmoothingEnabled=false;x.drawImage(im,6,(H-q)/2,q,q)}catch(e){}}
+    const pay=l.paid===true||l.paid===false,B=pay?50:0,HH=H-B; /* bundbjælke: BETALT ✓ / IKKE BETALT */
+    const q=pay?185:200,tx=6+q+10,tw=W-tx-6,F0=ct?(pay?42:46):(pay?52:56);
+    if(window.JDQR){try{const im=await svgImg(window.JDQR.svg(l.code,q,{L:1,q:1}));x.imageSmoothingEnabled=false;x.drawImage(im,6,(HH-q)/2,q,q)}catch(e){}}
     const fnt=f=>x.font='800 '+f+'px Arial,sans-serif';
     let fn=nm.length>6?Math.round(F0*0.8):F0;fnt(fn);while(fn>18&&x.measureText(nm).width>tw){fn-=2;fnt(fn)}
     let fs=F0;fnt(fs);while(fs>22&&(x.measureText(no).width>tw||x.measureText(ct).width>tw)){fs-=2;fnt(fs)}
     x.fillStyle='#000';x.textAlign='left';x.textBaseline='middle';
     const L=[[nm,fn],[no,fs],[ct,fs]].filter(r=>r[0]),Y=L.length===3?[0.2,0.5,0.8]:L.length===2?[0.32,0.70]:[0.5];
-    L.forEach((r,i)=>{fnt(r[1]);x.fillText(r[0],tx,H*Y[i],tw)});
+    L.forEach((r,i)=>{fnt(r[1]);x.fillText(r[0],tx,HH*Y[i],tw)});
+    if(pay){const t=l.paid?'BETALT':'IKKE BETALT',by=H-B,cy=by+B/2;fnt(38);const w=x.measureText(t).width,ck=l.paid?46:0,sx=(W-w-ck)/2;
+      if(l.paid){x.fillRect(0,by,W,3);x.fillText(t,sx,cy+3);
+        x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.beginPath();const k=sx+w+16;x.moveTo(k,cy+3);x.lineTo(k+10,cy+14);x.lineTo(k+29,cy-11);x.stroke()}
+      else{x.fillRect(0,by,W,B);x.fillStyle='#fff';x.fillText(t,sx,cy+2);x.fillStyle='#000'}}
     return c}
   async function draw(l){if(l&&l.kind==='kvit')return drawKvit(l);if(l&&l.kind==='sk')return drawSk(l);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
     x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';

@@ -117,7 +117,7 @@ html,body{overscroll-behavior-y:none}
 <script>/* v12.45: sprog + persiske tekster til scanneren (scanner.js læser JD_I18N) */
 function SKL(){try{return localStorage.getItem('sk_lang')==='da'?'da':'fa'}catch(_){return 'fa'}}
 window.JD_I18N={sc_cam:'دوربین',sc_close:'بستن دوربین',sc_nocam:'دوربین در این مرورگر کار نمی‌کنه. کد رو بنویس.',sc_fail:'دوربین روشن نشد. اجازه‌ی دوربین رو بده یا کد رو بنویس.'};</script>
-<script src="assets/js/niimbot.js?v=5c27a44d"></script>
+<script src="assets/js/niimbot.js?v=c966ea17"></script>
 <script>
 {
 const cfg=window.JUSTDRY_CONFIG||window.JUSTDRY||{},$=id=>document.getElementById(id);
@@ -363,12 +363,12 @@ async function onCode(v){v=String(v||'').trim();let o=null;
   snd(1);found=o;rsFrom='scan';rsAsk=null;show('res')}
 async function upd(id,patch,msg,next){const {data,error}=await db.from('sk_orders').update(patch).eq('id',id).select();if(error){snd(0);toast('خطا: '+error.message);return false}snd(1);const i=orders.findIndex(o=>o.id===id);if(data&&data[0]){if(i>=0)orders[i]=data[0];found=data[0]}if(msg)toast(msg);show(next||'res');return true}
 /* v12.71: ÉT mærke pr. kunde (uanset antal stykker) – far finder resten via scan/fotos; «N stk.» når der er flere */
-function labelsFor(o){const it=itsOf(o),tot=it.reduce((a,i)=>a+i.qty,0)||1;return [{kind:'sk',code:kvitUrl(o),name:first(o.name),cnt:tot>1?tot+' stk.':'',no:o.code,text:o.code+(tot>1?' · '+tot+' stk.':''),sub:o.service==='rens'?'Rens':'Ændring',brand:'Stjerne'}]}
+function labelsFor(o){const it=itsOf(o),tot=it.reduce((a,i)=>a+i.qty,0)||1;return [{kind:'sk',code:kvitUrl(o),name:first(o.name),cnt:tot>1?tot+' stk.':'',no:o.code,text:o.code+(tot>1?' · '+tot+' stk.':''),sub:o.service==='rens'?'Rens':'Ændring',paid:!!o.paid,brand:'Stjerne'}]}
 async function print(o,auto){const L=labelsFor(o);
   if(window.JDPrint&&JDPrint.supported()){try{if(!JDPrint.connected()){if(auto)return false;await JDPrint.connect()}await JDPrint.print(L);toast('چاپ شد ✓');return true}catch(e){if(auto)return false;toast('پرینتر وصل نشد – چاپ معمولی');}}
   if(auto)return false;
   const w=window.open('','_blank');if(!w){toast('اجازه‌ی پنجره‌ی جدید رو بده');return false}
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(o.code)}</title><style>body{font:12px system-ui;margin:0}.lab{width:62mm;height:29mm;display:grid;grid-template-columns:24mm 1fr;gap:2mm;align-items:center;padding:1.5mm 2mm;page-break-after:always;overflow:hidden}.lab svg{width:24mm;height:24mm}.b{font:italic 700 11pt Georgia}.c{font:700 11pt monospace}@page{size:62mm 29mm;margin:0}</style>${L.map(l=>`<div class="lab">${JDQR.svg(l.code,100)}<div><div class="b">Stjerne Skrædderi</div><div class="c">${esc(l.text)}</div><div>${esc(l.sub)}</div></div></div>`).join('')}<script>onload=()=>print()<\/script>`);w.document.close();return true}
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(o.code)}</title><style>body{font:12px system-ui;margin:0}.lab{width:62mm;height:29mm;display:grid;grid-template-columns:24mm 1fr;gap:2mm;align-items:center;padding:1.5mm 2mm;page-break-after:always;overflow:hidden}.lab svg{width:24mm;height:24mm}.b{font:italic 700 11pt Georgia}.c{font:700 11pt monospace}@page{size:62mm 29mm;margin:0}</style>${L.map(l=>`<div class="lab">${JDQR.svg(l.code,100)}<div><div class="b">Stjerne Skrædderi</div><div class="c">${esc(l.text)}</div><div>${esc(l.sub)}</div><b>${l.paid?'BETALT ✓':'IKKE BETALT'}</b></div></div>`).join('')}<script>onload=()=>print()<\/script>`);w.document.close();return true}
 /* v12.66: kundens link viser fars domæne (aldrig justdry) – stjerneskraedderi.dk/s.html er en kopi af skr.html */
 const kvitUrl=o=>'https://stjerneskraedderi.dk/s.html?t='+o.public_token;
 /* v12.39: ÉN handling – først kundens kvittering, kort pause (far river den af), så tøjmærkerne */
