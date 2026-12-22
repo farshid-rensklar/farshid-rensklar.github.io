@@ -245,6 +245,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/skraedder-admin.js?v=9d19cb3c"></script>
 <script src="assets/js/route-plan-admin.js?v=6bbc5d38"></script>
 <script src="assets/js/partners-admin.js?v=76b3394"></script>
+<script src="assets/js/min-loen.js?v=771d6c90"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -263,11 +264,12 @@ const PSTAT={unpaid:'ikke betalt',pending:'link sendt',paid:'betalt',refunded:'r
 const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revisor',skraedder:'Skrædder (butik)'};
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
-const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['opkald','📞 Opkald'],['kontor','🧑‍💼 Kontor',1],['medie','🎬 Medie & Marketing',1],['skraedderi','✂️ Skrædderi',1],['ordrer','Ordrer'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','📊 Kilder & annoncer',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['kundeservice','🎧 Kundeservice',1],['partnere','🤝 Partnere',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
+const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['opkald','📞 Opkald'],['kontor','🧑‍💼 Kontor',1],['medie','🎬 Medie & Marketing',1],['skraedderi','✂️ Skrædderi',1],['ordrer','Ordrer'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['minloen','💰 Min løn',1],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','📊 Kilder & annoncer',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['kundeservice','🎧 Kundeservice',1],['partnere','🤝 Partnere',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
 
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
 JDPartners.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),rerender:()=>{if(sec==='partnere')render()}});
+JDLoen.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),rerender:()=>{if(sec==='minloen')render()}});
 JDPlan.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m)});
 JDSK.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),settings:()=>D.settings,setSetting:(k,v)=>{const x=D.settings.find(z=>z.key===k);if(x)x.value=v;else D.settings.push({key:k,value:v})},rerender:()=>{if(sec==='skraedderi')render()},invites:()=>invites('skraedder')});
 const D={kr:[],kf:[],wait:[],esc:[],mails:[],today:[],slist:[],custs:[],spend:[],closed:[],settings:[],orders:[],staff:[],services:[],coupons:[],reviews:[],locations:[],payments:[],complaints:[],audit:[],garments:[],gphotos:[]};
@@ -762,6 +764,7 @@ async function mUpload(files){const out=$('mUpOut'),note=($('mNote')||{}).value|
 const V={
 skraedderi(){if(!isAdmin())return '';return JDSK.html()},
 partnere(){if(!isAdmin())return '';return JDPartners.html()},
+minloen(){if(!isAdmin())return '';return JDLoen.html()},
 medie(){if(!isAdmin())return '';return medieView()},
 opkald(){
   const c=ui.call||{},d=c.data;
@@ -1076,7 +1079,7 @@ window.addEventListener('popstate',e=>{if(cOpen){callClose(true);return}const wa
   const st=e.state;let ns,no;if(st&&st.jd){ns=st.sec;no=st.open||null}else{ns=(location.hash||'#dashboard').slice(1)||'dashboard';no=null}
   if(wasOpen&&ns===sec&&no===(ui.open||null))return;  // kun menuen blev lukket
   sec=ns;ui.open=no;if(me)render();window.scrollTo(0,0)});
-$('refresh').addEventListener('click',()=>{JDPartners.reset();loadAll()});
+$('refresh').addEventListener('click',()=>{JDPartners.reset();JDLoen.reset();loadAll()});
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
 $('login').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';$('lbtn').disabled=true;const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});$('lbtn').disabled=false;if(error){$('lmsg').textContent='Forkert e-mail eller adgangskode.';return}$('pw').value='';$('login').hidden=true;start()});
 let st=0;$('gsearch').addEventListener('input',e=>{clearTimeout(st);st=setTimeout(()=>{ui.q=e.target.value.trim();ui.open=null;if(sec!=='ordrer'){sec='ordrer';setHist(true)}render()},200)});
@@ -1119,7 +1122,7 @@ main.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.act==='locActive'){const pc=t.closest('tr').dataset.pc;if(await act(()=>db.from('locations').update({active:t.checked}).eq('postcode',pc))){D.locations.find(l=>l.postcode===pc).active=t.checked;render()}else t.checked=!t.checked}
   if(t.dataset.act==='locZone'){const pc=t.closest('tr').dataset.pc,z=t.value.trim();if(!z)return;if(await act(()=>db.from('locations').update({zone:z}).eq('postcode',pc))){D.locations.find(l=>l.postcode===pc).zone=z;toast('Zone gemt')}}
 });
-main.addEventListener('click',async e=>{{const pa=e.target.closest('[data-pa]');if(pa){e.preventDefault();JDPartners.click(pa);return}}{const sk=e.target.closest('[data-sk]');if(sk){e.preventDefault();JDSK.click(sk);return}}{const jp=e.target.closest('[data-jp]');if(jp){e.preventDefault();JDPlan.click(jp);return}}if(!e.target.closest('form'))submitting=null;{const co=e.target.closest('[data-copen]');if(co){callOpen(+co.dataset.copen);return}}
+main.addEventListener('click',async e=>{{const ml=e.target.closest('[data-ml]');if(ml){e.preventDefault();JDLoen.click(ml);return}}{const pa=e.target.closest('[data-pa]');if(pa){e.preventDefault();JDPartners.click(pa);return}}{const sk=e.target.closest('[data-sk]');if(sk){e.preventDefault();JDSK.click(sk);return}}{const jp=e.target.closest('[data-jp]');if(jp){e.preventDefault();JDPlan.click(jp);return}}if(!e.target.closest('form'))submitting=null;{const co=e.target.closest('[data-copen]');if(co){callOpen(+co.dataset.copen);return}}
   const row=e.target.closest('[data-open]');if(row&&(row.tagName==='A'||!e.target.closest('a,button,input,select'))){e.preventDefault();openOrder(+row.dataset.open);return}
   const cust=e.target.closest('[data-search]');if(cust&&!e.target.closest('a,button')){ui.q=cust.dataset.search;$('gsearch').value=ui.q;go('ordrer');ui.q=cust.dataset.search;render();return}
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const a=b.dataset.act;
@@ -1274,7 +1277,7 @@ main.addEventListener('click',async e=>{{const pa=e.target.closest('[data-pa]');
     if(await act(()=>db.rpc('set_staff',{p_uid:tr.dataset.uid,p_role:tr.dataset.role,p_active:true}))){await reloadStaff();render();toast('✓ '+tr.dataset.name+' har adgang igen')}return}
   if(a==='staffDel'){const uid=b.closest('tr').dataset.uid;if(!confirm('Fjern '+staffName(uid)+' som medarbejder?'))return;let force=false;{const t0=await db.rpc('remove_staff',{p_uid:uid,p_force:false});const m=t0.error&&/JD:has_orders:(\d+)/.exec(t0.error.message);if(m){if(!confirm(staffName(uid)+' har '+m[1]+' åbne ordrer. Flyt dem til en anden chauffør først (anbefalet).\n\nTryk OK for at fjerne alligevel – ordrerne står så uden chauffør.'))return;force=true}else if(t0.error){toast(friendly(t0.error.message),true);return}else{const r=t0.data;if(r==='deactivated'){toast('Medarbejderen har timer/kørsel, der skal gemmes i 5 år – er derfor deaktiveret i stedet for slettet.');const x=D.staff.find(s=>s.user_id===uid);if(x)x.active=false}else D.staff=D.staff.filter(s=>s.user_id!==uid);render();return}}const r=await act(()=>db.rpc('remove_staff',{p_uid:uid,p_force:force}));if(force)D.orders.forEach(o=>{if(o.driver_id===uid&&isOpen(o))o.driver_id=null});if(r){if(r==='deactivated'){toast('Medarbejderen har timer/kørsel, der skal gemmes i 5 år – er derfor deaktiveret i stedet for slettet.');const x=D.staff.find(s=>s.user_id===uid);if(x)x.active=false}else D.staff=D.staff.filter(s=>s.user_id!==uid);render()}}
 });
-main.addEventListener('submit',async e=>{e.preventDefault();if(e.target.dataset&&e.target.dataset.paform){JDPartners.submit(e.target);return}if(e.target.dataset&&e.target.dataset.skform)return;if(e.target.matches&&e.target.matches('[data-jpinv]')){JDPlan.submit(e.target);return}if(e.target.id==='callF'){const q=$('callQ').value.trim();if(q)callFind(q);return}const f=e.target,k=f.dataset.form;submitting=k;const v=n=>(f.elements[n]?.value||'').trim(),btn=f.querySelector('button');
+main.addEventListener('submit',async e=>{e.preventDefault();if(e.target.dataset&&e.target.dataset.mlform){JDLoen.submit(e.target);return}if(e.target.dataset&&e.target.dataset.paform){JDPartners.submit(e.target);return}if(e.target.dataset&&e.target.dataset.skform)return;if(e.target.matches&&e.target.matches('[data-jpinv]')){JDPlan.submit(e.target);return}if(e.target.id==='callF'){const q=$('callQ').value.trim();if(q)callFind(q);return}const f=e.target,k=f.dataset.form;submitting=k;const v=n=>(f.elements[n]?.value||'').trim(),btn=f.querySelector('button');
   if(!f.checkValidity()){f.reportValidity();return}
   btn.disabled=true;
   try{
