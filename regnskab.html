@@ -218,9 +218,9 @@ let me=null,staff=[];
 const ui={tab:'overblik',month:today().slice(0,7),open:null,pick:null,attach:null,year:+today().slice(0,4),fixedDone:{}};
 const D={bilag:[],faste:[],closed:[],sales:[],hours:[],km:[],kb:[],kbSted:{},q:[],msales:[],bset:{},brep:[],rep:null,urls:{}};
 const isAdmin=()=>me&&me.role==='admin';
-const TABS=[['overblik','Overblik'],['moms','Moms'],['salg','Salg'],['bilag','Bilag'],['faste','Faste udgifter'],['timer','Timer'],['km','Kørebog'],['backup','Backup'],['sikkerhed','To-trins-login']];
-const NOMONTH=['faste','backup','sikkerhed','moms','mere'];
-const SUB=[['moms','Moms','Momsangivelse for kvartal/halvår'],['salg','Salg','Ordrer, beløb og fakturaer'],['faste','Faste udgifter','Mobil, husleje, leasing …'],['timer','Timer','Arbejdstid pr. medarbejder'],['km','Kørebog','Beregnes automatisk'],['backup','Backup','Hent et helt år som ZIP'],['sikkerhed','To-trins-login','Ekstra sikkerhed ved login']];
+const TABS=[['guide','Sådan virker det'],['overblik','Overblik'],['moms','Moms'],['salg','Salg'],['bilag','Bilag'],['faste','Faste udgifter'],['timer','Timer'],['km','Kørebog'],['backup','Backup'],['sikkerhed','To-trins-login']];
+const NOMONTH=['guide','faste','backup','sikkerhed','moms','mere'];
+const SUB=[['guide','Til revisoren','Sådan virker regnskabet, med PDF'],['moms','Moms','Momsangivelse for kvartal/halvår'],['salg','Salg','Ordrer, beløb og fakturaer'],['faste','Faste udgifter','Mobil, husleje, leasing …'],['timer','Timer','Arbejdstid pr. medarbejder'],['km','Kørebog','Beregnes automatisk'],['backup','Backup','Hent et helt år som ZIP'],['sikkerhed','To-trins-login','Ekstra sikkerhed ved login']];
 const tabsFor=()=>isAdmin()?[['bilag','📎 Bilag'],['overblik','📊 Overblik'],['mere','⋯ Mere']]:TABS;
 
 function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' err':'');t.setAttribute('role',bad?'alert':'status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),4000)}
@@ -267,7 +267,7 @@ function render(){
   $('monthbar').hidden=NOMONTH.includes(ui.tab)||((ui.tab==='bilag'||ui.tab==='km')&&!ui.open);$('mlabel').textContent=mName(ui.month);
   const v=$('view');
   if(ui.tab==='sikkerhed'){v.innerHTML='<div class="card" id="mfaPanel"></div>';JDMFA.panel(db,$('mfaPanel'));return}
-  v.innerHTML=({mere,overblik,moms,salg,bilag:bilagView,faste,timer,km,backup}[ui.tab])();
+  v.innerHTML=({mere,guide:()=>JDGuide.html(),overblik,moms,salg,bilag:bilagView,faste,timer,km,backup}[ui.tab])();
   if(ui.tab==='bilag'&&ui.open)thumbs();
 }
 const monthRows=m=>D.bilag.filter(b=>b.month.slice(0,7)===m);
@@ -535,6 +535,7 @@ async function aiRead(ids,force){if(!isAdmin()||!db.functions||ui.aiOff)return;l
   ui.ai=null;if(ok)toast(`🤖 ${ok} bilag læst automatisk – tjek gerne beløbet`);if(fail)toast(`${fail} bilag kunne ikke læses – skriv beløbet selv`,true);await load()}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!$('app').contains(b))return;const a=b.dataset.act,v=b.dataset.v;
+  if(a==='guidepdf'){const t=document.title;document.title='JustDry - sadan virker regnskabet';window.print();setTimeout(()=>document.title=t,1000);return}
   if(a==='tab'){const ch=v!==ui.tab||ui.open;ui.tab=v;ui.open=null;ui.ask=null;ui.editAmt=null;ui.pick=null;ui.attach=null;ui.edit=null;if(ch)setHist(true);await load();window.scrollTo(0,0);return}
   if(a==='mon'){ui.month=mAdd(ui.month,+v);if(ui.open)ui.open=ui.month;$('mlabel').textContent=mName(ui.month);await load();return}
   if(a==='openm'){ui.tab='bilag';ui.open=v;ui.month=v;setHist(true);await load();window.scrollTo(0,0);return}
@@ -608,6 +609,7 @@ start();
 })();
 </script>
 <script>window.JD_APP={"ios_title": "Læg appen på din hjemmeskærm", "ios_steps": ["Tryk på Del-knappen (firkanten med pilen op) nederst i Safari.", "Vælg «Føj til hjemmeskærm».", "Tryk «Tilføj». Nu ligger appen blandt dine apps."], "ios_note": "Kan du ikke finde knappen? Åbn siden i Safari.", "ok": "Forstået", "and_title": "Installer appen", "and_steps": ["Tryk på ⋮ (de tre prikker) øverst til højre i Chrome.", "Vælg «Installer app» eller «Føj til startskærm».", "Tryk «Installer». Nu ligger appen blandt dine apps.", "Siger Chrome «allerede installeret»? Så er kunde-appen «JustDry» i vejen: hold fingeren på dens ikon → «Afinstaller», og prøv igen."]};</script>
+<script src="assets/js/revisor-guide.js?v=e6cd4cec"></script>
 <script src="assets/js/pwa.js?v=4918c3da" defer></script>
 </body>
 </html>
