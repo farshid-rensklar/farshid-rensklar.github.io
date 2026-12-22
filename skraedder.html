@@ -283,7 +283,7 @@ res(){const o=found,it=itsOf(o),online=o.source==='online',fin=['udleveret','lev
   const more=(o.status==='klar'&&!online&&!o.sms_klar_at&&!o.sms_klar_due?smsBtn(o,'klar','SMS به مشتری: آماده است'):'')+`<button class="btn line" data-act="print" data-o="${o.id}">🏷 برچسب دوباره</button>`+(!fin&&!online?`<button class="btn line" data-act="hand" data-o="${o.id}">تحویل بدون اسکن</button>`:'');
   return `<div class="card">${ph.length?`<div class="rph">${ph.map(x=>`<img data-p="${esc(x)}" alt="">`).join('')}</div>`:''}
   <p style="margin-top:10px;font-size:22px;font-weight:800"><b class="code" dir="ltr">${esc(o.code)}</b> · ${esc(o.name)}</p></div>
-  ${(o.note_paths||[]).length?`<div class="card"><div class="notes" style="display:grid;grid-template-columns:1fr">${o.note_paths.map(p=>`<img class="nimg" style="width:100%;height:auto;max-height:none" data-p="${esc(p)}" alt="یادداشت">`).join('')}</div></div>`:''}
+  ${(o.note_paths||[]).length?`<div class="card"><div class="notes" style="display:grid;grid-template-columns:1fr">${o.note_paths.map(p=>`<img class="nimg" style="width:100%;max-width:none" data-p="${esc(p)}" alt="یادداشت">`).join('')}</div></div>`:''}
   ${act}${online&&!fin?'<p class="card" style="margin:0">سفارش سایته – بذارش کنار، فرشید می‌بره.</p>':''}
   <details class="sett"><summary style="text-align:center;font-size:26px" aria-label="بیشتر">⋯</summary><div style="display:grid;gap:10px;margin-top:10px">${more}</div></details>`},
 gal(){const L=orders.filter(o=>['hentet','i_arbejde','klar','udleveret','leveret'].includes(o.status)).map(o=>({o,f:itsOf(o).find(i=>i.photo_path)})).filter(x=>x.f).sort((a,b)=>String(b.o.created_at).localeCompare(String(a.o.created_at)));
