@@ -351,7 +351,7 @@ $('cam').onchange=async e=>{const f=e.target.files[0];e.target.value='';
   if(!c.photo){c.photo=b;c.photoUrl=u;bgShrink(f,x=>{if(c.photo===f)c.photo=x})}else{const ex={blob:b,url:u};(c.extras=c.extras||[]).push(ex);bgShrink(f,x=>{ex.blob=x})}show('new')};
 /* fotoet vises straks; formindskelsen sker i baggrunden – gemning venter på den */
 const PEND=new Set();function bgShrink(f,done){const p=shrink(f).then(x=>{if(x)done(x)}).catch(()=>{}).finally(()=>PEND.delete(p));PEND.add(p)}
-/* 22. dec 2026 (Farshid): kunden kommer → far scanner mærket én gang (pistol eller kamera) → udleveret og registreret. Ingen knap. */
+/* 22. dec 2026 (Farshid): kunden kommer → far scanner mærket én gang med pistolen → udleveret og registreret. Ingen knap. */
 let dlv=false;
 async function deliver(o){if(dlv)return;dlv=true;try{found=o;rsAsk=null;const owed=!o.paid;flashMsg='✓ تحویل داده شد';flashSub=(first(o.name)+' · '+String(o.code||'').replace(/^SK-/,'')).trim();
   if(!await upd(o.id,owed?{status:'udleveret',paid:true}:{status:'udleveret'},'','flash')){rsFrom='scan';show('res')}}finally{dlv=false}}
@@ -366,11 +366,15 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return
   const c=e.code||'',k=/^Key[A-Z]$/.test(c)?c[3].toLowerCase():/^(Digit|Numpad)\d$/.test(c)?c.slice(-1):(e.key||'').length===1?e.key:'';if(!k)return;
   if(!gB){const a=document.activeElement;gEl=a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)?a:null;gV=gEl?gEl.value:''}
   gB=(gB+k).slice(-200);gT=now},true);
-/* gun=true: pistolen betyder ALTID udlevering (Farshid 22. dec) – kameraet finder ordren, og udleverer kun når den er klar */
+/* Farshid 22. dec: kameraet VISER kun ordren – ændrer og sender aldrig noget.
+   gun=true (pistol): 1. scan = klar + SMS (5 min, kan fortrydes på forsiden); 2. scan, når kunden kommer = udleveret. Dobbeltscan inden for 2 min gør intet. */
+async function gunReady(o){if(dlv)return;dlv=true;try{found=o;rsAsk=null;const d=!o.sms_klar_at;flashMsg='✓ آماده شد';flashSub=d?'SMS ۵ دقیقه دیگه برای مشتری می‌ره':'';
+  if(!await upd(o.id,d?{status:'klar',sms_klar_due:new Date().toISOString()}:{status:'klar'},'','flash')){rsFrom='scan';show('res')}}finally{dlv=false}}
 async function onCode(v,gun){if(dlv)return;v=String(v||'').trim();let o=null;
   const tk=/[?&]t=([0-9a-f]{32})/i.exec(v);if(tk){const T=tk[1].toLowerCase();o=orders.find(x=>x.public_token===T);if(!o){await load();o=orders.find(x=>x.public_token===T)}if(!o){const r=await db.from('sk_orders').select('*').eq('public_token',T).limit(1);o=r.data&&r.data[0];if(o){orders.push(o);const ri=await db.from('sk_items').select('*').eq('order_id',o.id);(ri.data||[]).forEach(i=>items.push(i))}}if(!o){snd(0);toast('پیدا نشد – دوباره امتحان کن');return}
     {const q=await db.from('sk_orders').select('*').eq('id',o.id).limit(1);if(q.data&&q.data[0])Object.assign(o,q.data[0])}
-    if((o.status==='klar'||(gun&&['hentet','i_arbejde'].includes(o.status)))&&o.source!=='online'){await deliver(o);return}
+    if(gun&&o.source!=='online'){if(['hentet','i_arbejde'].includes(o.status)){await gunReady(o);return}
+      if(o.status==='klar'){if(o.ready_at&&Date.now()-new Date(o.ready_at)<120000){snd(1);toast('✓ آماده شد');return}await deliver(o);return}}
     snd(1);found=o;rsFrom='scan';rsAsk=null;show('res');return}
   const m=/SK-?(\d{3,6})/i.exec(v)||/^\s*(\d{3,6})\s*$/.exec(v);if(m)o=orders.find(x=>x.code==='SK-'+m[1]);
   if(!o&&/^[0-9a-f-]{36}$/i.test(v)){const it=items.find(i=>i.code.toLowerCase()===v.toLowerCase());if(it)o=orders.find(x=>x.id===it.order_id)}
