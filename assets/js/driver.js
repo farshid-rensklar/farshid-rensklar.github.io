@@ -120,8 +120,10 @@ async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må
   if(window.JDRoute){const d=today(),need=orders.filter(x=>!JDRoute.has(x)&&['ny','bekræftet','klar'].includes(x.status)&&(x.pickup_date>=d||x.delivery_date>=d));if(need.length&&navigator.onLine)JDRoute.fill(db,cfg,need,10).then(n=>{if(n)drawNext()})}
   // ⚡ ekspres + hotel (express_requests) – samme liste, plan og kørebog som de andre
   try{const xr=await db.rpc('driver_express');if(seq!==loadSeq)return;if(!xr.error)xps=xr.data||[]}catch(_){}
+  // ✂️ skrædderordrer (sk_orders, online) – også dem, der ikke står i en sendt plan
+  try{const kr=await db.rpc('driver_sk');if(seq!==loadSeq)return;if(!kr.error)sks=kr.data||[]}catch(_){}
   // handlinger, der venter i køen, vises allerede som udført
-  for(const x of qGet()){if(x.fn==='driver_express_set'){xpLocal(x.args.p_id,x.args.p_action,x.args.p_at);continue}const ord=orders.find(y=>y.id===(x.args&&(x.args.p_id)));if(!ord)continue;
+  for(const x of qGet()){if(x.fn==='driver_express_set'){xpLocal(x.args.p_id,x.args.p_action,x.args.p_at);continue}if(x.fn==='driver_sk_done'){skLocal(x.args.p_id,x.args.p_action,x.at);continue}const ord=orders.find(y=>y.id===(x.args&&(x.args.p_id)));if(!ord)continue;
     if(x.fn==='driver_update')ord.status=x.args.p_action==='picked_up'?'hentet':'leveret';if(x.fn==='driver_on_way')ord.on_way_at=x.at}
   const ids=orders.filter(x=>['ny','bekræftet','hentet','klar'].includes(x.status)).map(x=>x.id);
   garments=[];
@@ -140,7 +142,14 @@ async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må
   try{const od=await db.from('odometer').select('kind,km').eq('day',today());if(seq!==loadSeq)return;if(!od.error){odo={};(od.data||[]).forEach(x=>odo[x.kind]=x.km)}}catch(e){}
   draw();drawNext();drawWork();flowRender();prnBtn();
 }
-let xps=[];
+let xps=[],sks=[];
+const skOf=id=>sks.find(x=>x.id===id);
+function skLocal(id,a,at){const x=skOf(id);if(x){x.status=a;x[a==='hentet'?'picked_up_at':'delivered_at']=at}const p=plan&&plan.stops.find(y=>y.k==='sk'&&y.id===id&&y.type===(a==='hentet'?'pickup':'delivery'));if(p)p.done=true}
+const skStop=(x,type)=>type==='pickup'?x.pickup_date===today()&&x.status==='bekraeftet':x.delivery_date===today()&&x.status==='klar';
+/* kunden skriver tit hele adressen i ét felt – postnr. og by må ikke stå to gange */
+const skAddr=x=>{const a=String(x.address||'');return x.postcode&&!a.includes(x.postcode)?`${a}, ${x.postcode} ${x.town||''}`.trim():a};
+const skNav=x=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='+(x.lat&&x.lng?x.lat+','+x.lng:encodeURIComponent(skAddr(x)));
+const skInfo=x=>`${(x.items||[]).length?`<ul style="margin:6px 0;padding-inline-start:20px">${xpItems(x)}</ul>`:''}${x.note?`<p class="note" style="color:inherit;background:rgba(127,127,127,.14)">${esc(x.note)}</p>`:''}${x.paid==null?'':`<p><b>${esc(x.paid?T('sk_paid'):T('sk_unpaid')+(x.total>0?' · '+x.total+' kr.':''))}</b></p>`}`;
 const xpOf=id=>xps.find(x=>x.id===id),xpTo=x=>x.day===today()&&!x.missed;
 function xpLocal(id,a,at){const x=xpOf(id);if(!x)return;if(a==='on_way')x.on_way_at=at;if(a==='picked_up')x.picked_up_at=at;if(a==='delivered')x.delivered_at=at;if(a==='missed')x.missed=true}
 /* næste ekspres-stop: afhentning, indtil tøjet er hentet; levering, når det er hentet */
@@ -166,7 +175,7 @@ function todays(){const d=today();
     const out=[];for(const x of plan.stops){
       if(x.k==='jd'){const o=orders.find(y=>y.id===x.id);if(!o)continue;const pick=x.type==='pickup';
         if(pick?(o.pickup_date===d&&['ny','bekræftet'].includes(o.status)):(o.delivery_date===d&&o.status==='klar'))out.push({o,pick,lat:o.lat,lng:o.lng,postcode:o.postcode,plan:x})}
-      else if(x.k==='sk'){if(!x.done)out.push({sk:x,plan:x})}
+      else if(x.k==='sk'){const q=skOf(x.id);if(!x.done&&(!q||skStop(q,x.type)))out.push({sk:{...x,...(q||{}),type:x.type,window:x.window},plan:x})}
       else if(x.k==='xp'){const q=xpOf(x.id);if(q&&xpStop(q,x.type))out.push({xp:q,xt:x.type,plan:x})}
       else if(!wayDone(x.key)&&(x.type!=='skov'||xps.some(q=>xpTo(q)&&!q.delivered_at)))out.push({way:x,plan:x})}
     // ordrer der ikke står i planen (fx tilføjet i dag) kommer bagefter
@@ -178,7 +187,7 @@ function todays(){const d=today();
   // rækkefølge: tidsrum, derefter altid nærmeste næste stop (samme som admin → Ruter)
   return xpExtra(window.JDRoute?JDRoute.order(L,x=>x.pick?x.o.pickup_slot:x.o.delivery_slot):L,[])}
 /* ekspres, der ikke står i planen: afhentning først, levering sidst */
-function xpExtra(out,stops){const inP=(x,t)=>stops.some(y=>y.k==='xp'&&y.id===x.id&&y.type===t),a=xps.filter(x=>xpStop(x,'pickup')&&!inP(x,'pickup')).map(x=>({xp:x,xt:'pickup'})),b=xps.filter(x=>xpStop(x,'delivery')&&!inP(x,'delivery')).map(x=>({xp:x,xt:'delivery'}));return [...a,...out,...b]}
+function xpExtra(out,stops){const inP=(x,t)=>stops.some(y=>y.k==='xp'&&y.id===x.id&&y.type===t),sk=['pickup','delivery'].flatMap(t=>sks.filter(x=>skStop(x,t)&&!stops.some(y=>y.k==='sk'&&y.id===x.id&&y.type===t)).map(x=>({sk:{...x,type:t,window:t==='pickup'?x.pickup_slot:x.delivery_slot}}))),a=xps.filter(x=>xpStop(x,'pickup')&&!inP(x,'pickup')).map(x=>({xp:x,xt:'pickup'})),b=xps.filter(x=>xpStop(x,'delivery')&&!inP(x,'delivery')).map(x=>({xp:x,xt:'delivery'}));return [...a,...out,...sk,...b]}
 function showSmsLink(o){o._smsFail=true;drawNext()} // reserve: automatisk SMS gik galt → knap til SMS fra egen telefon
 const SMS={da:'Hej {n}! Din JustDry-chauffør {d} er på vej til dig nu. Vi ses om lidt 🙂',en:'Hi {n}! Your JustDry driver {d} is on the way to you now. See you soon 🙂',
   de:'Hallo {n}! Ihr JustDry-Fahrer {d} ist jetzt auf dem Weg zu Ihnen. Bis gleich 🙂',sv:'Hej {n}! Din JustDry-chaufför {d} är på väg till dig nu. Vi ses snart 🙂'};
@@ -194,14 +203,14 @@ function drawNext(){const el=$('next'),n=todays()[0];
     <button type="button" class="go2" data-n="ready">${esc(T('day_btn'))}</button>`;return}
   if(n.xp){arriveWatch(null);xpNext(el,n);return}
   if(n.sk||n.way){arriveWatch(null);const x=n.sk||n.way,tot=plan?plan.stops.length:0,
-    nav='https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='+(x.lat&&x.lng?x.lat+','+x.lng:encodeURIComponent(x.address||''));
+    nav='https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='+(x.lat&&x.lng?x.lat+','+x.lng:encodeURIComponent(n.sk?skAddr(x):x.address||''));
     if(n.way){el.innerHTML=`<span class="k">${esc(T('plan_k',{l:x.letter||'',n:tot}))}</span><h2>${esc(T(x.type==='renseri'?'way_renseri':x.type==='skov'?(x.key==='skov2'?'way_skov2':'way_skov1'):'way_stjerne'))}</h2><p>${esc(x.address||'')}</p>${x.type==='skov'?`<p><b>${esc(T('xp_n',{n:xps.filter(q=>xpTo(q)&&q.picked_up_at&&!q.delivered_at).length}))}</b>${x.key==='skov2'?` · <bdi dir="ltr">${esc(hmPlan(x.eta))}</bdi>`:''}</p>`:''}
       ${x.type==='renseri'?`<button type="button" class="go2" style="background:#1E7A52;color:#fff;margin-bottom:8px" data-rfetch="1">${esc(T('rf_btn'))}</button><button type="button" class="go2" style="background:#E9CC88;margin-bottom:8px" data-rdrop="1">${esc(T('rd_btn'))}</button>`:''}<button type="button" class="go2" data-n="wayDone" data-k="${esc(x.key)}" data-ty="${esc(x.type)}">${esc(T('way_done'))}</button><div class="sm"><a href="${esc(nav)}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;return}
     const pk=x.type==='pickup';el.innerHTML=`<span class="k">${esc(T(pk?'sk_pick':'sk_del'))} · <bdi dir="ltr">${esc(x.window||'')}</bdi></span>
-      <h2>${esc(x.name||'')}${x.code?' · '+esc(x.code):''}</h2><p>${esc(x.address||'')}, ${esc(x.postcode||'')} ${esc(x.town||'')}</p>
+      <h2>${esc(x.name||'')}${x.code?' · '+esc(x.code):''}</h2><p>${esc(skAddr(x))}</p>${skInfo(x)}
       <button type="button" class="go2" data-n="skOnway" data-id="${Number(x.id)}">${esc(T('n_onway'))}</button>
       <button type="button" class="go2" style="margin-top:8px" data-n="skDone" data-id="${Number(x.id)}" data-a="${pk?'hentet':'leveret'}">${esc(T(pk?'sk_picked':'sk_delivered'))}</button>
-      <div class="sm"><a href="${esc(nav)}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;return}
+      <div class="sm">${x.phone?`<a href="tel:${esc(x.phone)}">${esc(T('ring'))}</a>`:''}<a href="${esc(nav)}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;return}
   const o=n.o,ow=onWayToday(o);
   const st=stopOf(o),bag=st.some(x=>x.want_bag&&['ny','bekræftet'].includes(x.status));
   el.innerHTML=`<span class="k">${esc(T(n.pick?'n_pick':'n_del'))} · <bdi dir="ltr">${esc((n.pick?o.pickup_slot:o.delivery_slot)||'')}</bdi></span>
@@ -221,8 +230,8 @@ $('next').addEventListener('click',async e=>{const b=e.target.closest('[data-n]'
     if(/^renseri/.test(b.dataset.k))rpc('driver_renseri_drop',{},{queue:true});drawNext();return}
   if(b.dataset.n==='skOnway'){b.disabled=true;const r=await db.functions.invoke('route-plan',{body:{action:'onway',k:'sk',id:+b.dataset.id,min:15}});b.disabled=false;
     if(r&&r.data&&r.data.ok)toast('✓ SMS');else toast(T('e_generic'),true);return}
-  if(b.dataset.n==='skDone'){b.disabled=true;const r=await db.rpc('driver_sk_done',{p_id:+b.dataset.id,p_action:b.dataset.a});b.disabled=false;
-    if(r.error){toast(T('e_generic'),true);return}const x=plan&&plan.stops.find(y=>y.k==='sk'&&y.id===+b.dataset.id);if(x)x.done=true;drawNext();return}
+  if(b.dataset.n==='skDone'){b.disabled=true;const id=+b.dataset.id,a=b.dataset.a,r=await rpc('driver_sk_done',{p_id:id,p_action:a},{queue:true});b.disabled=false;
+    if(r.error){toast(T('e_generic'),true);return}skLocal(id,a,new Date().toISOString());toast(T(a==='hentet'?'t_picked':'t_deliv'));draw();drawNext();return}
   if(b.dataset.n==='xpGo'||b.dataset.n==='xpDone'||b.dataset.n==='xpMiss'){if(b.tagName==='A')e.preventDefault();await xpAct(b);return}
   if(b.dataset.n==='end'){(flow&&flow.wpoll&&clearInterval(flow.wpoll)),flow={mode:'end'};flowShow();return}
   const id=+b.dataset.id,o=orders.find(x=>x.id===id);if(!o)return;
@@ -268,6 +277,11 @@ $('next').addEventListener('change',async e=>{const c=e.target.closest('.xpcam')
 function xpList(d,isP){const L=xps.filter(x=>x.day===d&&!x.missed);if(!L.length)return '';
   return `<p class="zone">⚡ ${esc(T('xp_h'))}</p>`+L.map(x=>{const at=isP?x.picked_up_at:x.delivered_at;return `<article class="stop ${at?'done':''}"><span class="t">⚡ ${esc(T(isP?'xp_am':'xp_pm'))}</span> · <bdi dir="ltr">#E${Number(x.id)}</bdi>${xpWho(x)}<ul style="margin:6px 0;padding-inline-start:20px">${xpItems(x)}</ul>
     <div class="acts"><a href="tel:${esc(xpTel(x))}">${esc(T('ring'))}</a><a href="${esc(xpNav(x))}" target="_blank" rel="noopener">${esc(T('map'))}</a>${at?`<p style="grid-column:1/-1;text-align:center;color:var(--soft)">✓ ${esc(T(isP?'picked':'delivered'))} ${esc(tm(at))}</p>`:''}</div></article>`}).join('')}
+
+/* listen: skrædderordrer */
+function skList(d,isP){const L=sks.filter(x=>isP?x.pickup_date===d:x.delivery_date===d&&['klar','leveret','udleveret'].includes(x.status));if(!L.length)return '';
+  return `<p class="zone">✂️ ${esc(T('sk_h'))}</p>`+L.map(x=>{const dn=isP?x.status!=='bekraeftet':x.status!=='klar',at=isP?x.picked_up_at:x.delivered_at;return `<article class="stop ${dn?'done':''}"><span class="t">✂️ <bdi dir="ltr">${esc((isP?x.pickup_slot:x.delivery_slot)||'')}</bdi></span> · <bdi dir="ltr">${esc(x.code)}</bdi><h2>${esc(x.name)}</h2><p>${esc(skAddr(x))}</p>${skInfo(x)}
+    <div class="acts"><a href="tel:${esc(x.phone)}">${esc(T('ring'))}</a><a href="${esc(skNav(x))}" target="_blank" rel="noopener">${esc(T('map'))}</a>${dn?`<p style="grid-column:1/-1;text-align:center;color:var(--soft)">✓ ${esc(T(isP?'picked':'delivered'))} ${at?esc(tm(at)):''}</p>`:''}</div></article>`}).join('')}
 
 /* ---------- mærker (QR) og printer ---------- */
 /* Koden på mærket = garment_code i databasen: 'JD-' + ordrenr. (5 cifre) + '-' + de første 6 tegn af stykkets uuid.
@@ -317,8 +331,8 @@ function needOf(o){const s=fsGet();return Math.max(1,s.cnt[o.id]!=null?+s.cnt[o.
 const picked=o=>!['ny','bekræftet'].includes(o.status);
 function daySteps(){const s=fsGet(),L=todays().map(x=>x.o).filter(Boolean),pick=L.filter(o=>['ny','bekræftet'].includes(o.status));
   const labN=pick.reduce((a,o)=>a+Math.max(1,expected(o).length)+1,0),bags=pick.filter(o=>o.want_bag).length;
-  const dels=L.filter(o=>o.status==='klar').length,xd=xps.filter(x=>x.day===today()&&!x.missed);
-  const S=[{k:'day:odo',t:'odo',kind:'start',done:odo.start!=null},{k:'day:sum',t:'sum',p:pick.length+xd.filter(x=>!x.picked_up_at).length,d:dels+xd.length,towns:[...new Set([...L.map(townOf),...xd.map(x=>x.hotel||(String(x.address||'').match(/\d{4}\s+(.+)$/)||[])[1]||'')].filter(Boolean))]},
+  const dels=L.filter(o=>o.status==='klar').length,xd=xps.filter(x=>x.day===today()&&!x.missed),kp=sks.filter(x=>skStop(x,'pickup')),kd=sks.filter(x=>skStop(x,'delivery'));
+  const S=[{k:'day:odo',t:'odo',kind:'start',done:odo.start!=null},{k:'day:sum',t:'sum',p:pick.length+xd.filter(x=>!x.picked_up_at).length+kp.length,d:dels+xd.length+kd.length,towns:[...new Set([...L.map(townOf),...[...kp,...kd].map(x=>x.town||''),...xd.map(x=>x.hotel||(String(x.address||'').match(/\d{4}\s+(.+)$/)||[])[1]||'')].filter(Boolean))]},
     {k:'day:charge',t:'charge'},{k:'day:phone',t:'phone'},{k:'day:tags',t:'tags',n:pick.reduce((a,o)=>a+Math.max(1,expected(o).length),0)}];
   if(pick.length)S.push({k:'day:bags',t:'bags',n:pick.length+2});
   return S.map(x=>({...x,done:x.done!=null?x.done:!!s.sw[x.k]}))}
@@ -629,7 +643,7 @@ function draw(){
     .sort((a,b)=>loc(a).zone.localeCompare(loc(b).zone)||SLOTS.indexOf(isP?a.pickup_slot:a.delivery_slot)-SLOTS.indexOf(isP?b.pickup_slot:b.delivery_slot)||String(a.postcode).localeCompare(String(b.postcode)));
   // samme rækkefølge som «Næste stop»: tidsrum, så nærmeste stop (uden koordinater: postnummer)
   if(window.JDRoute){const r=JDRoute.order(list,o=>isP?o.pickup_slot:o.delivery_slot);list.length=0;list.push(...r)}
-  const xl=xpList(d,isP);if(!list.length){L.innerHTML=xl||`<p class="empty">${esc(T('no_stops'))}</p>`;return}
+  const xl=xpList(d,isP)+skList(d,isP);if(!list.length){L.innerHTML=xl||`<p class="empty">${esc(T('no_stops'))}</p>`;return}
   const todo=list.filter(o=>isP?o.status!=='hentet':o.status!=='leveret');
   const route=todo.length?'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(addr(todo[todo.length-1]))+(todo.length>1?'&waypoints='+encodeURIComponent(todo.slice(0,-1).slice(0,9).map(addr).join('|')):''):'';
   let z='';
