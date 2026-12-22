@@ -319,8 +319,10 @@ function card(x){const o=x.o,s=fsGet();
   switch(x.t){
   case 'odo':{const st=x.kind==='start';
     return `<h2>${esc(T(st?'c_odo_h':'c_odo_end_h'))}</h2><p>${esc(T(st?'c_odo_p':'c_odo_end_p'))}</p>${!st&&odo.start!=null?`<p class="soft">${esc(T('c_odo_start'))}: <b dir="ltr">${Number(odo.start).toLocaleString('da-DK')} km</b></p>`:''}
-      <label class="fr">${esc(T('c_odo_km'))}<input id="fOdoKm" type="number" inputmode="numeric" min="0" max="2000000" step="1" dir="ltr" autocomplete="off"></label>
-      <label class="cam big gold"><span>${esc(T('c_odo_cam'))}</span><input class="fodo" type="file" accept="image/*" capture="environment"></label>`}
+      <label class="cam big gold"><span>${esc(T('c_odo_cam'))}</span><input class="fodo" type="file" accept="image/*" capture="environment"></label>
+      <p class="soft" id="fOdoSt" role="status" hidden></p>
+      <div id="fOdoMan" hidden><label class="fr">${esc(T('c_odo_km'))}<input id="fOdoKm" type="number" inputmode="numeric" min="0" max="2000000" step="1" dir="ltr" autocomplete="off"></label>
+      <button type="button" class="big" id="fOdoOk" style="margin-top:10px">${esc(T('c_odo_save'))}</button></div>`}
   case 'sum':return `<h2>${esc(T('c_sum_h'))}</h2><p>${esc(T('c_sum_p',{p:x.p,d:x.d}))}</p>${x.towns.length?`<p class="soft">${esc(x.towns.join(' · '))}</p>`:''}${swHtml(x.k,T('c_sum_sw'))}`;
   case 'phone':return `<h2>${esc(T('c_phone_h'))}</h2><p>${esc(T('c_phone_p'))}</p>${swHtml(x.k,T('c_phone_sw'))}`;
   case 'drop':return `<h2>${esc(T('c_drop_h'))}</h2><p>${esc(T('c_drop_p'))}</p><button type="button" class="go2" style="margin:10px 0 0;display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border-radius:14px;border:0;background:#C9A45A;color:#071D32;font-weight:800;font-size:18px" data-rdrop="1">${esc(T('rd_btn'))}</button><button type="button" class="go2" style="margin:10px 0;display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border-radius:14px;border:0;background:#1E7A52;color:#fff;font-weight:800;font-size:18px" data-rfetch="1">${esc(T('rf_btn'))}</button>${swHtml(x.k,T('c_drop_sw'))}`;
@@ -402,12 +404,18 @@ function wire(x){const C=$('flCard'),o=x.o;
       const r=await db.rpc('driver_pickup_photo',{p_order:o.id,p_path:path});if(r.error)throw r.error;o.pickup_photo=path}
       catch(err){if(window.indexedDB){try{await PQ.add({kind:'all',order:o.id,path:o.id+'/samlet/'+crypto.randomUUID()+'.jpg',blob:b});toast(isNet(err)?T('q_later'):T('save_err')+' '+(err.message||'')+' – '+T('q_kept'),!isNet(err));return}catch(_){}}
         const s2=fsGet();if(s2.allp)delete s2.allp[o.id];fsSave(s2);toast(isNet(err)?T('q_nonet'):T('save_err'),true);flowRender()}}).catch(()=>{})}}
-  if(x.t==='odo'){const inp=C.querySelector('.fodo');inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;const km=parseInt(($('fOdoKm').value||'').replace(/\D/g,''),10);
-    if(!(km>=0)){toast(T('c_odo_need'),true);return}if(x.kind==='end'&&odo.start!=null){if(km<odo.start){toast(T('c_odo_low',{s:odo.start}),true);return}if(km-odo.start>1500){toast(T('c_odo_high'),true);return}}
-    odo[x.kind]=km;toast(T('c_odo_ok',{km:km.toLocaleString('da-DK')}));if(navigator.vibrate)navigator.vibrate(40);flowRender();drawNext();drawWork();
-    try{await odoSave(x.kind,km,f)}
-    catch(err){delete odo[x.kind];flowRender();drawNext();drawWork();const m=String(err&&err.message||'');
-      toast(m.includes('km_low')?T('c_odo_low',{s:odo.start}):m.includes('km_high')?T('c_odo_high'):m.includes('nostart')?T('c_odo_nostart'):isNet(err)?T('q_nonet'):T('save_err')+' '+m,true)}}}
+  if(x.t==='odo'){const inp=C.querySelector('.fodo'),st=$('fOdoSt'),man=$('fOdoMan');let f=null; // foto → tallet læses selv (odo-read); kun i tvivl skal man trykke ok
+    const save=async km=>{
+      if(!(km>=0)){toast(T('c_odo_need'),true);return}if(x.kind==='end'&&odo.start!=null){if(km<odo.start){toast(T('c_odo_low',{s:odo.start}),true);return}if(km-odo.start>1500){toast(T('c_odo_high'),true);return}}
+      odo[x.kind]=km;toast(T('c_odo_ok',{km:km.toLocaleString('da-DK')}));if(navigator.vibrate)navigator.vibrate(40);flowRender();drawNext();drawWork();
+      try{await odoSave(x.kind,km,f)}
+      catch(err){delete odo[x.kind];C.dataset.k='';flowRender();drawNext();drawWork();const m=String(err&&err.message||'');
+        toast(m.includes('km_low')?T('c_odo_low',{s:odo.start}):m.includes('km_high')?T('c_odo_high'):m.includes('nostart')?T('c_odo_nostart'):isNet(err)?T('q_nonet'):T('save_err')+' '+m,true)}};
+    inp.onchange=async()=>{const g=inp.files[0];inp.value='';if(!g)return;f=g;man.hidden=true;st.hidden=false;st.textContent=T('c_odo_read');
+      const r=await odoRead(x.kind,g);if(f!==g||!st.isConnected)return;
+      if(r&&r.sure){await save(r.km);return}
+      st.textContent=T(r&&r.km!=null?'c_odo_check':'c_odo_hand');$('fOdoKm').value=r&&r.km!=null?r.km:'';man.hidden=false;man.scrollIntoView({block:'center'})};
+    $('fOdoOk').onclick=()=>save(parseInt(($('fOdoKm').value||'').replace(/\D/g,''),10))}
   if(x.t==='scan')JDScan.attach(C.querySelector('.dscan'),async code=>{const r=C.querySelector('.dres');
     const {data,error}=await db.rpc('scan_garment',{p_code:code,p_event:'delivered',p_order_id:o.id});
     if(error){r.textContent=T('err')+' '+error.message;return}
@@ -521,6 +529,11 @@ async function odoStamp(file,lines){const c=await toCanvas(file,1200),x=c.getCon
   x.fillStyle='rgba(7,29,50,.86)';x.fillRect(0,c.height-h,c.width,h);x.textBaseline='top';
   lines.forEach((t,i)=>{x.font=(i===0?'italic 600 ':'600 ')+fs+'px '+(i===0?'Georgia,serif':'Arial,sans-serif');x.fillStyle=i===0?'#E9CC88':'#fff';x.fillText(t,Math.round(fs*.6),c.height-h+Math.round(fs*.45)+i*lh)});
   return toJpg(c,.82)}
+/* læs km-tallet på fotoet – aldrig en fejl udad: null = skriv selv */
+async function odoRead(kind,file){if(!db.functions||!navigator.onLine)return null;try{
+  const b=await toJpg(await toCanvas(file,1600),.88),u=new Uint8Array(await b.arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));
+  const r=await Promise.race([db.functions.invoke('odo-read',{body:{kind,image:btoa(t)}}),new Promise(z=>setTimeout(()=>z(null),25000))]);
+  return r&&!r.error?r.data:null}catch(_){return null}}
 async function odoSave(kind,km,file){const p=await pos(),d=new Date(),day=today();
   const lines=['JustDry · '+T(kind==='start'?'c_odo_start':'c_odo_end'),d.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}),
     km.toLocaleString('da-DK')+' km · '+(p?p.lat.toFixed(5)+', '+p.lng.toFixed(5)+' (±'+p.acc+' m)':'uden GPS')+' · '+(me&&me.name||'')];
