@@ -1,8 +1,8 @@
 /* 💰 Min løn – kun admin. Alt regnes i databasen (rpc min_loen), kørebogen skrives hver nat af funktionen «koerebog».
-   Måneden fryses den 1. og ændres ikke mere. Km-rapporten går til Said (Uniconta): første gang efter Farshids ja, derefter selv. */
+   Måneden fryses den 1. og ændres ikke mere. Km-rapporten går til Said (Uniconta): sendes selv, når måneden er lukket. CPR ligger krypteret i Vault og kan ikke læses her. */
 (function(){
 const P={};let C=null;
-const S={m:null,d:{},err:'',edit:null,priser:null,ops:null,alle:false,busy:false};
+const S={cpr:null,m:null,d:{},err:'',edit:null,priser:null,ops:null,alle:false,busy:false};
 const MON=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
 const e=s=>C.esc(s),k0=n=>Math.round(+n||0).toLocaleString('da-DK'),kr=n=>k0(n)+' kr.',kd=n=>(+n||0).toLocaleString('da-DK',{maximumFractionDigits:2}),km=n=>(+n||0).toLocaleString('da-DK',{maximumFractionDigits:1})+' km';
 const cur=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Copenhagen',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7);
@@ -11,7 +11,7 @@ const name=m=>MON[+m.slice(5)-1]+' '+m.slice(0,4),day=d=>new Date(d+'T12:00:00')
 const ERR={'JD:locked':'Måneden er lukket og kan ikke ændres.','JD:input':'Tallet er ikke gyldigt.','JD:state':'Det kan ikke lade sig gøre endnu.'};
 const msg=m=>{for(const k in ERR)if(String(m).includes(k))return ERR[k];return C.friendly(m)};
 P.init=c=>{C=c};P.reset=()=>{S.d={};S.priser=S.ops=null;S.err=''};
-async function load(m){const {data,error}=await C.db.rpc('min_loen',{p_month:m});if(error)S.err=msg(error.message);else{S.d[m]=data;S.err=''}C.rerender()}
+async function load(m){const [{data,error},c]=await Promise.all([C.db.rpc('min_loen',{p_month:m}),C.db.rpc('min_loen_cpr_findes')]);S.cpr=c.error?null:c.data;if(error)S.err=msg(error.message);else{S.d[m]=data;S.err=''}C.rerender()}
 async function fn(body){const {data,error}=await C.db.functions.invoke('koerebog',{body});if(error){let w='';try{const j=await error.context.json();w=j.why||j.error}catch(_){}throw new Error(w||error.message)}return data}
 const row=(a,b,s,c)=>`<div class="r${c?' '+c:''}"><span>${a}${s?`<small>${s}</small>`:''}</span><b>${b}</b></div>`;
 const css=`<style>.ml{max-width:640px}.ml .card{margin-top:12px}.ml h2{margin-bottom:6px}.ml .mn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.ml .mn b{font-size:17px;text-align:center}.ml .mn .btn{min-width:44px;padding:0}
@@ -32,6 +32,7 @@ P.html=function(){
   if(tjek.length)w.push(`🚗 ${tjek.length} dag(e) i kørebogen mangler dit «ja». Se under Kørebog.`);
   if(d.km_mangler_dage.length)w.push(`🚗 Kørslen er ikke beregnet endnu for ${d.km_mangler_dage.map(x=>day(x)).join(', ')}.`);
   if(!d.nummerplade)w.push('Bilens nummerplade mangler. Den skal stå i rapporten til Said.');
+  if(S.cpr===false)w.push('Dit CPR-nummer mangler. Skat kræver, at det står på kørselsafregningen. Skriv det under Kørebog.');
   if(d.mangler.length)w.push('Eqbals pris mangler for: '+d.mangler.map(e).join(', ')+'. Den er ikke trukket fra endnu.');
   if(d.ekspres_mangler)w.push('Eqbals ekspres-pris mangler. Ekspres er regnet med hans normale pris.');
   if(d.sats_mangler)w.push('Statens km-sats for året mangler. Sidste kendte sats er brugt.');
@@ -46,8 +47,9 @@ P.html=function(){
     ${x.note?`<p class="hint" style="margin:0 0 6px">${e(x.note)}</p>`:''}${x.ture.map(t=>`<div class="t"><span>${e(t.fra)} → ${e(t.til)}<br><small class="hint" style="margin:0">${e(t.formaal)}</small></span><span style="white-space:nowrap;flex:none">${km(t.km)}</span></div>`).join('')}
     ${x.status==='tjek'&&!d.lukket?`<div class="acts"><button class="btn sm" type="button" data-ml="dagok" data-d="${x.dag}">Ja, jeg kørte den rute</button><input type="number" inputmode="decimal" min="0" max="1500" step="0.1" aria-label="Kørte kilometer" placeholder="km"><button class="btn line sm" type="button" data-ml="dagkm" data-d="${x.dag}">Brug mine km</button></div>`:''}</details>`).join('')||'<p class="hint">Ingen kørsel endnu.</p>'}
   <form class="acts" data-mlform="bil"><label style="flex:1 1 150px">Bilens nummerplade<input name="bil" maxlength="10" value="${e(d.nummerplade||'')}" style="width:100%;text-transform:uppercase"></label><button class="btn line" type="submit" style="align-self:end">Gem</button></form>
+  <form class="acts" data-mlform="cpr"><label style="flex:1 1 150px">Dit CPR-nummer${S.cpr?' (gemt ✓)':''}<input name="cpr" type="password" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="${S.cpr?'••••••-••••':'10 cifre'}" style="width:100%"></label><button class="btn line" type="submit" style="align-self:end">Gem</button></form>
   <div class="acts"><button class="btn line" type="button" data-ml="pdf" ${d.km>0?'':'disabled'}>Se rapporten</button>${d.km_sendt?`<span class="pill ok">Sendt til Said ${new Date(d.km_sendt).toLocaleDateString('da-DK')}</span>`:d.lukket&&d.km>0?`<button class="btn" type="button" data-ml="send">Send til Said</button>`:''}</div>
-  <p class="hint">${d.foerste_rapport?'Den første rapport venter på dit tryk på «Send til Said». Derefter sendes den selv den 1. hver måned.':'Sendes selv til Said den 1. hver måned.'}</p>${d.km_fejl?`<p class="note">${e(d.km_fejl)}</p>`:''}</div>`;
+  <p class="hint">CPR gemmes krypteret og bruges kun på rapporten. Rapporten sendes selv til Said, når måneden er lukket (normalt den 1.).</p>${d.km_fejl?`<p class="note">${e(d.km_fejl)}</p>`:''}</div>`;
   h+=`<div class="card"><h2>Dine arbejdsudgifter</h2><form data-mlform="udg">${d.udgifter.map(u=>`<div class="ed" style="margin-top:6px"><span>${e(u.name)}</span><input type="number" min="0" step="0.01" name="u${u.id}" value="${+u.amount}" aria-label="${e(u.name)}"></div>`).join('')}<div class="ed" style="margin-top:6px"><input name="ny" maxlength="60" placeholder="Ny udgift" style="text-align:left" aria-label="Ny udgift"><input type="number" min="0" step="0.01" name="nyb" placeholder="kr." aria-label="Beløb"></div>${row('I alt pr. måned',kr(d.egne),'Skriv 0 for at fjerne en udgift','sum')}<button class="btn line sm" type="submit">Gem</button></form></div>`;
   h+=`<details class="card" data-mlopen="priser"${S.edit==='priser'?' open':''}><summary><b>Eqbals priser og satser</b></summary>${S.priser?`<form data-mlform="priser"><p class="hint">Inkl. moms. Tom = mangler.</p><div class="ed">${S.priser.map(x=>`<span>${e(x.name)}</span><input type="number" min="0" step="0.01" name="p${x.id}" value="${x.cost==null?'':+x.cost}" aria-label="${e(x.name)}">`).join('')}</div><h2 style="margin-top:14px">Satser</h2><div class="ed">${S.ops.map(x=>`<span>${e(x.label)}</span><input name="o_${e(x.key)}" value="${e(x.value)}" aria-label="${e(x.label)}">`).join('')}</div><div class="acts"><button class="btn" type="submit">Gem</button></div></form>`:'<div class="acts"><button class="btn line sm" type="button" data-ml="priser">Vis og ret</button></div>'}</details>`;
   return h+'</div>';
@@ -72,6 +74,7 @@ P.click=async function(b){const a=b.dataset.ml,m=S.m;
 P.submit=async function(f){const k=f.dataset.mlform,b=f.querySelector('[type=submit]'),v=n=>f.elements[n].value.trim();b.disabled=true;
   try{
     if(k==='bil')await done(C.db.from('koerebog_steder').upsert({kind:'bil',value:v('bil').toUpperCase()},{onConflict:'kind'}),'Gemt');
+    if(k==='cpr'){const z=v('cpr').replace(/\D/g,'');if(z.length!==10){C.toast('Et CPR-nummer har 10 cifre',true);b.disabled=false;return}await done(C.db.rpc('min_loen_cpr_gem',{p_cpr:z}),'Gemt')}
     if(k==='udg'){for(const u of S.d[S.m].udgifter){const n=+v('u'+u.id)||0;if(n!==+u.amount)await done(C.db.from('min_loen_udgifter').update(n?{amount:n}:{active:false}).eq('id',u.id))}
       if(v('ny')&&+v('nyb')>0)await done(C.db.from('min_loen_udgifter').insert({name:v('ny'),amount:+v('nyb')}));C.toast('Gemt')}
     if(k==='priser'){const p=S.priser.filter(x=>{const z=v('p'+x.id);return (z===''?null:+z)!==(x.cost==null?null:+x.cost)}).map(x=>({service_id:x.id,cost:v('p'+x.id)===''?null:+v('p'+x.id),updated_at:new Date().toISOString()}));
