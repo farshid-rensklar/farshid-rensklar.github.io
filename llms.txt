@@ -9,7 +9,7 @@
 - Turnaround: normally 3–4 working days; express = picked up in the morning, delivered clean the same evening (order online before 21:00 the evening before)
 - Delivery: free pickup and delivery on orders from 500 kr; otherwise 129 kr
 - Opening offer: free pickup and delivery from 300 kr for pickups on 4-9 January 2027 (pickup day counts; not express or Wash & fold)
-- Payment: online when ordering – MobilePay, card, Apple Pay or Google Pay
+- Payment: online when ordering – MobilePay, card, Apple Pay or Google Pay. Orders containing Wash & fold are paid at pickup, after weighing at the door
 - Eco: no perfume – good for allergy sufferers and sensitive skin
 - Every garment is photographed and registered at pickup
 - Languages: Danish, English, German, Swedish
@@ -29,12 +29,52 @@
 - [Order](https://justdry.dk/bestil.html): online order with prices
 - [Express dry cleaning](https://justdry.dk/ekspres.html): order by 21:00, collected next morning and returned clean the same evening (no same-day ordering)
 - [Hotel guests](https://justdry.dk/hotel.html): express for hotel guests, collected from and returned to the reception
-- [Dry cleaning in Helsingør](https://justdry.dk/renseri-helsingor.html)
-- [Dry cleaning in Hillerød](https://justdry.dk/renseri-hillerod.html)
-- [Dry cleaning in Hørsholm](https://justdry.dk/renseri-horsholm.html)
-- [Dry cleaning in Fredensborg](https://justdry.dk/renseri-fredensborg.html)
+- [Renseri i Helsingør](https://justdry.dk/renseri-helsingor.html)
+- [Renseri i Snekkersten](https://justdry.dk/renseri-snekkersten.html)
+- [Renseri i Espergærde](https://justdry.dk/renseri-espergaerde.html)
+- [Renseri i Humlebæk](https://justdry.dk/renseri-humlebaek.html)
+- [Renseri i Hornbæk](https://justdry.dk/renseri-hornbaek.html)
+- [Renseri i Gilleleje](https://justdry.dk/renseri-gilleleje.html)
+- [Renseri i Fredensborg](https://justdry.dk/renseri-fredensborg.html)
+- [Renseri i Hillerød](https://justdry.dk/renseri-hillerod.html)
+- [Renseri i Hørsholm](https://justdry.dk/renseri-horsholm.html)
+- [Renseri i Rungsted](https://justdry.dk/renseri-rungsted.html)
+- [Renseri i Allerød](https://justdry.dk/renseri-allerod.html)
+- [Renseri i Frederikssund](https://justdry.dk/renseri-frederikssund.html)
+- [Renseri i Slangerup](https://justdry.dk/renseri-slangerup.html)
+- [Renseri i Birkerød og omegn](https://justdry.dk/renseri-birkerod-og-omegn.html)
+- [Renseri i Farum og omegn](https://justdry.dk/renseri-farum-og-omegn.html)
+- [Renseri i Frederiksværk og omegn](https://justdry.dk/renseri-frederiksvaerk-og-omegn.html)
+- [Renseri i Gentofte og omegn](https://justdry.dk/renseri-gentofte-og-omegn.html)
+- [Renseri i Helsinge og omegn](https://justdry.dk/renseri-helsinge-og-omegn.html)
+- [Renseri i Lyngby og omegn](https://justdry.dk/renseri-lyngby-og-omegn.html)
+- [Renseri i Stenløse og omegn](https://justdry.dk/renseri-stenlose-og-omegn.html)
+- [Renseri i Hellerup](https://justdry.dk/renseri-hellerup.html)
 - [Terms](https://justdry.dk/handelsbetingelser.html)
 - [English](https://justdry.dk/en/) · [Deutsch](https://justdry.dk/de/) · [Svenska](https://justdry.dk/sv/)
+
+## Lokala sidor på svenska (kemtvätt med hämtning)
+- [Kemtvätt i Helsingør](https://justdry.dk/sv/kemtvatt-helsingor.html)
+- [Kemtvätt i Snekkersten](https://justdry.dk/sv/kemtvatt-snekkersten.html)
+- [Kemtvätt i Espergærde](https://justdry.dk/sv/kemtvatt-espergaerde.html)
+- [Kemtvätt i Humlebæk](https://justdry.dk/sv/kemtvatt-humlebaek.html)
+- [Kemtvätt i Hornbæk](https://justdry.dk/sv/kemtvatt-hornbaek.html)
+- [Kemtvätt i Gilleleje](https://justdry.dk/sv/kemtvatt-gilleleje.html)
+- [Kemtvätt i Fredensborg](https://justdry.dk/sv/kemtvatt-fredensborg.html)
+- [Kemtvätt i Hillerød](https://justdry.dk/sv/kemtvatt-hillerod.html)
+- [Kemtvätt i Hørsholm](https://justdry.dk/sv/kemtvatt-horsholm.html)
+- [Kemtvätt i Rungsted](https://justdry.dk/sv/kemtvatt-rungsted.html)
+- [Kemtvätt i Allerød](https://justdry.dk/sv/kemtvatt-allerod.html)
+- [Kemtvätt i Frederikssund](https://justdry.dk/sv/kemtvatt-frederikssund.html)
+- [Kemtvätt i Slangerup](https://justdry.dk/sv/kemtvatt-slangerup.html)
+- [Kemtvätt i Birkerød med omnejd](https://justdry.dk/sv/kemtvatt-birkerod-med-omnejd.html)
+- [Kemtvätt i Farum med omnejd](https://justdry.dk/sv/kemtvatt-farum-med-omnejd.html)
+- [Kemtvätt i Frederiksværk med omnejd](https://justdry.dk/sv/kemtvatt-frederiksvaerk-med-omnejd.html)
+- [Kemtvätt i Gentofte med omnejd](https://justdry.dk/sv/kemtvatt-gentofte-med-omnejd.html)
+- [Kemtvätt i Helsinge med omnejd](https://justdry.dk/sv/kemtvatt-helsinge-med-omnejd.html)
+- [Kemtvätt i Lyngby med omnejd](https://justdry.dk/sv/kemtvatt-lyngby-med-omnejd.html)
+- [Kemtvätt i Stenløse med omnejd](https://justdry.dk/sv/kemtvatt-stenlose-med-omnejd.html)
+- [Kemtvätt i Hellerup](https://justdry.dk/sv/kemtvatt-hellerup.html)
 
 ## Social
 - Facebook: https://www.facebook.com/justdry.dk
