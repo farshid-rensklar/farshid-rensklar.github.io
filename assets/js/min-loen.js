@@ -31,7 +31,10 @@ P.html=function(){
   const w=[];
   if(tjek.length)w.push(`🚗 ${tjek.length} dag(e) i kørebogen mangler dit «ja». Se under Kørebog.`);
   if(d.km_mangler_dage.length)w.push(`🚗 Kørslen er ikke beregnet endnu for ${d.km_mangler_dage.map(x=>day(x)).join(', ')}.`);
-  if(!d.nummerplade)w.push('Bilens nummerplade mangler. Den skal stå i rapporten til Said.');
+  const B=d.biler||[],bilAf=x=>(d.dag_bil||{})[x.dag]||(B.filter(b=>b.plade).length===1?B.find(b=>b.plade).id:null),kørt=d.dage.filter(x=>x.ture.length);
+  if(!B.some(b=>b.plade))w.push('Bilens nummerplade mangler. Den skal stå i rapporten til Said.');
+  B.filter(b=>!b.plade&&kørt.some(x=>bilAf(x)===b.id)).forEach(b=>w.push(`Nummerpladen til ${e(b.navn)} mangler. Skriv den under Kørebog.`));
+  const udenBil=kørt.filter(x=>!bilAf(x));if(udenBil.length&&!d.km_sendt)w.push(`🚗 Vælg bil for ${udenBil.map(x=>day(x.dag)).join(', ')} under Kørebog.`);
   if(S.cpr===false)w.push('Dit CPR-nummer mangler. Skat kræver, at det står på kørselsafregningen. Skriv det under Kørebog.');
   if(d.mangler.length)w.push('Eqbals pris mangler for: '+d.mangler.map(e).join(', ')+'. Den er ikke trukket fra endnu.');
   if(d.ekspres_mangler)w.push('Eqbals ekspres-pris mangler. Ekspres er regnet med hans normale pris.');
@@ -43,10 +46,12 @@ P.html=function(){
   const os=S.alle?d.ordrer:d.ordrer.slice(0,5);
   h+=`<div class="card"><h2>Alle ordrer</h2>${os.map(o=>row(`#${o.id}${o.ekspres?' ekspres':''} · ${e(o.tekst||'ikke talt endnu')}`,k0(o.salg),`${day(o.dag)} · Eqbal ${kd(o.eqbal)} kr.${o.bon?' (bon)':''}`)).join('')||'<p class="hint">Ingen ordrer endnu.</p>'}${d.ordrer.length>5?`<div class="acts"><button class="btn line sm" type="button" data-ml="alle">${S.alle?'Vis færre':'Vis alle '+d.ordrer.length}</button></div>`:''}</div>`;
   h+=`<div class="card"><h2>🚗 Kørebog</h2><p class="hint" style="margin:0 0 6px">Skrives selv hver nat ud fra dine stop, Start i chauffør-appen og fotos af km-tælleren.</p>
-  ${d.dage.map(x=>`<details${x.status==='tjek'&&!d.lukket?' open':''}><summary><span><b>${day(x.dag)}</b> · ${km(x.km)}${x.start?` · ${x.start}–${x.slut||''}`:''}</span><span class="pill ${x.status==='tjek'?'new':'ok'}">${x.status==='tjek'?(d.lukket?'Ikke med':'Tjek'):x.status==='ok'?'Km-tæller ✓':'Bekræftet ✓'}</span></summary>
+  ${d.dage.map(x=>`<details${x.status==='tjek'&&!d.lukket?' open':''}><summary><span><b>${day(x.dag)}</b> · ${km(x.km)}${B.length>1&&bilAf(x)?` · ${e(B.find(b=>b.id===bilAf(x)).navn)}`:''}${x.start?` · ${x.start}–${x.slut||''}`:''}</span><span class="pill ${x.status==='tjek'?'new':'ok'}">${x.status==='tjek'?(d.lukket?'Ikke med':'Tjek'):x.status==='ok'?'Km-tæller ✓':'Bekræftet ✓'}</span></summary>
     ${x.note?`<p class="hint" style="margin:0 0 6px">${e(x.note)}</p>`:''}${x.ture.map(t=>`<div class="t"><span>${e(t.fra)} → ${e(t.til)}<br><small class="hint" style="margin:0">${e(t.formaal)}</small></span><span style="white-space:nowrap;flex:none">${km(t.km)}</span></div>`).join('')}
+    ${B.length>1&&!d.km_sendt?`<div class="acts" role="group" aria-label="Bil den dag"><span class="hint" style="margin:0">Bil:</span>${B.map(b=>`<button class="btn sm${bilAf(x)===b.id?'':' line'}" type="button" data-ml="dagbil" data-d="${x.dag}" data-b="${b.id}" aria-pressed="${bilAf(x)===b.id}">${e(b.navn)}</button>`).join('')}</div>`:''}
     ${x.status==='tjek'&&!d.lukket?`<div class="acts"><button class="btn sm" type="button" data-ml="dagok" data-d="${x.dag}">Ja, jeg kørte den rute</button><input type="number" inputmode="decimal" min="0" max="1500" step="0.1" aria-label="Kørte kilometer" placeholder="km"><button class="btn line sm" type="button" data-ml="dagkm" data-d="${x.dag}">Brug mine km</button></div>`:''}</details>`).join('')||'<p class="hint">Ingen kørsel endnu.</p>'}
-  <form class="acts" data-mlform="bil"><label style="flex:1 1 150px">Bilens nummerplade<input name="bil" maxlength="10" value="${e(d.nummerplade||'')}" style="width:100%;text-transform:uppercase"></label><button class="btn line" type="submit" style="align-self:end">Gem</button></form>
+  <p class="hint" style="margin:10px 0 0">Fotoet af km-tælleren viser selv, hvilken bil du kører i.</p>
+  ${B.map(b=>`<form class="acts" data-mlform="bil" data-b="${b.id}"><label style="flex:1 1 150px">Nummerplade · ${e(b.navn)}<input name="bil" maxlength="10" autocomplete="off" value="${e(b.plade||'')}" style="width:100%;text-transform:uppercase"></label><button class="btn line" type="submit" style="align-self:end">Gem</button></form>`).join('')}
   <form class="acts" data-mlform="cpr"><label style="flex:1 1 150px">Dit CPR-nummer${S.cpr?' (gemt ✓)':''}<input name="cpr" type="password" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="${S.cpr?'••••••-••••':'10 cifre'}" style="width:100%"></label><button class="btn line" type="submit" style="align-self:end">Gem</button></form>
   <div class="acts"><button class="btn line" type="button" data-ml="pdf" ${d.km>0?'':'disabled'}>Se rapporten</button>${d.km_sendt?`<span class="pill ok">Sendt til Said ${new Date(d.km_sendt).toLocaleDateString('da-DK')}</span>`:d.lukket&&d.km>0?`<button class="btn" type="button" data-ml="send">Send til Said</button>`:''}</div>
   <p class="hint">CPR gemmes krypteret og bruges kun på rapporten. Rapporten sendes selv til Said, når måneden er lukket (normalt den 1.).</p>${d.km_fejl?`<p class="note">${e(d.km_fejl)}</p>`:''}</div>`;
@@ -66,6 +71,7 @@ P.click=async function(b){const a=b.dataset.ml,m=S.m;
       for(const x of [s,p,o])if(x.error)throw x.error;const c={};p.data.forEach(x=>c[x.service_id]=x.cost);S.priser=s.data.map(x=>({...x,cost:c[x.id]??null}));S.ops=o.data;S.edit='priser';C.rerender();return}
     if(a==='dagok'||a==='dagkm'){let k=null;if(a==='dagkm'){k=parseFloat(b.parentNode.querySelector('input').value);if(!(k>=0)){C.toast('Skriv kilometer først',true);b.disabled=false;return}}
       await done(C.db.rpc('kb_day_ok',{p_day:b.dataset.d,p_km:k}),'Gemt');again();return}
+    if(a==='dagbil'){await done(C.db.rpc('kb_day_bil',{p_day:b.dataset.d,p_bil:b.dataset.b}),'Gemt');again();return}
     if(a==='pdf'){const r=await fn({action:'pdf',month:m}),u=URL.createObjectURL(new Blob([Uint8Array.from(atob(r.pdf),c=>c.charCodeAt(0))],{type:'application/pdf'})),l=document.createElement('a');l.href=u;l.download=r.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
     if(a==='send'){if(!confirm('Send kilometer-rapporten for '+name(m)+' til Said (Uniconta)?')){b.disabled=false;return}await fn({action:'send',month:m});C.toast('Sendt til Said');again();return}
   }catch(x){C.toast(msg(x.message),true)}
@@ -73,7 +79,7 @@ P.click=async function(b){const a=b.dataset.ml,m=S.m;
 };
 P.submit=async function(f){const k=f.dataset.mlform,b=f.querySelector('[type=submit]'),v=n=>f.elements[n].value.trim();b.disabled=true;
   try{
-    if(k==='bil')await done(C.db.from('koerebog_steder').upsert({kind:'bil',value:v('bil').toUpperCase()},{onConflict:'kind'}),'Gemt');
+    if(k==='bil'){const z=v('bil').toUpperCase().replace(/[\s-]/g,'');if(z&&!/^[A-Z0-9ÆØÅ]{2,7}$/.test(z)){C.toast('Nummerpladen skrives fx AB12345',true);b.disabled=false;return}await done(C.db.from('biler').update({plade:z||null}).eq('id',f.dataset.b),'Gemt')}
     if(k==='cpr'){const z=v('cpr').replace(/\D/g,'');if(z.length!==10){C.toast('Et CPR-nummer har 10 cifre',true);b.disabled=false;return}await done(C.db.rpc('min_loen_cpr_gem',{p_cpr:z}),'Gemt')}
     if(k==='udg'){for(const u of S.d[S.m].udgifter){const n=+v('u'+u.id)||0;if(n!==+u.amount)await done(C.db.from('min_loen_udgifter').update(n?{amount:n}:{active:false}).eq('id',u.id))}
       if(v('ny')&&+v('nyb')>0)await done(C.db.from('min_loen_udgifter').insert({name:v('ny'),amount:+v('nyb')}));C.toast('Gemt')}

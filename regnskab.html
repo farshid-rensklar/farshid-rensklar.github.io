@@ -426,7 +426,7 @@ const kbRate=y=>KB_RATES[y]||KB_RATES[Math.max(...Object.keys(KB_RATES).map(Numb
 const KB_KIND={hjem_renseri:'Hjem → renseri',kunde:'Kunderute',renseri_hjem:'Renseri → hjem'};
 const kmf=v=>num(v).toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
 async function loadKm(){
-  const [s,t,o]=await Promise.all([db.from('koerebog_steder').select('*'),db.rpc('kb_list'),db.from('odometer').select('day,kind,km,photo_path,taken_at').order('day').limit(5000)]);
+  const [s,t,o]=await Promise.all([db.from('koerebog_steder').select('*'),db.rpc('kb_list'),db.from('odometer').select('day,kind,km,photo_path,taken_at,bil:biler(plade)').order('day').limit(5000)]);
   D.odo={};(o.data||[]).forEach(x=>{(D.odo[x.day]=D.odo[x.day]||{})[x.kind]=x});
   if(t.error)toast('Kunne ikke hente kørebogen: '+friendly(t.error.message),true);
   D.kbSted={};(s.data||[]).forEach(x=>D.kbSted[x.kind]=x);D.kb=t.data||[];
@@ -455,7 +455,7 @@ function km(){
   ${isAdmin()?`<details class="card" style="margin-top:12px"><summary><b>⚙️ Indstillinger</b></summary><form data-form="kbsted" class="form" style="margin-top:10px">
     <label>Hjemadresse<input name="hjem" maxlength="200" value="${esc(S.hjem?S.hjem.value:'')}" placeholder="Vej 1, 1. th"></label><label>Postnr.<input name="hjem_pc" inputmode="numeric" maxlength="4" value="${esc(S.hjem&&S.hjem.postcode||'')}"></label>
     <label>Renseri (adresse)<input name="renseri" maxlength="200" value="${esc(S.renseri?S.renseri.value:'')}"></label><label>Postnr.<input name="renseri_pc" inputmode="numeric" maxlength="4" value="${esc(S.renseri&&S.renseri.postcode||'')}"></label>
-    <label>Bilens reg.nr.<input name="bil" maxlength="20" value="${esc(S.bil?S.bil.value:'')}"></label>
+    <p class="hint" style="grid-column:1/-1;margin:0">Bilernes nummerplader${S.bil&&S.bil.value?': '+esc(S.bil.value):''} rettes i JD Admin → Min løn → Kørebog.</p>
     <div style="grid-column:1/-1"><button class="btn" type="submit">Gem</button></div></form></details>`:''}`;
 }
 function kmMonth(m){
@@ -486,7 +486,7 @@ const CSV={
   timer:r=>csvOf(r,[['Medarbejder',x=>x.name],['Dag',x=>x.day],['Start',x=>x.start],['Slut',x=>x.end||''],['Pause (min)',x=>x.break_min],['Arbejdstid (timer)',x=>x.minutes==null?'':(x.minutes/60).toFixed(2).replace('.',',')]]),
   km:(r,m)=>{const bil=D.kbSted&&D.kbSted.bil?D.kbSted.bil.value:'',k=r.reduce((s,x)=>s+num(x.km),0),yy=m&&D.kb?kbYear(+m.slice(0,4))[m]:null,[a,b]=kbRate(+(m||today()).slice(0,4));
     const tot=[{day:'I alt',km:k,purpose:yy?`Godtgørelse ${kr(yy.amt)} (sats ${String(a).replace('.',',')} kr./km op til 20.000 km pr. år, derefter ${String(b).replace('.',',')} kr.)`:''}];
-    return csvOf([...r,...tot],[['Dato',x=>x.day],['Fra',x=>x.from_txt||''],['Til (kørselsmål)',x=>x.to_txt||''],['Erhvervsmæssigt formål',x=>x.purpose||''],['Ordre nr.',x=>x.order_id||''],['Type',x=>KB_KIND[x.kind]||''],['Km',x=>cnum(x.km)],['Km-tæller start',x=>{const o=(D.odo||{})[x.day];return o&&o.start?o.start.km:''}],['Km-tæller slut',x=>{const o=(D.odo||{})[x.day];return o&&o.end?o.end.km:''}],['Bil reg.nr.',()=>bil]])}};
+    return csvOf([...r,...tot],[['Dato',x=>x.day],['Fra',x=>x.from_txt||''],['Til (kørselsmål)',x=>x.to_txt||''],['Erhvervsmæssigt formål',x=>x.purpose||''],['Ordre nr.',x=>x.order_id||''],['Type',x=>KB_KIND[x.kind]||''],['Km',x=>cnum(x.km)],['Km-tæller start',x=>{const o=(D.odo||{})[x.day];return o&&o.start?o.start.km:''}],['Km-tæller slut',x=>{const o=(D.odo||{})[x.day];return o&&o.end?o.end.km:''}],['Bil reg.nr.',x=>{const o=(D.odo||{})[x.day],q=o&&(o.start||o.end);return q&&q.bil&&q.bil.plade||bil}]])}};
 function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 async function zipFiles(rows,folder){const files=[];for(const b of rows){if(!b.file_path)continue;const u=await signed(b.file_path);if(!u)continue;try{const r=await fetch(u);if(!r.ok)continue;const ext=b.file_path.split('.').pop();
   files.push({name:(folder?b.file_path.slice(0,7)+'/':'')+`${b.bilag_date}_${b.id}_${String(b.supplier||b.category).replace(/[^A-Za-z0-9æøåÆØÅ-]+/g,'-').slice(0,40)}.${ext}`,data:new Uint8Array(await r.arrayBuffer())})}catch(e){}}return files}
@@ -593,7 +593,6 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('form[data
     for(const kind of ['hjem','renseri']){const v=f[kind].value.trim(),pc=f[kind+'_pc'].value.trim();if(!v)continue;
       if(pc&&!/^\d{4}$/.test(pc)){toast('Postnummer skal være 4 cifre.',true);return}
       const old=S[kind],same=old&&old.value===v&&(old.postcode||'')===pc;rows.push({kind,value:v,postcode:pc||null,...(same?{lat:old.lat,lng:old.lng}:{lat:null,lng:null}),updated_at:new Date().toISOString()})}
-    if(f.bil.value.trim())rows.push({kind:'bil',value:f.bil.value.trim().toUpperCase(),updated_at:new Date().toISOString()});
     btn.disabled=true;const {error}=await db.from('koerebog_steder').upsert(rows,{onConflict:'kind'});btn.disabled=false;
     if(error){toast(friendly(error.message),true);return}toast('Gemt ✓');ui.kbDone=0;await load();return}
   if(k==='fast'){const row={name:f.name.value.trim(),supplier:f.supplier.value.trim()||null,category:f.category.value,amount:dec(f.amount.value),vat:dec(f.vat.value)};if(row.vat==null&&row.amount!=null)row.vat=Math.round(row.amount*20)/100;if(!row.name)return;btn.disabled=true;

@@ -139,7 +139,7 @@ async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må
   // 🔍 ting fra lommerne (hentet hos kunden – afleveres med det rene tøj, når kunden ikke var hjemme)
   pockets={};if(ids.length){try{const pk=await db.from('pocket_finds').select('order_id,photos,handed,returned_at').in('order_id',ids);if(seq!==loadSeq)return;(pk.data||[]).forEach(x=>pockets[x.order_id]=x)}catch(e){}}
   // 🚗 dagens km-tæller (morgen/aften)
-  try{const od=await db.from('odometer').select('kind,km').eq('day',today());if(seq!==loadSeq)return;if(!od.error){odo={};(od.data||[]).forEach(x=>odo[x.kind]=x.km)}}catch(e){}
+  try{const [od,bi]=await Promise.all([db.from('odometer').select('kind,km,bil').eq('day',today()),BIL.length?{}:db.from('biler').select('id,navn').order('sort')]);if(seq!==loadSeq)return;if(bi.data)BIL=bi.data;if(!od.error){odo={};odoB={};(od.data||[]).forEach(x=>{odo[x.kind]=x.km;odoB[x.kind]=x.bil})}}catch(e){}
   draw();drawNext();drawWork();flowRender();prnBtn();
 }
 let xps=[],sks=[];
@@ -154,7 +154,7 @@ const xpOf=id=>xps.find(x=>x.id===id),xpTo=x=>x.day===today()&&!x.missed;
 function xpLocal(id,a,at){const x=xpOf(id);if(!x)return;if(a==='on_way')x.on_way_at=at;if(a==='picked_up')x.picked_up_at=at;if(a==='delivered')x.delivered_at=at;if(a==='missed')x.missed=true}
 /* næste ekspres-stop: afhentning, indtil tøjet er hentet; levering, når det er hentet */
 const xpStop=(x,type)=>xpTo(x)&&(type==='pickup'?!x.picked_up_at:!!x.picked_up_at&&!x.delivered_at);
-let odo={},pendG=[],upChain=Promise.resolve();
+let odo={},odoB={},BIL=[],pendG=[],upChain=Promise.resolve();
 let pockets={};
 let revDue={};
 const revUrl=o=>{const P={da:'anmeld.html',en:'en/review.html',de:'de/bewerten.html',sv:'sv/omdome.html'};return 'https://justdry.dk/'+(P[o.lang]||P.da)+'?o='+encodeURIComponent(revDue[o.id])};
@@ -365,7 +365,7 @@ function flowRender(){if(!flow)return;const C=$('flCard'),S=flow.mode==='day'?da
   const doneN=i<0?S.length:i;$('flBar').style.width=Math.round(100*(i<0?S.length:i+1)/Math.max(1,S.length))+'%';$('flStep').textContent=i<0?'':T('f_step',{i:i+1,n:S.length});
   const who=flow.mode==='stop'?orders.find(o=>o.id===flow.ids[0]):null;$('flWho').textContent=who?who.name:T(flow.mode==='end'?'end_h':'day_h');
   if(!cur){ // alt er klaret
-    if(flow.mode==='end'){autoStop();C.innerHTML=`<div class="fc ok"><h2>${esc(T('end_done',{d:odo.end-odo.start}))}</h2><button type="button" class="big" id="flEnd">${esc(T('f_close'))}</button></div>`;$('flEnd').onclick=flowHide;return}
+    if(flow.mode==='end'){autoStop();C.innerHTML=`<div class="fc ok"><h2>${esc(odoSkift()?T('end_done2'):T('end_done',{d:odo.end-odo.start}))}</h2><button type="button" class="big" id="flEnd">${esc(T('f_close'))}</button></div>`;$('flEnd').onclick=flowHide;return}
     if(flow.mode==='day'){try{localStorage.setItem('jd_ready',today())}catch(e){}
       C.innerHTML=`<div class="fc ok"><h2>${esc(T('day_done'))}</h2><button type="button" class="big" id="flEnd">${esc(T('f_go'))}</button></div>`}
     else C.innerHTML=`<div class="fc ok"><h2>${esc(T('f_all'))}</h2><button type="button" class="big" id="flEnd">${esc(T(todays().length?'f_next':'f_close'))}</button></div>`;
@@ -380,7 +380,7 @@ function card(x){const o=x.o,s=fsGet();
     return `<h2>${esc(T(st?'c_odo_h':'c_odo_end_h'))}</h2><p>${esc(T(st?'c_odo_p':'c_odo_end_p'))}</p>${!st&&odo.start!=null?`<p class="soft">${esc(T('c_odo_start'))}: <b dir="ltr">${Number(odo.start).toLocaleString('da-DK')} km</b></p>`:''}
       <label class="cam big gold"><span>${esc(T('c_odo_cam'))}</span><input class="fodo" type="file" accept="image/*" capture="environment"></label>
       <p class="soft" id="fOdoSt" role="status" hidden></p>
-      <div id="fOdoMan" hidden><label class="fr">${esc(T('c_odo_km'))}<input id="fOdoKm" type="number" inputmode="numeric" min="0" max="2000000" step="1" dir="ltr" autocomplete="off"></label>
+      <div id="fOdoMan" hidden>${BIL.length?`<p class="soft" style="margin:12px 0 6px">${esc(T('c_odo_car'))}</p><div class="odobil" role="group" aria-label="${esc(T('c_odo_car'))}">${BIL.map(b=>`<button type="button" data-bil="${esc(b.id)}" aria-pressed="false">${esc(b.navn)}</button>`).join('')}</div>`:''}<label class="fr">${esc(T('c_odo_km'))}<input id="fOdoKm" type="number" inputmode="numeric" min="0" max="2000000" step="1" dir="ltr" autocomplete="off"></label>
       <button type="button" class="big" id="fOdoOk" style="margin-top:10px">${esc(T('c_odo_save'))}</button></div>`}
   case 'sum':return `<h2>${esc(T('c_sum_h'))}</h2><p>${esc(T('c_sum_p',{p:x.p,d:x.d}))}</p>${x.towns.length?`<p class="soft">${esc(x.towns.join(' · '))}</p>`:''}${swHtml(x.k,T('c_sum_sw'))}`;
   case 'phone':return `<h2>${esc(T('c_phone_h'))}</h2><p>${esc(T('c_phone_p'))}</p>${swHtml(x.k,T('c_phone_sw'))}`;
@@ -463,17 +463,18 @@ function wire(x){const C=$('flCard'),o=x.o;
       const r=await db.rpc('driver_pickup_photo',{p_order:o.id,p_path:path});if(r.error)throw r.error;o.pickup_photo=path}
       catch(err){if(window.indexedDB){try{await PQ.add({kind:'all',order:o.id,path:o.id+'/samlet/'+crypto.randomUUID()+'.jpg',blob:b});toast(isNet(err)?T('q_later'):T('save_err')+' '+(err.message||'')+' – '+T('q_kept'),!isNet(err));return}catch(_){}}
         const s2=fsGet();if(s2.allp)delete s2.allp[o.id];fsSave(s2);toast(isNet(err)?T('q_nonet'):T('save_err'),true);flowRender()}}).catch(()=>{})}}
-  if(x.t==='odo'){const inp=C.querySelector('.fodo'),st=$('fOdoSt'),man=$('fOdoMan');let f=null; // foto → tallet læses selv (odo-read); kun i tvivl skal man trykke ok
+  if(x.t==='odo'){const inp=C.querySelector('.fodo'),st=$('fOdoSt'),man=$('fOdoMan');let f=null,bil=null;const pick=v=>{bil=v;C.querySelectorAll('.odobil button').forEach(q=>q.setAttribute('aria-pressed',String(q.dataset.bil===v)))};C.querySelectorAll('.odobil button').forEach(q=>q.onclick=()=>pick(q.dataset.bil)); // foto → tallet læses selv (odo-read); kun i tvivl skal man trykke ok
     const save=async km=>{
-      if(!(km>=0)){toast(T('c_odo_need'),true);return}if(x.kind==='end'&&odo.start!=null){if(km<odo.start){toast(T('c_odo_low',{s:odo.start}),true);return}if(km-odo.start>1500){toast(T('c_odo_high'),true);return}}
-      odo[x.kind]=km;toast(T('c_odo_ok',{km:km.toLocaleString('da-DK')}));if(navigator.vibrate)navigator.vibrate(40);flowRender();drawNext();drawWork();
-      try{await odoSave(x.kind,km,f)}
-      catch(err){delete odo[x.kind];C.dataset.k='';flowRender();drawNext();drawWork();const m=String(err&&err.message||'');
+      if(!(km>=0)){toast(T('c_odo_need'),true);return}if(BIL.length&&!bil){toast(T('c_odo_carneed'),true);return}
+      if(x.kind==='end'&&odo.start!=null&&(!bil||!odoB.start||bil===odoB.start)){if(km<odo.start){toast(T('c_odo_low',{s:odo.start}),true);return}if(km-odo.start>1500){toast(T('c_odo_high'),true);return}}
+      odo[x.kind]=km;odoB[x.kind]=bil;toast(T('c_odo_ok',{km:km.toLocaleString('da-DK')})+(bil?' · '+bilNavn(bil):''));if(navigator.vibrate)navigator.vibrate(40);flowRender();drawNext();drawWork();
+      try{await odoSave(x.kind,km,f,bil)}
+      catch(err){delete odo[x.kind];delete odoB[x.kind];C.dataset.k='';flowRender();drawNext();drawWork();const m=String(err&&err.message||'');
         toast(m.includes('km_low')?T('c_odo_low',{s:odo.start}):m.includes('km_high')?T('c_odo_high'):m.includes('nostart')?T('c_odo_nostart'):isNet(err)?T('q_nonet'):T('save_err')+' '+m,true)}};
     inp.onchange=async()=>{const g=inp.files[0];inp.value='';if(!g)return;f=g;man.hidden=true;st.hidden=false;st.textContent=T('c_odo_read');
       const r=await odoRead(x.kind,g);if(f!==g||!st.isConnected)return;
-      if(r&&r.sure){await save(r.km);return}
-      st.textContent=T(r&&r.km!=null?'c_odo_check':'c_odo_hand');$('fOdoKm').value=r&&r.km!=null?r.km:'';man.hidden=false;man.scrollIntoView({block:'center'})};
+      pick(r&&r.bil||(x.kind==='end'?odoB.start:null)||null);if(r&&r.sure){await save(r.km);return}
+      st.textContent=r&&r.skift?T('c_odo_other',{a:bilNavn(r.bil),b:bilNavn(odoB.start)}):T(r&&r.km!=null?'c_odo_check':'c_odo_hand');$('fOdoKm').value=r&&r.km!=null?r.km:'';man.hidden=false;man.scrollIntoView({block:'center'})};
     $('fOdoOk').onclick=()=>save(parseInt(($('fOdoKm').value||'').replace(/\D/g,''),10))}
   if(x.t==='scan')JDScan.attach(C.querySelector('.dscan'),async code=>{const r=C.querySelector('.dres');
     const {data,error}=await db.rpc('scan_garment',{p_code:code,p_event:'delivered',p_order_id:o.id});
@@ -594,12 +595,13 @@ async function odoRead(kind,file){if(!db.functions||!navigator.onLine)return nul
   const b=await toJpg(await toCanvas(file,1600),.88),u=new Uint8Array(await b.arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));
   const r=await Promise.race([db.functions.invoke('odo-read',{body:{kind,image:btoa(t)}}),new Promise(z=>setTimeout(()=>z(null),25000))]);
   return r&&!r.error?r.data:null}catch(_){return null}}
-async function odoSave(kind,km,file){const p=await pos(),d=new Date(),day=today();
+const bilNavn=id=>(BIL.find(b=>b.id===id)||{}).navn||'',odoSkift=()=>!!(odoB.start&&odoB.end&&odoB.start!==odoB.end);
+async function odoSave(kind,km,file,bil){const p=await pos(),d=new Date(),day=today();
   const lines=['JustDry · '+T(kind==='start'?'c_odo_start':'c_odo_end'),d.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}),
-    km.toLocaleString('da-DK')+' km · '+(p?p.lat.toFixed(5)+', '+p.lng.toFixed(5)+' (±'+p.acc+' m)':'uden GPS')+' · '+(me&&me.name||'')];
+    km.toLocaleString('da-DK')+' km · '+(bil?bilNavn(bil)+' · ':'')+(p?p.lat.toFixed(5)+', '+p.lng.toFixed(5)+' (±'+p.acc+' m)':'uden GPS')+' · '+(me&&me.name||'')];
   const b=await odoStamp(file,lines),path=day+'/'+kind+'-'+crypto.randomUUID()+'.jpg';
   const up=await db.storage.from('odometer').upload(path,b,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
-  const {error}=await db.rpc('odo_save',{p_kind:kind,p_km:km,p_path:path,p_lat:p?p.lat:null,p_lng:p?p.lng:null});if(error)throw error;odo[kind]=km}
+  const {error}=await db.rpc('odo_save',{p_kind:kind,p_km:km,p_path:path,p_lat:p?p.lat:null,p_lng:p?p.lng:null,p_bil:bil||null});if(error)throw error;odo[kind]=km}
 /* Fotos gøres mindre på telefonen før upload (maks 1600 px, JPEG) */
 async function shrink(file,max=1600){if(!/^image\/(jpeg|png|webp)$/.test(file.type))return file;
   try{const b=await toJpg(await toCanvas(file,max),.82);return b.size<file.size?new File([b],'p.jpg',{type:'image/jpeg'}):file}catch(_){return file}}
