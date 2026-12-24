@@ -132,10 +132,6 @@ async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må
     if(seq!==loadSeq)return;
     garments=(g.data||[]).map(x=>({...x,photos:(gp.data||[]).filter(p=>p.garment_id===x.id).length}))}
   pendG=pendG.filter(t=>!garments.some(g=>g.garment_uuid===t.garment_uuid));garments.push(...pendG);for(const x of phItems)if(x.kind==='garment'&&!garments.some(g=>g.garment_uuid===x.uuid))garments.push({id:-1,order_id:x.order,garment_uuid:x.uuid,garment_code:labCode(x.order,x.uuid),tag_no:x.tag,category:x.cat,status:'collected',photos:1});
-  // «Spørg om anmeldelse»: serveren afgør hvem (1. og 3. levering, aldrig hvis kunden har anmeldt)
-  const dIds=orders.filter(x=>x.delivery_date===today()&&['klar','leveret'].includes(x.status)).map(x=>x.id);
-  if(dIds.length&&navigator.onLine){let r=null;try{r=await db.rpc('driver_review_due',{p_ids:dIds})}catch(e){}if(seq!==loadSeq)return;
-    if(r&&!r.error&&Array.isArray(r.data)){revDue={};r.data.forEach(x=>{revDue[x.id]=x.token})}}
   // 🔍 ting fra lommerne (hentet hos kunden – afleveres med det rene tøj, når kunden ikke var hjemme)
   pockets={};if(ids.length){try{const pk=await db.from('pocket_finds').select('order_id,photos,handed,returned_at').in('order_id',ids);if(seq!==loadSeq)return;(pk.data||[]).forEach(x=>pockets[x.order_id]=x)}catch(e){}}
   // 🚗 dagens km-tæller (morgen/aften)
@@ -156,8 +152,6 @@ function xpLocal(id,a,at){const x=xpOf(id);if(!x)return;if(a==='on_way')x.on_way
 const xpStop=(x,type)=>xpTo(x)&&(type==='pickup'?!x.picked_up_at:!!x.picked_up_at&&!x.delivered_at);
 let odo={},odoB={},BIL=[],pendG=[],upChain=Promise.resolve();
 let pockets={};
-let revDue={};
-const revUrl=o=>{const P={da:'anmeld.html',en:'en/review.html',de:'de/bewerten.html',sv:'sv/omdome.html'};return 'https://justdry.dk/'+(P[o.lang]||P.da)+'?o='+encodeURIComponent(revDue[o.id])};
 const CATS=()=>T('cat');
 const docsOf=id=>garments.filter(g=>g.order_id===id&&g.photos>0);
 const allOf=id=>garments.filter(g=>g.order_id===id);
@@ -358,8 +352,7 @@ function stopSteps(ids){const s=fsGet(),os=ids.map(i=>orders.find(o=>o.id===i)).
   os.forEach(note);
   dels.forEach(o=>{if(allOf(o.id).length)S.push({k:o.id+':scan',t:'scan',o,done:allOf(o.id).every(g=>g.status==='delivered')});
     const pk=pockets[o.id];if(pk&&!pk.returned_at)S.push({k:o.id+':pret',t:'pret',o,done:false});
-    S.push({k:o.id+':hand',t:'hand',o,done:o.status==='leveret'});
-    if(revDue[o.id])S.push({k:o.id+':review',t:'review',o,done:!!s.sw[o.id+':review']})});
+    S.push({k:o.id+':hand',t:'hand',o,done:o.status==='leveret'})});
   picks.forEach(o=>{if(dels.length)S.push({k:o.id+':dirty',t:'dirty',o});
     S.push({k:o.id+':count',t:'count',o});if(hasWF(o))S.push({k:o.id+':weigh',t:'weigh',o,done:picked(o)||(o.wash_kg!=null&&o.amount_confirmed&&(fullyPaid(o)||!!s.sw[o.id+':weigh']))});S.push({k:o.id+':all',t:'all',o,done:picked(o)||!!o.pickup_photo||!!(s.allp||{})[o.id]},{k:o.id+':photo',t:'photo',o,done:picked(o)||docsOf(o.id).length>=needOf(o)},{k:o.id+':pocket',t:'pocket',o,done:picked(o)||!!pockets[o.id]||!!s.sw[o.id+':pocket']},{k:o.id+':done',t:'done',o,done:picked(o)})});
   // datastyrede trin (foto, scan, aflevering, færdig) er klaret, når databasen siger det; de andre, når de er strøget
@@ -438,7 +431,6 @@ function card(x){const o=x.o,s=fsGet();
   case 'done':return `<h2>${esc(T('s_done_h'))}</h2><p>${esc(T('s_done_p',{n:docsOf(o.id).length}))}</p>${swHtml(x.k,T('s_done_sw'))}`;
   case 'scan':{const all=allOf(o.id),d=all.filter(g=>g.status==='delivered').length;
     return `<h2>${esc(T('s_scan_h',{d,n:all.length}))}</h2><button type="button" class="go2" style="margin:0 0 10px;width:100%;min-height:56px;border-radius:14px;border:0;background:#1E7A52;color:#fff;font-weight:800;font-size:18px" data-rfdoor="${Number(o.id)}">🃏 ${esc(T('rf_door_h',{n:all.length}))}</button><ul class="dlist">${scanList(o)}</ul><div class="dscan"></div><p class="dres" role="alert"></p>`}
-  case 'review':return `<h2>${esc(T('s_rev_h'))}</h2><div class="revqr">${window.JDQR?JDQR.svg(revUrl(o),240):''}</div><p>${esc(T('s_rev_p'))}</p>${swHtml(x.k,T('s_rev_sw'))}<button type="button" class="lnk" id="fRevSkip">${esc(T('s_rev_skip'))}</button>`;
   case 'hand':return `<h2>${esc(T('s_hand_h'))}</h2><div class="big2"><button class="big" type="button" id="fSelf">${esc(T('d_self'))}</button><button class="big line" type="button" id="fOther">${esc(T('d_other'))}</button></div>`;
   }return ''}
 function wire(x){const C=$('flCard'),o=x.o;
@@ -494,7 +486,6 @@ function wire(x){const C=$('flCard'),o=x.o;
     if(error){r.textContent=T('err')+' '+error.message;return}
     if(!data.ok){if(navigator.vibrate)navigator.vibrate([200,100,200]);r.textContent=data.reason==='wrong_order'?T('wrong_order',{c:data.code,t:data.tracking}):data.reason==='not_packed'?T('not_packed',{c:data.code}):data.reason==='unknown'?T('unknown',{c:data.code}):T('not_allowed');return}
     r.textContent='';if(navigator.vibrate)navigator.vibrate(40);toast('✓ '+data.code+' ('+data.order_done+'/'+data.order_total+')');await load()},{label:T('scan_label'),autofocus:false});
-  if(x.t==='review'){$('fRevSkip').onclick=async()=>{const s=fsGet();s.sw[x.k]=1;fsSave(s);await rpc('driver_review_asked',{p_order:o.id,p_asked:false},{queue:true});flowRender()}}
   if(x.t==='pocket'){const yes=$('fPkYes'),no=$('fPkNo');
     if(no)no.onclick=()=>{const s=fsGet();s.sw[x.k]=1;fsSave(s);if(navigator.vibrate)navigator.vibrate(40);flowRender()};
     if(yes)yes.onclick=()=>{flow.pkt=flow.pkt||{};flow.pkt[o.id]=1;flowRender()};
@@ -517,7 +508,6 @@ async function confirmStep(x){const o=x.o,s=fsGet();
     s.cnt[o.id]=c}
   if(x.t==='pret'){const {error}=await db.rpc('driver_pocket_returned',{p_order:o.id});if(error){toast(T('save_err')+' '+error.message,true);flowRender();return}
     if(pockets[o.id])pockets[o.id].returned_at=new Date().toISOString();if(navigator.vibrate)navigator.vibrate(40);flowRender();return}
-  if(x.t==='review'){s.sw[x.k]=1;fsSave(s);rpc('driver_review_asked',{p_order:o.id,p_asked:true},{queue:true});if(navigator.vibrate)navigator.vibrate(40);flowRender();return}
   if(x.t==='done'){await upChain;s.sw[x.k]=1;fsSave(s);if(!(await mark(o.id,'picked_up'))){delete s.sw[x.k];fsSave(s)}flowRender();return}
   if(x.k==='end:drop')rpc('driver_way_done',{p_key:'enddrop',p_type:'renseri',p_at:new Date().toISOString()},{queue:true});
   s.sw[x.k]=1;fsSave(s);if(navigator.vibrate)navigator.vibrate(40);flowRender()}
