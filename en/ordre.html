@@ -284,7 +284,6 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 </script>
 
 <script src="../config.js?v=cd66ca26"></script>
-<script src="../assets/js/rate.js?v=9b1ee137"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script>
@@ -418,7 +417,7 @@ async function load(note){
     <div class="cxbox" id="cxBox" role="alertdialog" aria-labelledby="cxH" hidden><h3 id="cxH">⚠️ ${esc(T.cancel_confirm)}</h3>${paid?`<p>${esc(T.cx_refund)}</p>`:''}<div class="acts"><button class="btn cxyes" type="button" id="cxYes">${esc(T.cx_yes)}</button><button class="btn cxkeep" type="button" id="cxKeep">${esc(T.cx_keep)}</button></div></div></form></section>`:'';
   const done=o.status==='leveret',early=['ny','bekræftet'].includes(o.status);
   const canReorder=(done||cancelled)&&items.length&&items.some(x=>SVC.find(s=>s.id===x.id&&s.active));
-  /* Før afhentning: kun kontakt. Efter afhentning: skriv til os. Efter levering: "Hvordan gik det?" med stjerner. */
+  /* Før afhentning: kun kontakt. Efter afhentning: skriv til os. */
   const contact=`<div class="acts"><a class="btn line" href="tel:+4553256770">${esc(T.call)}</a><a class="btn line" href="mailto:info@justdry.dk?subject=${encodeURIComponent('JustDry '+(o.tracking||'#'+o.id))}">${esc(T.support_mail)}</a></div>`;
   const fb=cancelled?'':early?`<section class="panel hlp"><h2>${esc(T.support_h)}</h2><p style="color:var(--soft);margin-top:6px">${esc(T.help_early)}</p>${contact}</section>`:
    `<section class="panel hlp"><h2>${esc(T.support_h)}</h2><p style="color:var(--soft);margin-top:6px">${esc(T.fb_lead)}</p>
@@ -428,7 +427,6 @@ async function load(note){
   page.setAttribute('aria-busy','false');
   page.innerHTML=`
   ${note?`<p class="alert ok" role="status">${esc(note)}</p>`:''}
-  ${done?'<section class="panel jdr" id="rateBox" hidden></section>':''}
   <section class="panel">
     <h2>${esc(cap(day(o.pickup_date)))}</h2>
     ${o.on_way&&!cancelled?`<p class="alert ok onway" role="status" style="margin:10px 0 0">${esc(T.on_way)}</p>`:''}${o.delivery_note&&o.status==='leveret'?`<p style="margin:10px 0 0;color:var(--soft)">${esc(T.left_at.replace('{note}',o.delivery_note))}</p>`:''}
@@ -465,7 +463,6 @@ async function load(note){
   moveMount(o);
   /* Codex 6 (21.12): foto af vægten (Vask & fold) – signeret link fra order-photos, kun til den med linket */
   if((o.weighed||o.pocket)&&db)fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/order-photos',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+cfg.supabaseAnonKey},body:JSON.stringify({t:token})}).then(r=>r.json()).then(j=>{const pb=$('pkImg'),pu=((j&&j.pocket)||[]).filter(u=>/^https:\/\//.test(u||''));if(pb&&pu.length){pb.innerHTML=pu.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line,#ddd);display:block"></a>`).join('');pb.hidden=false}const w=$('wImg');if(!w||!j||!j.ok||!/^https:\/\//.test(j.weigh||''))return;w.innerHTML=`<a href="${esc(j.weigh)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit"><img src="${esc(j.weigh)}" alt="" loading="lazy" style="width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line,#ddd)"><span style="font-size:14px;text-decoration:underline">📷 Photo of the scale</span></a>`;w.hidden=false}).catch(()=>{});
-  if(window.JDRate)JDRate.mount(db,token,o,LANG);
   garments(o).catch(()=>{});
   /* v12.83: betalt ved bestilling, men kontoret har bekræftet et højere beløb (fx flere kg) → betal resten */
   if(paid&&cfg.paymentsEnabled&&o.amount_confirmed&&db)db.rpc('order_due',{p_token:token}).then(({data:due})=>{const box=$('dueBox');if(!box||!(due>0))return;
