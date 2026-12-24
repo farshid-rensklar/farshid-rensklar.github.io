@@ -80,7 +80,8 @@ for (const [lang, pg] of Object.entries(ORDER)) {
   p.on('response', async r => { if (/functions\/v1\/prepay-checkout/.test(r.url())) { try { pp = { s: r.status(), b: await r.text() } } catch (_) { pp = { s: r.status() } } } });
   try {
     await p.goto(SITE + pg, { waitUntil: 'networkidle', timeout: 30000 });
-    await p.evaluate(() => { try { localStorage.removeItem('jd_cart') } catch (_) {} });
+    // et gammelt postnummer fra et tidligere besøg må ALDRIG bestemme adressen (fejl fundet 24. dec 2026)
+    await p.evaluate(() => { try { localStorage.removeItem('jd_cart'); localStorage.setItem('jd_post', '3460') } catch (_) {} });
     await p.reload({ waitUntil: 'networkidle' });
     ok(await p.locator('#soon').isHidden().catch(() => true), `${lang}: bestilling er åben (ikke «Vi åbner snart»)`);
     await p.waitForSelector('#catalog[data-live]', { timeout: 15000 });
@@ -136,6 +137,36 @@ for (const [lang, pg] of Object.entries(ORDER)) {
     await p.screenshot({ path: `${SHOTS}/${lang}-fejl.png`, fullPage: true }).catch(() => {});
   }
   ok(e.filter(x => !/stripe/i.test(x)).length === 0, `${lang}: ingen JS-/netværksfejl under bestillingen`, e.join(' | '));
+  await c.close();
+}
+
+// ---------- 3. retur fra Stripe (afbrudt betaling) på alle sprog – 404 fundet 24. dec 2026 ----------
+console.log('\n== Retur fra betaling ==');
+for (const [lang, back] of Object.entries({ da: '/bestil.html', en: '/en/bestil.html', de: '/de/bestil.html', sv: '/sv/bestil.html' })) {
+  const c = await ctx(true, lang), p = await c.newPage(); const e = watch(p);
+  try {
+    await p.goto(SITE + back + '?ppc=1', { waitUntil: 'networkidle', timeout: 30000 });
+    await p.waitForSelector('#ppBox', { timeout: 10000 });
+    ok(new URL(p.url()).pathname === ORDER[lang] && e.length === 0, `${lang}: tilbage fra betaling lander på bestillingssiden`, p.url() + ' ' + e.join(' | '));
+  } catch (x) { ok(false, `${lang}: tilbage fra betaling lander på bestillingssiden`, p.url() + ' ' + x.message.split('\n')[0]) }
+  await c.close();
+}
+
+// ---------- 4. ekspres i 4 sprog → Stripe ----------
+console.log('\n== Ekspres (4 sprog) ==');
+for (const [lang, pg] of Object.entries({ da: '/ekspres.html', en: '/en/express-dry-cleaning.html', de: '/de/express-reinigung.html', sv: '/sv/express-kemtvatt.html' })) {
+  const c = await ctx(true, lang), p = await c.newPage(); const e = watch(p);
+  try {
+    await p.goto(SITE + pg, { waitUntil: 'networkidle', timeout: 30000 });
+    await p.locator('#xpDays button').first().click({ timeout: 8000 });
+    const suit = p.locator('.xp li[data-n="Jakkesæt"] .pl'); await suit.click(); await suit.click();
+    await p.fill('#xpA', 'Stjernegade 16F, 3000 Helsingør'); await p.fill('#xpF', 'Robot Test'); await p.fill('#xpP', '53256770');
+    await p.waitForTimeout(800);
+    if (await p.locator('#xpAcc').count()) await p.locator('#xpAcc').check();
+    await p.click('#xpB', { timeout: 8000 });
+    await p.waitForURL(/checkout\.stripe\.com/, { timeout: 30000 });
+    ok(e.filter(x => !/stripe/i.test(x)).length === 0, `${lang}: ekspres sender kunden til Stripe`, e.join(' | '));
+  } catch (x) { ok(false, `${lang}: ekspres sender kunden til Stripe`, x.message.split('\n')[0] + ' · ' + await p.innerText('#xpE').catch(() => '')); await p.screenshot({ path: `${SHOTS}/xp-${lang}-fejl.png`, fullPage: true }).catch(() => {}) }
   await c.close();
 }
 

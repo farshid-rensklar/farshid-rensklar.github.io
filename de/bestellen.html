@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>/* 19. dec (Farshid): ingen gemt kurv – ny tom kurv hver gang (undtagen retur fra afbrudt betaling) */try{if(!/[?&](ppc|pp|xppc)=/.test(location.search))localStorage.removeItem('jd_cart')}catch(e){}</script>
+<script>/* 19. dec (Farshid): ingen gemt kurv – ny tom kurv hver gang (undtagen retur fra afbrudt betaling) */try{if(!/[?&](ppc|pp|xppc|igen)=/.test(location.search))localStorage.removeItem('jd_cart')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reinigung buchen – JustDry</title>
@@ -331,7 +331,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
       <h3 id="rvh" class="rvh">Bestellung prüfen</h3>
       <dl class="rv" id="rvList"></dl>
 <ul class="trust2" style="margin:16px 0 4px"><li><svg width="18" height="18" aria-hidden="true"><use href="#check"/></svg><span><b>Wir kommen zu Ihnen</b> – Zu Hause oder bei der Arbeit – in ganz Nordseeland.</span></li><li><svg width="18" height="18" aria-hidden="true"><use href="#check"/></svg><span><b>JustDry-Garantie</b> – Nicht zufrieden? Wir reinigen das Stück erneut – kostenlos, innerhalb von 7 Tagen. Beschädigen wir etwas, ersetzen wir es.</span></li>
-        <li><svg width="18" height="18" aria-hidden="true"><use href="#check"/></svg><span><b>Sicher jetzt bezahlen</b> – MobilePay, Karte, Apple Pay oder Google Pay. Nehmen wir weniger Teile mit, erhalten Sie die Differenz zurück – wiegt die Wäsche mehr, zahlen Sie nur den Rest.</span></li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#check"/></svg><span><b>Sicher jetzt bezahlen</b> – MobilePay, Karte, Apple Pay oder Google Pay. Nehmen wir weniger Teile mit, erhalten Sie die Differenz zurück.</span></li>
         <li><svg width="18" height="18" aria-hidden="true"><use href="#check"/></svg><span><b>Abholung und Lieferung</b> – <span id="feeLine">kostenlos ab 500 DKK, sonst 129 DKK.</span></span></li></ul>
       <label class="chk2 startnow" for="startnow"><input id="startnow" type="checkbox" aria-describedby="err2"> <span>Ich akzeptiere die <a href="agb.html" target="_blank" rel="noopener">AGB</a> und bitte JustDry, sofort zu beginnen. Mir ist bekannt, dass das Widerrufsrecht erlischt, sobald die Leistung vollständig erbracht ist.</span></label>
       <p class="alert err" id="err2" role="alert"></p>
@@ -549,7 +549,7 @@ $('tipBtn').addEventListener('click',()=>{const k=$('tipBtn').dataset.k;if(k)cha
 const cfg=window.JUSTDRY||{};
 const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;window.__jdDb=db;
 /* v12.83: betal ved bestilling (config prepay:true + paymentsEnabled:true) */
-const PP={on:!!(cfg.paymentsEnabled&&cfg.prepay),t:{"pay": "Zur Zahlung", "going": "Zahlung wird geöffnet …", "trust": "<b>Sicher jetzt bezahlen</b> – MobilePay, Karte, Apple Pay oder Google Pay. Nehmen wir weniger Teile mit, erhalten Sie die Differenz zurück – wiegt die Wäsche mehr, zahlen Sie nur den Rest.", "ok_small": "Bezahlt ✓ – bewahren Sie den Link auf. Hier verfolgen Sie Ihre Bestellung und sehen Fotos Ihrer Kleidung.", "wait": "Wir bestätigen Ihre Zahlung …", "paid": "Zahlung erhalten ✓", "full": "Leider wurde der Termin während Ihrer Zahlung vergeben. Das Geld wurde Ihnen zurückerstattet (5–10 Bankarbeitstage). Bitte wählen Sie eine andere Zeit.", "fail": "Die Bestellung konnte nicht abgeschlossen werden. Das Geld wurde Ihnen zurückerstattet (5–10 Bankarbeitstage). Rufen Sie +45 53 25 67 70 an, wenn Sie Fragen haben.", "cancel": "Die Zahlung wurde abgebrochen – es wurde nichts abgebucht. Ihr Warenkorb ist gespeichert.", "slow": "Danke! Die Bestätigung dauert etwas länger als üblich. Sie erhalten eine SMS mit dem Link, sobald Ihre Bestellung angelegt ist."}};
+const PP={on:!!(cfg.paymentsEnabled&&cfg.prepay),t:{"pay": "Zur Zahlung", "going": "Zahlung wird geöffnet …", "trust": "<b>Sicher jetzt bezahlen</b> – MobilePay, Karte, Apple Pay oder Google Pay. Nehmen wir weniger Teile mit, erhalten Sie die Differenz zurück.", "ok_small": "Bezahlt ✓ – bewahren Sie den Link auf. Hier verfolgen Sie Ihre Bestellung und sehen Fotos Ihrer Kleidung.", "wait": "Wir bestätigen Ihre Zahlung …", "paid": "Zahlung erhalten ✓", "full": "Leider wurde der Termin während Ihrer Zahlung vergeben. Das Geld wurde Ihnen zurückerstattet (5–10 Bankarbeitstage). Bitte wählen Sie eine andere Zeit.", "fail": "Die Bestellung konnte nicht abgeschlossen werden. Das Geld wurde Ihnen zurückerstattet (5–10 Bankarbeitstage). Rufen Sie +45 53 25 67 70 an, wenn Sie Fragen haben.", "cancel": "Die Zahlung wurde abgebrochen – es wurde nichts abgebucht. Ihr Warenkorb ist gespeichert.", "slow": "Danke! Die Bestätigung dauert etwas länger als üblich. Sie erhalten eine SMS mit dem Link, sobald Ihre Bestellung angelegt ist."}};
 let qt=0,qn=0;
 function requote(){
   if(!db||!live)return;clearTimeout(qt);
@@ -666,7 +666,8 @@ if(db&&db.auth)db.auth.getSession().then(async r=>{if(!r||!r.data||!r.data.sessi
 /* Logget ind (Min konto): udfyld tomme felter med de gemte oplysninger */
 try{const a=JSON.parse(localStorage.getItem('jd_account')||'null');if(a)CONTACT.forEach(id=>{if(a[id]&&!$(id).value)$(id).value=a[id]})}catch(_){}
 const qp=new URLSearchParams(location.search).get('post')||(()=>{try{return localStorage.getItem('jd_post')}catch(_){return null}})();
-if(qp&&/^\d{4}$/.test(qp)&&!$('post').value)$('post').value=qp;
+/* 24.12: et gemt postnummer (byside/tidligere besøg) er kun et TIP til adresseforslagene – feltet er skjult, så det må aldrig bestemme, hvor vi kører hen */
+const PCHINT=qp&&/^\d{4}$/.test(qp)?qp:'';
 const qd=new URLSearchParams(location.search).get('dato');if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd)&&qd>=$('dato').min&&qd<=$('dato').max&&!JDDays.isClosed(qd)){$('dato').value=qd;setTimeout(()=>$('dato').dispatchEvent(new Event('change',{bubbles:true})),0)}
 function postInfo(){const v=$('post').value,o=$('post-ok');const hit=/^\d{4}$/.test(v)&&(places||T.locations).find(p=>p.postcode===v);o.textContent=hit?'✓ '+fill(T.post_ok,{town:hit.town}):'';const k=/^\d{4}$/.test(v)?v:null;if(k!==slotPc){slotPc=k;slots()}}
 $('post').addEventListener('input',postInfo);postInfo();
@@ -691,13 +692,14 @@ $('postEdit').addEventListener('click',()=>{postVis(false);$('post').focus()});
 let at=0,adrSeq=0;
 const adrNorm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9æøåäöüé]/g,'');
 const adrBase=x=>{const m=/^(.*?\d{1,4})\s?([a-zæøå])?(?![\da-zæøå])/i.exec(String(x||'').trim());return m?adrNorm(m[1]+(m[2]||'')):''};
-async function adrLookup(q,anyPc){const pc=anyPc?'':$('post').value;const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/'+(cfg.addressFn||'address-suggest')+'?q='+encodeURIComponent(q)+(/^\d{4}$/.test(pc)?'&postnr='+pc:''),{headers:{apikey:cfg.supabaseAnonKey}});
+let adrInp=0,adrPicked=$('adr').value;
+async function adrLookup(q,anyPc,hint){const pc=hint||(anyPc?'':$('post').value);const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/'+(cfg.addressFn||'address-suggest')+'?q='+encodeURIComponent(q)+(/^\d{4}$/.test(pc)?'&postnr='+pc:''),{headers:{apikey:cfg.supabaseAnonKey}});
   if(!r.ok)return null;const j=await r.json();return j.disabled||j.error?null:(j.suggestions||[])}
 function adrWarn(msg){const w=$('adr-w');if(w){w.textContent=msg||'';w.hidden=!msg}}
 /* v12.59: egen adresseliste (som stjerneskraedderi.dk): vej + husnr. på første linje, postnummer + by under; valget udfylder også postnummeret */
 const ADRBOX=$('adrBox');let adrItems=[],adrHi=-1;
 const adrShut=()=>{if(!ADRBOX)return;ADRBOX.hidden=true;$('adr').setAttribute('aria-expanded','false');adrHi=-1};
-const adrPick=x=>{$('adr').value=x.street||x.text;adrShut();if(x.postcode){$('post').value=x.postcode;try{postInfo()}catch(_){}try{validate(['post'])}catch(_){}$('post').dispatchEvent(new Event('change'))}$('adr').dispatchEvent(new Event('change'))};
+const adrPick=x=>{adrInp++;$('adr').value=adrPicked=x.street||x.text;adrShut();if(x.postcode){$('post').value=x.postcode;try{postInfo()}catch(_){}try{validate(['post'])}catch(_){}$('post').dispatchEvent(new Event('change'))}$('adr').dispatchEvent(new Event('change'))};
 const adrShow=l=>{if(!ADRBOX)return;adrItems=l.slice(0,6);adrHi=-1;if(!adrItems.length){adrShut();return}
   ADRBOX.replaceChildren(...adrItems.map(x=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');const st=document.createElement('b');st.textContent=x.street||x.text;b.appendChild(st);
     const rest=x.postcode?(x.postcode+' '+String(x.text||'').replace(/^.*\b\d{4}\s+/,'')).trim():'';if(rest){const sm=document.createElement('small');sm.textContent=rest;b.appendChild(sm)}
@@ -708,10 +710,14 @@ if(ADRBOX){$('adr').addEventListener('keydown',e=>{if(ADRBOX.hidden)return;const
   else if(e.key==='Enter'&&adrHi>=0){e.preventDefault();adrPick(adrItems[adrHi])}else if(e.key==='Escape')adrShut()});
   $('adr').addEventListener('blur',()=>setTimeout(adrShut,150))}
 if(cfg.addressSuggest&&cfg.supabaseUrl){
-  $('adr').addEventListener('input',e=>{clearTimeout(at);adrWarn('');adrFix('');const v=e.target.value.trim();if(v.length<3)return;
-    at=setTimeout(async()=>{try{const list=await adrLookup(v);if(!list)return;
-      adrShow(list);
-      const one=list.find(x=>x.street===v);if(one&&one.postcode&&!$('post').value){$('post').value=one.postcode;postInfo()}}catch(_){}},250)});
+  $('adr').addEventListener('input',e=>{clearTimeout(at);adrWarn('');adrFix('');const v=e.target.value.trim();
+    /* rettes vejen efter et valg, gælder det gamle postnummer ikke længere (etage/dør må gerne tilføjes) */
+    if($('post').value&&!v.includes($('post').value)&&!(adrBase(v)&&adrBase(v)===adrBase(adrPicked))){$('post').value='';postInfo()}
+    if(v.length<3){adrShut();return}
+    const my=++adrInp;at=setTimeout(async()=>{try{const [h,all]=await Promise.all([PCHINT?adrLookup(v,true,PCHINT):null,adrLookup(v,true)]);if(my!==adrInp||$('adr').value.trim()!==v)return;
+      const list=[];for(const x of [...(h||[]),...(all||[])])if(!list.some(y=>y.text===x.text))list.push(x);if(!h&&!all)return;
+      if(document.activeElement===$('adr'))adrShow(list);
+      const same=list.filter(x=>x.street===v&&x.postcode);if(!$('post').value&&same.length&&same.every(x=>x.postcode===same[0].postcode)){adrPicked=v;$('post').value=same[0].postcode;postInfo()}}catch(_){}},250)});
   /* Tjek at vej + husnummer findes (i postnummeret). Kun en advarsel – kunden kan stadig bestille (fx nybyggeri). */
   const check=async()=>{const v=$('adr').value.trim(),base=adrBase(v);if(!base||!ADR_RE.test(v)){adrWarn('');return}
     const seq=++adrSeq;let list;try{list=await adrLookup(v)}catch(_){return}if(seq!==adrSeq||!list)return;
@@ -786,11 +792,13 @@ function fallback(){
   $('done').hidden=false;$('done').scrollIntoView({block:'center'});
 }
 const esc2=s=>esc(s==null?'':s);
+/* gå til det felt, kunden kan SE (dato og postnummer er skjulte felter) */
+function errGo(id){if(id==='dato'){const d=document.querySelector('.xpd');if(d){d.scrollIntoView({behavior:'smooth',block:'center'});return}}(id==='post'?$('adr'):$(id)).focus()}
 f.addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;
   err.textContent='';
   const errs=validate();const first=Object.keys(errs)[0];
-  if(first){err.textContent=T.err.required;$(first).focus();return}
+  if(first){err.textContent=errs.dato||errs.post||T.err.required;errGo(first);return}
   rememberContact();
   if(db&&live&&lines().length&&!quote){clearTimeout(qt);try{const {data}=await db.rpc('price_quote',{p_items:lines().map(({s,q})=>({id:s.id,qty:q})),p_code:coupon?coupon.code:null,p_date:$('dato').value||null});if(data)quote={sub:data.subtotal,disc:data.discount,fee:data.delivery_fee,total:data.total}}catch(_){}drawCart()}
   const v=id=>$(id).value.trim(),x=quote||local(),L=lines();
@@ -840,8 +848,8 @@ confirmBtn.addEventListener('click',async()=>{
   let res;
   if(PP.on&&!lines().some(({s})=>s.code==='wash-fold')){let pr;try{let tok=cfg.supabaseAnonKey;try{const se=(await db.auth.getSession()).data.session;if(se)tok=se.access_token}catch(_){}
       const r=await fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/prepay-checkout',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+tok},body:JSON.stringify({p:payload})});pr=await r.json()}catch(_){pr={error:'network'}}
-    if(pr&&pr.url){rememberContact();try{const c={};CONTACT.concat(['besk']).forEach(id=>c[id]=$(id).value);sessionStorage.setItem('jd_pp',JSON.stringify(c))}catch(_){}
-      confirmBtn.textContent=PP.t.going;(()=>{try{localStorage.removeItem('jd_cart')}catch(_){}})(),location.href=pr.url;return}
+    if(pr&&pr.url){rememberContact();try{const c={};CONTACT.concat(['besk','dato']).forEach(id=>c[id]=$(id).value);sessionStorage.setItem('jd_pp',JSON.stringify(c))}catch(_){}
+      confirmBtn.textContent=PP.t.going;save(),location.href=pr.url;return}
     if(pr&&pr.duplicate)res={data:{token:pr.token,tracking:pr.tracking}};
     else if(!(pr&&pr.free))res={error:{message:'JD:'+((pr&&pr.error)||'network')}};
   }
@@ -854,7 +862,7 @@ confirmBtn.addEventListener('click',async()=>{
     if(code==='coupon'||code==='coupon_owner'){coupon=null;quote=null;$('kode').value='';$('codeMsg').textContent='';drawCart();save()}
     if(code==='full'){logFull(v('dato'));slots()}
     if(code==='soon'){$('review').hidden=true;f.hidden=false;soonMode(true);window.scrollTo(0,0);return}
-    if(map[code]){$('review').hidden=true;f.hidden=false;$('whenPanel').hidden=false;mbarMode(false);err.textContent=msg;setErr(map[code],msg);$(map[code]).focus();return}
+    if(map[code]){$('review').hidden=true;f.hidden=false;$('whenPanel').hidden=false;mbarMode(false);err.textContent=msg;setErr(map[code],msg);errGo(map[code]);return}
     err2.textContent=msg;
     if(code==='network'){const b=document.createElement('button');b.type='button';b.className='btn line';b.style.marginTop='10px';b.textContent=T.open_mail;b.onclick=fallback;err2.append(document.createElement('br'),b)}
     return;
@@ -875,7 +883,7 @@ if(PP.on){
   T.confirm=PP.t.pay;confirmBtn.textContent=PP.t.pay;try{mbarText()}catch(_){}
   const qs=new URLSearchParams(location.search),ppId=qs.get('pp'),ppK=qs.get('k');
   const box=t=>{let b=$('ppBox');if(!b){b=document.createElement('p');b.id='ppBox';b.className='alert';b.setAttribute('role','status');b.style.margin='0 0 16px';$('whenPanel').before(b)}b.textContent=t;b.hidden=!t;b.scrollIntoView({block:'center'});return b};
-  const restore=()=>{try{const c=JSON.parse(sessionStorage.getItem('jd_pp')||'null');if(c)Object.keys(c).forEach(id=>{const el=$(id);if(el&&!el.value)el.value=c[id]})}catch(_){}};
+  const restore=()=>{try{const c=JSON.parse(sessionStorage.getItem('jd_pp')||'null');if(c)Object.keys(c).forEach(id=>{const el=$(id);if(id==='dato'){if(c.dato&&c.dato>=el.min&&c.dato<=el.max&&!JDDays.isClosed(c.dato)&&c.dato!==el.value){el.value=c.dato;setTimeout(()=>el.dispatchEvent(new Event('change',{bubbles:true})),50)}}else if(el&&!el.value)el.value=c[id]});if(c&&c.adr)adrPicked=c.adr;postInfo()}catch(_){}};
   if(qs.get('ppc')){history.replaceState(null,'',location.pathname);restore();box(PP.t.cancel)}
   else if(ppId&&ppK&&db){history.replaceState(null,'',location.pathname);
     $('whenPanel').hidden=true;f.hidden=true;$('mbar').hidden=true;box(PP.t.wait);
@@ -982,6 +990,7 @@ var ch=box.querySelector('.chips');f.insertBefore(box,f.firstChild);
 var lbl=dt.closest('label');if(lbl){lbl.style.position='relative';box.appendChild(lbl);lbl.style.display='block';lbl.style.height='0';lbl.style.overflow='hidden';lbl.style.margin='0'}
 dt.classList.add('dpick');if(hint){var h=document.createElement('p');h.className='dh';h.textContent=hint.textContent;box.appendChild(h);hint.style.display='none'}
 var on=$('offNote');if(on)box.appendChild(on);var tm=$('tid-m');if(tm)box.appendChild(tm);
+/* 24.12: fejlen («fuldt booket», «vi henter ikke den dag») lå i den skjulte del – nu under dagene */var dm=$('dato-m');if(dm){dm.style.cssText='display:block;color:var(--err);font-size:14px;line-height:1.45;margin-top:8px';box.appendChild(dm)}
 if(fh){var n=fh.querySelector('.num');fh.textContent=M[1]}
 var days=[],d=new Date((dt.min||iso(new Date()))+'T12:00:00Z');for(var k=0;k<40&&days.length<2;k++){var s=iso(d);if((!dt.max||s<=dt.max)&&!(window.JDDays&&JDDays.isClosed&&JDDays.isClosed(s)))days.push(s);d.setUTCDate(d.getUTCDate()+1)}
 var more=document.createElement('button');more.type='button';

@@ -507,7 +507,7 @@ async function load(note){
       if(error){$('cxYes').disabled=false;const m=$('chgMsg');m.className='alert err';m.textContent=errMsg(error);return}load(T.cancelled_ok)})}
   const ro=$('reorder');
   if(ro)ro.addEventListener('click',()=>{const it={};items.forEach(x=>{const s=SVC.find(s=>s.id===x.id&&s.active);if(s&&s.code)it[s.code]=Math.min(50,(it[s.code]||0)+(Number(x.qty)||0))});
-    try{localStorage.setItem('jd_cart',JSON.stringify({v:1,items:it,coupon:null,at:Date.now()}))}catch(_){}location.href=ORDER_URL});
+    try{localStorage.setItem('jd_cart',JSON.stringify({v:1,items:it,coupon:null,at:Date.now()}))}catch(_){}location.href=ORDER_URL+'?igen=1'});
   const fbf=$('fb');
   if(fbf)fbf.addEventListener('submit',async e=>{e.preventDefault();const m=$('fbMsg'),btn=fbf.querySelector('button');m.className='';
     if($('fbm').value.trim().length<3){m.textContent='';$('fbm').focus();return}
