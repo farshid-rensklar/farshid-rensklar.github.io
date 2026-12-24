@@ -95,6 +95,7 @@ document.documentElement.classList.add('js');
 /* «Dit tøj»: hvert stykke med billede og status – kun for den indloggede ejer */
 .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin-top:14px}
 .gl figure{margin:0;display:grid;gap:6px;align-content:start}
+.gl figure[hidden]{display:none}#gBox .acts{margin-top:16px}#gBox .acts .btn{width:100%;margin:0;box-sizing:border-box;justify-content:center;text-align:center}
 .gl .pics{display:flex;gap:4px}
 .gl img,.gl .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--tint);border:1px solid var(--line);min-width:0}
 .gl .pics img{flex:1}
@@ -284,6 +285,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 </script>
 
 <script src="../config.js?v=cd66ca26"></script>
+<script src="../assets/js/foto.js?v=65777cff"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script>
@@ -333,6 +335,8 @@ const ORDER_URL="bestellen.html",ACCOUNT_URL="konto.html";
 /* Stykkets status: tøjets egen status, men aldrig «bagud» i forhold til ordren */
 const GSTEP={collected:2,received:2,inspection:2,cleaning:3,pressing:3,quality_control:4,packed:4,out_for_delivery:4,delivered:5};
 const GLBL=['','',T.g.st.collected,T.g.st.clean,T.g.st.ready,T.g.st.delivered];
+let gAll=false;/* «Vis alle N stk.» er trykket – huskes, når siden opdaterer sig selv */
+const GMAX=4;
 async function garments(o){const box=$('gBox');if(!box||!db)return;
   if(['ny','bekræftet','annulleret'].includes(o.status))return;
   /* v12.43: linket er nok – ingen login. Edge Function order-photos giver signerede billeder (1 time). */
@@ -342,11 +346,12 @@ async function garments(o){const box=$('gBox');if(!box||!db)return;
   const oi=STEPS.indexOf(o.status);
   box.hidden=false;
   box.innerHTML=`<h2>${esc(T.g.h)} <small style="font:600 15px Inter,sans-serif;color:var(--soft)">· ${esc(fill(T.g.pieces,{n:g.length}))}</small></h2><p style="color:var(--soft);margin-top:6px;font-size:14px">${esc(T.g.lead)}</p>
-   ${allUrl?`<figure style="margin:12px 0 0"><img alt="" loading="lazy" src="${esc(allUrl)}" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px"><figcaption style="color:var(--soft);font-size:14px;margin-top:6px">📷 Ihre gesamte Kleidung bei der Abholung</figcaption></figure>`:''}<div class="gl">${g.map(x=>{const nm=T.g.cat[x.category]||x.category,col=LANG==='da'&&x.color?' · '+x.color:'';
+   ${allUrl?`<figure style="margin:12px 0 0"><img alt="${esc(T.g.h)}" loading="lazy" tabindex="0" role="button" src="${esc(allUrl)}" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px"><figcaption style="color:var(--soft);font-size:14px;margin-top:6px">📷 Ihre gesamte Kleidung bei der Abholung</figcaption></figure>`:''}<div class="gl">${g.map((x,gi)=>{const nm=T.g.cat[x.category]||x.category,col=LANG==='da'&&x.color?' · '+x.color:'';
      const st=x.status==='issue'?T.g.st.issue:GLBL[Math.max(GSTEP[x.status]||2,oi)]||'';
      const ps=(x.photos||[]),before=ps.filter(p=>p.type!=='after_cleaning').slice(0,1),after=ps.filter(p=>p.type==='after_cleaning').slice(0,1);
-     return `<figure><div class="pics">${before.length?before.concat(after).map(p=>/^(https:\/\/|\/mockfile\/)/.test(p.url||'')?`<img alt="${esc(nm)}" loading="lazy" src="${esc(p.url)}">`:'<span class="ph"></span>').join(''):'<span class="ph"></span>'}</div>
-       <figcaption>${esc(nm+col)}<small>${esc(st)}</small>${after.length?`<em>${esc(T.g.after)} →</em>`:''}</figcaption></figure>`}).join('')}</div>`;
+     return `<figure${gi>=GMAX&&!gAll?' hidden':''}><div class="pics">${before.length?before.concat(after).map(p=>/^(https:\/\/|\/mockfile\/)/.test(p.url||'')?`<img alt="${esc(nm)}" loading="lazy" tabindex="0" role="button" src="${esc(p.url)}">`:'<span class="ph"></span>').join(''):'<span class="ph"></span>'}</div>
+       <figcaption>${esc(nm+col)}<small>${esc(st)}</small>${after.length?`<em>${esc(T.g.after)} →</em>`:''}</figcaption></figure>`}).join('')}</div>${g.length>GMAX&&!gAll?`<div class="acts"><button class="btn line" type="button" id="gMore">${esc('Alle {n} Stück anzeigen'.replace('{n}',g.length))}</button></div>`:''}`;
+  const gm=$('gMore');if(gm)gm.addEventListener('click',()=>{gAll=true;const h=[...box.querySelectorAll('.gl figure[hidden]')];h.forEach(x=>{x.hidden=false});gm.parentNode.remove();const i=h[0]&&h[0].querySelector('img');if(i)i.focus({preventScroll:true})});
 }
 const SLOTS=["10.00\u201312.00", "12.00\u201314.00", "14.00\u201316.00", "16.00\u201318.00"],SLOTL=["10:00\u201312:00", "12:00\u201314:00", "14:00\u201316:00", "16:00\u201318:00"];
 const errMsg=e=>{const m=/JD:(\w+)/.exec((e&&e.message)||'');const c=m?m[1]:'';return c==='rate'?T.rate:c==='locked'?T.locked:c==='closed'||c==='date'||c==='slot'?(T.err[c]||T.error):T.error};
