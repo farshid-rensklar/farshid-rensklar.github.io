@@ -64,10 +64,10 @@ L=I[f.lang]?f.lang:'da';const T=I[L];document.documentElement.lang=L;document.ti
 const kr=v=>(Number(v)||0).toLocaleString(LOC[L],{minimumFractionDigits:2,maximumFractionDigits:2});
 const d=v=>v?new Date(v+'T12:00:00').toLocaleDateString(LOC[L],{day:'numeric',month:'long',year:'numeric'}):'';
 const items=Array.isArray(f.items)?f.items:[];
-const isWF=x=>f.wf_id!=null&&Number(x.id)===Number(f.wf_id)&&f.wash_kg!=null,lineAmt=x=>isWF(x)?Math.round(Number(f.wash_kg)*(Number(x.price)||0)):(Number(x.qty)||0)*(Number(x.price)||0);const sub=items.reduce((a,x)=>a+lineAmt(x),0),mfill=Number(f.min_fill)||0,MF={da:'Op til minimum',en:'Top-up to minimum',de:'Aufstockung auf Mindestbetrag',sv:'Upp till minimum'};
+const kgOf=x=>f.wf_id!=null&&Number(x.id)===Number(f.wf_id)?f.wash_kg:f.ct_id!=null&&Number(x.id)===Number(f.ct_id)?f.curtain_kg:null,isWF=x=>kgOf(x)!=null,lineAmt=x=>isWF(x)?Math.round(Number(kgOf(x))*(Number(x.price)||0)):(Number(x.qty)||0)*(Number(x.price)||0);const sub=items.reduce((a,x)=>a+lineAmt(x),0),mfill=Number(f.min_fill)||0,MF={da:'Op til minimum',en:'Top-up to minimum',de:'Aufstockung auf Mindestbetrag',sv:'Upp till minimum'};
 const fee=Number(f.fee)||0,disc=Number(f.discount)||0,total=Number(f.total)||0;
 const adj=items.length?Math.round((total-(sub-disc+fee+mfill))*100)/100:0;
-const rows=items.length?items.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${isWF(x)?String(f.wash_kg).replace('.',L==='en'?'.':',')+' kg':Number(x.qty)||0}</td><td class="n">${kr(x.price)}${isWF(x)?'/kg':''}</td><td class="n">${kr(lineAmt(x))}</td></tr>`).join('')
+const rows=items.length?items.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${isWF(x)?String(kgOf(x)).replace('.',L==='en'?'.':',')+' kg':Number(x.qty)||0}</td><td class="n">${kr(x.price)}${isWF(x)?'/kg':''}</td><td class="n">${kr(lineAmt(x))}</td></tr>`).join('')
   :`<tr><td>${esc(T.counted)}</td><td class="n">1</td><td class="n">${kr(total-fee)}</td><td class="n">${kr(total-fee)}</td></tr>`;
 const ret=(f.lang&&f.lang!=='da'?f.lang+'/':'')+'ordre.html?t='+encodeURIComponent(tok);
 out.innerHTML=`<div class="page">
