@@ -19,7 +19,10 @@ async function load(){if(S.loading)return;S.loading=true;S.today=dkDate(0);S.day
   S.plan=a.data||null;S.tplan=(t.data&&t.data.sent_at&&S.day!==S.today)?t.data:null;S.prev=(b&&b.data&&b.data.ok)?b.data:{n:0,towns:[]};S.dev=d.data||[];S.loading=false;redraw();if(!pvDone){pvDone=true;pushVerify().then(ch=>{if(ch)redraw()})}}
 const pushVerify=async()=>{try{if(!('serviceWorker' in navigator)||!('Notification' in window)||Notification.permission!=='granted'){localStorage.removeItem('jd_push_admin');localStorage.removeItem('sk_push');return true}const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();let st={jd:false,sk:false};if(sub){const r=await C.db.rpc('admin_push_status',{p_endpoint:sub.endpoint});if(r.error)return false;st=r.data||st}const b=localStorage.getItem('jd_push_admin')==='1',s=localStorage.getItem('sk_push')==='1';st.jd?localStorage.setItem('jd_push_admin','1'):localStorage.removeItem('jd_push_admin');st.sk?localStorage.setItem('sk_push','1'):localStorage.removeItem('sk_push');return b!==!!st.jd||s!==!!st.sk}catch(_){return false}};
 let pvDone=false;
-const redraw=()=>{const el=document.getElementById('planCard');if(el)el.outerHTML=P.card()};
+const redraw=()=>{const el=document.getElementById('planCard');if(el)el.outerHTML=P.card();const t=document.getElementById('planTools');if(t)t.outerHTML=P.tools()};
+const bellBtn=()=>`<button type="button" class="btn line sm" data-jp="push">${pushOn()?'🔔 Besked på telefonen ✓':'🔔 Få besked på telefonen'}</button>`;
+/* Renseriets app + beskeder: under «Priser & services» (Dashboard viser kun ruten; klokken kun, når den er slået fra) */
+P.tools=()=>{if(!S.day)setTimeout(load,0);return `<div class="card" id="planTools"><h2 style="margin:0 0 8px">🔔 Beskeder og renseriets app</h2>${bellBtn()}${renseriCard()}</div>`};
 const gm=(st,p)=>{const start=p.start_match?'':p.start_at;const w=st.filter(x=>x.address).map(x=>`${x.address}${x.postcode?', '+x.postcode:''}`);if(!w.length)return '';const o=p.start_match?p.start_match:start==='stjernegade'?'Stjernegade 16F, 3000 Helsingør':'';
   const dest=w[w.length-1],way=w.slice(0,-1).slice(0,9);return 'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(o?'&origin='+encodeURIComponent(o):'')+'&destination='+encodeURIComponent(dest)+(way.length?'&waypoints='+encodeURIComponent(way.join('|')):'')};
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0');
@@ -34,7 +37,7 @@ function renseriCard(){const act=S.dev.filter(x=>!x.revoked_at);
    <form data-jpinv style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><input name="n" placeholder="Navn (fx Renseriet Fredensborg)" required maxlength="80" style="flex:2 1 180px"><input name="p" placeholder="Mobil (8 cifre)" inputmode="tel" style="flex:1 1 120px"><button class="btn sm" ${S.busy?'disabled':''}>➕ Inviter</button></form>${inv}</details>`}
 P.card=()=>{
   if(!S.day){setTimeout(load,0);return `<div class="card" id="planCard"><h2 style="margin:0">🗺 Ruter</h2><p class="hint">Henter …</p></div>`}
-  const p=S.plan,pr=S.prev||{n:0,towns:[]},t=S.tplan,bell=`<button type="button" class="btn line sm" data-jp="push">${pushOn()?'🔔 Besked på telefonen ✓':'🔔 Få besked på telefonen'}</button>`;
+  const p=S.plan,pr=S.prev||{n:0,towns:[]},t=S.tplan;
   const today=t?`<details class="jpd"><summary>🗺 I dag – ${(t.stops||[]).filter(x=>x.k!=='way').length} kunder (nye sættes ind af sig selv)</summary>${list(t.stops||[])}${gm(t.stops||[],t)?`<a class="btn sm" style="margin-top:8px" href="${e(gm(t.stops||[],t))}" target="_blank" rel="noopener">🗺 Ruten i Google Maps</a>`:''}</details>`:'';
   let tm;
   if(p&&p.sent_at){const st=p.stops||[];
@@ -46,9 +49,9 @@ P.card=()=>{
     const pick=ask?`<div class="note" style="margin-bottom:10px"><b>Hvornår vil du starte?</b><p class="hint" style="margin:4px 0 8px">Ruten tager ca. ${e(c.txt)} Forslag: start kl. ${hm(c.best)}, færdig ca. kl. ${hm(c.best+c.dur)}.</p>
       <div class="jpT">${c.opts.map(o=>`<button type="button" class="btn ${o.t===c.best?'':'line'} sm" data-jp="time" data-v="${hv(o.t)}" ${S.busy?'disabled':''}><b>${hm(o.t)}</b><small>${o.late?'⚠ for sent':'færdig '+hm(o.end)}</small></button>`).join('')}</div>
       <p class="hint" style="margin:8px 0 0">${hour()>=21&&hour()<22?'Kunderne får SMS med deres tid, når du har valgt.':'Kunderne får SMS kl. 7, ikke om natten.'} Vælger du ikke, sendes ruten kl. ${hour()===21?'21.30':'7'} med start kl. ${hm(c.opts[0].t)}.</p></div>`:'';
-    tm=`<h2 style="margin:0 0 4px">🗺 ${e(dk(S.day))}</h2><p class="hint" style="margin:0 0 8px">${pr.n?`${pr.n} stop${pr.towns&&pr.towns.length?' · '+e(pr.towns.join(', ')):''}${pr.sk?` · heraf ${pr.sk} ✂️`:''}${pr.renseri?' · 🏭 renseriet kommer med':''}`:'Ingen stop endnu'} · ${when}</p>${pick}
+    tm=`<h2 style="margin:0 0 4px">🗺 ${e(dk(S.day))}</h2><p class="hint" style="margin:0 0 8px">${pr.n?`${pr.n} stop${pr.towns&&pr.towns.length?' · '+e(pr.towns.join(', ')):''}${pr.sk?` · heraf ${pr.sk} ✂️`:''}${pr.renseri?' · 🏭 renseriet kommer med':''}`:'Ingen stop endnu.'}${pr.n||pr.xp?' · '+when:''}</p>${pick}
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="hint">Start:</span>${adr?`<b>📍 ${e(p.start_match||p.start_address)}${p.start_match===''?' ⚠ ikke fundet':''}</b>`:''}${b('hjem','🏠 Hjemme')}${b('stjernegade','✂️ Stjernegade')}</div>`}
-  return `<div class="card" id="planCard">${tm}${today}${renseriCard()}<div style="margin-top:10px">${bell}</div></div>`};
+  return `<div class="card" id="planCard">${tm}${today}${pushOn()?'':`<div style="margin-top:10px">${bellBtn()}</div>`}</div>`};
 P.click=async b=>{const a=b.dataset.jp;
   if(a==='start'){if(S.busy)return;S.busy=true;redraw();const {data,error}=await C.db.rpc('plan_set_start',{p_day:S.day,p_start:b.dataset.v});S.busy=false;
     if(error||!data||!data.ok){C.toast(data&&data.error==='sent'?'Ruten er allerede sendt':'Kunne ikke gemme',true)}else{S.plan={...(S.plan||{}),start_at:b.dataset.v,start_address:null,start_match:null};C.toast('✓ Gemt');if(S.prev&&S.prev.choices){S.day=null;load();return}}redraw();return}
