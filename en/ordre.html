@@ -371,6 +371,14 @@ function bindLookup(){const f=$('lk');if(!f)return;f.addEventListener('submit',a
 function empty(msg){sub.textContent=msg;page.setAttribute('aria-busy','false');page.innerHTML=(db?lookupForm():'')+recent();bindLookup()}
 /* v12.43: grøn tidslinje. Modtaget → Hentet → Renses → Klar → Leveret (Bekræftet sker automatisk ved bestilling). */
 const when=t=>{if(!t)return '';const d=new Date(t);return cap(d.toLocaleDateString(LOCALE,{weekday:'short',day:'numeric',month:'short'}))+' · '+d.toLocaleTimeString(LOCALE,{hour:'2-digit',minute:'2-digit'})};
+/* Overskriften følger trinnet (Farshid 24. dec): henter → hos os → klar/leverer → leveret. Er dagen passeret, loves ingen dato. */
+const HD={"pick": "We collect on {d}", "here": "Your clothes are with us", "ready": "Your clothes are ready", "bring": "We deliver on {d}", "done": "Delivered on {d}", "done0": "Delivered"};
+function headline(o){const now=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Copenhagen'}),s=o.status,f=(k,d)=>HD[k].replace('{d}',day(d));
+  if(s==='ny'||s==='bekræftet')return o.pickup_date&&o.pickup_date>=now?f('pick',o.pickup_date):cap(day(o.pickup_date));
+  if(s==='hentet'||s==='i rens')return HD.here;
+  if(s==='klar')return o.delivery_date&&o.delivery_date>=now?f('bring',o.delivery_date):HD.ready;
+  if(s==='leveret'){const t=o.times&&o.times.delivered,d=t?new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Copenhagen'}):o.delivery_date;return d?f('done',d):HD.done0}
+  return cap(day(o.pickup_date))}
 function track(o,idx){const tm=o.times||{},K=['created','confirmed','picked_up','cleaning','ready','delivered'],SHOW=[0,2,3,4,5];
   /* nuværende trin pulserer (med tid), tidligere trin = ✓, senere = grå. Leveret = alt ✓. På vej → «Hentet» pulserer. */
   const at=Math.max(0,idx),done=o.status==='leveret';let cur=-1;SHOW.forEach((i,n)=>{if(i<=at)cur=n});
@@ -428,7 +436,7 @@ async function load(note){
   page.innerHTML=`
   ${note?`<p class="alert ok" role="status">${esc(note)}</p>`:''}
   <section class="panel">
-    <h2>${esc(cap(day(o.pickup_date)))}</h2>
+    <h2>${esc(headline(o))}</h2>
     ${o.on_way&&!cancelled?`<p class="alert ok onway" role="status" style="margin:10px 0 0">${esc(T.on_way)}</p>`:''}${o.delivery_note&&o.status==='leveret'?`<p style="margin:10px 0 0;color:var(--soft)">${esc(T.left_at.replace('{note}',o.delivery_note))}</p>`:''}
     ${cancelled?`<p class="cancel">${esc(T.cancelled)}</p>`:track(o,idx)}
     <div class="meta">
