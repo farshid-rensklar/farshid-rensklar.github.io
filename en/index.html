@@ -828,12 +828,14 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
       if(ct)ct.textContent=ct.textContent.replace(/^\d+/,String(g.total));}
     /* JustDrys egne anmeldelser (sitet, Google, Facebook): navn + «dato · kilde · Se på … ↗».
        Rækkefølge: 4–5★ (nyeste først) → Stjerne Skrædderis (uden kilde) → 1–3★ sidst. Alle vises. */
-    const src=r=>r.source==='google'?{n:'Google',see:T.see_g}:r.source==='facebook'?{n:'Facebook',see:T.see_fb}:{n:'justdry.dk',see:null};
+    const src=r=>r.source==='google'?{n:'Google',see:T.see_g}:r.source==='facebook'?{n:'Facebook',see:T.see_fb}:r.source==='trustpilot'?{n:'Trustpilot',see:T.see_g.replace('Google','Trustpilot')}:{n:'justdry.dk',see:null};
     const jd=own.map(r=>{const k=src(r);return {k:'jd',rating:r.rating,text:r.text,name:r.name||T.anon,sub:[fmtDay(r.created_at),k.n].filter(Boolean).join(' · '),url:k.see&&r.ext_url?r.ext_url:null,see:k.see,pics:r.photos||[]}});
     const good=jd.filter(x=>x.rating>=4),low=jd.filter(x=>x.rating<4);
     // Stjerne Skrædderis anmeldelser (data/featured_reviews.json) træder gradvist tilbage: 0 egne → 24, 12 egne → ingen
     const F=(T.featured&&T.featured.reviews)||[],keep=Math.max(0,24-2*jd.length);
-    const dad=F.slice(0,keep).map(r=>({k:'s',rating:r.rating||5,text:r.text,name:r.name,sub:'',lang:r.lang||'da'}));
+    // Én person vises kun én gang (dubletter på tværs af Google/Facebook/Trustpilot skjules i databasen: reviews_dedupe)
+    const nk=n=>{const w=String(n||'').trim().toLowerCase().split(/\s+/);return w.length>1?w[0]+' '+w[w.length-1][0]:''},seen=new Set(jd.map(x=>nk(x.name)).filter(Boolean));
+    const dad=F.filter(r=>!seen.has(nk(r.name))).slice(0,keep).map(r=>({k:'s',rating:r.rating||5,text:r.text,name:r.name,sub:'',lang:r.lang||'da'}));
     const items=[...good,...dad,...low];
     if(jd.length){const avg=jd.reduce((a,x)=>a+(+x.rating||0),0)/jd.length,e=document.getElementById('rsum');
       e.textContent=fillT(jd.length===1?T.own_one:T.own_sum,{rating:avg.toFixed(1).replace('.',T.lang==='en'?'.':','),total:jd.length});e.hidden=false}
