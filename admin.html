@@ -40,10 +40,11 @@ label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
 .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;min-height:42px}
 .chk input{width:20px;height:20px;min-height:20px;accent-color:var(--tealBtn)}
 .layout{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
-aside{background:var(--navy);color:#fff;padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+aside{background:var(--navy);color:#fff;padding:16px 12px;position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:0}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;padding:4px 8px 18px;letter-spacing:-.03em}
 .brand i{width:34px;height:34px;border-radius:50%;background:var(--teal);display:grid;place-items:center}
-nav button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#C9D4DF;cursor:pointer;text-align:left;font-weight:500}
+nav{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:10px}
+nav button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#C9D4DF;cursor:pointer;text-align:left;font-weight:500}
 nav button:hover{background:rgba(255,255,255,.06);color:#fff}
 nav button[aria-current=page]{background:var(--tealBtn);color:#fff}
 nav .badge{margin-left:auto;background:#fff;color:var(--navy);font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}
@@ -54,7 +55,15 @@ nav small{display:block;color:#7F93A8;font-size:11px;letter-spacing:.12em;text-t
 .top .search input{padding-left:36px}
 .top .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--soft)}
 .top .sp{flex:1}
-.who{font-weight:600;font-size:14px;text-align:right;line-height:1.2}.who small{display:block;color:var(--soft);font-weight:500}
+nav svg{width:20px;height:20px;flex:none}
+nav .ng{font-weight:600;color:#E3EAF0}nav .ng i{margin-left:auto;display:flex;opacity:.7;transition:transform .15s}nav .ng i svg{width:18px;height:18px}
+nav .ng .badge+i{margin-left:0}nav .ng[aria-expanded=true]{background:rgba(255,255,255,.08);color:#fff}nav .ng[aria-expanded=true] i{transform:rotate(90deg)}
+nav .ns{margin:2px 0 6px 21px;padding-left:9px;border-left:1px solid rgba(255,255,255,.2)}
+.nx{display:none;margin-left:auto;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;place-items:center}.nx svg{width:22px;height:22px}
+.nf{display:flex;align-items:center;gap:10px;margin:0 -12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.14);background:#0C2238}
+.nf .na{width:36px;height:36px;flex:none;border-radius:50%;border:2px solid #C9A45A;display:grid;place-items:center;font-weight:700}
+.nf button{display:flex;align-items:center;gap:8px;min-height:44px;margin-left:auto;flex:none;padding:0 12px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:transparent;color:#E3EAF0;font-weight:500;cursor:pointer}.nf button svg{width:18px;height:18px}
+.who{min-width:0;white-space:nowrap;font-weight:600;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis}.who small{display:block;color:#9DB0C2;font-weight:500}
 #menuBtn{display:none}
 main{padding:18px max(3vw,14px) 60px;max-width:1240px}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -159,8 +168,8 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 .kf{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}.kf h3{margin:8px 0 4px;font-size:16px}.kfh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .toast{position:fixed;right:16px;bottom:16px;z-index:40;background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:360px}
 .toast.err{background:#7A1F18}
-@media(max-width:1000px){.layout{grid-template-columns:1fr}aside{position:fixed;inset:0 auto 0 0;width:264px;z-index:20;transform:translateX(-100%);transition:transform .2s}aside.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}#menuBtn{display:inline-flex}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.ord,.grid2{grid-template-columns:1fr}.who small{display:none}}
-@media(max-width:600px){.top{flex-wrap:wrap;gap:8px}.top .pwa-btn{font-size:0;gap:0;padding:0 10px}.top .pwa-btn svg{width:18px;height:18px}.top .who{display:none}input[type=checkbox]{width:24px;height:24px;flex:none}.top .search{order:5;flex-basis:100%;max-width:none}.stackt thead{display:none}.stackt tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stackt td{border:0;padding:2px 0;display:flow-root}.stackt td::before{content:attr(data-l);float:left;width:8.5em;color:var(--soft);font-size:13px}.stackt td.n{text-align:left}}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}aside{position:fixed;inset:0 auto 0 0;width:min(290px,86vw);height:auto;z-index:20;transform:translateX(-100%);transition:transform .2s}aside.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}#menuBtn{display:inline-flex}.nx{display:grid}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.ord,.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){.top{flex-wrap:wrap;gap:8px}.top .pwa-btn{font-size:0;gap:0;padding:0 10px}.top .pwa-btn svg{width:18px;height:18px}input[type=checkbox]{width:24px;height:24px;flex:none}.top .search{order:5;flex-basis:100%;max-width:none}.stackt thead{display:none}.stackt tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stackt td{border:0;padding:2px 0;display:flow-root}.stackt td::before{content:attr(data-l);float:left;width:8.5em;color:var(--soft);font-size:13px}.stackt td.n{text-align:left}}
 @media(prefers-reduced-motion:reduce){aside{transition:none}}
 
 /* Stykker & pris (assets/js/items.js) */
@@ -217,18 +226,17 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 
 <div class="layout" id="app" hidden>
   <aside id="side">
-    <div class="brand"><svg width="34" height="34" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#0C2A45"/><circle cx="64" cy="64" r="56" fill="none" stroke="#C9A45A" stroke-width="5"/><path d="M56 39a8 8 0 1 1 8 8v8" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/><path d="M64 55 L34 78 h60 z" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/></svg><span style="font:italic 700 24px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em">JustDry</span></div>
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#0C2A45"/><circle cx="64" cy="64" r="56" fill="none" stroke="#C9A45A" stroke-width="5"/><path d="M56 39a8 8 0 1 1 8 8v8" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/><path d="M64 55 L34 78 h60 z" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/></svg><span style="font:italic 700 24px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em">JustDry</span><button type="button" class="nx" id="navX" aria-label="Luk menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <nav id="nav" aria-label="Admin-menu"></nav>
+    <div class="nf"><span class="na" id="whoI" aria-hidden="true"></span><span class="who" id="who"></span><button type="button" id="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>Log ud</button></div>
   </aside>
   <div>
     <div class="top">
       <button class="btn line sm" id="menuBtn" type="button" aria-label="Åbn menu">☰</button>
       <div class="search"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg><input type="search" id="gsearch" placeholder="Søg navn, telefon eller ordrenr." aria-label="Søg ordre"></div>
       <span class="sp"></span>
-      <span class="who" id="who"></span>
       <button class="btn line sm" id="refresh" type="button">Opdater</button>
       <button class="btn line sm pwa-btn" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/></svg>Installer app</button>
-    <button class="btn line sm" id="logout" type="button">Log ud</button>
     </div>
     <main id="main"></main>
   </div>
@@ -271,7 +279,16 @@ const PSTAT={unpaid:'ikke betalt',pending:'link sendt',paid:'betalt',refunded:'r
 const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revisor',skraedder:'Skrædder (butik)'};
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
-const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['bedom','⭐ Bed om anmeldelse',1],['opkald','📞 Opkald'],['kontor','🧑‍💼 Kontor',1],['medie','🎬 Medie & Marketing',1],['skraedderi','✂️ Skrædderi',1],['ordrer','Ordrer'],['renseriet','🏭 Hos renseriet'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['minloen','💰 Min løn',1],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','📊 Kilder & annoncer',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['kundeservice','🎧 Kundeservice',1],['partnere','🤝 Partnere',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
+/* Menuen (25. dec, Farshid «بساز»): 8 daglige punkter + 4 grupper. NAV_DAY/NAV_GROUPS er den eneste liste; nyt punkt = én linje her. */
+const NAV_DAY=[['dashboard','Dashboard'],['ordrer','Ordrer'],['rute','Ruter & chauffører'],['renseriet','Hos renseriet'],['kalender','Kalender'],['opkald','Opkald'],['kontor','Kontor',1],['skraedderi','Skrædderi',1]];
+const NAV_GROUPS=[
+  ['kunder','Kunder',[['kunder','Kunder'],['klager','Klager & feedback'],['anmeldelser','Anmeldelser']]],
+  ['okonomi','Økonomi',[['>regnskab.html','Regnskab',1],['betalinger','Betalinger'],['rapporter','Rapporter'],['minloen','Min løn',1],['revisor','Revisor',1]]],
+  ['marketing','Marketing',[['medie','Medie & Marketing',1],['marketing','Kilder & annoncer',1],['kuponer','Rabatkoder'],['bedom','Bed om anmeldelse',1]]],
+  ['indstil','Indstillinger',[['services','Priser & services',1],['lokationer','Postnumre & zoner',1],['medarbejdere','Medarbejdere',1],['chauffoerer','Chauffører',1],['kundeservice','Kundeservice',1],['partnere','Partnere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']]]];
+const SECTIONS=NAV_DAY.concat(...NAV_GROUPS.map(g=>g[2])).filter(s=>s[0][0]!=='>');
+const NAV_IC={"dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>", "ordrer": "<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>", "rute": "<path d=\"M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>", "renseriet": "<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\"/>", "kalender": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>", "opkald": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>", "kontor": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>", "skraedderi": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>", "kunder": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>", "okonomi": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>", "marketing": "<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>", "indstil": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "pil": "<path d=\"m9 18 6-6-6-6\"/>"};
+const navIc=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_IC[k]}</svg>`;
 
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
@@ -311,7 +328,7 @@ async function start(){
   if(me.role==='driver'){location.replace('driver.html');return}
   if(me.role==='revisor'){location.replace('regnskab.html');return}
   if(me.role==='skraedder'){location.replace('skraedder.html');return}
-  $('login').hidden=true;$('app').hidden=false;$('who').innerHTML=esc(me.name)+'<small>'+esc(ROLES[me.role])+'</small>';
+  $('login').hidden=true;$('app').hidden=false;$('whoI').textContent=(me.name||'?').trim().charAt(0).toUpperCase();$('who').innerHTML=esc(me.name)+'<small>'+esc(ROLES[me.role])+'</small>';
   await loadAll();
 }
 async function loadAll(){
@@ -403,9 +420,17 @@ function giftCard(c){const ok=offersOk(c),k=ui.giftDone&&ui.giftDone.k===c.key?u
   return `<form class="card form" data-form="gift" style="margin-bottom:12px;border:1px solid #C9A45A"><h2 style="grid-column:1/-1">Personlig rabat til ${esc(c.name)}</h2><p class="hint" style="grid-column:1/-1">Koden virker kun for denne kunde og kun én gang.${ok?'':' Kunden har ikke sagt ja tak til tilbud – du kan stadig give koden personligt.'}</p>
   <label>Type<select name="kind"><option value="percent">Procent</option><option value="amount">Kroner</option></select></label><label>Værdi<input name="value" type="number" min="1" required placeholder="15"></label><label>Gælder til<input name="expires" type="date" required value="${exp}"></label><button class="btn" type="submit">Lav koden</button><button class="btn line" type="button" data-act="giftClose">Luk</button></form>`}
 
+let navSec=null,navOpen='';
 function navHtml(){
   const nNew=D.orders.filter(F_NEW).length,nRev=D.reviews.filter(r=>!r.visible).length,nC=D.complaints.filter(c=>c.status!=='resolved').length;
-  return (isAdmin()?'<button type="button" data-href="regnskab.html">📒 Regnskab</button>':'')+SECTIONS.filter(s=>isAdmin()||(!s[0].startsWith('~')&&canSec(s[0]))).map(([k,n])=>k.startsWith('~')?`<small>${esc(k.slice(1))}</small>`:`<button type="button" data-sec="${k}" ${k===sec?'aria-current="page"':''}>${n}${k==='ordrer'&&nNew?`<span class="badge">${nNew}</span>`:''}${k==='anmeldelser'&&nRev?`<span class="badge">${nRev}</span>`:''}${k==='klager'&&nC?`<span class="badge">${nC}</span>`:''}${k==='kontor'&&kUnread()?`<span class="badge kb">${kUnread()}</span>`:''}${k==='medie'&&mUnread()?`<span class="badge">${mUnread()}</span>`:''}</button>`).join('');
+  const num={ordrer:nNew,anmeldelser:nRev,klager:nC,kontor:kUnread(),medie:mUnread()},ser=k=>k[0]==='>'?isAdmin():canSec(k);
+  const bdg=(n,kb)=>n?`<span class="badge${kb?' kb':''}">${n}</span>`:'';
+  const row=([k,n],i)=>k[0]==='>'?`<button type="button" data-href="${k.slice(1)}">${esc(n)}</button>`:`<button type="button" data-sec="${k}" ${k===sec?'aria-current="page"':''}>${i?navIc(k):''}<span>${esc(n)}</span>${bdg(num[k],k==='kontor')}</button>`;
+  /* Skifter siden, åbnes dens gruppe selv; ellers bestemmer trykket */
+  if(navSec!==sec){navSec=sec;const g=NAV_GROUPS.find(g=>g[2].some(x=>x[0]===sec));navOpen=g?g[0]:''}
+  return '<small>Daglig drift</small>'+NAV_DAY.filter(x=>ser(x[0])).map(x=>row(x,1)).join('')+'<hr>'+NAV_GROUPS.map(([k,n,it])=>{const l=it.filter(x=>ser(x[0]));if(!l.length)return '';
+    const o=navOpen===k,sum=o?0:l.reduce((a,x)=>a+(num[x[0]]||0),0);
+    return `<button type="button" class="ng" data-grp="${k}" aria-expanded="${o}">${navIc(k)}<span>${esc(n)}</span>${bdg(sum)}<i>${navIc('pil')}</i></button>${o?`<div class="ns">${l.map(x=>row(x)).join('')}</div>`:''}`}).join('');
 }
 function lbUpdate(){const o=$('lbOut');if(!o)return;const s=$('lbSrc').value,c=($('lbCmp').value||'').trim().toLowerCase().replace(/[^a-z0-9æøå-]+/g,'-').replace(/^-|-$/g,'');
   const med={facebook:'paid',instagram:'paid',google:'cpc',tiktok:'paid',qr:'print',newsletter:'email'}[s]||'referral';
@@ -1089,11 +1114,12 @@ function go(s){const sd=$('side'),wasMenu=sd.classList.contains('open')&&navPush
 function openOrder(id){sec='ordrer';ui.open=id;setHist(true);render();window.scrollTo(0,0)}
 function closeOrder(){if(history.state&&history.state.jd&&history.state.open){try{history.back();return}catch(_){}}ui.open=null;setHist(false);render()}
 try{history.replaceState(histState(),'','#'+sec)}catch(_){}
-$('nav').addEventListener('click',e=>{const h=e.target.closest('[data-href]');if(h){location.href=h.dataset.href;return}const b=e.target.closest('[data-sec]');if(b){ui.q='';ui.view='today';$('gsearch').value='';go(b.dataset.sec)}});
+$('nav').addEventListener('click',e=>{const g=e.target.closest('[data-grp]');if(g){const k=g.dataset.grp,y=$('nav').scrollTop;navOpen=navOpen===k?'':k;$('nav').innerHTML=navHtml();$('nav').scrollTop=y;const n=$('nav').querySelector(`[data-grp="${k}"]`),u=n.nextElementSibling;if(navOpen&&u&&u.classList.contains('ns'))u.scrollIntoView({block:'nearest'});n.focus({preventScroll:true});return}const h=e.target.closest('[data-href]');if(h){location.href=h.dataset.href;return}const b=e.target.closest('[data-sec]');if(b){ui.q='';ui.view='today';$('gsearch').value='';go(b.dataset.sec)}});
 /* Mobilmenu: luk ved tryk udenfor og med telefonens tilbage-knap */
 const side=$('side');
 function openNav(){side.classList.add('open');if(!navPushed){try{history.pushState({jdNav:1},'',location.href);navPushed=true}catch(_){}}}
 function closeNav(){if(!side.classList.contains('open'))return;side.classList.remove('open');if(navPushed){navPushed=false;try{history.back()}catch(_){}}}
+$('navX').addEventListener('click',()=>closeNav());
 $('menuBtn').addEventListener('click',e=>{e.stopPropagation();side.classList.contains('open')?closeNav():openNav()});
 document.addEventListener('click',e=>{if(side.classList.contains('open')&&!side.contains(e.target)&&!e.target.closest('#menuBtn')){e.preventDefault();e.stopPropagation();closeNav()}},true);
 window.addEventListener('popstate',e=>{if(cOpen){callClose(true);return}const wasOpen=side.classList.contains('open');navPushed=false;side.classList.remove('open');
