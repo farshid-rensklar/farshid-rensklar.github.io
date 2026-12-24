@@ -4,7 +4,7 @@
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#071D32;font:17px Inter,Arial,sans-serif}a{color:#E9CC88}</style>
 </head><body>
 <a id="go" href="anmeld.html">JustDry …</a>
-<script>/* Kort link i anmeldelses-SMS'en (justdry.dk/g?t=<ordre-token>&l=<sprog>) → siden med alle fire valg (Google, Trustpilot, Facebook, justdry.dk). Farshid 24. dec 2026. Klikket tælles først, når kunden vælger et sted. */
+<script>/* Kort link i anmeldelses-SMS'en (justdry.dk/g?t=<ordre-token>&l=<sprog>) → siden med tre valg (Google, Trustpilot, Facebook). Farshid 24. dec 2026. Klikket tælles først, når kunden vælger et sted. */
 (function(){var q=new URLSearchParams(location.search),t=q.get('t'),P={da:'/anmeld.html',en:'/en/review.html',de:'/de/bewerten.html',sv:'/sv/omdome.html'},u=P[q.get('l')]||P.da;
 if(t&&/^[0-9a-f-]{36}$/i.test(t))u+='?o='+t;document.getElementById('go').href=u;location.replace(u)})();</script>
 </body></html>

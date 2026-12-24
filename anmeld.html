@@ -50,10 +50,8 @@ document.documentElement.classList.add('js');
 .btn.line.big{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
 .gi{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;flex:0 0 34px}.gi svg{width:20px;height:20px}
 .gi.fb{background:#1877F2}.gi.tp{background:#00B67A}.gi.st{background:transparent;border:1px solid #C9A45A;color:#C9A45A;font-size:18px}
-#rf{margin-top:8px;padding-top:18px;border-top:1px solid var(--line)}
 .back{text-align:center;font-size:15px}
 .pick>.btn{position:relative}.rvc{position:absolute;top:-9px;right:-9px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2E9E5B;border:2px solid #0A2540;box-sizing:border-box;color:#fff;font-weight:800;font-size:15px;line-height:1}.rvh{margin:2px 0 0;text-wrap:balance;font-size:15px;line-height:1.5;text-align:center;color:#C9D4DF}
-#already{margin:4px 0 0;font-size:16px;color:var(--tealInk);font-weight:600;text-align:center}
 </style>
 
 </head>
@@ -128,45 +126,23 @@ document.documentElement.classList.add('js');
     <a class="btn main big" id="glink" href="https://g.page/r/CbQfVWHmEc2UECE/review" target="_blank" rel="noopener"><span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg></span><span class="bt">Anmeld os på Google</span></a>
     <a class="btn line big" id="tplink" href="https://dk.trustpilot.com/evaluate/justdry.dk" target="_blank" rel="noopener"><span class="gi tp" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="m12 3 2.7 6.2 6.7.6-5.1 4.4 1.5 6.6L12 17.3l-5.8 3.5 1.5-6.6-5.1-4.4 6.7-.6z"/></svg></span><span class="bt">Anmeld os på Trustpilot</span></a>
     <a class="btn line big" id="fblink" href="https://www.facebook.com/justdry.dk/reviews" target="_blank" rel="noopener"><span class="gi fb" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M15.1 8.3h-2c-.6 0-.9.4-.9 1v1.6h2.9l-.4 3h-2.5V21H9.1v-7.1H6.9v-3h2.2V9c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2z"/></svg></span><span class="bt">Anmeld os på Facebook</span></a>
-    <button class="btn line big" type="button" id="herebtn" aria-expanded="false" aria-controls="rf"><span class="gi st" aria-hidden="true">★</span><span class="bt">Skriv her på siden</span></button>
     <p id="rvHint" class="rvh"></p>
-    
-<form id="rf" class="rform" novalidate hidden>
-  <fieldset class="stars"><legend>Vælg antal stjerner</legend>
-    <div class="row"><input type="radio" name="rr" id="s5" value="5"><label for="s5" aria-label="5 ud af 5 stjerner" title="5 ud af 5 stjerner">★</label><input type="radio" name="rr" id="s4" value="4"><label for="s4" aria-label="4 ud af 5 stjerner" title="4 ud af 5 stjerner">★</label><input type="radio" name="rr" id="s3" value="3"><label for="s3" aria-label="3 ud af 5 stjerner" title="3 ud af 5 stjerner">★</label><input type="radio" name="rr" id="s2" value="2"><label for="s2" aria-label="2 ud af 5 stjerner" title="2 ud af 5 stjerner">★</label><input type="radio" name="rr" id="s1" value="1"><label for="s1" aria-label="1 ud af 5 stjerner" title="1 ud af 5 stjerner">★</label></div>
-    <p class="picked" id="picked" aria-live="polite"></p>
-  </fieldset>
-  <label for="rx">Fortæl os om din oplevelse<textarea id="rx" maxlength="1500"></textarea></label>
-  <div class="ph"><span class="phl">Billeder (valgfrit, op til 3)</span>
-    <div class="phb"><button class="btn line" type="button" id="camBtn">📷 Tag billede</button><button class="btn line" type="button" id="galBtn">🖼 Vælg fra galleri</button></div>
-    <input type="file" id="camIn" accept="image/*" capture="environment" hidden><input type="file" id="galIn" accept="image/*" multiple hidden>
-    <div class="thumbs" id="thumbs"></div></div>
-  <label for="rn" id="rnWrap" hidden>Fornavn (valgfrit)<input id="rn" maxlength="80" autocomplete="given-name"></label>
-  <p id="rmsg" class="msg" role="status"></p>
-  <button class="btn main" type="submit" id="rsend">Send anmeldelse</button>
-</form>
-    <p id="already" hidden>Du har allerede givet en anmeldelse – tusind tak! 🙏</p>
   </div>
   <p class="back"><a href="index.html">Til forsiden</a></p>
 </div>
 <script src="config.js?v=cd66ca26"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
-<script src="assets/js/review.js?v=eb59e0a3"></script>
 <script src="assets/js/revlinks.js?v=b3c8cbcf"></script>
 <script>
 {
-const S={"already": "Du har allerede givet en anmeldelse \u2013 tusind tak! \ud83d\ude4f", "error": "Noget gik galt. Pr\u00f8v igen, eller skriv til info@justdry.dk.", "need": "Skriv venligst et par ord om din oplevelse.", "nodb": "Tak! Send gerne din anmeldelse til info@justdry.dk.", "perr": "Billedet kunne ikke sendes. Pr\u00f8v igen eller send uden billede.", "picked": ["\u00d8v \u2013 fort\u00e6l os hvad der gik galt.", "Tak \u2013 hvad kan vi g\u00f8re bedre?", "Tak for din \u00e6rlige mening.", "Tak! Det gl\u00e6der os.", "Tusind tak! \u2605"], "pickerr": "V\u00e6lg venligst antal stjerner.", "rm": "Fjern billede", "thanks": "Tusind tak! \ud83d\ude4f", "upl": "Sender \u2026"};
 const cfg=window.JUSTDRY||{};
 const db=(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase)?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
-const $=id=>document.getElementById(id),qs=new URLSearchParams(location.search);
-const done=()=>{$('rf').hidden=true;$('herebtn').hidden=true;$('already').hidden=false};
-const RL=JDRevLinks([[$('glink'),'google'],[$('tplink'),'trustpilot'],[$('fblink'),'facebook'],[$('herebtn'),'site']]);
-JDReview.init({db,S,token:qs.get('o'),onDone:()=>{done();RL.sent()},onSent:()=>RL.sent(),links:[[$('glink'),'google'],[$('fblink'),'facebook'],[$('tplink'),'trustpilot']]});
-const openForm=()=>{$('rf').hidden=false;$('herebtn').setAttribute('aria-expanded','true')};
-$('herebtn').addEventListener('click',()=>{const o=$('rf').hidden;$('rf').hidden=!o;$('herebtn').setAttribute('aria-expanded',String(o));if(o)$('rf').scrollIntoView({behavior:'smooth',block:'start'})});
-const q=qs.get('s');
-if(q&&/^[1-5]$/.test(q)){openForm();$('s'+q).checked=true;$('picked').textContent=S.picked[+q-1]}
+const $=id=>document.getElementById(id),o=new URLSearchParams(location.search).get('o'),tok=o&&/^[0-9a-f-]{36}$/i.test(o)?o:null;
+const L=[[$('glink'),'google'],[$('tplink'),'trustpilot'],[$('fblink'),'facebook']];
+JDRevLinks(L);
+/* valgt et sted = har anmeldt → ingen flere SMS'er til kunden */
+if(db)L.forEach(([el,via])=>el.addEventListener('click',()=>{db.rpc('review_click',{p_via:via,p_token:tok}).then(()=>{},()=>{})}));
 }
 </script>
 
