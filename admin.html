@@ -244,7 +244,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/sk-galleri.js?v=1f0ac6c4"></script>
 <script src="assets/js/skraedder-admin.js?v=03b3965b"></script>
 <script src="assets/js/route-plan-admin.js?v=8918a3ba"></script>
-<script src="assets/js/review-ask.js?v=2e53bb7b"></script>
+<script src="assets/js/review-ask.js?v=dfef0d6d"></script>
 <script src="assets/js/partners-admin.js?v=76b3394"></script>
 <script src="assets/js/min-loen.js?v=13d0e32a"></script>
 <script>
@@ -605,10 +605,9 @@ async function loadRep(force){const d=repDay();if(REP[d]&&!force)return;const {d
 /* 💌 Undskyldning: 15 % til kunden (kontoret) – vises som "sendt" ud fra den løste klage */
 const APOL_ST=['hentet','i rens','klar','leveret'];
 function apologyHtml(o){const c=D.complaints.find(x=>x.order_id===o.id&&String(x.resolution||'').startsWith('Undskyldning'));
-  if(c)return `<p class="hint" style="margin:6px 0">✓ Undskyldning sendt ${esc(dt(c.resolved_at||c.created_at))}${c.handled_by?' af '+esc(staffName(c.handled_by)):''}</p>`;
+  if(c)return `<p class="hint" style="margin:6px 0">✓ Undskyldning${o.email?' sendt':''} ${esc(dt(c.resolved_at||c.created_at))}${c.handled_by?' af '+esc(staffName(c.handled_by)):''}${((String(c.resolution).match(/UNDSKYLD-\w+/)||[])[0])?' · kode <b>'+esc(String(c.resolution).match(/UNDSKYLD-\w+/)[0])+'</b>':''}${o.email?'':' – ingen e-mail: giv selv kunden koden'}</p>`;
   if(!APOL_ST.includes(o.status))return '';
-  if(!o.email)return '';
-  return `<details class="note apol"><summary>💌 Send undskyldning (15 % rabat)</summary><label>Hvorfor? (én linje)<input data-f="apol_reason" maxlength="200" placeholder="Fx levering 2 timer forsinket"></label><button class="btn sm" type="button" data-act="apology">Send 15 % til kunden</button><p class="hint" style="margin:6px 0 0">Kunden får straks en mail med en personlig kode: 15 %, én gang, gælder 30 dage.</p></details>`}
+  return `<details class="note apol"><summary>💌 ${o.email?'Send undskyldning':'Lav undskyldningskode'} (15 % rabat)</summary><label>Hvorfor? (én linje)<input data-f="apol_reason" maxlength="200" placeholder="Fx levering 2 timer forsinket"></label><button class="btn sm" type="button" data-act="apology">${o.email?'Send 15 % til kunden':'Lav 15 %-kode'}</button><p class="hint" style="margin:6px 0 0">${o.email?'Kunden får straks en mail med en personlig kode':'Kunden har ingen e-mail. Koden vises her, og du giver den selv til kunden'}: 15 %, én gang, gælder 30 dage.</p></details>`}
 
 /* 📞 Send til chefen (kundeservice) → ⚠️ Ring til kunden (ejeren) → 🤝 kompensation 25/50/100 % */
 function escHtml(o){if(!isOffice())return '';const es=D.esc.filter(x=>x.order_id===o.id),op=es.find(x=>x.status==='open'),dn=es.filter(x=>x.status==='done').pop();
@@ -1189,17 +1188,17 @@ main.addEventListener('click',async e=>{{const as=e.target.closest('[data-ask]')
     if(error){const m=/JD:(\w+)/.exec(error.message||'')||[];toast(m[1]==='already'?'Sagen er allerede sendt til chefen.':m[1]==='reason'?'Skriv kort hvad der er sket.':'Fejl: '+friendly(error.message),true);return}
     toast('Sendt til chefen ✓ – chefen ringer til '+(o?o.name:'kunden'));const es=await db.from('escalations').select('*').order('id');D.esc=es.data||[];render();return}
   if(a==='komp'){const it=b.closest('[data-esc]'),id=+it.dataset.esc,e=D.esc.find(x=>x.id===id),o=D.orders.find(x=>x.id===e.order_id),pct=b.dataset.pct?+b.dataset.pct:null,note=it.querySelector('[data-f=res_note]').value.trim();
-    if(!confirm(pct?`Giv ${pct} % kompensation til ${o?o.name:'kunden'}?\n\nKunden får straks en mail med en kode til næste bestilling (højst 500 kr. af tøjet, kørsel betales altid, 30 dage).`:`Afslut sagen uden kompensation?`))return;
+    if(!confirm(pct?`Giv ${pct} % kompensation til ${o?o.name:'kunden'}?\n\n${o&&o.email?'Kunden får straks en mail med en kode':'Kunden har ingen e-mail – du får en kode, som du selv giver kunden,'} til næste bestilling (højst 500 kr. af tøjet, kørsel betales altid, 30 dage).`:`Afslut sagen uden kompensation?`))return;
     b.disabled=true;const {data,error}=await db.rpc('resolve_escalation',{p_id:id,p_pct:pct,p_note:note||null});b.disabled=false;
     if(error){const m=/JD:(\w+)/.exec(error.message||'')||[];toast(m[1]==='already'?'Sagen er allerede afsluttet (eller kunden har allerede fået kompensation på denne ordre).':'Fejl: '+friendly(error.message),true);return}
-    toast(pct?`Sendt ✓ Kode ${data.code} er på vej til ${data.email||'kunden'}`:'Sagen er afsluttet ✓');
+    toast(pct?(data.email?`Sendt ✓ Kode ${data.code} er på vej til ${data.email}`:`Kode ${data.code} er klar ✓ Giv den selv til ${o?o.name:'kunden'}`):'Sagen er afsluttet ✓');
     const es=await db.from('escalations').select('*').order('id');D.esc=es.data||[];{const mo=await db.from('email_outbox').select('order_id,kind,sent_at,attempts,error,created_at').order('id',{ascending:false}).limit(3000);if(mo.data)D.mails=mo.data}render();return}
   if(a==='apology'){const art=b.closest('[data-id]'),id=+art.dataset.id,o=D.orders.find(x=>x.id===id),inp=art.querySelector('[data-f=apol_reason]'),why=inp.value.trim();
     if(why.length<3){toast('Skriv kort hvorfor (én linje).',true);inp.focus();return}
-    if(!confirm('Send 15 % til '+o.name+'?\n\nKunden får en mail med koden med det samme.'))return;
+    if(!confirm(o.email?'Send 15 % til '+o.name+'?\n\nKunden får en mail med koden med det samme.':'Lav 15 %-kode til '+o.name+'?\n\nKunden har ingen e-mail – du giver selv koden.'))return;
     b.disabled=true;const {data,error}=await db.rpc('give_apology',{p_order:id,p_reason:why});b.disabled=false;
     if(error){const m=/JD:(\w+)/.exec(error.message||'')||[];toast(m[1]==='already'?'Der er allerede sendt en undskyldning på denne ordre.':m[1]==='email'?'Ordren har ingen e-mail.':m[1]==='state'?'Kan først sendes, når tøjet er hentet.':m[1]==='reason'?'Skriv kort hvorfor.':'Fejl: '+friendly(error.message),true);return}
-    toast('Sendt ✓ Kode '+data.code+' er på vej til '+(data.email||o.email));
+    toast(data.email?'Sendt ✓ Kode '+data.code+' er på vej til '+data.email:'Kode '+data.code+' er klar ✓ Giv den selv til '+o.name);
     const c=await db.from('complaints').select('*').order('id',{ascending:false}).limit(1000);if(c.data)D.complaints=c.data;
     {const mo=await db.from('email_outbox').select('order_id,kind,sent_at,attempts,error,created_at').order('id',{ascending:false}).limit(3000);if(mo.data)D.mails=mo.data}
     render();return}

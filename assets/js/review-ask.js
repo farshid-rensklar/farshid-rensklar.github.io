@@ -1,5 +1,5 @@
 /* ⭐ Bed om anmeldelse – Admin → Dashboard (kun admin). Mobilnummer → SMS fra «JustDry» med justdry.dk/g (siden med fire valg).
-   Tekster, dublet-tjek og aftenregel (efter kl. 21 → kl. 10) ligger i DB: review_ask_send / review_ask_state. */
+   Tekster, og dublet-tjek ligger i DB: review_ask_send / review_ask_state. */
 (function () {
 var P = {}, C = null, S = { d: null, load: false, all: false, lang: 'da', phone: '', msg: '', bad: false, busy: false, ask: null };
 var LN = { da: 'Dansk', en: 'English', de: 'Deutsch', sv: 'Svenska' };
