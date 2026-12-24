@@ -7,7 +7,11 @@
 <title>JustDry</title>
 <!-- v12.52: kort link fra SMS'en (justdry.dk/o.html?t=…) → ordresiden med «Passer tiden ikke?» åben. 32 hex = Stjerne Skrædderi. -->
 <script>
-(function(){var q=new URLSearchParams(location.search),t=(q.get('t')||'').toLowerCase(),l=q.get('l')||'da',u;
+/* 24. dec 2026: kort kode i SMS'en: justdry.dk/o?<base64url af ordrens token (22) eller token+sms_key (43)><sprog d|e|g|s>. De gamle ?t=-links virker stadig. */
+(function(){var c=/^([\w-]{43}|[\w-]{22})([degs])$/.exec(location.search.slice(1).split('&')[0]);
+  if(c)try{var h=Array.prototype.map.call(atob(c[1].replace(/-/g,'+').replace(/_/g,'/')),function(x){return('0'+x.charCodeAt(0).toString(16)).slice(-2)}).join(''),i=h.slice(0,32).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');
+    location.replace('/'+({e:'en/',g:'de/',s:'sv/'}[c[2]]||'')+'ordre.html?t='+i+(h.length===64?'&k='+h.slice(32):'&flyt=1'));return}catch(e){}
+  var q=new URLSearchParams(location.search),t=(q.get('t')||'').toLowerCase(),l=q.get('l')||'da',u;
   if(/^[0-9a-f]{32}$/.test(t))u='/skr.html?t='+t+'&flyt=1';
   else if(/^[0-9a-f-]{36}$/.test(t))u='/'+({en:'en/ordre.html',de:'de/ordre.html',sv:'sv/ordre.html'}[l]||'ordre.html')+'?t='+t+'&flyt=1';
   else u='/';
