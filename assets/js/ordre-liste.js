@@ -107,7 +107,7 @@ const F={new:o=>!o.off&&o.n<4&&Date.now()-new Date(o.c)<DAY,progress:o=>!o.off&&
 P.page=(view,q,found,orders,test)=>{let L,v='';
   if(q){const t=q.trim().toLowerCase().replace(/^#/,''),n=t.replace(/[\s+]/g,''),num=/^\d{3,}$/.test(n);
     L=build(found).concat(extra().filter(o=>o.code.toLowerCase().replace('#','')===t||(o.name||'').toLowerCase().includes(t)||(t.length>2&&(o.place||'').toLowerCase().includes(t))||(num&&(String(o.phone||'').replace(/\D/g,'').includes(n)||o.code.replace(/\D/g,'')===n))))}
-  else if(view==='test'){v=view;L=build(test)}else{v=F[view]?view:'today';L=build(orders).concat(extra());if(F[view])L=L.filter(F[view])}
+  else{v=F[view]?view:'today';L=build(orders).concat(extra());if(F[view])L=L.filter(F[view])}
   const open=L.filter(F.open).length;return {v,sub:v==='today'?open+' ikke færdige':L.length+' ordre'+(L.length===1?'':'r'),html:v==='today'?days(L):list(L)}};
 const byId=id=>build(C.D.orders.concat(C.D.test||[]).filter(o=>String(o.id)===id)).concat(extra()).find(o=>o.id===id);
 /* Private fotos: links gælder 60 min. og fornyes efter 50 */

@@ -219,7 +219,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
   <div>
     <div class="top">
       <button class="btn line sm" id="menuBtn" type="button" aria-label="Åbn menu">☰</button>
-      <div class="search"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg><input type="search" id="gsearch" placeholder="Søg sporingsnr. (JD-…), ordre-nr., navn eller telefon" aria-label="Søg ordre"></div>
+      <div class="search"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg><input type="search" id="gsearch" placeholder="Søg navn, telefon eller ordrenr." aria-label="Søg ordre"></div>
       <span class="sp"></span>
       <span class="who" id="who"></span>
       <button class="btn line sm" id="refresh" type="button">Opdater</button>
@@ -246,7 +246,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/route-plan-admin.js?v=8918a3ba"></script>
 <script src="assets/js/review-ask.js?v=e8fd7832"></script>
 <script src="assets/js/renseri-admin.js?v=6e80866c"></script>
-<script src="assets/js/ordre-liste.js?v=75968b3e"></script>
+<script src="assets/js/ordre-liste.js?v=30623ef0"></script>
 <script src="assets/js/partners-admin.js?v=76b3394"></script>
 <script src="assets/js/min-loen.js?v=13d0e32a"></script>
 <script>
@@ -581,8 +581,8 @@ function garmentsHtml(o){const g=D.garments.filter(x=>x.order_id===o.id);if(!g.l
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pphoto]');if(!b)return;e.preventDefault();const r=await db.storage.from('garment-intake').createSignedUrl(b.dataset.pphoto,600);const u=r&&r.data&&r.data.signedUrl;if(!u){toast('Kunne ikke hente fotoet',true);return}
   const o=document.createElement('div');o.className='cbig';o.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:grid;place-items:center;cursor:zoom-out';o.innerHTML=`<img alt="Mærker" src="${esc(u)}" style="max-width:96vw;max-height:92vh;border-radius:8px">`;o.addEventListener('click',()=>o.remove());document.body.append(o)});
 function orderRow(o){return `<tr class="click" data-open="${Number(o.id)}"><td data-l="Ordre">${esc(o.tracking_code||'#'+o.id)}</td><td data-l="Kunde">${esc(o.name)}<br><span class="hint" style="margin:0">${esc(o.phone)}</span></td><td data-l="Afhentning">${esc(dk(o.pickup_date))}</td><td data-l="Status">${pills(o)}</td><td data-l="Beløb" class="n">${kr(amt(o))}</td></tr>`}
-function search(q){q=q.trim().toLowerCase().replace(/^#/,'');if(!q)return [];const digits=q.replace(/[\s+]/g,'');
-  return D.orders.filter(o=>String(o.id)===q||(o.tracking_code||'').toLowerCase()===q||(o.tracking_code||'').toLowerCase()==='jd-'+q||(o.name||'').toLowerCase().includes(q)||(digits.length>=3&&/^\d+$/.test(digits)&&String(o.phone||'').replace(/\D/g,'').includes(digits))||(o.email||'').toLowerCase().includes(q)).sort((a,b)=>b.id-a.id)}
+function search(q){const all=D.orders.concat(D.test||[]);q=q.trim().toLowerCase().replace(/^#/,'');if(!q)return [];const digits=q.replace(/[\s+]/g,'');
+  return all.filter(o=>String(o.id)===q||(o.tracking_code||'').toLowerCase()===q||(o.tracking_code||'').toLowerCase()==='jd-'+q||(o.name||'').toLowerCase().includes(q)||(digits.length>=3&&/^\d+$/.test(digits)&&String(o.phone||'').replace(/\D/g,'').includes(digits))||(o.email||'').toLowerCase().includes(q)).sort((a,b)=>b.id-a.id)}
 
 /* 📋 Dagsrapport (kun admin): alt der skete på én dag – gemmes ikke, regnes altid frisk fra databasen */
 const REP={};const repDay=()=>ui.repDay||(()=>{const d=new Date();d.setDate(d.getDate()-1);return iso(d)})();
@@ -855,7 +855,9 @@ ordrer(){
   const t=today();
   if(ui.open){const o=D.orders.find(x=>x.id===ui.open)||(D.test||[]).find(x=>x.id===ui.open);if(o)return head('Ordre #'+Number(o.id),'',`<button class="btn line sm" type="button" data-act="closeOrder">‹ Tilbage</button>`)+orderCard(o)}
   const X=JDOrd.page(ui.view,ui.q,ui.q?search(ui.q):null,D.orders,D.test||[]);
-  return head('Ordrer',X.sub+(ui.q?' · søgning: '+esc(ui.q):''))+`<div class="tools">${tabs([['today','Dag for dag'],['new','Nye'],['progress','I gang'],['ready','Klar'],['open','Alle aktive'],['done','Leveret'],['off','Annulleret'],...((D.test||[]).length?[['test','🧪 Test ('+D.test.length+')']]:[])],X.v,'view')}</div>${X.html}`;
+  /* Ingen faner (Farshid 24. dec): kun dagene + søgning. Et filter kommer kun fra Dashboard («3 nye → Se dem») og kan fjernes igen */
+  const FN={new:'Nye',progress:'I gang',ready:'Klar til levering',open:'Ikke færdige',done:'Leveret',off:'Annulleret'};
+  return head(ui.q?'Søgning: '+esc(ui.q):FN[X.v]||'Ordrer',X.sub)+(ui.q||FN[X.v]?'<div class="tools"><button class="btn line" type="button" data-act="view" data-v="today">‹ Alle ordrer</button></div>':'')+X.html;
 },
 kalender(){
   const [y,m]=ui.month.split('-').map(Number),first=new Date(y,m-1,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
@@ -1081,7 +1083,7 @@ function go(s){const sd=$('side'),wasMenu=sd.classList.contains('open')&&navPush
 function openOrder(id){sec='ordrer';ui.open=id;setHist(true);render();window.scrollTo(0,0)}
 function closeOrder(){if(history.state&&history.state.jd&&history.state.open){try{history.back();return}catch(_){}}ui.open=null;setHist(false);render()}
 try{history.replaceState(histState(),'','#'+sec)}catch(_){}
-$('nav').addEventListener('click',e=>{const h=e.target.closest('[data-href]');if(h){location.href=h.dataset.href;return}const b=e.target.closest('[data-sec]');if(b){ui.q='';$('gsearch').value='';go(b.dataset.sec)}});
+$('nav').addEventListener('click',e=>{const h=e.target.closest('[data-href]');if(h){location.href=h.dataset.href;return}const b=e.target.closest('[data-sec]');if(b){ui.q='';ui.view='today';$('gsearch').value='';go(b.dataset.sec)}});
 /* Mobilmenu: luk ved tryk udenfor og med telefonens tilbage-knap */
 const side=$('side');
 function openNav(){side.classList.add('open');if(!navPushed){try{history.pushState({jdNav:1},'',location.href);navPushed=true}catch(_){}}}
