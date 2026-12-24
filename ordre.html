@@ -94,14 +94,14 @@ document.documentElement.classList.add('js');
 /* v12.44: «Få besked på telefonen» øverst og tydeligt (gratis i stedet for flere SMS) */
 /* «Dit tøj»: hvert stykke med billede og status – kun for den indloggede ejer */
 .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin-top:14px}
-.gl figure{margin:0;display:grid;gap:6px}
+.gl figure{margin:0;display:grid;gap:6px;align-content:start}
 .gl .pics{display:flex;gap:4px}
 .gl img,.gl .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--tint);border:1px solid var(--line);min-width:0}
 .gl .pics img{flex:1}
 .gl figcaption{font-size:14px;line-height:1.35}
 .gl figcaption small{display:block;color:var(--tealInk);font-weight:600}
 .gl figcaption em{display:block;font-style:normal;color:var(--soft);font-size:12px}
-.jdgar{display:flex;gap:9px;align-items:flex-start;margin:16px 0 0;padding:11px 13px;border:1px solid rgba(201,164,90,.45);border-radius:12px;color:#E9CC88;font-weight:600;font-size:15px;line-height:1.4}.jdgar svg{flex:none;width:19px;height:19px;margin-top:1px}.hlp .acts{display:grid;gap:10px;margin-top:10px;max-width:420px}.hlp .acts .btn{width:100%;margin:0;box-sizing:border-box;justify-content:center;text-align:center}.jdsoc h2{margin-bottom:14px}.jdsoc .soc{display:flex;gap:14px}.jdsoc .soc a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2px #C9A45A}.jdsoc .soc svg{width:23px;height:23px}</style>
+.jdgar{display:flex;gap:9px;align-items:flex-start;margin:16px 0 0;padding:11px 13px;border:1px solid rgba(201,164,90,.45);border-radius:12px;color:#E9CC88;font-weight:600;font-size:15px;line-height:1.4}.jdgar svg{flex:none;width:19px;height:19px;margin-top:1px}.hlp .acts,.sum .acts{display:grid;gap:10px;margin-top:10px;max-width:420px}.hlp .acts .btn,.sum .acts .btn{width:100%;margin:0;box-sizing:border-box;justify-content:center;text-align:center}.jdsoc h2{margin-bottom:14px}.jdsoc .soc{display:flex;gap:14px}.jdsoc .soc a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2px #C9A45A}.jdsoc .soc svg{width:23px;height:23px}</style>
 
 </head>
 <body>
@@ -441,13 +441,13 @@ async function load(note){
   </section>
   <!-- v12.99e: rækkefølge set fra kunden: status/dato → tøj → betaling → ikke hjemme → fotos → flyt/annullér → hjælp -->
   <section class="panel sum">
-    <h2>${esc(T.items)}</h2>
+    <h2>Din ordre</h2>
     <div class="lines">
       ${items.length?items.map(x=>WFID.has(x.id)?`<div><span>${o.wash_kg!=null?String(o.wash_kg).replace('.',LANG==='en'?'.':',')+' kg':''} ${esc(names.get(x.id)||x.name)}</span><span>${o.wash_kg!=null?money(Math.round(o.wash_kg*(Number(x.price)||0))):money(Number(x.price)||0)+'/kg'}</span></div>`:`<div><span>${Number(x.qty)||0} × ${esc(names.get(x.id)||x.name)}</span><span>${money((Number(x.qty)||0)*(Number(x.price)||0))}</span></div>`).join(''):`<div><span>${esc(T.count_later)}</span><span></span></div>`}
       ${o.discount?`<div><span>${esc(T.discount)}${o.coupon_code?' ('+esc(o.coupon_code)+')':''}</span><span>−${money(o.discount)}</span></div>`:''}
       <div><span>${esc(T.delivery_fee)}</span><span>${o.delivery_fee?money(o.delivery_fee):esc(T.free)}</span></div>
       ${o.min_fill>0?`<div><span>${esc('Op til minimum {n}'.replace('{n}',money(amount)))}</span><span>${money(o.min_fill)}</span></div>`:''}
-      <div class="tot"><span>${esc(o.amount_confirmed?T.final:T.total)}</span><span>${hasWF&&!o.amount_confirmed?esc('Betales ved afhentning'):money(amount)}</span></div>
+      <div class="tot"><span>${esc(T.total)}</span><span>${hasWF&&!o.amount_confirmed?esc('Betales ved afhentning'):money(amount)}</span></div>
     </div>
     ${o.wash_kg!=null&&o.weighed?`<p class="soft" style="margin:10px 0 0;font-size:14px">${esc('⚖️ Vejet ved døren {t} · {kg} kg – chaufføren viste dig vægten'.replace('{t}',o.weighed_at?new Date(o.weighed_at).toLocaleString('da-DK',{timeZone:'Europe/Copenhagen',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'').replace('{kg}',String(o.wash_kg).replace('.',LANG==='en'?'.':',')))}</p><div id="wImg" hidden style="margin-top:8px"></div>`:''}
     ${cancelled?'':`<p class="jdgar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.4-3 7.8-7 9.5-4-1.700-7-5.100-7-9.500V6z"/><path d="M8.800 12l2.200 2.200 4.200-4.400"/></svg><span>Gratis genrens, hvis du ikke er tilfreds</span></p>`}
