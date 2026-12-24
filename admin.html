@@ -246,6 +246,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/route-plan-admin.js?v=8918a3ba"></script>
 <script src="assets/js/review-ask.js?v=e8fd7832"></script>
 <script src="assets/js/renseri-admin.js?v=6e80866c"></script>
+<script src="assets/js/ordre-liste.js?v=75968b3e"></script>
 <script src="assets/js/partners-admin.js?v=76b3394"></script>
 <script src="assets/js/min-loen.js?v=13d0e32a"></script>
 <script>
@@ -271,6 +272,16 @@ const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['opkald','📞 Opkald']
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
 JDRens.init({db,esc:s=>esc(s),friendly:m=>friendly(m),on:()=>sec==='renseriet',rerender:()=>{if(sec==='renseriet')render()}});
+JDOrd.init({db,get D(){return D},esc:s=>esc(s),today,on:()=>!!me&&sec==='ordrer'&&!ui.open,rerender:()=>{if(sec==='ordrer')render()},
+  /* Henter kun det, der er ændret siden sidst (ordrer) + tøj og fotos på åbne ordrer */
+  load:async from=>{if(!await loadOthers())return false;const r=await db.from('orders').select('*').gt('updated_at',from).limit(500);if(r.error)return false;
+    for(const o of r.data||[]){D.orders=D.orders.filter(x=>x.id!==o.id);D.test=(D.test||[]).filter(x=>x.id!==o.id);(o.is_test?D.test:D.orders).push(o)}
+    const ids=[...new Set(D.orders.concat(D.test||[]).filter(isOpen).map(o=>o.id).concat((r.data||[]).map(o=>o.id)))].slice(-200);if(!ids.length)return true;
+    const g=await db.from('garments').select('*').in('order_id',ids).order('id').limit(1000);if(g.error)return false;const gi=(g.data||[]).map(x=>x.id),old=new Set(D.garments.filter(x=>ids.includes(x.order_id)).map(x=>x.id));
+    const p=gi.length?await db.from('garment_photos').select('id,garment_id,storage_path,photo_type,pretty_path,pretty_bg,pretty_off').in('garment_id',gi).limit(1000):{data:[]};if(p.error)return false;
+    D.garments=D.garments.filter(x=>!old.has(x.id)).concat(g.data||[]);const all=new Set([...old,...gi]);D.gphotos=D.gphotos.filter(x=>!all.has(x.garment_id)).concat(p.data||[]);return true}});
+/* Ekspres/hotel, besøg i Skovlunde og skrædder-online (kun admin må læse dem) */
+async function loadOthers(){if(!isAdmin())return true;const [x,w,k]=await Promise.all([db.from('express_requests').select('*').order('created_at',{ascending:false}).limit(500),db.from('way_visits').select('day,key,at').order('day',{ascending:false}).limit(500),db.from('sk_orders').select('*,sk_items(*)').eq('source','online').order('id',{ascending:false}).limit(300)]);if(!x.error)D.xp=x.data||[];if(!w.error)D.way=w.data||[];if(!k.error)D.sk=k.data||[];return !(x.error||w.error||k.error)}
 JDPartners.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),rerender:()=>{if(sec==='partnere')render()}});
 JDLoen.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),rerender:()=>{if(sec==='minloen')render()}});
 JDAsk.init({db,esc:s=>esc(s)});JDPlan.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m)});
@@ -317,7 +328,7 @@ async function loadAll(){
     db.from('ad_spend').select('*'),
     db.from('customers').select('user_id,email,phone,name,address,postcode,offers_ok,offers_at,created_at')]);
   if(isOffice()){const es=await db.from('escalations').select('*').order('id');D.esc=es.data||[];const pk=await db.from('pocket_finds').select('*');D.pockets=pk.data||[]}
-  if(isAdmin()){const sl=await db.rpc('staff_list');D.slist=sl.data||[];const wl=await db.from('waitlist').select('email,lang,created_at,src').order('created_at');D.wait=wl.data||[];const xq=await db.from('express_requests').select('*').order('created_at',{ascending:false}).limit(50);D.xp=xq.data||[];const xs=await db.from('settings').select('key,value').in('key',['express_today_cutoff','express_today_fee','express_evening_cutoff']);D.xpSet=Object.fromEntries((xs.data||[]).map(r=>[r.key,r.value]));
+  if(isAdmin()){const sl=await db.rpc('staff_list');D.slist=sl.data||[];const wl=await db.from('waitlist').select('email,lang,created_at,src').order('created_at');D.wait=wl.data||[];await loadOthers();const xs=await db.from('settings').select('key,value').in('key',['express_today_cutoff','express_today_fee','express_evening_cutoff']);D.xpSet=Object.fromEntries((xs.data||[]).map(r=>[r.key,r.value]));
     const [k1,k2]=await Promise.all([db.from('kontor_reports').select('*').order('id',{ascending:false}).limit(60),db.from('kontor_forslag').select('*').order('id',{ascending:false}).limit(300)]);D.kr=k1.data||[];D.kf=k2.data||[];
     const [m1,m2,m3]=await Promise.all([db.from('media_weeks').select('*').order('id',{ascending:false}).limit(5),db.from('media_uploads').select('*').order('id',{ascending:false}).limit(200),db.from('media_posts').select('*').order('publish_at').limit(500)]);D.mw=m1.data||[];D.mu=m2.data||[];D.mp=m3.data||[]}
   {const dt0=await db.rpc('drivers_today');D.today=dt0.data||[]}
@@ -466,6 +477,7 @@ function render(msg=''){
   if(sec==='rute')routeMaps();
   if($('dagsrapport'))loadRep();
   if(sec==='kontor')kMarkRead();
+  if(sec==='ordrer'&&!ui.open)JDOrd.after($('main'));
   if(sec==='medie')mFill($('main'));
   if(sec==='skraedderi')JDSK.after($('main'));
   if(sec==='anmeldelser')rpImgs($('main'));
@@ -842,10 +854,8 @@ kontor(){
 ordrer(){
   const t=today();
   if(ui.open){const o=D.orders.find(x=>x.id===ui.open)||(D.test||[]).find(x=>x.id===ui.open);if(o)return head('Ordre #'+Number(o.id),'',`<button class="btn line sm" type="button" data-act="closeOrder">‹ Tilbage</button>`)+orderCard(o)}
-  const F={today:o=>o.pickup_date===t&&isOpen(o),new:F_NEW,progress:o=>['bekræftet','hentet','i rens'].includes(o.status),ready:o=>o.status==='klar',next:o=>o.pickup_date>t&&isOpen(o),open:isOpen,done:o=>!isOpen(o),all:()=>true};
-  let r=ui.view==='test'&&!ui.q?(D.test||[]).slice().reverse():ui.q?search(ui.q):D.orders.filter(F[ui.view]||F.all);
-  if(!ui.q&&['done','all'].includes(ui.view))r=r.slice().reverse();
-  return head('Ordrer',r.length+' ordrer'+(ui.q?' · søgning: '+esc(ui.q):''))+`<div class="tools">${tabs([['today','I dag'],['new','Nye'],['progress','I gang'],['ready','Klar'],['next','Kommende'],['open','Alle aktive'],['done','Afsluttede'],['all','Alle'],...((D.test||[]).length?[['test','🧪 Test ('+D.test.length+')']]:[])],ui.q?'':ui.view,'view')}</div><div class="stack">${r.length?r.slice(0,100).map(orderCard).join(''):'<div class="empty">Ingen ordrer her.</div>'}${r.length>100?'<p class="hint">Viser de første 100. Brug søgningen for at finde en bestemt ordre.</p>':''}</div>`;
+  const X=JDOrd.page(ui.view,ui.q,ui.q?search(ui.q):null,D.orders,D.test||[]);
+  return head('Ordrer',X.sub+(ui.q?' · søgning: '+esc(ui.q):''))+`<div class="tools">${tabs([['today','Dag for dag'],['new','Nye'],['progress','I gang'],['ready','Klar'],['open','Alle aktive'],['done','Leveret'],['off','Annulleret'],...((D.test||[]).length?[['test','🧪 Test ('+D.test.length+')']]:[])],X.v,'view')}</div>${X.html}`;
 },
 kalender(){
   const [y,m]=ui.month.split('-').map(Number),first=new Date(y,m-1,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
