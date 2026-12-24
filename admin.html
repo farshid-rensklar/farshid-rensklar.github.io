@@ -244,7 +244,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/sk-galleri.js?v=1f0ac6c4"></script>
 <script src="assets/js/skraedder-admin.js?v=03b3965b"></script>
 <script src="assets/js/route-plan-admin.js?v=8918a3ba"></script>
-<script src="assets/js/review-ask.js?v=e8fd7832"></script>
+<script src="assets/js/review-ask.js?v=d2a4e16f"></script>
 <script src="assets/js/renseri-admin.js?v=6e80866c"></script>
 <script src="assets/js/ordre-liste.js?v=30623ef0"></script>
 <script src="assets/js/partners-admin.js?v=76b3394"></script>
@@ -267,7 +267,7 @@ const PSTAT={unpaid:'ikke betalt',pending:'link sendt',paid:'betalt',refunded:'r
 const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revisor',skraedder:'Skrædder (butik)'};
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
-const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['opkald','📞 Opkald'],['kontor','🧑‍💼 Kontor',1],['medie','🎬 Medie & Marketing',1],['skraedderi','✂️ Skrædderi',1],['ordrer','Ordrer'],['renseriet','🏭 Hos renseriet'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['minloen','💰 Min løn',1],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','📊 Kilder & annoncer',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['kundeservice','🎧 Kundeservice',1],['partnere','🤝 Partnere',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
+const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['bedom','⭐ Bed om anmeldelse',1],['opkald','📞 Opkald'],['kontor','🧑‍💼 Kontor',1],['medie','🎬 Medie & Marketing',1],['skraedderi','✂️ Skrædderi',1],['ordrer','Ordrer'],['renseriet','🏭 Hos renseriet'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['minloen','💰 Min løn',1],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','📊 Kilder & annoncer',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['kundeservice','🎧 Kundeservice',1],['partnere','🤝 Partnere',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
 
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
@@ -823,7 +823,7 @@ dashboard(){
   const latest=D.orders.slice().sort((a,b)=>b.id-a.id).slice(0,6);
   const nc=notCounted(dayO);
   return head('Dashboard','Overblik over JustDry · '+esc(new Date().toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})))+
-  xpCard()+escCard()+(isAdmin()?JDPlan.css+JDPlan.card()+JDAsk.card()+repHtml()+kontorCard()+goalCard():'')+`<div class="card today" id="iDagDash" style="margin-top:12px"><h2>I dag</h2>${todo.length?todo.map(([ic,txt,a,v,btn])=>`<div class="trow"><span class="ti" aria-hidden="true">${ic}</span><span class="tt">${txt}</span><button class="btn sm" type="button" data-act="dash" data-k="${a}" data-v="${v}">${btn} →</button></div>`).join(''):'<p class="hint" style="margin:4px 0 0">Ingen opgaver lige nu. 🎉</p>'}</div>
+  xpCard()+escCard()+(isAdmin()?JDPlan.css+JDPlan.card()+repHtml()+kontorCard()+goalCard():'')+`<div class="card today" id="iDagDash" style="margin-top:12px"><h2>I dag</h2>${todo.length?todo.map(([ic,txt,a,v,btn])=>`<div class="trow"><span class="ti" aria-hidden="true">${ic}</span><span class="tt">${txt}</span><button class="btn sm" type="button" data-act="dash" data-k="${a}" data-v="${v}">${btn} →</button></div>`).join(''):'<p class="hint" style="margin:4px 0 0">Ingen opgaver lige nu. 🎉</p>'}</div>
   <div class="grid4" style="margin-top:12px">
     <div class="card stat"><span>Salg i dag</span><b>${kr(sum(dayO))}</b><small>${dayO.length} ordre${dayO.length===1?'':'r'}${nc?` · ${nc} endnu ikke talt`:''}</small></div>
     <div class="card stat"><span>Salg denne måned</span><b>${kr(sum(monO))}</b><small>${monO.length} ordre${monO.length===1?'':'r'}</small></div>
@@ -838,6 +838,7 @@ dashboard(){
     <div class="card"><h2>Seneste ordrer</h2>${latest.length?latest.map(o=>`<a href="#ordrer" class="lrow2" data-open="${Number(o.id)}"><b>${esc(o.tracking_code||'#'+o.id)}</b> · ${esc(o.name)} · ${esc(dk(o.pickup_date))} <span class="pill ${o.status==='ny'?'new':''}">${esc(o.status)}</span></a>`).join(''):'<p class="hint">Ingen ordrer endnu.</p>'}</div>
   </div>`+(isAdmin()?`<div style="margin-top:18px">${soonCard()}</div>`:'');
 },
+bedom(){if(!isAdmin())return '';return head('⭐ Bed om anmeldelse','Kunden får en SMS fra JustDry med linket til Google, Trustpilot og Facebook.')+JDAsk.card()},
 kontor(){
   if(!isAdmin())return '';
   const last=D.kr[0],open=D.kf.filter(f=>f.status==='ny'&&!kMk(f)).sort((a,b)=>a.priority-b.priority||b.id-a.id),yes=D.kf.filter(f=>f.status==='ja'&&!kMk(f));
