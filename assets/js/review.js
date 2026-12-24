@@ -11,7 +11,7 @@ window.JDReview={init(o){
   else db.rpc('review_state',{p_token:tok}).then(({data,error})=>{
     if(error||!data){showName(true);return}
     known=!!data.known;showName(!known);
-    if(data.order&&data.done&&o.onDone)o.onDone();
+    if(data.order&&(data.site!==undefined?data.site:data.done)&&o.onDone)o.onDone();
   }).catch(()=>showName(true));
   const pics=[];
   const shrink=f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
@@ -41,6 +41,6 @@ window.JDReview={init(o){
     form.reset();$('picked').textContent='';pics.splice(0).forEach(p=>URL.revokeObjectURL(p.url));drawPics();rmsg.textContent=S.thanks;rmsg.className='msg ok';
     if(o.onSent)o.onSent();
   });
-  /* Google/Facebook fra vores side: husk det, så chaufføren ikke spørger igen */
+  /* Google/Trustpilot/Facebook fra vores side: husk det, så chaufføren ikke spørger igen */
   (o.links||[]).forEach(([el,via])=>{if(el&&db)el.addEventListener('click',()=>{db.rpc('review_click',{p_via:via,p_token:tok}).then(()=>{},()=>{})})});
 }};

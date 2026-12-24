@@ -1,14 +1,10 @@
 <!DOCTYPE html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>JustDry – anmeld os på Google</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#071D32;color:#E9CC88;font:17px Inter,Arial,sans-serif;text-align:center}a{color:#E9CC88}</style>
+<title>JustDry</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#071D32;font:17px Inter,Arial,sans-serif}a{color:#E9CC88}</style>
 </head><body>
-<p>⭐ <a id="go" href="https://g.page/r/CbQfVWHmEc2UECE/review">Google …</a></p>
-<script src="config.js"></script>
-<script>/* v12.79: kort link i anmeldelses-SMS'en (justdry.dk/g?t=<ordre-token>) – tæller klikket (så kunden ikke spørges igen) og sender videre til Google */
-(function(){var G='https://g.page/r/CbQfVWHmEc2UECE/review',t=null;try{t=new URLSearchParams(location.search).get('t')}catch(e){}
-var go=function(){location.replace(G)},K=window.JUSTDRY||{};
-if(t&&/^[0-9a-f-]{36}$/i.test(t)&&K.supabaseUrl){var done=false,fin=function(){if(!done){done=true;go()}};setTimeout(fin,1500);
-try{fetch(K.supabaseUrl.replace(/\/$/,'')+'/rest/v1/rpc/review_click',{method:'POST',keepalive:true,headers:{apikey:K.supabaseAnonKey,Authorization:'Bearer '+K.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify({p_via:'google',p_token:t})}).then(fin,fin)}catch(e){fin()}}
-else go()})();</script>
+<a id="go" href="anmeld.html">JustDry …</a>
+<script>/* Kort link i anmeldelses-SMS'en (justdry.dk/g?t=<ordre-token>&l=<sprog>) → siden med alle fire valg (Google, Trustpilot, Facebook, justdry.dk). Farshid 24. dec 2026. Klikket tælles først, når kunden vælger et sted. */
+(function(){var q=new URLSearchParams(location.search),t=q.get('t'),P={da:'/anmeld.html',en:'/en/review.html',de:'/de/bewerten.html',sv:'/sv/omdome.html'},u=P[q.get('l')]||P.da;
+if(t&&/^[0-9a-f-]{36}$/i.test(t))u+='?o='+t;document.getElementById('go').href=u;location.replace(u)})();</script>
 </body></html>
