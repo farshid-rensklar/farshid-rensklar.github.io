@@ -78,6 +78,11 @@
     const s=saved();
     return (s&&list.find(d=>d.id===s.id))||(s&&s.name&&list.find(d=>d.name===s.name))
       ||list.find(d=>/^B1/i.test(d.name||''))||list.find(d=>/^(B|D)\d/i.test(d.name||''))||null}
+  /* window.JD_PRINTER_STAY_ON (kun fars tablet): sluk aldrig af sig selv. 4 = «aldrig» på B1 (15/30/60 min/aldrig); huskes i printeren. Fejl her må aldrig stoppe print */
+  function stayOn(){if(!window.JD_PRINTER_STAY_ON)return;busy=busy.catch(()=>{}).then(()=>Promise.race([(async()=>{
+    try{const P=client.protocol||client.abstraction;let v=await P.getAutoShutDownTime().catch(()=>0);
+      if(v!==4){await P.setAutoShutDownTime(4);v=await P.getAutoShutDownTime().catch(()=>0)}
+      api.stay=v;dbg('ok stay='+v)}catch(e){api.stay=-1;dbg('ok stayErr:'+(e&&e.message||e))}})(),new Promise(r=>setTimeout(r,5000))]))}
   let qBusy=null;
   const dbg=m=>{api.lastDbg=m;try{window.dispatchEvent(new CustomEvent('jdprint-dbg',{detail:m}))}catch(e){}};
   /* vent på at printeren "råber" (reklame), så Chrome kan forbinde til en husket enhed */
@@ -101,7 +106,7 @@
       await Promise.race([c.connect({authorizedDevice:dev}),
         new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),12000))]);
       if(!api.connected()){dbg(step+':notConnected');return false}
-      remember();emit();dbg('ok');return true}
+      remember();emit();dbg('ok');stayOn();return true}
     catch(e){dbg(step+':'+(e&&(e.name+' '+(e.message||''))||e));try{if(client)await client.disconnect()}catch(_){}return false}
     finally{qBusy=null}})();return qBusy}
   const api={
@@ -118,7 +123,7 @@
       if(!skipQ){if(await quick())return true;skipQ=true}
       /* 2) ellers Chromes liste (første gang, eller hvis den huskede ikke svarer – næste tryk går direkte hertil) */
       const c=await mk();
-      await c.connect();skipQ=false;remember();
+      await c.connect();skipQ=false;remember();stayOn();
       emit();return true},
     /* stille forbindelse uden tryk (ved sideindlæsning / når appen kommer frem) */
     auto:()=>quick(),
