@@ -36,14 +36,23 @@ const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xx
 // --- nummeret læses i fotoet (Tesseract.js, kun cifre; hentes først når der skal læses) ---
 let ocrP=null;
 function ocrWorker(){if(ocrP)return ocrP;ocrP=new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})
-  .then(async()=>{const w=await Tesseract.createWorker('eng');await w.setParameters({tessedit_char_whitelist:'0123456789 '});return w}).catch(err=>{ocrP=null;throw err});return ocrP}
-// kandidater: de 4 cifre øverst på Eqbals seddel først (ikke årstal/postnumre fra firmaadressen), så resten. Flere tal → chaufføren vælger selv
+  .then(async()=>{const w=await Tesseract.createWorker('eng');await w.setParameters({tessedit_char_whitelist:'0123456789 ',tessedit_pageseg_mode:'11'});return w}).catch(err=>{ocrP=null;throw err});return ocrP}
+// Eqbals grønne BK-1-seddel har SAMME nummer trykt ca. 10 gange (halvdelen på hovedet): det tal, der ses flest gange, vinder.
+// Telefonnummeret nederst (21493572), årstal og postnumre tæller ikke – undtagen når et tal står 3+ gange (så er det sedlens nummer).
+// .sure = klar vinder (udfyldes selv); to sedler på samme foto → chaufføren vælger
 const NOT4=/^(20[2-3]\d|3480|2740|3000)$/;
-function numbers(text){const all=(String(text||'').match(/\d{4,12}/g)||[]),four=all.filter(x=>x.length===4&&!NOT4.test(x)),six=all.filter(x=>x.length===6),rest=all.filter(x=>x.length!==4&&x.length!==6);return [...new Set([...four,...six,...rest])].slice(0,6)}
+function numbers(text){const all=String(text||'').match(/\d{4,12}/g)||[],n={};all.forEach(x=>{n[x]=(n[x]||0)+1});
+  let four=[...new Set(all.filter(x=>x.length===4&&(!NOT4.test(x)||n[x]>=3)))].sort((x,y)=>n[y]-n[x]);const top=n[four[0]]||0;
+  if(top>=4)four=four.filter(x=>n[x]>1);
+  const long=top>=2?[]:[...all.filter(x=>x.length===6),...all.filter(x=>x.length!==4&&x.length!==6)],r=[...new Set([...four,...long])].slice(0,6);
+  r.hits=top;r.sure=r.length===1||(top>=3&&top>=3*(n[four[1]]||0));return r}
+async function quarter(b){const im=await createImageBitmap(b),c=document.createElement('canvas');c.width=im.height;c.height=im.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
 async function readNumber(file){if(window.JD_FAKE_OCR)return numbers(window.JD_FAKE_OCR);
   const w=await Promise.race([ocrWorker(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),25000))]);
-  const b=await small(file,1400),r=await Promise.race([w.recognize(b),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),20000))]);
-  return numbers(r&&r.data&&r.data.text)}
+  const rec=async b=>{const r=await Promise.race([w.recognize(b),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),20000))]);return numbers(r&&r.data&&r.data.text)};
+  const b=await small(file,1400),r=await rec(b);if(r.hits>1)return r;
+  // intet sikkert: fotoet ligger måske ned
+  try{const q=await rec(await quarter(b));if(q.hits>1)return q}catch(_){}return r}
 
 /* st = {list, open, urls, msg, bad, f:{file, preview, cands, ticket, count, price, reading, force}} */
 let st=null;
@@ -132,7 +141,7 @@ async function onChange(ev){const t=ev.target;if(t.dataset.rd!=='photo'||!st)ret
   const f=st.f=st.f||{};if(f.preview)try{URL.revokeObjectURL(f.preview)}catch(_){}
   f.file=file;f.preview=URL.createObjectURL(file);f.cands=[];f.noocr=false;f.reading=true;st.msg='';draw();
   try{f.cands=await readNumber(file)}catch(_){f.cands=[]}
-  if(!st||st.f!==f)return;f.reading=false;if(f.cands.length===1&&!f.ticket)f.ticket=f.cands[0];f.noocr=!f.cands.length;beep(!!f.cands.length);draw()}
+  if(!st||st.f!==f)return;f.reading=false;if(f.cands.sure&&!f.ticket)f.ticket=f.cands[0];f.noocr=!f.cands.length;beep(!!f.cands.length);draw()}
 async function onClick(ev){const b=ev.target.closest('[data-rd]');if(!b||!st)return;const a=b.dataset.rd;
   if(a==='close'){close();return}
   if(a==='open'){const o=st.list.find(x=>x.id===+b.dataset.o);if(!o||o.done)return;if(st.open!==o.id){st.open=o.id;st.f={}}st.msg='';draw();ov().scrollTo({top:0,behavior:'smooth'});return}
