@@ -245,6 +245,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/skraedder-admin.js?v=03b3965b"></script>
 <script src="assets/js/route-plan-admin.js?v=8918a3ba"></script>
 <script src="assets/js/review-ask.js?v=e8fd7832"></script>
+<script src="assets/js/renseri-admin.js?v=6e80866c"></script>
 <script src="assets/js/partners-admin.js?v=76b3394"></script>
 <script src="assets/js/min-loen.js?v=13d0e32a"></script>
 <script>
@@ -265,10 +266,11 @@ const PSTAT={unpaid:'ikke betalt',pending:'link sendt',paid:'betalt',refunded:'r
 const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revisor',skraedder:'Skrædder (butik)'};
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
-const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['opkald','📞 Opkald'],['kontor','🧑‍💼 Kontor',1],['medie','🎬 Medie & Marketing',1],['skraedderi','✂️ Skrædderi',1],['ordrer','Ordrer'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['minloen','💰 Min løn',1],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','📊 Kilder & annoncer',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['kundeservice','🎧 Kundeservice',1],['partnere','🤝 Partnere',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
+const SECTIONS=[['~Overblik'],['dashboard','Dashboard'],['opkald','📞 Opkald'],['kontor','🧑‍💼 Kontor',1],['medie','🎬 Medie & Marketing',1],['skraedderi','✂️ Skrædderi',1],['ordrer','Ordrer'],['renseriet','🏭 Hos renseriet'],['kalender','Kalender'],['rute','Ruter & chauffører'],['betalinger','Betalinger'],['rapporter','Rapporter'],['minloen','💰 Min løn',1],['kunder','Kunder'],['klager','Klager & feedback'],['marketing','📊 Kilder & annoncer',1],['~Indstillinger',1],['services','Priser & services',1],['kuponer','Rabatkoder'],['anmeldelser','Anmeldelser'],['lokationer','Postnumre & zoner',1],['chauffoerer','👷 Chauffører',1],['revisor','📒 Revisor',1],['kundeservice','🎧 Kundeservice',1],['partnere','🤝 Partnere',1],['medarbejdere','Medarbejdere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']];
 
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+JDRens.init({db,esc:s=>esc(s),friendly:m=>friendly(m),on:()=>sec==='renseriet',rerender:()=>{if(sec==='renseriet')render()}});
 JDPartners.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),rerender:()=>{if(sec==='partnere')render()}});
 JDLoen.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),rerender:()=>{if(sec==='minloen')render()}});
 JDAsk.init({db,esc:s=>esc(s)});JDPlan.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m)});
@@ -388,7 +390,7 @@ function giftCard(c){const ok=offersOk(c),k=ui.giftDone&&ui.giftDone.k===c.key?u
 
 function navHtml(){
   const nNew=D.orders.filter(F_NEW).length,nRev=D.reviews.filter(r=>!r.visible).length,nC=D.complaints.filter(c=>c.status!=='resolved').length;
-  return (isAdmin()?'<button type="button" data-href="scan.html">📷 Scan tøj</button><button type="button" data-href="regnskab.html">📒 Regnskab</button>':'')+SECTIONS.filter(s=>isAdmin()||(!s[0].startsWith('~')&&canSec(s[0]))).map(([k,n])=>k.startsWith('~')?`<small>${esc(k.slice(1))}</small>`:`<button type="button" data-sec="${k}" ${k===sec?'aria-current="page"':''}>${n}${k==='ordrer'&&nNew?`<span class="badge">${nNew}</span>`:''}${k==='anmeldelser'&&nRev?`<span class="badge">${nRev}</span>`:''}${k==='klager'&&nC?`<span class="badge">${nC}</span>`:''}${k==='kontor'&&kUnread()?`<span class="badge kb">${kUnread()}</span>`:''}${k==='medie'&&mUnread()?`<span class="badge">${mUnread()}</span>`:''}</button>`).join('');
+  return (isAdmin()?'<button type="button" data-href="regnskab.html">📒 Regnskab</button>':'')+SECTIONS.filter(s=>isAdmin()||(!s[0].startsWith('~')&&canSec(s[0]))).map(([k,n])=>k.startsWith('~')?`<small>${esc(k.slice(1))}</small>`:`<button type="button" data-sec="${k}" ${k===sec?'aria-current="page"':''}>${n}${k==='ordrer'&&nNew?`<span class="badge">${nNew}</span>`:''}${k==='anmeldelser'&&nRev?`<span class="badge">${nRev}</span>`:''}${k==='klager'&&nC?`<span class="badge">${nC}</span>`:''}${k==='kontor'&&kUnread()?`<span class="badge kb">${kUnread()}</span>`:''}${k==='medie'&&mUnread()?`<span class="badge">${mUnread()}</span>`:''}</button>`).join('');
 }
 function lbUpdate(){const o=$('lbOut');if(!o)return;const s=$('lbSrc').value,c=($('lbCmp').value||'').trim().toLowerCase().replace(/[^a-z0-9æøå-]+/g,'-').replace(/^-|-$/g,'');
   const med={facebook:'paid',instagram:'paid',google:'cpc',tiktok:'paid',qr:'print',newsletter:'email'}[s]||'referral';
@@ -763,6 +765,7 @@ async function mUpload(files){const out=$('mUpOut'),note=($('mNote')||{}).value|
   if(n){toast('✓ Sendt til Claude – bruges i de næste opslag');render()}else if(out)out.textContent=''}
 const V={
 skraedderi(){if(!isAdmin())return '';return JDSK.html()},
+renseriet(){return JDRens.html()},
 partnere(){if(!isAdmin())return '';return JDPartners.html()},
 minloen(){if(!isAdmin())return '';return JDLoen.html()},
 medie(){if(!isAdmin())return '';return medieView()},
@@ -1079,7 +1082,7 @@ window.addEventListener('popstate',e=>{if(cOpen){callClose(true);return}const wa
   const st=e.state;let ns,no;if(st&&st.jd){ns=st.sec;no=st.open||null}else{ns=(location.hash||'#dashboard').slice(1)||'dashboard';no=null}
   if(wasOpen&&ns===sec&&no===(ui.open||null))return;  // kun menuen blev lukket
   sec=ns;ui.open=no;if(me)render();window.scrollTo(0,0)});
-$('refresh').addEventListener('click',()=>{JDPartners.reset();JDLoen.reset();loadAll()});
+$('refresh').addEventListener('click',()=>{JDRens.reset();JDPartners.reset();JDLoen.reset();loadAll()});
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
 $('login').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';$('lbtn').disabled=true;const {error}=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});$('lbtn').disabled=false;if(error){$('lmsg').textContent='Forkert e-mail eller adgangskode.';return}$('pw').value='';$('login').hidden=true;start()});
 let st=0;$('gsearch').addEventListener('input',e=>{clearTimeout(st);st=setTimeout(()=>{ui.q=e.target.value.trim();ui.open=null;if(sec!=='ordrer'){sec='ordrer';setHist(true)}render()},200)});

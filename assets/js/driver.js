@@ -33,7 +33,7 @@ setLang(LANG);
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
 // v12.54: renseri-link.js (renseriets egne mærker) bruger disse
-window.JDDRV={db,T:(k,v)=>T(k,v),esc:x=>esc(x),orders:()=>orders,cats:()=>CATS(),reload:()=>load(),toast:(m,b)=>toast(m,b)};
+window.JDDRV={db,T:(k,v)=>T(k,v),esc:x=>esc(x),orders:()=>orders,cats:()=>CATS(),reload:()=>load(),toast:(m,b)=>toast(m,b),busy:()=>!!flow||!$('sheet').hidden||!!document.getElementById('rdOv')||!!document.getElementById('rfOv'),hasStop:p=>!!(plan&&plan.stops&&plan.stops.some(x=>x.type===p))};
 const today=()=>iso(new Date());
 $('day').value=today();
 function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' err':'');t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)}
@@ -100,7 +100,7 @@ async function start(){
   if(!me){$('lmsg').textContent=T('not_driver');await db.auth.signOut();$('login').hidden=false;return}
   try{localStorage.setItem('jd_me','1')}catch(e){} /* personalets telefon tælles ikke i besøgsstatistik */
   $('login').hidden=true;$('app').hidden=false;hist(false);$('who').textContent=me.name;netBar();
-  await Promise.all([load(),work()]);flush();phCount().then(phFlush);
+  await Promise.all([load(),work()]);flush();phCount().then(phFlush);if(window.JDRHub)JDRHub.watch();
 }
 let loadSeq=0;
 async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må ikke overskrive en nyere
@@ -213,7 +213,7 @@ function drawNext(){const el=$('next'),n=todays()[0];
   if(n.sk||n.way){arriveWatch(null);const x=n.sk||n.way,tot=plan?plan.stops.length:0,
     nav='https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='+(x.lat&&x.lng?x.lat+','+x.lng:encodeURIComponent(n.sk?skAddr(x):x.address||''));
     if(n.way){el.innerHTML=`<span class="k">${esc(T('plan_k',{l:x.letter||'',n:tot}))}</span><h2>${esc(T(x.type==='renseri'?'way_renseri':x.type==='skov'?(x.key==='skov2'?'way_skov2':'way_skov1'):'way_stjerne'))}</h2><p>${esc(x.address||'')}</p>${x.type==='skov'?`<p><b>${esc(T('xp_n',{n:xps.filter(q=>xpTo(q)&&q.picked_up_at&&!q.delivered_at).length}))}</b>${x.key==='skov2'?` · <bdi dir="ltr">${esc(hmPlan(x.eta))}</bdi>`:''}</p>`:''}
-      ${x.type==='renseri'?`<button type="button" class="go2" style="background:#1E7A52;color:#fff;margin-bottom:8px" data-rfetch="1">${esc(T('rf_btn'))}</button><button type="button" class="go2" style="background:#E9CC88;margin-bottom:8px" data-rdrop="1">${esc(T('rd_btn'))}</button>`:''}<button type="button" class="go2" data-n="wayDone" data-k="${esc(x.key)}" data-ty="${esc(x.type)}">${esc(T('way_done'))}</button><div class="sm"><a href="${esc(nav)}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;return}
+      ${x.type==='renseri'||x.type==='skov'?`<button type="button" class="go2" style="background:#1E7A52;color:#fff;margin-bottom:8px" data-rhub="${x.type}" data-gps="1">${esc(T('rh_open'))}</button>`:''}<button type="button" class="go2" data-n="wayDone" data-k="${esc(x.key)}" data-ty="${esc(x.type)}">${esc(T('way_done'))}</button><div class="sm"><a href="${esc(nav)}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;return}
     const pk=x.type==='pickup';el.innerHTML=`<span class="k">${esc(T(pk?'sk_pick':'sk_del'))} · <bdi dir="ltr">${esc(x.window||'')}</bdi></span>
       <h2>${esc(x.name||'')}${x.code?' · '+esc(x.code):''}</h2><p>${esc(skAddr(x))}</p>${skInfo(x)}
       <button type="button" class="go2" data-n="skOnway" data-id="${Number(x.id)}">${esc(T('n_onway'))}</button>
@@ -230,12 +230,10 @@ function drawNext(){const el=$('next'),n=todays()[0];
 $('next').addEventListener('click',async e=>{const b=e.target.closest('[data-n]');if(!b)return;
   if(b.dataset.n==='ready'){openDay();return}
   // v12.51: plan-stop (skrædderi + renseriet/Stjernegade)
-  if(b.dataset.n==='wayDone'){ // v12.55: på renseriet er «Færdig her» låst, til alt rent tøj er tjekket (OK eller «manglede»)
-    if(/^renseri/.test(b.dataset.k)&&window.JDRDrop&&navigator.onLine){b.disabled=true;const n=await JDRDrop.pending();b.disabled=false;if(n>0){toast(T('rd_lock'),true);JDRDrop.open();return}} // v12.56
-    if(/^renseri/.test(b.dataset.k)&&window.JDRFetch&&navigator.onLine){b.disabled=true;const n=await JDRFetch.pending();b.disabled=false;if(n>0){toast(T('rf_lock'),true);JDRFetch.open('fetch');return}}
+  if(b.dataset.n==='wayDone'){ // v13.92: ingen lås – tøjet må gerne blive i bilen til næste dag (Farshid 24. dec)
     try{localStorage.setItem(wayKey(b.dataset.k),'1')}catch(_){} // v12.52: på renseriet = snavset tøj afleveret
     rpc('driver_way_done',{p_key:b.dataset.k,p_type:b.dataset.ty,p_at:new Date().toISOString()},{queue:true}); // kørebogen: besøget i rigtig rækkefølge
-    if(/^renseri/.test(b.dataset.k))rpc('driver_renseri_drop',{},{queue:true});drawNext();return}
+    drawNext();return}
   if(b.dataset.n==='skOnway'){b.disabled=true;const r=await db.functions.invoke('route-plan',{body:{action:'onway',k:'sk',id:+b.dataset.id,min:(await etaMin('sk'+b.dataset.id,skOf(+b.dataset.id)||{}).catch(()=>null))||15}});b.disabled=false;
     if(r&&r.data&&r.data.ok)toast('✓ SMS');else toast(T('e_generic'),true);return}
   if(b.dataset.n==='skDone'){b.disabled=true;const id=+b.dataset.id,a=b.dataset.a,r=await rpc('driver_sk_done',{p_id:id,p_action:a},{queue:true});b.disabled=false;
@@ -343,7 +341,7 @@ function daySteps(){const s=fsGet(),L=todays().map(x=>x.o).filter(Boolean),pick=
     {k:'day:charge',t:'charge'},{k:'day:phone',t:'phone'},{k:'day:tags',t:'tags',n:pick.reduce((a,o)=>a+Math.max(1,expected(o).length),0)}];
   if(pick.length)S.push({k:'day:bags',t:'bags',n:pick.length+2});
   return S.map(x=>({...x,done:x.done!=null?x.done:!!s.sw[x.k]}))}
-function endSteps(){const s=fsGet(),skip=xps.some(x=>x.day===today())&&!orders.some(o=>o.status==='hentet'); // kun ekspres i dag → intet at aflevere i Fredensborg
+function endSteps(){const s=fsGet(),skip=!!plan||!orders.some(o=>o.status==='hentet'); // v13.92: med plan er renseriet et rigtigt stop; tøj, der ikke er afleveret, venter i bilen
   return [...(skip?[]:[{k:'end:drop',t:'drop',done:!!s.sw['end:drop']}]),{k:'end:odo',t:'odo',kind:'end',done:odo.end!=null}]}
 const townOf=o=>{const l=locs.find(x=>x.postcode===o.postcode);return l?l.town:o.postcode};
 function stopSteps(ids){const s=fsGet(),os=ids.map(i=>orders.find(o=>o.id===i)).filter(Boolean),S=[],seen=new Set();
@@ -390,7 +388,7 @@ function card(x){const o=x.o,s=fsGet();
       <button type="button" class="big" id="fOdoOk" style="margin-top:10px">${esc(T('c_odo_save'))}</button></div>`}
   case 'sum':return `<h2>${esc(T('c_sum_h'))}</h2><p>${esc(T('c_sum_p',{p:x.p,d:x.d}))}</p>${x.towns.length?`<p class="soft">${esc(x.towns.join(' · '))}</p>`:''}${swHtml(x.k,T('c_sum_sw'))}`;
   case 'phone':return `<h2>${esc(T('c_phone_h'))}</h2><p>${esc(T('c_phone_p'))}</p>${swHtml(x.k,T('c_phone_sw'))}`;
-  case 'drop':return `<h2>${esc(T('c_drop_h'))}</h2><p>${esc(T('c_drop_p'))}</p><button type="button" class="go2" style="margin:10px 0 0;display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border-radius:14px;border:0;background:#C9A45A;color:#071D32;font-weight:800;font-size:18px" data-rdrop="1">${esc(T('rd_btn'))}</button><button type="button" class="go2" style="margin:10px 0;display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border-radius:14px;border:0;background:#1E7A52;color:#fff;font-weight:800;font-size:18px" data-rfetch="1">${esc(T('rf_btn'))}</button>${swHtml(x.k,T('c_drop_sw'))}`;
+  case 'drop':return `<h2>${esc(T('c_drop_h'))}</h2><p>${esc(T('c_drop_p'))}</p><button type="button" class="go2" style="margin:10px 0;display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border-radius:14px;border:0;background:#1E7A52;color:#fff;font-weight:800;font-size:18px" data-rhub="renseri">${esc(T('rh_open'))}</button>${swHtml(x.k,T('c_drop_sw'))}`;
   case 'charge':return `<h2>${esc(T('c_charge_h'))}</h2><p>${esc(T('c_charge_p'))}</p>${swHtml(x.k,T('c_charge_sw'))}`;
   case 'tags':return `<h2>${esc(T('c_tags_h'))}</h2><p>${esc(T('c_tags_p',{n:x.n}))}</p>${swHtml(x.k,T('c_tags_sw'))}`;
   case 'paper':return `<h2>${esc(T('c_paper_h'))}</h2><p>${esc(T('c_paper_p',{n:x.n}))}</p>${swHtml(x.k,T('c_paper_sw'))}`;
@@ -501,7 +499,6 @@ function wire(x){const C=$('flCard'),o=x.o;
   if(x.t==='hand'){$('fSelf').onclick=async e=>{e.target.disabled=true;await mark(o.id,'delivered')};$('fOther').onclick=()=>deliverSheet(o.id)}
   const sw=C.querySelector('.sw:not(.off)');if(sw)swipe(sw,()=>confirmStep(x))}
 async function confirmStep(x){const o=x.o,s=fsGet();
-  if(x.k==='end:drop')rpc('driver_renseri_drop',{},{queue:true}); // v12.52: dagens tøj er afleveret på renseriet
   if(x.t==='count'){const exp=expected(o).length,c=needOf(o);
     if(c<exp){const why=($('fWhy')&&$('fWhy').value||'').trim();if(why.length<3){toast(T('s_cnt_rneed'),true);flowRender();return}
       await rpc('driver_flag',{p_order:o.id,p_note:`Kunden gav ${c} af ${exp} bestilte stykker. Grund: ${why}`},{queue:true});toast(T('t_flag'))}
