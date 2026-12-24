@@ -317,6 +317,16 @@
     B.classList.toggle('dim', !ok); B.classList.toggle('go', ok);
     HINT.textContent = ok ? '' : (HOTEL && hotelName() ? t.fillH : t.fillS);
   }
+  /* 24.12: accept af handelsbetingelserne (som på bestil.html) – kunden betaler online, så hun skal selv sige ja til betingelser og start med det samme */
+  var ACC = { da: ['Jeg accepterer {a}, og at I går i gang med det samme.', 'handelsbetingelserne', '/handelsbetingelser.html', 'Sæt flueben ved handelsbetingelserne.'],
+    en: ['I accept the {a} and ask you to start right away.', 'terms', '/en/terms.html', 'Please tick to accept the terms.'],
+    de: ['Ich akzeptiere die {a} und bitte Sie, sofort zu beginnen.', 'AGB', '/de/agb.html', 'Bitte bestätigen Sie die AGB.'],
+    sv: ['Jag godkänner {a} och ber er börja direkt.', 'villkoren', '/sv/villkor.html', 'Kryssa i rutan för villkoren.'] }[L], AC = null;
+  (function () {
+    var l = document.createElement('label'); l.style.cssText = 'display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;margin:4px 0 10px;cursor:pointer';
+    l.innerHTML = '<input type="checkbox" id="xpAcc" style="width:24px;height:24px;min-height:0;margin:0;padding:0;flex:none;accent-color:#C9A45A"><span>' + ACC[0].replace('{a}', '<a href="' + ACC[2] + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">' + ACC[1] + '</a>') + '</span>';
+    B.parentNode.insertBefore(l, B); AC = l.firstChild; AC.addEventListener('change', function () { if (AC.checked) { AC.classList.remove('bad'); if (E.textContent === ACC[3]) E.textContent = '' } });
+  })();
   function shake() { B.classList.remove('shk'); void B.offsetWidth; B.classList.add('shk') }
   function bad(el, msg) { if (el) el.classList.add('bad'); E.textContent = msg; shake(); return false }
 
@@ -346,6 +356,7 @@
     if (HOTEL && CS && !LINK && !CS.value) { H.textContent = t.eCountry; H.classList.add('red'); return bad(CS, t.eCountry) }
     if (!HOTEL && !fn && !LINK) return bad(F, t.eName);
     if (!ph) { H.textContent = t.ePhone; H.classList.add('red'); return bad(P, t.ePhone) }
+    if (AC && !AC.checked) return bad(AC, ACC[3]);
     B.disabled = true; var bt = B.textContent; B.textContent = t.sending;
     var src = ''; try { var u = new URL(location.href); src = u.searchParams.get('jd_src') || u.searchParams.get('utm_source') || (HOTEL ? 'hotel~' + (u.searchParams.get('h') || 'direkte') : '') } catch (e) { }
     var items = []; for (var n in C) items.push({ n: n, q: C[n].q, p: C[n].p });
@@ -364,7 +375,7 @@
         location.href = jp.url; return;
       } catch (e) {
         B.disabled = false; B.textContent = bt; var m0 = String(e);
-        E.textContent = /JD:link/.test(m0) ? t.expired : /JD:room/.test(m0) ? t.eRoom : /JD:address/.test(m0) ? t.eAddr : /JD:full/.test(m0) ? t.eFull : /JD:limit/.test(m0) ? t.eLimit : /JD:late|JD:date/.test(m0) ? t.eLate : /JD:min/.test(m0) ? f(t.eEmpty, { m: fmt(MIN) }) : /JD:phone/.test(m0) ? t.ePhone : t.eErr;
+        E.textContent = /JD:link/.test(m0) ? t.expired : /JD:room/.test(m0) ? t.eRoom : /JD:address/.test(m0) ? t.eAddr : /JD:full/.test(m0) ? t.eFull : /JD:area/.test(m0) ? f(t.eArea, { p: (/\b(\d{4})\b(?!.*\b\d{4}\b)/.exec(addr) || [])[1] || '' }) : /JD:limit/.test(m0) ? t.eLimit : /JD:late|JD:date/.test(m0) ? t.eLate : /JD:min/.test(m0) ? f(t.eEmpty, { m: fmt(MIN) }) : /JD:phone/.test(m0) ? t.ePhone : t.eErr;
         return;
       }
     }
@@ -411,7 +422,7 @@
     var saved = null; try { saved = JSON.parse(sessionStorage.getItem('jd_xcart') || 'null') } catch (e) { }
     if (cx) {
       if (saved && saved.C) { C = saved.C; if (saved.sel && days.indexOf(saved.sel) >= 0) { sel = saved.sel; mode() } if (F && saved.fn) F.value = saved.fn; if (P && saved.ph) P.value = saved.ph; if (R && saved.room) R.value = saved.room; if (A && saved.addr) A.value = saved.addr; draw() }
-      E.style.color = '#E9CC88'; E.textContent = px.cancel; f0.scrollIntoView({ block: 'center' }); return;
+      E.style.color = '#E9CC88'; E.textContent = px.cancel; E.scrollIntoView({ block: 'center' }); return;
     }
     body.classList.remove('xpon'); var xb = document.querySelector('.xbar'); if (xb) xb.remove();
     f0.innerHTML = '<div class="ok"><b>' + px.wait + '</b></div>'; f0.scrollIntoView({ block: 'center' });
