@@ -19,7 +19,7 @@
   function attach(root, onCode, opts) {
     opts = opts || {};
     root.innerHTML = '<form class="jds" novalidate><label class="jds-l">' + (opts.label || 'Scan eller skriv koden på mærket') +
-      '<input class="jds-in" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="' + (opts.placeholder || 'JD-00012-A1B2C3') + '"></label>' +
+      '<input class="jds-in" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="' + (opts.numeric ? 'numeric" enterkeyhint="go' : 'text') + '" placeholder="' + (opts.placeholder || 'JD-00012-A1B2C3') + '"></label>' +
       '<div class="jds-row"><button class="jds-ok" type="submit">OK</button><button class="jds-cam" type="button">📷 ' + L('sc_cam', 'Kamera') + '</button></div>' +
       '<div class="jds-video" hidden><div class="jds-vw" style="position:relative;line-height:0"><video playsinline muted></video><i class="jds-fr" style="position:absolute;left:50%;top:50%;width:56%;aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #C9A45A;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.28);pointer-events:none;transition:border-color .15s"></i></div><button type="button" class="jds-stop">' + L('sc_close', 'Luk kamera') + '</button></div></form>';
     var f = root.querySelector('form'), inp = root.querySelector('.jds-in'), box = root.querySelector('.jds-video'),
@@ -32,6 +32,8 @@
       if (busy) return; busy = true; Promise.resolve(onCode(v)).finally(function () { busy = false; if (!stream) inp.focus(); });
     }
     f.addEventListener('submit', function (e) { e.preventDefault(); fire(inp.value); });
+    // opts.numeric: kun tal-tastatur, og OK-knappen holdes synlig over tastaturet
+    if (opts.numeric) inp.addEventListener('focus', function () { setTimeout(function () { if (document.activeElement === inp) root.querySelector('.jds-ok').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 400); });
     function stop() { alive = false; clearTimeout(timer); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; box.hidden = true; }
     root.querySelector('.jds-stop').addEventListener('click', stop);
     /* v12.67: skarpere og hurtigere kamera – Full HD, autofokus, læser ca. 10 gange i sekundet, guld ramme, kan starte af sig selv (opts.autoStart) */

@@ -3,7 +3,7 @@
    SMS sendes (indtil SMS-tjeneste) fra telefonens egen SMS-app med færdig tekst (sms:-link). */
 (function(){
 const SK={};let C=null;
-const S={tab:'ordrer',f:'aktive',open:null,orders:[],items:[],loaded:false,loading:false,err:'',sug:{},urls:new Map(),month:new Date().toISOString().slice(0,7),rows:1};
+const S={tab:'ordrer',f:'aktive',open:null,orders:[],items:[],loaded:false,loading:false,err:'',sug:{},urls:(()=>{const m=new Map(),t=new Map(),H=m.has.bind(m),S=m.set.bind(m);m.has=k=>H(k)&&Date.now()-t.get(k)<3e6;m.set=(k,v)=>{t.set(k,Date.now());Promise.resolve(v).then(u=>{if(!u)m.delete(k)});return S(k,v)};return m})(),month:new Date().toISOString().slice(0,7),rows:1};
 const ST={afventer:'Skal godkendes',tider_sendt:'Venter på kunden',bekraeftet:'Skal hentes',hentet:'Hentet – til far',i_arbejde:'Hos far',klar:'Klar',udleveret:'Udleveret',leveret:'Leveret',annulleret:'Annulleret'};
 const COL={afventer:'#C98A12',tider_sendt:'#2C5070',bekraeftet:'#2C5070',hentet:'#6B4FA0',i_arbejde:'#6B4FA0',klar:'#1E9E6A',udleveret:'#55606E',leveret:'#55606E',annulleret:'#8A2A22'};
 const KINDS=['Bukser','Jeans','Jakke','Frakke','Dunjakke','Jakkesæt','Kjole','Skjorte','Taske','Læder/pels','Sko','Gardin','Møbel/pude','Andet'];

@@ -241,8 +241,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 <script src="assets/js/qr.js?v=2e85d14e"></script>
 <script src="assets/js/sk-udgifter.js?v=effd3495"></script>
 <script src="assets/js/zip.js?v=aeda9aac"></script>
-<script src="assets/js/sk-galleri.js?v=3e257bc8"></script>
-<script src="assets/js/skraedder-admin.js?v=9d19cb3c"></script>
+<script src="assets/js/sk-galleri.js?v=1f0ac6c4"></script>
+<script src="assets/js/skraedder-admin.js?v=03b3965b"></script>
 <script src="assets/js/route-plan-admin.js?v=8918a3ba"></script>
 <script src="assets/js/partners-admin.js?v=76b3394"></script>
 <script src="assets/js/min-loen.js?v=13d0e32a"></script>
@@ -398,7 +398,7 @@ const cap=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
 const cday=v=>{if(!v)return '';const d=new Date(String(v).length===10?v+'T12:00:00':v);return d.toLocaleDateString('da-DK',{day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})};
 const ctime=v=>v?new Date(v).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 const pieces=x=>(x.garments||[]).length||(x.items||[]).reduce((a,i)=>a+(+i.qty||0),0);
-const cUrls=new Map();const cSign=p=>{if(!cUrls.has(p))cUrls.set(p,db.storage.from('garment-intake').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return cUrls.get(p)};
+const cUrls=(()=>{const m=new Map(),t=new Map(),H=m.has.bind(m),S=m.set.bind(m);m.has=k=>H(k)&&Date.now()-t.get(k)<3e6;m.set=(k,v)=>{t.set(k,Date.now());Promise.resolve(v).then(u=>{if(!u)m.delete(k)});return S(k,v)};return m})();const cSign=p=>{if(!cUrls.has(p))cUrls.set(p,db.storage.from('garment-intake').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return cUrls.get(p)};
 const rpImgs=root=>root.querySelectorAll('img[data-rp]:not([src])').forEach(im=>db.storage.from('review-photos').createSignedUrl(im.dataset.rp,3600).then(r=>{const u=r&&r.data&&r.data.signedUrl;if(u){im.src=u;im.parentNode.href=u}else im.remove()}).catch(()=>im.remove()));
 const cImgs=root=>root.querySelectorAll('img[data-cp]:not([src])').forEach(im=>cSign(im.dataset.cp).then(u=>{if(u)im.src=u;else im.remove()}));
 async function callFind(q){ui.call={q,busy:true};render();
@@ -687,7 +687,7 @@ function kilderCard(){const m=today().slice(0,7),live=D.orders.filter(o=>o.statu
 /* 🎬 Medie & Marketing (v12.28): ugens linje, opslag med dato, Facebook-grupper, uploads til Claude, kanaler */
 const MCH={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',snapchat:'Snapchat',story:'Story',google:'Google',gruppe:'Facebook-gruppe'};
 const mUnread=()=>(D.mp||[]).filter(p=>p.status==='ny').length+D.kf.filter(f=>f.status==='ny'&&kMk(f)).length;
-const mUrls=new Map();const mSign=p=>{if(!mUrls.has(p))mUrls.set(p,db.storage.from('media').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return mUrls.get(p)};
+const mUrls=(()=>{const m=new Map(),t=new Map(),H=m.has.bind(m),S=m.set.bind(m);m.has=k=>H(k)&&Date.now()-t.get(k)<3e6;m.set=(k,v)=>{t.set(k,Date.now());Promise.resolve(v).then(u=>{if(!u)m.delete(k)});return S(k,v)};return m})();const mSign=p=>{if(!mUrls.has(p))mUrls.set(p,db.storage.from('media').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return mUrls.get(p)};
 const mWhen=d=>new Date(d).toLocaleString('da-DK',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 const mDayKey=d=>new Date(d).toLocaleDateString('sv-SE');
 const mUp=id=>(D.mu||[]).find(u=>u.id===id);

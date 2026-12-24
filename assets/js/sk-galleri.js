@@ -4,7 +4,7 @@
    Mærkevarer først (kendteste mærke først), derefter nyeste. «⬇ Hent ⭐» = ZIP med de udvalgte. */
 (function(){
 const G={};let C=null;
-const S={loaded:false,loading:false,err:'',orders:[],items:[],photos:[],stars:new Set(),phase:'alle',month:'alle',only:'samtykke',urls:new Map(),busy:false};
+const S={loaded:false,loading:false,err:'',orders:[],items:[],photos:[],stars:new Set(),phase:'alle',month:'alle',only:'samtykke',urls:(()=>{const m=new Map(),t=new Map(),H=m.has.bind(m),S=m.set.bind(m);m.has=k=>H(k)&&Date.now()-t.get(k)<3e6;m.set=(k,v)=>{t.set(k,Date.now());Promise.resolve(v).then(u=>{if(!u)m.delete(k)});return S(k,v)};return m})(),busy:false};
 const BRANDS=['Louis Vuitton','Gucci','Chanel','Prada','Burberry','Moncler','Canada Goose','Max Mara','Mulberry','Hugo Boss','Ralph Lauren','Barbour','Diesel',"Levi's",'Ferrari','Patagonia'];
 const PH={foer:'Før',undervejs:'Undervejs',efter:'Efter',udlevering:'Udlevering'};
 const e=s=>C.esc(s);
