@@ -435,9 +435,8 @@ async function load(note){
   const contact=`<div class="acts"><a class="btn line" href="tel:+4553256770">${esc(T.call)}</a><a class="btn line" href="mailto:info@justdry.dk?subject=${encodeURIComponent('JustDry '+(o.tracking||'#'+o.id))}">${esc(T.support_mail)}</a></div>`;
   const fb=cancelled?'':early?`<section class="panel hlp"><h2>${esc(T.support_h)}</h2><p style="color:var(--soft);margin-top:6px">${esc(T.help_early)}</p>${contact}</section>`:
    `<section class="panel hlp"><h2>${esc(T.support_h)}</h2><p style="color:var(--soft);margin-top:6px">${esc(T.fb_lead)}</p>
-    <form class="form" id="fb" novalidate><div class="r2"><label class="field" for="fbk">${esc(T.fb_kind)}<select id="fbk"><option value="complaint">${esc(T.fb_question)}</option><option value="feedback">${esc(T.fb_feedback)}</option></select></label></div>
-    <label class="field" for="fbm">${esc(T.fb_msg)}<textarea id="fbm" maxlength="2000" required></textarea></label>
-    <p id="fbMsg" role="status" aria-live="polite"></p><div class="acts"><button class="btn main" type="submit">${esc(T.fb_send)}</button></div></form>${contact}</section>`;
+    <form class="form" id="fb" novalidate><label class="field" for="fbm">${esc(T.fb_msg)}<textarea id="fbm" maxlength="2000" required></textarea></label>
+    <p id="fbMsg" role="status" aria-live="polite"></p><div class="acts"><button class="btn main" type="submit">${esc(T.fb_send)}</button><a class="btn line" href="tel:+4553256770">${esc(T.call)}</a></div></form></section>`;
   page.setAttribute('aria-busy','false');
   page.innerHTML=`
   ${note?`<p class="alert ok" role="status">${esc(note)}</p>`:''}
@@ -511,8 +510,8 @@ async function load(note){
     try{localStorage.setItem('jd_cart',JSON.stringify({v:1,items:it,coupon:null,at:Date.now()}))}catch(_){}location.href=ORDER_URL});
   const fbf=$('fb');
   if(fbf)fbf.addEventListener('submit',async e=>{e.preventDefault();const m=$('fbMsg'),btn=fbf.querySelector('button');m.className='';
-    if($('fbm').value.trim().length<3){m.className='alert err';m.textContent=T.fb_err;$('fbm').focus();return}
-    btn.disabled=true;const {error}=await db.rpc('submit_feedback',{p_token:token,p_kind:$('fbk').value,p_rating:$('fbr')&&$('fbr').value?+$('fbr').value:null,p_message:$('fbm').value.trim()});btn.disabled=false;
+    if($('fbm').value.trim().length<3){m.textContent='';$('fbm').focus();return}
+    btn.disabled=true;const {error}=await db.rpc('submit_feedback',{p_token:token,p_kind:'complaint',p_rating:null,p_message:$('fbm').value.trim()});btn.disabled=false;
     if(error){m.className='alert err';m.textContent=/JD:rate/.test(error.message)?T.rate:T.fb_err;return}
     fbf.reset();m.className='alert ok';m.textContent=T.fb_ok});
 }
