@@ -831,8 +831,8 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     const src=r=>r.source==='google'?{n:'Google',see:T.see_g}:r.source==='facebook'?{n:'Facebook',see:T.see_fb}:r.source==='trustpilot'?{n:'Trustpilot',see:T.see_g.replace('Google','Trustpilot')}:{n:'justdry.dk',see:null};
     const jd=own.map(r=>{const k=src(r);return {k:'jd',rating:r.rating,text:r.text,name:r.name||T.anon,sub:[fmtDay(r.created_at),k.n].filter(Boolean).join(' · '),url:k.see&&r.ext_url?r.ext_url:null,see:k.see,pics:r.photos||[]}});
     const good=jd.filter(x=>x.rating>=4),low=jd.filter(x=>x.rating<4);
-    // Stjerne Skrædderis anmeldelser (data/featured_reviews.json) træder gradvist tilbage: 0 egne → 24, 12 egne → ingen
-    const F=(T.featured&&T.featured.reviews)||[],keep=Math.max(0,24-2*jd.length);
+    // Stjerne Skrædderis anmeldelser (data/featured_reviews.json) bliver alle stående efter JustDrys egne, til vi har 12 egne – så forsvinder de (Farshid 24. dec)
+    const F=(T.featured&&T.featured.reviews)||[],keep=jd.length>=12?0:24;
     // Én person vises kun én gang (dubletter på tværs af Google/Facebook/Trustpilot skjules i databasen: reviews_dedupe)
     const nk=n=>{const w=String(n||'').trim().toLowerCase().split(/\s+/);return w.length>1?w[0]+' '+w[w.length-1][0]:''},seen=new Set(jd.map(x=>nk(x.name)).filter(Boolean));
     const dad=F.filter(r=>!seen.has(nk(r.name))).slice(0,keep).map(r=>({k:'s',rating:r.rating||5,text:r.text,name:r.name,sub:'',lang:r.lang||'da'}));
