@@ -589,7 +589,7 @@ $('soonF').addEventListener('submit',async e=>{
 });
 if(db){
   Promise.all([
-    db.from('services').select('id,code,category,name,names,price,popular,sort').eq('active',true).order('sort'),
+    /* ?taeppe=1: Farshid ser tæppemenuen, før den tændes – databasen viser kun slukkede varer til personalet */(q=>/[?&]taeppe=1/.test(location.search)?q.or('active.eq.true,code.in.(rug,rug-hand)'):q.eq('active',true))(db.from('services').select('id,code,category,name,names,price,popular,sort')).order('sort'),
     db.from('locations').select('postcode,town').eq('active',true),
     db.from('settings').select('key,value')
   ]).then(([s,l,st])=>{

@@ -906,12 +906,13 @@ dashboard(){
   /* Kun dagens arbejde (Farshid 24. dec 2026): opgaver → ring → ekspres → rute → fire tal. Rapporter, mål og indstillinger bor på deres egne sider */
   return head('Dashboard',esc(day.charAt(0).toUpperCase()+day.slice(1)))+JDPlan.css+`<div class="dash">
   <div class="card today" id="iDagDash"><h2>I dag</h2>${todo.length?todo.map(([ic,txt,a,v,c2])=>`<button type="button" class="drow${c2?' '+c2:''}" data-act="dash" data-k="${a}" data-v="${v}"><span class="ti" aria-hidden="true">${ic}</span><span class="tt">${txt}</span><span class="go" aria-hidden="true">›</span></button>`).join(''):'<p class="hint" style="margin:0">Alt er klaret ✓</p>'}</div>
+  ${rugOpt()?`<div class="card" id="rugDash"><h2 style="margin:0">Tæppe</h2>${JDRug.html(rugOpt())}<a class="btn" href="bestil.html?taeppe=1" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px">Se menuen, som kunden ser den ›</a>${(D.services.find(x=>x.code==='rug')||{}).active?'':'<p class="hint" style="margin:8px 0 0">Slukket: kun du kan se den.</p>'}</div>`:''}
   ${escCard()}${xpCard()}${JDPlan.card()}
   <div class="grid4">
     <div class="card stat"><span>Salg i dag</span><b>${kr(sum(dayO))}</b><small>${dayO.length} ordre${dayO.length===1?'':'r'}${nc?` · ${nc} ikke talt`:''}</small></div>
     <div class="card stat"><span>Mangler betaling</span><b>${kr(sum(owe))}</b><small>${owe.length} ordre${owe.length===1?'':'r'}</small></div>
     ${st('progress','I gang',nGo,'Se ordrerne ›')}${st('ready','Klar til levering',nOk,'Se ordrerne ›')}
-  </div>${rugOpt()?`<div class="card"><h2 style="margin:0">Tæppe</h2>${JDRug.html(rugOpt())}</div>`:''}</div>`;
+  </div></div>`;
 },
 bedom(){if(!isAdmin())return '';return head('⭐ Bed om anmeldelse','Kunden får en SMS fra JustDry med linket til Google, Trustpilot og Facebook.')+JDAsk.card()},
 kontor(){
