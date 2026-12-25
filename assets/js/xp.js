@@ -76,29 +76,6 @@
     '@media (prefers-reduced-motion:reduce){.xp .xpRing.live i,.xp form button.call.go{animation:none}}';
   document.head.appendChild(css);
 
-  /* ---- v12.79: kort tøjliste (de mest almindelige) + «Vis alle (N)» ---- */
-  var SHORT = ['Skjorte', 'Bukser', 'Jakkesæt', 'Blazer', 'Kjole', 'Bluse', 'Trøje / cardigan', 'Frakke, kort', 'Vinterjakke / dunjakke'];
-  (function () {
-    var groups = [].slice.call(document.querySelectorAll('.xp .xpg')); if (!groups.length) return;
-    var all = [].slice.call(document.querySelectorAll('.xp .xpg li[data-n]')), short = [];
-    SHORT.forEach(function (n) { var li = all.filter(function (x) { return x.dataset.n === n })[0]; if (li) short.push(li) });
-    if (short.length < 3 || short.length >= all.length) return;
-    var homes = all.map(function (li) { var m = document.createComment('xp'); li.parentNode.insertBefore(m, li); return m });
-    var box = document.createElement('div'); box.className = 'xpg xpShort'; box.innerHTML = '<ul></ul>';
-    groups[0].parentNode.insertBefore(box, groups[0]);
-    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'xpMore';
-    groups[groups.length - 1].parentNode.insertBefore(btn, groups[groups.length - 1].nextSibling);
-    var open = false;
-    function set(o) {
-      open = o;
-      if (o) { all.forEach(function (li, i) { homes[i].parentNode.insertBefore(li, homes[i].nextSibling) }); box.hidden = true; groups.forEach(function (g) { g.hidden = false }) }
-      else { short.forEach(function (li) { box.firstChild.appendChild(li) }); box.hidden = false; groups.forEach(function (g) { g.hidden = true }) }
-      btn.textContent = o ? t.showLess : f(t.showAll, { n: all.length });
-    }
-    btn.addEventListener('click', function () { var y = btn.getBoundingClientRect().top; set(!open); if (!open) box.scrollIntoView({ block: 'start' }); else window.scrollBy(0, btn.getBoundingClientRect().top - y) });
-    set(false);
-  })();
-
   /* ---- dage (dansk tid): I dag (ring) + de 2 næste åbne dage ---- */
   var D = window.JDDays, now = D.now(), days = [], CFG = { cut: 21, tcut: 11, open: '2027-01-04' }, LINK = null, FEE = 0;
   var K0 = window.JUSTDRY || {}, SB = (K0.supabaseUrl || 'https://kcbhtmhgbdbjtfhyfogb.supabase.co').replace(/\/$/, ''), HDR = { apikey: K0.supabaseAnonKey, Authorization: 'Bearer ' + K0.supabaseAnonKey, 'Content-Type': 'application/json' };

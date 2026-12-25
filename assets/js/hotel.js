@@ -38,7 +38,7 @@
   /* v13.05: tillidslinjer øverst (som bestil) + minimumsbestilling */
   var TRUST = {"da": ["Parfumefri rens", "Godt for allergikere", "Foto af hvert stykke", "Faste priser", "Gratis genrens, hvis du ikke er tilfreds", "Minimumsbestilling 500 kr."], "en": ["Fragrance-free cleaning", "Allergy-friendly", "Photo of every item", "Fixed prices", "Free re-clean if you're not happy", "Minimum order DKK 500"], "de": ["Parfümfreie Reinigung", "Allergikerfreundlich", "Foto von jedem Stück", "Festpreise", "Kostenlose Nachreinigung, wenn Sie nicht zufrieden sind", "Mindestbestellung 500 DKK"], "sv": ["Parfymfri kemtvätt", "Allergivänlig", "Foto av varje plagg", "Fasta priser", "Gratis omtvätt om du inte är nöjd", "Minsta beställning 500 kr"]};
   (function () { var u = $('hTrust'); if (!u) return; u.innerHTML = ''; (TRUST[lang] || TRUST.en).forEach(function (x) { var li = document.createElement('li'); li.textContent = x; u.appendChild(li) }) })();
-  (function () { var O = {"da": ["Pels, skind eller gardiner?", "Dem tager vi også – men de skal have lidt længere tid end 24 timer. Skind- eller pelsjakke 719 kr., frakke 919 kr., gardiner 149 kr./kg.", "Bestil almindelig rens →", "bestil.html"], "en": ["Fur, leather or curtains?", "We clean those too – but they need a little longer than 24 hours. Leather or fur jacket DKK 719, coat DKK 919, curtains DKK 149/kg.", "Order regular cleaning →", "en/order.html"], "de": ["Pelz, Leder oder Gardinen?", "Auch das reinigen wir – aber es braucht etwas länger als 24 Stunden. Leder- oder Pelzjacke 719 DKK, Mantel 919 DKK, Gardinen 149 DKK/kg.", "Normale Reinigung bestellen →", "de/bestellen.html"], "sv": ["Päls, skinn eller gardiner?", "Det tar vi också – men det behöver lite längre tid än 24 timmar. Skinn- eller pälsjacka 719 DKK, rock 919 DKK, gardiner 149 DKK/kg.", "Beställ vanlig tvätt →", "sv/bestall.html"]}[lang]; [0, 1, 2].forEach(function (k) { var el = $('hO' + k); if (el) el.textContent = O[k] }); if ($('hO2')) $('hO2').href = O[3] })();
+  (function () { var O = {"da": ["Mangler du noget?", "Ring 53 25 67 70"], "en": ["Missing something?", "Call +45 53 25 67 70"], "de": ["Fehlt etwas?", "Anrufen: +45 53 25 67 70"], "sv": ["Saknar du något?", "Ring +45 53 25 67 70"]}[lang]; if ($('hO0')) $('hO0').textContent = O[0]; if ($('hO2')) $('hO2').textContent = O[1] })();
   $('hName').textContent = hotel ? '🏨 ' + hotel : '';
   if (hotel) $('hHotL').hidden = true;
   var names = N[lang] || {};
@@ -48,5 +48,5 @@
     b.addEventListener('click', function () { try { localStorage.setItem('jd_hlang', b.dataset.l) } catch (e) { } q.set('lang', b.dataset.l); location.search = q.toString() }) });
   var list = Object.keys(HOTELS).map(function (k) { return HOTELS[k] }).sort(function (a, b) { return a.localeCompare(b, 'da') });
   window.XP = { mode: 'hotel', lang: lang, fixedHotel: hotel || null, hotels: list, names: names };
-  var s = document.createElement('script'); s.src = 'assets/js/xp.js?v=9565af77'; document.body.appendChild(s);
+  var s = document.createElement('script'); s.src = 'assets/js/xp.js?v=f2aa7d4b'; document.body.appendChild(s);
 })();
