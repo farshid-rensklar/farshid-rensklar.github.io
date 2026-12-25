@@ -125,7 +125,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--tint)}
 .today{border:1px solid #C9A45A}.today h2{margin:0 0 6px}
 .trow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.trow:first-of-type{border-top:0}.ti{font-size:20px;width:26px;text-align:center}.tt{flex:1;line-height:1.35}.tt small{color:var(--soft)}
 .dash{display:grid;gap:12px}.dash>.card,.dash>*>.card{margin:0!important}.dash .grid2,.dash .grid4{align-items:stretch}
-.drow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.today h2+.drow{border-top:0}.drow .ti{flex:none}.drow .go,.stat .go{color:var(--soft);font-size:22px;line-height:1;flex:none}
+.drow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.today h2+.drow:not(.late){border-top:0}.drow .ti{flex:none}.drow.late{border:1px solid var(--err);border-radius:12px;padding:10px 12px;margin-bottom:6px;color:var(--err)}.drow.late+.drow{border-top:0}.drow.late small span{display:block;color:var(--ink);font-size:14px;line-height:1.45}.drow.late .go{color:var(--err)}.drow .go,.stat .go{color:var(--soft);font-size:22px;line-height:1;flex:none}
 button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-content:start}button.stat:hover,.drow:hover .tt{color:var(--tealInk)}
 .xrow{flex-wrap:wrap;gap:10px}.xrow .tt{flex:1 1 300px;line-height:1.5}@media(max-width:700px){.xrow .tt{flex:1 0 100%}.xrow>.btn{flex:1 1 0;justify-content:center;white-space:nowrap}}
 .spills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.spill{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font:500 14px Inter,system-ui,sans-serif;color:var(--ink)}.spill b{margin-left:4px}
@@ -258,7 +258,7 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 <script src="assets/js/route-plan-admin.js?v=6e4cdd45"></script>
 <script src="assets/js/review-ask.js?v=d2a4e16f"></script>
 <script src="assets/js/renseri-admin.js?v=6e80866c"></script>
-<script src="assets/js/ordre-liste.js?v=30623ef0"></script>
+<script src="assets/js/ordre-liste.js?v=1565dd91"></script>
 <script src="assets/js/partners-admin.js?v=76b3394"></script>
 <script src="assets/js/min-loen.js?v=13d0e32a"></script>
 <script>
@@ -271,6 +271,9 @@ const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice
 const today=()=>iso(new Date());
 const dk=d=>d?new Date(d+'T12:00:00').toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'short'}):'';
 const dt=d=>d?new Date(d).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+/* Forsinkede ordrer (25. dec): reglen bor i DB (orders_late_all) og er den samme som vagthundens */
+const LATE={pickup:d=>'skulle hentes '+d,delivery:d=>'skulle leveres '+d,renseri:d=>'skulle være tilbage fra renseriet '+d,xpickup:d=>'ekspres – skulle hentes '+d,xdelivery:d=>'ekspres – skulle leveres '+d};
+const lateTxt=x=>{const y=new Date(today()+'T12:00:00');y.setDate(y.getDate()-1);const d=x.due===today()?'i dag':x.due===iso(y)?'i går':new Date(x.due+'T12:00:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});return (LATE[x.why]||(z=>z))(d)};
 const F_NEW=o=>o.status!=='annulleret'&&(o.status==='ny'||(o.created_at&&Date.now()-new Date(o.created_at)<864e5));
 const STATUS=['ny','bekræftet','hentet','i rens','klar','leveret','annulleret'];
 const SLOTS=['10.00–12.00','12.00–14.00','14.00–16.00','16.00–18.00'];
@@ -293,7 +296,7 @@ const navIc=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
 JDRens.init({db,esc:s=>esc(s),friendly:m=>friendly(m),on:()=>sec==='renseriet',rerender:()=>{if(sec==='renseriet')render()}});
-JDOrd.init({db,get D(){return D},esc:s=>esc(s),today,on:()=>!!me&&sec==='ordrer'&&!ui.open,rerender:()=>{if(sec==='ordrer')render()},
+JDOrd.init({db,late:()=>new Map((D.late||[]).map(x=>[x.ref,lateTxt(x)])),get D(){return D},esc:s=>esc(s),today,on:()=>!!me&&sec==='ordrer'&&!ui.open,rerender:()=>{if(sec==='ordrer')render()},
   /* Henter kun det, der er ændret siden sidst (ordrer) + tøj og fotos på åbne ordrer */
   load:async from=>{if(!await loadOthers())return false;const r=await db.from('orders').select('*').gt('updated_at',from).limit(500);if(r.error)return false;
     for(const o of r.data||[]){D.orders=D.orders.filter(x=>x.id!==o.id);D.test=(D.test||[]).filter(x=>x.id!==o.id);(o.is_test?D.test:D.orders).push(o)}
@@ -302,7 +305,7 @@ JDOrd.init({db,get D(){return D},esc:s=>esc(s),today,on:()=>!!me&&sec==='ordrer'
     const p=gi.length?await db.from('garment_photos').select('id,garment_id,storage_path,photo_type,pretty_path,pretty_bg,pretty_off').in('garment_id',gi).limit(1000):{data:[]};if(p.error)return false;
     D.garments=D.garments.filter(x=>!old.has(x.id)).concat(g.data||[]);const all=new Set([...old,...gi]);D.gphotos=D.gphotos.filter(x=>!all.has(x.garment_id)).concat(p.data||[]);return true}});
 /* Ekspres/hotel, besøg i Skovlunde og skrædder-online (kun admin må læse dem) */
-async function loadOthers(){if(!isAdmin())return true;const [x,w,k]=await Promise.all([db.from('express_requests').select('*').order('created_at',{ascending:false}).limit(500),db.from('way_visits').select('day,key,at').order('day',{ascending:false}).limit(500),db.from('sk_orders').select('*,sk_items(*)').eq('source','online').order('id',{ascending:false}).limit(300)]);if(!x.error)D.xp=x.data||[];if(!w.error)D.way=w.data||[];if(!k.error)D.sk=k.data||[];return !(x.error||w.error||k.error)}
+async function loadOthers(){if(!isAdmin())return true;const lt=await db.rpc('orders_late');if(!lt.error)D.late=Array.isArray(lt.data)?lt.data:[];const [x,w,k]=await Promise.all([db.from('express_requests').select('*').order('created_at',{ascending:false}).limit(500),db.from('way_visits').select('day,key,at').order('day',{ascending:false}).limit(500),db.from('sk_orders').select('*,sk_items(*)').eq('source','online').order('id',{ascending:false}).limit(300)]);if(!x.error)D.xp=x.data||[];if(!w.error)D.way=w.data||[];if(!k.error)D.sk=k.data||[];return !(x.error||w.error||k.error)}
 JDPartners.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),rerender:()=>{if(sec==='partnere')render()}});
 JDLoen.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),rerender:()=>{if(sec==='minloen')render()}});
 JDAsk.init({db,esc:s=>esc(s)});JDPlan.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m)});
@@ -845,6 +848,8 @@ dashboard(){
   const nNew=D.orders.filter(F_NEW).length,toCount=live.filter(o=>['hentet','i rens'].includes(o.status)&&!o.amount_confirmed).length;
   const nRev=D.reviews.filter(r=>!r.visible).length,nC=D.complaints.filter(x=>x.status!=='resolved').length;
   const todo=[];
+  const late=D.late||[],nL=late.length;
+  if(nL)todo.push(['⏰',`<b>${nL} ordre${nL===1?'':'r'} ${nL===1?'er forsinket':'er forsinkede'}</b><small>${late.slice(0,3).map(x=>`<span>${esc(String(x.name||x.code).trim().split(' ')[0])} · ${esc(lateTxt(x))}</span>`).join('')}${nL>3?`<span>og ${nL-3} mere</span>`:''}</small>`,'gov','late','late']);
   if(setting('orders_open','true')==='false')todo.push(['🔒','Kunderne kan ikke bestille – der er lukket','sec','services']);
   if(pick||pickDone)todo.push(['🚗',`<b>${pick}</b> afhentning${pick===1?'':'er'}${pickDone?` <small>(${pickDone} klaret)</small>`:''}`,'route','pickup']);
   if(del||delDone)todo.push(['📦',`<b>${del}</b> levering${del===1?'':'er'}${delDone?` <small>(${delDone} klaret)</small>`:''}`,'route','delivery']);
@@ -859,7 +864,7 @@ dashboard(){
   const day=new Date().toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
   /* Kun dagens arbejde (Farshid 24. dec 2026): opgaver → ring → ekspres → rute → fire tal. Rapporter, mål og indstillinger bor på deres egne sider */
   return head('Dashboard',esc(day.charAt(0).toUpperCase()+day.slice(1)))+JDPlan.css+`<div class="dash">
-  <div class="card today" id="iDagDash"><h2>I dag</h2>${todo.length?todo.map(([ic,txt,a,v])=>`<button type="button" class="drow" data-act="dash" data-k="${a}" data-v="${v}"><span class="ti" aria-hidden="true">${ic}</span><span class="tt">${txt}</span><span class="go" aria-hidden="true">›</span></button>`).join(''):'<p class="hint" style="margin:0">Alt er klaret ✓</p>'}</div>
+  <div class="card today" id="iDagDash"><h2>I dag</h2>${todo.length?todo.map(([ic,txt,a,v,c2])=>`<button type="button" class="drow${c2?' '+c2:''}" data-act="dash" data-k="${a}" data-v="${v}"><span class="ti" aria-hidden="true">${ic}</span><span class="tt">${txt}</span><span class="go" aria-hidden="true">›</span></button>`).join(''):'<p class="hint" style="margin:0">Alt er klaret ✓</p>'}</div>
   ${escCard()}${xpCard()}${JDPlan.card()}
   <div class="grid4">
     <div class="card stat"><span>Salg i dag</span><b>${kr(sum(dayO))}</b><small>${dayO.length} ordre${dayO.length===1?'':'r'}${nc?` · ${nc} ikke talt`:''}</small></div>
@@ -886,7 +891,7 @@ ordrer(){
   if(ui.open){const o=D.orders.find(x=>x.id===ui.open)||(D.test||[]).find(x=>x.id===ui.open);if(o)return head('Ordre #'+Number(o.id),'',`<button class="btn line sm" type="button" data-act="closeOrder">‹ Tilbage</button>`)+orderCard(o)}
   const X=JDOrd.page(ui.view,ui.q,ui.q?search(ui.q):null,D.orders,D.test||[]);
   /* Ingen faner (Farshid 24. dec): kun dagene + søgning. Et filter kommer kun fra Dashboard («3 nye → Se dem») og kan fjernes igen */
-  const FN={new:'Nye',progress:'I gang',ready:'Klar til levering',open:'Ikke færdige',done:'Leveret',off:'Annulleret'};
+  const FN={late:'Forsinkede',new:'Nye',progress:'I gang',ready:'Klar til levering',open:'Ikke færdige',done:'Leveret',off:'Annulleret'};
   return head(ui.q?'Søgning: '+esc(ui.q):FN[X.v]||'Ordrer',X.sub)+(ui.q||FN[X.v]?'<div class="tools"><button class="btn line" type="button" data-act="view" data-v="today">‹ Alle ordrer</button></div>':'')+X.html;
 },
 kalender(){

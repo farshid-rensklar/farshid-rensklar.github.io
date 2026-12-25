@@ -103,11 +103,12 @@ const days=L=>{const t=C.today(),m={};L.forEach(o=>{const k=o.d;(m[k]=m[k]||[]).
   const up=x=>x.map(o=>{const k=o.d,h=k!==d?`<p class="ol-k">${e(label(k).filter(Boolean).join(' · '))}</p>`:'';d=k;return h+card(o)}).join('');
   return css+`<div class="ol">${next.length?sect('next',['Kommende',''],next,false,false,up):''}${sect(t,label(t),m[t]||[],true,false)}${past.slice(0,S.n).map(k=>sect(k,label(k),m[k],false,true)).join('')}${past.length>S.n?'<button type="button" class="btn line" data-ol="more" style="margin-top:12px">Vis flere dage</button>':''}</div>`};
 /* Hele siden: fanerne og søgningen gælder ALLE ordretyper */
-const F={new:o=>!o.off&&o.n<4&&Date.now()-new Date(o.c)<DAY,progress:o=>!o.off&&o.n>0&&o.n<3,ready:o=>!o.off&&o.n===3,open:o=>!o.off&&o.n<4,done:o=>!o.off&&o.n===4,off:o=>o.off};
+const F={late:o=>C.late().has(o.id),new:o=>!o.off&&o.n<4&&Date.now()-new Date(o.c)<DAY,progress:o=>!o.off&&o.n>0&&o.n<3,ready:o=>!o.off&&o.n===3,open:o=>!o.off&&o.n<4,done:o=>!o.off&&o.n===4,off:o=>o.off};
 P.page=(view,q,found,orders,test)=>{let L,v='';
   if(q){const t=q.trim().toLowerCase().replace(/^#/,''),n=t.replace(/[\s+]/g,''),num=/^\d{3,}$/.test(n);
     L=build(found).concat(extra().filter(o=>o.code.toLowerCase().replace('#','')===t||(o.name||'').toLowerCase().includes(t)||(t.length>2&&(o.place||'').toLowerCase().includes(t))||(num&&(String(o.phone||'').replace(/\D/g,'').includes(n)||o.code.replace(/\D/g,'')===n))))}
-  else{v=F[view]?view:'today';L=build(orders).concat(extra());if(F[view])L=L.filter(F[view])}
+  else{v=F[view]?view:'today';L=build(orders).concat(extra());if(F[view])L=L.filter(F[view]);
+    if(v==='late'){const m=C.late();L=L.map(o=>{const t=m.get(o.id);return {...o,bad:true,w:['r',t[0].toUpperCase()+t.slice(1)+(o.t==='o'&&o.n===2?' · '+o.w[1].replace(/ · ventet tilbage.*/,''):'')]}})}}
   const open=L.filter(F.open).length;return {v,sub:v==='today'?open+' ikke færdige':L.length+' ordre'+(L.length===1?'':'r'),html:v==='today'?days(L):list(L)}};
 const byId=id=>build(C.D.orders.concat(C.D.test||[]).filter(o=>String(o.id)===id)).concat(extra()).find(o=>o.id===id);
 /* Private fotos: links gælder 60 min. og fornyes efter 50 */
