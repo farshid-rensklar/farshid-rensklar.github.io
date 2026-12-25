@@ -506,7 +506,7 @@ window.JD_NSERV=()=>SERVICES.filter(bagOk).length;
 function list(){return (cur==='all'?SERVICES.slice():cur==='popular'?SERVICES.filter(s=>s.popular):cur==='rugs'?SERVICES.filter(JDRUG):SERVICES.filter(s=>s.cat===cur)).filter(bagOk)}
 function qtyBtns(s,q){const n=esc(s.name);return `<span class="q"><button type="button" data-k="${keyOf(s)}" data-d="-1" aria-label="${esc(fill(T.remove,{name:s.name}))}" ${q?'':'disabled'}>−</button><output aria-live="polite">${q}</output><button type="button" class="plus" data-k="${keyOf(s)}" data-d="1" aria-label="${esc(fill(T.add,{name:s.name}))}" ${q>=50||(JDKG(s)&&q>=1)?'disabled':''}>+</button></span>`}
 function drawRug(){const c=$('rugc');if(!c)return;const a=SERVICES.find(s=>s.code==='rug'),b=SERVICES.find(s=>s.code==='rug-hand');c.hidden=!(a&&b);if(c.hidden){if(cur==='rugs')cur='popular';return}$('rugA').textContent=a.price+' DKK/m²';$('rugB').textContent=b.price+' DKK/m²';c.setAttribute('aria-expanded',String(cur==='rugs'))}
-$('rugc').addEventListener('click',()=>{cur=cur==='rugs'?'popular':'rugs';drawTabs();drawItems();drawCart()});
+$('rugc').addEventListener('click',()=>{if(cur==='rugs')cur=window.jdRugFrom||'popular';else{window.jdRugFrom=cur;cur='rugs'}drawTabs();drawItems();drawCart()});
 function drawTabs(){drawRug();$('tabs').innerHTML=cats().map(c=>`<button type="button" data-c="${esc(c.key)}" aria-pressed="${c.key===cur}">${esc(c.name)}</button>`).join('')}
 function drawItems(){$('items').innerHTML=list().map(s=>{const q=cart.get(keyOf(s))||0;return `<li class="${q?'on':''}"><span class="n">${esc(JDRUG(s)?s.name.replace(/\s*\(.*\)/,''):s.name)}</span><span class="p">${money(s.price)}${JDRUG(s)?'/m²':JDKG(s)?'/kg':''}</span>${qtyBtns(s,q)}</li>`}).join('')}
 function lines(){return [...cart].map(([k,q])=>({s:SERVICES.find(x=>keyOf(x)===k),q})).filter(x=>x.s)}
@@ -1096,9 +1096,11 @@ function go(){var items=$('items'),tabs=$('tabs'),mb=$('mbar');if(!items||!tabs|
 /* «Vis alle» – som ekspres */
 var all=false,btn=document.createElement('button');btn.type='button';btn.id='jdMore';btn.className='jdMore';items.insertAdjacentElement('afterend',btn);
 function setCat(c){var b=document.createElement('button');b.type='button';b.dataset.c=c;b.style.display='none';tabs.appendChild(b);b.click()}
-function lab(){var n=0;try{n=window.JD_NSERV()}catch(_){n=0}btn.textContent=all?S[1]:S[0].replace('{n}',n||'')}
-btn.onclick=function(){var y=btn.getBoundingClientRect().top;all=!all;setCat(all?'all':'popular');lab();if(!all){var c=$('catalog');c&&c.scrollIntoView({block:'start'})}else window.scrollBy(0,btn.getBoundingClientRect().top-y)};
-setTimeout(lab,0);new MutationObserver(function(){if(!all)lab()}).observe(items,{childList:true});
+/* 25. dec (Farshid): i tæppe-visningen er knappen «Tilbage» – til den menu, kunden kom fra */
+function rugs(){var r=$('rugc');return !!r&&!r.hidden&&r.getAttribute('aria-expanded')==='true'}
+function lab(){var n=0;try{n=window.JD_NSERV()}catch(_){n=0}btn.textContent=rugs()?'← Tillbaka':all?S[1]:S[0].replace('{n}',n||'')}
+btn.onclick=function(){if(rugs()){$('rugc').click();lab();var k=$('catalog');k&&k.scrollIntoView({block:'start'});return}var y=btn.getBoundingClientRect().top;all=!all;setCat(all?'all':'popular');lab();if(!all){var c=$('catalog');c&&c.scrollIntoView({block:'start'})}else window.scrollBy(0,btn.getBoundingClientRect().top-y)};
+setTimeout(lab,0);new MutationObserver(lab).observe(items,{childList:true});
 /* Flydende kurv-bjælke som ekspres */
 var d=mb.querySelector('div'),b1=document.createElement('b'),b2=document.createElement('small');b1.className='jb1';b2.className='jb2';d.appendChild(b1);d.appendChild(b2);
 var a=mb.querySelector('a');
