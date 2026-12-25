@@ -403,7 +403,7 @@ async function load(note){
   const [{data,error},svc]=await Promise.all([db.rpc('get_order_public',{p_token:token}),db.from('services').select('id,code,name,names,active')]);
   if(error||!data){empty(T.notfound);return}
   SVC=svc.data||[];
-  const o=data,names=new Map(SVC.map(s=>[s.id,(s.names&&s.names[LANG])||s.name])),CTID=new Set(SVC.filter(s=>s.code==='curtains').map(s=>s.id)),WFID=new Set(SVC.filter(s=>s.code==='wash-fold'||s.code==='curtains').map(s=>s.id)),kgOf=x=>CTID.has(x.id)?o.curtain_kg:o.wash_kg,kgTxt=k=>String(k).replace('.',LANG==='en'?'.':','),hasWF=(Array.isArray(o.items)?o.items:[]).some(x=>WFID.has(x.id));
+  const o=data,names=new Map(SVC.map(s=>[s.id,(s.names&&s.names[LANG])||s.name])),CTID=new Set(SVC.filter(s=>s.code==='curtains').map(s=>s.id)),WFID=new Set(SVC.filter(s=>s.code==='wash-fold'||s.code==='curtains').map(s=>s.id)),kgOf=x=>CTID.has(x.id)?o.curtain_kg:o.wash_kg,kgTxt=k=>String(k).replace('.',LANG==='en'?'.':','),RGID=new Set(SVC.filter(s=>s.code==='rug'||s.code==='rug-hand').map(s=>s.id)),isRug=x=>RGID.has(x.id)||/\(pr\. m²\)/.test(x.name||''),rugN=c=>{const v=SVC.find(s=>s.code===c);return ((v&&((v.names&&v.names[LANG])||v.name))||({rug:'Maskinvævet','rug-hand':'Håndknyttet'}[c])).replace(/\s*\(.*\)/,'')},hasWF=(Array.isArray(o.items)?o.items:[]).some(x=>WFID.has(x.id)||isRug(x));
   sub.textContent='';sub.hidden=true;
   try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]');if(!a.some(x=>x.token===token)){a.unshift({id:o.id,token,code:o.tracking,date:o.pickup_date});localStorage.setItem(k,JSON.stringify(a.slice(0,10)))}}catch(_){}
   const idx=STEPS.indexOf(o.status),cancelled=o.status==='annulleret';
@@ -420,7 +420,7 @@ async function load(note){
     payDoc=o.invoice?`<a class="btn line" href="/faktura.html?t=${encodeURIComponent(token)}" target="_blank" rel="noopener">🧾 Se faktura</a>`:o.receipt_url&&/^https:\/\//.test(o.receipt_url)?`<a class="btn line" href="${esc(o.receipt_url)}" target="_blank" rel="noopener">${esc(T.receipt)}</a>`:'';
   }else if(!cancelled){
     if(q.get('paid'))pay=`<p class="alert">${esc(T.pay_pending)}</p>`;
-    else if(!o.amount_confirmed)pay=`<p class="alert">${esc(hasWF?CXW:T.waiting_count)}</p>`;
+    else if(!o.amount_confirmed)pay=`<p class="alert">${esc(hasWF?((o.items||[]).some(isRug)&&!(o.items||[]).some(x=>WFID.has(x.id))?"Chaufføren måler tæppet hos dig og viser dig prisen. Du betaler bagefter – ingen betaling nu.":CXW):T.waiting_count)}</p>`;
     else if(o.mp&&!cfg.paymentsEnabled){/* v12.81 MobilePay MyShop */const MP={"b": "Betal {a} med MobilePay", "n": "MobilePay {n} · sporingsnummer {c} står allerede i beskeden. Vi markerer ordren som betalt, når vi ser betalingen."},a=Math.round(+amount||0);pay=`<a class="btn main big mpb" rel="noopener" href="https://qr.mobilepay.dk/paymentlink?phone=${encodeURIComponent(o.mp)}${a>0?'&amount='+a:''}&comment=${encodeURIComponent(o.tracking||'')}&lock=1">${esc(MP.b.replace('{a}',money(amount)))}</a><p class="alert" style="margin-top:10px">${esc(MP.n.replace('{n}',o.mp).replace('{c}',o.tracking||''))}</p>`}
     else if(!cfg.paymentsEnabled)pay=`<p class="alert">${esc(T.pay_off)}</p>`;
     else pay=`<button class="btn main big" id="payBtn" type="button">${esc(fill(T.pay,{amount:money(amount)}))}</button><p class="alert err" id="payErr" hidden></p>`;
@@ -449,7 +449,7 @@ async function load(note){
     ${cancelled?`<p class="cancel">${esc(T.cancelled)}</p><p style="margin:6px 0 0">${esc(cxTxt)}</p>`:track(o,idx)}
     <div class="meta">
       <div><small>${esc(T.pickup)}</small><b>${esc(day(o.pickup_date))}</b>${early||(o.pickup_slot&&o.pickup_slot!=='Tid følger'&&!cancelled)?`<br>${esc(slot(o.pickup_slot))}`:''}</div>
-      ${cancelled?'':`<div><small>${esc(T.delivery)}</small><b>${o.delivery_date?esc(day(o.delivery_date)):esc(T.delivery_tbd)}</b>${o.delivery_slot?'<br>'+esc(slot(o.delivery_slot)):''}</div>`}
+      ${cancelled?'':`<div><small>${esc(T.delivery)}</small><b>${o.delivery_date?esc(day(o.delivery_date)):esc(((Array.isArray(o.items)?o.items:[]).some(isRug)?'Ca. 10 dage efter afhentning':T.delivery_tbd))}</b>${o.delivery_slot?'<br>'+esc(slot(o.delivery_slot)):''}</div>`}
     </div>
     <p style="margin:14px 0 0;font-size:13px;color:var(--soft)">${esc(T.tracking)}: <span class="code" style="font-size:13px;margin:0;padding:3px 7px">${esc(o.tracking||'#'+o.id)}</span></p>
   </section>
@@ -457,7 +457,7 @@ async function load(note){
   <section class="panel sum">
     <h2>Din ordre</h2>
     <div class="lines">
-      ${items.length?items.map(x=>WFID.has(x.id)?`<div><span>${kgOf(x)!=null?kgTxt(kgOf(x))+' kg':''} ${esc(names.get(x.id)||x.name)}</span><span>${kgOf(x)!=null?money(Math.round(kgOf(x)*(Number(x.price)||0))):money(Number(x.price)||0)+'/kg'}</span></div>`:`<div><span>${Number(x.qty)||0} × ${esc(names.get(x.id)||x.name)}</span><span>${money((Number(x.qty)||0)*(Number(x.price)||0))}</span></div>`).join(''):`<div><span>${esc(T.count_later)}</span><span></span></div>`}
+      ${items.length?items.map(x=>isRug(x)?(o.rugs?'':`<div><span>${esc((names.get(x.id)||x.name).replace(/\s*\(.*\)/,''))}</span><span>${money(Number(x.price)||0)}/m²</span></div>`):WFID.has(x.id)?`<div><span>${kgOf(x)!=null?kgTxt(kgOf(x))+' kg':''} ${esc(names.get(x.id)||x.name)}</span><span>${kgOf(x)!=null?money(Math.round(kgOf(x)*(Number(x.price)||0))):money(Number(x.price)||0)+'/kg'}</span></div>`:`<div><span>${Number(x.qty)||0} × ${esc(names.get(x.id)||x.name)}</span><span>${money((Number(x.qty)||0)*(Number(x.price)||0))}</span></div>`).join('')+(o.rugs||[]).map(g=>`<div><span>${kgTxt(g.m2)} m² ${esc(rugN(g.t))} (${g.l} × ${g.b} cm)</span><span>${money(g.kr)}</span></div>`).join(''):`<div><span>${esc(T.count_later)}</span><span></span></div>`}
       ${o.discount?`<div><span>${esc(T.discount)}${o.coupon_code?' ('+esc(o.coupon_code)+')':''}</span><span>−${money(o.discount)}</span></div>`:''}
       <div><span>${esc(T.delivery_fee)}</span><span>${o.delivery_fee?money(o.delivery_fee):esc(T.free)}</span></div>
       ${o.min_fill>0?`<div><span>${esc('Op til minimum {n}'.replace('{n}',money(amount)))}</span><span>${money(o.min_fill)}</span></div>`:''}
@@ -520,7 +520,7 @@ async function load(note){
     fbf.reset();m.className='alert ok';m.textContent=T.fb_ok});
 }
 /* v13.52: siden følger med live – tjekker hvert minut, og tegner kun igen når status/«på vej»/betaling har ændret sig og kunden ikke er i gang med at skrive */
-let liveSig=null;const sigOf=o=>o?JSON.stringify([o.status,o.on_way,o.paid,o.payment_status,o.final_amount,o.wash_kg,o.curtain_kg,o.min_fill,o.weighed_at,o.invoice,o.pocket]):null;
+let liveSig=null;const sigOf=o=>o?JSON.stringify([o.status,o.on_way,o.paid,o.payment_status,o.final_amount,o.wash_kg,o.curtain_kg,o.rugs,o.min_fill,o.weighed_at,o.invoice,o.pocket]):null;
 setInterval(async()=>{if(!db||!token||!UUID.test(token)||document.visibilityState!=='visible'||!navigator.onLine)return;
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
   try{const {data}=await db.rpc('get_order_public',{p_token:token});const s=sigOf(data);if(!s)return;if(liveSig===null){liveSig=s;return}if(s!==liveSig){liveSig=s;load()}}catch(_){}},60000);

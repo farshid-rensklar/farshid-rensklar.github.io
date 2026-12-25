@@ -247,6 +247,7 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 <script src="config.js?v=cd66ca26"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
+<script src="assets/js/taeppe.js?v=702914b8"></script>
 <script src="assets/js/items.js?v=68f08dd8"></script>
 <script src="assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="assets/js/mfa.js?v=b3129732"></script>
@@ -337,6 +338,9 @@ async function start(){
   $('login').hidden=true;$('app').hidden=false;$('whoI').textContent=(me.name||'?').trim().charAt(0).toUpperCase();$('who').innerHTML=esc(me.name)+'<small>'+esc(ROLES[me.role])+'</small>';
   await loadAll();
 }
+/* Tæppe-beregner på Dashboard (25. dec 2026, Farshid): pris til kunden, og hvad vi betaler tæpperenseriet – kun admin kan læse renseri_priser */
+function rugOpt(){const s=c=>(D.services||[]).find(x=>x.code===c),a=s('rug'),b=s('rug-hand');return isAdmin()&&a&&b?{key:'dash',lang:'da',prices:{rug:a.price,'rug-hand':b.price},cost:D.rugCost||{}}:null}
+async function rugCost(){if(D.rugCost||!rugOpt())return;D.rugCost={};const ids=D.services.filter(x=>['rug','rug-hand'].includes(x.code));const {data}=await db.from('renseri_priser').select('service_id,cost').in('service_id',ids.map(x=>x.id));for(const r of data||[]){const x=ids.find(y=>Number(y.id)===Number(r.service_id));if(x)D.rugCost[x.code]=Number(r.cost)}if(sec==='dashboard')render()}
 async function loadAll(){
   D.rx=null;
   const q=await Promise.all([
@@ -503,12 +507,14 @@ function render(msg=''){
   if(!canSec(sec))sec='ordrer';
   /* Bevar det, man er ved at skrive i en formular, hvis siden tegnes igen (fx når "Opdater" bliver færdig i baggrunden) */
   const keep=[...$('main').querySelectorAll('form[data-form]')].filter(f=>f.dataset.form!==justSent).map(f=>({k:f.dataset.form,v:[...f.elements].filter(x=>x.name).map(x=>[x.name,x.type==='checkbox'?x.checked:x.value,x.defaultValue,x.defaultChecked])})),act=document.activeElement,focusName=act&&act.closest&&act.closest('#main form[data-form]')&&act.name?[act.closest('form').dataset.form,act.name]:null;
+  const rgF=act&&act.matches?(act.matches('#main [data-rl]')?'[data-rl]':act.matches('#main [data-rb]')?'[data-rb]':null):null;
   $('nav').innerHTML=navHtml();
   $('main').innerHTML=(msg?`<p class="msg" style="margin-bottom:10px">${esc(msg)}</p>`:'')+(V[sec]||(isAdmin()?V.dashboard:V.ordrer))();
   for(const {k,v} of keep){const f=$('main').querySelector(`form[data-form="${k}"]`);if(!f)continue;for(const [n,val,dv,dc] of v){const x=f.elements[n];if(!x||x.length)continue;if(x.type==='checkbox'){if(val!==dc)x.checked=val}else if(val!==dv)x.value=val}}
   justSent=null;
   if(sec==='sikkerhed'&&$('mfaPanel'))JDMFA.panel(db,$('mfaPanel'));
   if(focusName){const f=$('main').querySelector(`form[data-form="${focusName[0]}"]`),x=f&&f.elements[focusName[1]];if(x&&x.focus)x.focus()}
+  if(sec==='dashboard'&&rugOpt()){JDRug.attach($('main'),rugOpt(),render);const i=rgF&&$('main').querySelector(rgF);if(i){i.focus();try{i.setSelectionRange(9,9)}catch(_){}}rugCost()}
   lbUpdate();
   if(sec==='rute'){routeLoad();routeMaps()}
   if($('dagsrapport'))loadRep();
@@ -905,7 +911,7 @@ dashboard(){
     <div class="card stat"><span>Salg i dag</span><b>${kr(sum(dayO))}</b><small>${dayO.length} ordre${dayO.length===1?'':'r'}${nc?` · ${nc} ikke talt`:''}</small></div>
     <div class="card stat"><span>Mangler betaling</span><b>${kr(sum(owe))}</b><small>${owe.length} ordre${owe.length===1?'':'r'}</small></div>
     ${st('progress','I gang',nGo,'Se ordrerne ›')}${st('ready','Klar til levering',nOk,'Se ordrerne ›')}
-  </div></div>`;
+  </div>${rugOpt()?`<div class="card"><h2 style="margin:0">Tæppe</h2>${JDRug.html(rugOpt())}</div>`:''}</div>`;
 },
 bedom(){if(!isAdmin())return '';return head('⭐ Bed om anmeldelse','Kunden får en SMS fra JustDry med linket til Google, Trustpilot og Facebook.')+JDAsk.card()},
 kontor(){

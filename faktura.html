@@ -63,11 +63,12 @@ if(error||!f){bad();return}
 L=I[f.lang]?f.lang:'da';const T=I[L];document.documentElement.lang=L;document.title=`${T.inv} ${f.no} – JustDry`;
 const kr=v=>(Number(v)||0).toLocaleString(LOC[L],{minimumFractionDigits:2,maximumFractionDigits:2});
 const d=v=>v?new Date(v+'T12:00:00').toLocaleDateString(LOC[L],{day:'numeric',month:'long',year:'numeric'}):'';
-const items=Array.isArray(f.items)?f.items:[];
-const kgOf=x=>f.wf_id!=null&&Number(x.id)===Number(f.wf_id)?f.wash_kg:f.ct_id!=null&&Number(x.id)===Number(f.ct_id)?f.curtain_kg:null,isWF=x=>kgOf(x)!=null,lineAmt=x=>isWF(x)?Math.round(Number(kgOf(x))*(Number(x.price)||0)):(Number(x.qty)||0)*(Number(x.price)||0);const sub=items.reduce((a,x)=>a+lineAmt(x),0),mfill=Number(f.min_fill)||0,MF={da:'Op til minimum',en:'Top-up to minimum',de:'Aufstockung auf Mindestbetrag',sv:'Upp till minimum'};
+const RN={da:['Maskinvævet tæppe','Håndknyttet tæppe'],en:['Machine-woven rug','Hand-knotted rug'],de:['Maschinell gewebter Teppich','Handgeknüpfter Teppich'],sv:['Maskinvävd matta','Handknuten matta']}[L]||['Maskinvævet tæppe','Håndknyttet tæppe'];
+const items=(Array.isArray(f.items)?f.items:[]).filter(x=>!(Array.isArray(f.rugs)&&(f.rug_ids||[]).some(i=>Number(i)===Number(x.id)))).concat((Array.isArray(f.rugs)?f.rugs:[]).map(g=>({name:RN[g.t==='rug-hand'?1:0]+' ('+g.l+' × '+g.b+' cm)',price:g.price,m2:g.m2,kr:g.kr})));
+const kgOf=x=>f.wf_id!=null&&Number(x.id)===Number(f.wf_id)?f.wash_kg:f.ct_id!=null&&Number(x.id)===Number(f.ct_id)?f.curtain_kg:null,isWF=x=>kgOf(x)!=null,lineAmt=x=>x.m2!=null?Number(x.kr)||0:isWF(x)?Math.round(Number(kgOf(x))*(Number(x.price)||0)):(Number(x.qty)||0)*(Number(x.price)||0);const sub=items.reduce((a,x)=>a+lineAmt(x),0),mfill=Number(f.min_fill)||0,MF={da:'Op til minimum',en:'Top-up to minimum',de:'Aufstockung auf Mindestbetrag',sv:'Upp till minimum'};
 const fee=Number(f.fee)||0,disc=Number(f.discount)||0,total=Number(f.total)||0;
 const adj=items.length?Math.round((total-(sub-disc+fee+mfill))*100)/100:0;
-const rows=items.length?items.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${isWF(x)?String(kgOf(x)).replace('.',L==='en'?'.':',')+' kg':Number(x.qty)||0}</td><td class="n">${kr(x.price)}${isWF(x)?'/kg':''}</td><td class="n">${kr(lineAmt(x))}</td></tr>`).join('')
+const rows=items.length?items.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.m2!=null?String(x.m2).replace('.',L==='en'?'.':',')+' m²':isWF(x)?String(kgOf(x)).replace('.',L==='en'?'.':',')+' kg':Number(x.qty)||0}</td><td class="n">${kr(x.price)}${x.m2!=null?'/m²':isWF(x)?'/kg':''}</td><td class="n">${kr(lineAmt(x))}</td></tr>`).join('')
   :`<tr><td>${esc(T.counted)}</td><td class="n">1</td><td class="n">${kr(total-fee)}</td><td class="n">${kr(total-fee)}</td></tr>`;
 const ret=(f.lang&&f.lang!=='da'?f.lang+'/':'')+'ordre.html?t='+encodeURIComponent(tok);
 out.innerHTML=`<div class="page">
