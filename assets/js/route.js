@@ -16,7 +16,13 @@
       while(left.length){let bi=0,bd=Infinity;left.forEach((s,i)=>{const d=km(cur,s);if(d<bd){bd=d;bi=i}});cur=left[bi];out.push(left.splice(bi,1)[0])}
       out.push(...rest)});
     return out}
-  const total=(list,start)=>{let cur=has(start)?start:BASE,s=0;list.filter(has).forEach(o=>{s+=km(cur,o);cur=o});return Math.round(s+(list.some(has)?km(cur,BASE):0))};
+  /* Korteste rute fra start gennem alle stop og hjem igen (nærmeste nabo + 2-opt). Stop uden koordinater sidst. */
+  function shortest(stops,start){const b=has(start)?start:BASE,left=stops.filter(has),rest=stops.filter(s=>!has(s));let cur=b,q=[];
+    while(left.length){let bi=0;left.forEach((s,i)=>{if(km(cur,s)<km(cur,left[bi]))bi=i});cur=left[bi];q.push(left.splice(bi,1)[0])}
+    const len=l=>{let c=b,t=0;for(const s of l){t+=km(c,s);c=s}return t+km(c,b)};let L=len(q),go=q.length<60,g=0;
+    while(go&&g++<40){go=false;for(let i=0;i<q.length-1;i++)for(let j=i+1;j<q.length;j++){const n=q.slice(0,i).concat(q.slice(i,j+1).reverse(),q.slice(j+1)),l=len(n);if(l+1e-6<L){q=n;L=l;go=true}}}
+    return q.concat(rest)}
+  const total=(list,start)=>{let cur=has(start)?start:BASE,s=0;list.filter(has).forEach(o=>{s+=km(cur,o);cur=o});return Math.round(s+(list.some(has)?km(cur,has(start)?start:BASE):0))};
 
   /* Koordinater via adressetjenesten (samme Edge Function som bestillingssiden) */
   async function geo(cfg,o){
@@ -39,7 +45,7 @@
   const T=256,px=(lat,lng,z)=>{const n=T*2**z,s=Math.sin(lat*Math.PI/180);return {x:(lng+180)/360*n,y:(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n}};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function map(el,pts,opts={}){
-    const P=pts.filter(has),all=[BASE,...P];el.classList.add('jdmap');
+    const HOME=has(opts.base)?opts.base:BASE,P=pts.filter(has),all=[HOME,...P];el.classList.add('jdmap');
     if(!P.length){el.innerHTML='<p class="jdmap-none">'+esc(opts.empty||'Ingen adresser på kortet endnu.')+'</p>';return}
     const W=()=>el.clientWidth||600,H=()=>el.clientHeight||360;
     let z=15;for(;z>8;z--){const a=all.map(p=>px(p.lat,p.lng,z)),w=Math.max(...a.map(q=>q.x))-Math.min(...a.map(q=>q.x)),h=Math.max(...a.map(q=>q.y))-Math.min(...a.map(q=>q.y));if(w<W()-70&&h<H()-70)break}
@@ -51,9 +57,9 @@
         t+=`<img alt="" draggable="false" onerror="this.style.visibility='hidden'" src="https://tile.openstreetmap.org/${z}/${wx}/${ty}.png" style="left:${Math.round(tx*T-ox)}px;top:${Math.round(ty*T-oy)}px">`}
       tl.innerHTML=t;
       const q=p=>{const a=px(p.lat,p.lng,z);return [a.x-ox,a.y-oy]};
-      sv.setAttribute('viewBox',`0 0 ${w} ${h}`);sv.innerHTML=`<polyline fill="none" stroke="#071D32" stroke-width="3" stroke-opacity=".55" stroke-dasharray="7 6" points="${[BASE,...P,BASE].map(q).map(a=>a.join(',')).join(' ')}"/>`;
-      const [bx,by]=q(BASE);
-      pl.innerHTML=`<span class="jdmap-base" style="left:${bx}px;top:${by}px" title="${esc(BASE.name)}">🏠</span>`+P.map(p=>{const [x,y]=q(p);const i=pts.indexOf(p)+1;
+      sv.setAttribute('viewBox',`0 0 ${w} ${h}`);sv.innerHTML=`<polyline fill="none" stroke="#071D32" stroke-width="3" stroke-opacity=".55" stroke-dasharray="7 6" points="${[HOME,...P,HOME].map(q).map(a=>a.join(',')).join(' ')}"/>`;
+      const [bx,by]=q(HOME);
+      pl.innerHTML=`<span class="jdmap-base" style="left:${bx}px;top:${by}px" title="${esc(HOME.name)}">🏠</span>`+P.map(p=>{const [x,y]=q(p);const i=pts.indexOf(p)+1;
         return `<button type="button" class="jdmap-pin${p.done?' done':''}" style="left:${x}px;top:${y}px" data-pin="${esc(p.id)}" title="${esc(p.title||'')}">${i}</button>`}).join('')}
     draw();
     el.querySelector('.jdmap-z').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const d=+b.dataset.z,nz=Math.min(18,Math.max(7,z+d));if(nz===z)return;const f=2**(nz-z);c={x:c.x*f,y:c.y*f};z=nz;draw()});
@@ -63,5 +69,5 @@
     el.addEventListener('pointerup',()=>{drag=null});el.addEventListener('pointercancel',()=>{drag=null});
     if(opts.onPin)pl.addEventListener('click',e=>{const b=e.target.closest('[data-pin]');if(b)opts.onPin(b.dataset.pin)});
   }
-  window.JDRoute={SLOTS,BASE,order,total,geo,fill,gmaps,map,has};
+  window.JDRoute={SLOTS,BASE,order,shortest,total,geo,fill,gmaps,map,has};
 })();

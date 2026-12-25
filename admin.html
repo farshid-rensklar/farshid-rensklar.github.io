@@ -144,11 +144,13 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 .jdmap-pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;min-width:30px;height:30px;padding:0 6px;border-radius:15px 15px 15px 3px;border:2px solid #fff;background:#071D32;color:#E9CC88;font:700 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .jdmap-pin.done{background:#8A97A5;color:#fff}
 .jdmap-base{position:absolute;transform:translate(-50%,-50%);font-size:20px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
-.jdmap-z{position:absolute;right:8px;top:8px;display:grid;gap:4px}.jdmap-z button{width:34px;height:34px;border-radius:8px;border:1px solid #ccc;background:#fff;font-size:18px;cursor:pointer}
+.jdmap-z{position:absolute;right:8px;top:8px;display:grid;gap:4px}.jdmap-z button{width:34px;height:34px;border-radius:8px;border:1px solid #ccc;background:#fff;color:#071D32;font-size:18px;cursor:pointer}
 .jdmap-a{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);font-size:10px;padding:1px 5px;color:#333}
 .jdmap-none{padding:40px 12px;text-align:center;color:var(--soft);margin:0}
 .stars{color:#E0A100;letter-spacing:1px;white-space:nowrap}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+.form.rf{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.rf label{align-content:end}.rf input,.rf select{height:46px;min-height:46px;margin:0;padding-top:0;padding-bottom:0}@media(max-width:800px){.form.rf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dacts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}.sosb{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.sosb .hint{margin:10px 0 0}.btn.sos{background:#B42318;color:#fff}.btn.sos:disabled{background:transparent;border:1px solid var(--line);color:var(--soft);opacity:1;cursor:default}
 .msg{font-size:14px;color:var(--err);min-height:1px}
 .box{max-width:420px;margin:60px auto;display:grid;gap:12px}
 .hint{font-size:13px;color:var(--soft);margin-top:8px}
@@ -249,7 +251,7 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 <script src="assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="assets/js/mfa.js?v=b3129732"></script>
 <script src="assets/js/pretty.js?v=ffb69ddd"></script>
-<script src="assets/js/route.js?v=da1beae3"></script>
+<script src="assets/js/route.js?v=7969a092"></script>
 <script src="assets/js/qr.js?v=2e85d14e"></script>
 <script src="assets/js/sk-udgifter.js?v=effd3495"></script>
 <script src="assets/js/zip.js?v=aeda9aac"></script>
@@ -282,15 +284,16 @@ const PSTAT={unpaid:'ikke betalt',pending:'link sendt',paid:'betalt',refunded:'r
 const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revisor',skraedder:'Skrædder (butik)'};
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
-/* Menuen (25. dec, Farshid «بساز»): 8 daglige punkter + 4 grupper. NAV_DAY/NAV_GROUPS er den eneste liste; nyt punkt = én linje her. */
+/* Menuen (25. dec, Farshid «بساز»): 8 daglige punkter + 5 grupper. NAV_DAY/NAV_GROUPS er den eneste liste; nyt punkt = én linje her. */
 const NAV_DAY=[['dashboard','Dashboard'],['ordrer','Ordrer'],['rute','Ruter & chauffører'],['renseriet','Hos renseriet'],['kalender','Kalender'],['opkald','Opkald'],['kontor','Kontor',1],['skraedderi','Skrædderi',1]];
 const NAV_GROUPS=[
-  ['kunder','Kunder',[['kunder','Kunder'],['klager','Klager & feedback'],['anmeldelser','Anmeldelser']]],
+  ['kunder','Kunder',[['kunder','Kunder'],['klager','Klager & feedback'],['anmeldelser','Anmeldelser'],['kuponer','Rabatkoder'],['bedom','Bed om anmeldelse',1]]],
   ['okonomi','Økonomi',[['>regnskab.html','Regnskab',1],['betalinger','Betalinger'],['rapporter','Rapporter'],['minloen','Min løn',1],['revisor','Revisor',1]]],
-  ['marketing','Marketing',[['medie','Medie & Marketing',1],['marketing','Kilder & annoncer',1],['kuponer','Rabatkoder'],['bedom','Bed om anmeldelse',1]]],
-  ['indstil','Indstillinger',[['services','Priser & services',1],['lokationer','Postnumre & zoner',1],['medarbejdere','Medarbejdere',1],['chauffoerer','Chauffører',1],['kundeservice','Kundeservice',1],['partnere','Partnere',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']]]];
+  ['marketing','Marketing',[['medie','Medie & Marketing',1],['marketing','Kilder & annoncer',1]]],
+  ['team','Team',[['medarbejdere','Medarbejdere',1],['chauffoerer','Chauffører',1],['kundeservice','Kundeservice',1],['partnere','Partnere',1]]],
+  ['indstil','Indstillinger',[['services','Priser & services',1],['lokationer','Postnumre & zoner',1],['log','Revisionslog',1],['sikkerhed','To-trins-login']]]];
 const SECTIONS=NAV_DAY.concat(...NAV_GROUPS.map(g=>g[2])).filter(s=>s[0][0]!=='>');
-const NAV_IC={"dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>", "ordrer": "<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>", "rute": "<path d=\"M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>", "renseriet": "<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\"/>", "kalender": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>", "opkald": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>", "kontor": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>", "skraedderi": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>", "kunder": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>", "okonomi": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>", "marketing": "<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>", "indstil": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "pil": "<path d=\"m9 18 6-6-6-6\"/>"};
+const NAV_IC={"team": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"11\" r=\"2\"/><path d=\"M6.17 15a3 3 0 0 1 5.66 0\"/><path d=\"M16 10h2\"/><path d=\"M16 14h2\"/>", "dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>", "ordrer": "<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>", "rute": "<path d=\"M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>", "renseriet": "<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\"/>", "kalender": "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>", "opkald": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>", "kontor": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>", "skraedderi": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>", "kunder": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>", "okonomi": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>", "marketing": "<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>", "indstil": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "pil": "<path d=\"m9 18 6-6-6-6\"/>"};
 const navIc=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_IC[k]}</svg>`;
 
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
@@ -312,7 +315,7 @@ JDAsk.init({db,esc:s=>esc(s)});JDPlan.init({db,esc:s=>esc(s),toast:(m,b)=>toast(
 JDSK.init({db,esc:s=>esc(s),toast:(m,b)=>toast(m,b),friendly:m=>friendly(m),settings:()=>D.settings,setSetting:(k,v)=>{const x=D.settings.find(z=>z.key===k);if(x)x.value=v;else D.settings.push({key:k,value:v})},rerender:()=>{if(sec==='skraedderi')render()},invites:()=>invites('skraedder')});
 const D={kr:[],kf:[],wait:[],esc:[],mails:[],today:[],slist:[],custs:[],spend:[],closed:[],settings:[],orders:[],staff:[],services:[],coupons:[],reviews:[],locations:[],payments:[],complaints:[],audit:[],garments:[],gphotos:[]};
 let me=null,sec=(location.hash||'#dashboard').slice(1);
-const ui={mk:today().slice(0,7),view:'today',q:'',month:today().slice(0,7),day:today(),routeDay:today(),routeType:'pickup',zone:'',rep:today().slice(0,7),open:null};
+const ui={mk:today().slice(0,7),view:'today',q:'',month:today().slice(0,7),day:today(),routeDay:today(),routeType:'all',zone:'',rep:today().slice(0,7),open:null};
 if(!SECTIONS.some(s=>s[0]===sec))sec='dashboard';
 const isAdmin=()=>me&&me.role==='admin';
 /* Kundeservice (rolle staff): kun ordrer, ruter, kunder, klager og anmeldelser – ingen omsætning, betalinger, priser, koder eller medarbejdere */
@@ -335,6 +338,7 @@ async function start(){
   await loadAll();
 }
 async function loadAll(){
+  D.rx=null;
   const q=await Promise.all([
     db.from('orders').select('*').order('pickup_date',{ascending:true}).order('id').limit(5000),
     db.from('staff').select('user_id,name,role,active,phone'),
@@ -506,7 +510,7 @@ function render(msg=''){
   if(sec==='sikkerhed'&&$('mfaPanel'))JDMFA.panel(db,$('mfaPanel'));
   if(focusName){const f=$('main').querySelector(`form[data-form="${focusName[0]}"]`),x=f&&f.elements[focusName[1]];if(x&&x.focus)x.focus()}
   lbUpdate();
-  if(sec==='rute')routeMaps();
+  if(sec==='rute'){routeLoad();routeMaps()}
   if($('dagsrapport'))loadRep();
   if(sec==='kontor')kMarkRead();
   if(sec==='ordrer'&&!ui.open)JDOrd.after($('main'));
@@ -519,22 +523,51 @@ function render(msg=''){
 /* "I dag": hvornår hver chauffør startede, sidst var aktiv, sluttede – og hvor de er */
 const hm=v=>v?new Date(v).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):'–';
 function todayHtml(){
-  const L=D.today||[];if(!L.length)return '';const now=Date.now(),h=new Date().getHours();
+  const L=D.today||[];if(!L.length)return '';const now=Date.now(),h=new Date().getHours()+new Date().getMinutes()/60,t=today();
+  /* «Ikke startet endnu» først, når dagens første stop i den sendte plan er passeret (ellers kl. 9) */
+  const rx=D.rx&&D.rx.day===t&&D.rx.plan,eta=rx&&(rx.stops||[]).map(x=>x.eta).find(x=>x!=null),startH=eta!=null&&eta!==false?eta/60:9;
+  /* Nødstop flytter kun almindelige ordrer (samme regel som emergency_move_day) */
+  const left=D.orders.filter(o=>(o.pickup_date===t&&['ny','bekræftet'].includes(o.status))||(o.delivery_date===t&&o.status==='klar')).length;
   return `<div class="card" id="iDag" style="margin-bottom:12px"><h2>I dag – chauffører</h2><div class="scroll"><table class="stackt"><thead><tr><th>Chauffør</th><th>Startet</th><th>Sidst aktiv</th><th>Slut</th><th>Stop</th><th></th></tr></thead><tbody>${L.map(d=>{
     const st=d.open?(d.paused?'<span class="pill">Pause</span>':'<span class="pill ok">På arbejde</span>'):d.ended?'<span class="pill off">Fri</span>':'';
-    const warn=[];if(d.open&&d.open_since&&now-new Date(d.open_since)>10*36e5)warn.push('⚠ Har ikke trykket Slut (over 10 timer)');if(!d.started&&d.stops>0&&h>=9)warn.push('⚠ Ikke startet endnu');
+    const warn=[];if(d.open&&d.open_since&&now-new Date(d.open_since)>10*36e5)warn.push('⚠ Har ikke trykket Slut (over 10 timer)');if(!d.started&&d.stops>d.done&&h>=startH)warn.push('⚠ Ikke startet endnu');
     /* v13.51: på arbejde (ikke pause), men positionen er over 5 min gammel → appen er lukket/telefonen låst eller GPS slået fra */
     if(d.open&&!d.paused){const age=d.pos?Math.floor((now-new Date(d.pos.at))/6e4):null;if(age==null)warn.push('⚠ Ingen position endnu – bed chaufføren åbne appen');else if(age>5)warn.push(`⚠ Position ikke opdateret (${age} min) – bed chaufføren åbne appen`)}
     const pos=d.pos?`<a class="btn line sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.pos.lat+','+d.pos.lng)}" target="_blank" rel="noopener">📍 Åbn i kort</a> <small class="hint" style="margin:0">kl. ${hm(d.pos.at)}${d.open&&!d.paused&&now-new Date(d.pos.at)>3e5?' (gammel)':''}</small>`:'<small class="hint" style="margin:0">Ingen position i dag</small>';
-    return `<tr data-drv="${esc(d.user_id)}"><td data-l="Chauffør"><b>${esc(d.name)}</b> ${st}${warn.map(w=>`<br><span class="pill new">${esc(w)}</span>`).join('')}</td><td data-l="Startet">${hm(d.started)}</td><td data-l="Sidst aktiv">${hm(d.last)}</td><td data-l="Slut">${d.open?'–':hm(d.ended)}</td><td data-l="Stop">${Number(d.done)||0} / ${Number(d.stops)||0}</td><td class="n">${pos}${d.phone?` <a class="btn sm" href="tel:${esc(d.phone)}">📞 Ring til ${esc(String(d.name).split(' ')[0])}</a>`:''}</td></tr>`}).join('')}</tbody></table></div><p class="hint">Positionen gemmes kun, mens chaufføren er på arbejde (ikke i pauser), og slettes efter 60 dage. <button class="btn line sm" type="button" data-act="todayReload">↻ Opdater</button></p>${me&&me.role==='admin'?`<p class="hint" style="margin-top:8px"><button class="btn sm" type="button" data-act="emergencyDay" style="background:#B42318;color:#fff">🚨 Nødstop – bil eller chauffør er ude i dag</button> Flytter dagens resterende stop til næste åbne dag (samme tidsrum) og sender kunderne en SMS. Du ser listen, før noget flyttes.</p>`:''}</div>`}
+    return `<tr data-drv="${esc(d.user_id)}"><td data-l="Chauffør"><b>${esc(d.name)}</b> ${st}${warn.map(w=>`<br><span class="pill new">${esc(w)}</span>`).join('')}</td><td data-l="Startet">${hm(d.started)}</td><td data-l="Sidst aktiv">${hm(d.last)}</td><td data-l="Slut">${d.open?'–':hm(d.ended)}</td><td data-l="Stop">${Number(d.done)||0} / ${Number(d.stops)||0}</td><td class="n"><div class="dacts" style="margin:0">${pos}${d.phone&&!(me&&d.user_id===me.user_id)?`<a class="btn sm" href="tel:${esc(d.phone)}">📞 Ring til ${esc(String(d.name).split(' ')[0])}</a>`:''}</div></td></tr>`}).join('')}</tbody></table></div><p class="hint">Positionen gemmes kun, mens chaufføren er på arbejde (ikke i pauser), og slettes efter 60 dage.</p>${me&&me.role==='admin'?`<div class="sosb"><button class="btn sm sos" type="button" data-act="emergencyDay" ${left?'':'disabled'}>🚨 Nødstop – bil eller chauffør er ude i dag</button><p class="hint">${left?'Flytter dagens resterende stop til næste åbne dag (samme tidsrum) og sender kunderne en SMS. Du ser listen, før noget flyttes.':'Kan bruges, når der er almindelige stop tilbage i dag.'}</p></div>`:''}</div>`}
 /* v13.51: «I dag – chauffører» opdaterer sig selv hvert minut (kun kortet, ikke hele siden) */
 setInterval(async()=>{const el=document.getElementById('iDag');if(!el||document.visibilityState!=='visible'||!navigator.onLine)return;
   try{const r=await db.rpc('drivers_today');if(r.error||!r.data)return;D.today=r.data;const cur=document.getElementById('iDag');if(cur){const t=document.createElement('div');t.innerHTML=todayHtml();if(t.firstElementChild)cur.replaceWith(t.firstElementChild)}}catch(_){}},60000);
+/* Ruter: den sendte plan, ekspres og skrædder for den valgte dag + hjemmeadressen (ligger kun i DB, aldrig i koden) */
+async function routeLoad(){const day=ui.routeDay;if(D.rx&&D.rx.day===day)return;const X=D.rx={day,loading:true};
+  const no=Promise.resolve({data:[]});
+  const [p,x,k,h,st]=await Promise.all([db.rpc('driver_plan',{p_day:day}),isAdmin()?db.rpc('driver_express'):no,isAdmin()?db.rpc('driver_sk'):no,isAdmin()?db.from('koerebog_steder').select('value,postcode,lat,lng').eq('kind','hjem').maybeSingle():no,isAdmin()?db.from('route_plans').select('start_at,start_match,start_lat,start_lng').eq('day',day).maybeSingle():no]).catch(()=>[{error:1},{error:1},{error:1},{},{}]);
+  if(D.rx!==X)return;Object.assign(X,{loading:false,plan:p.data&&p.data.ok?p.data:null,xp:x.data||[],sk:k.data||[],home:h.data&&h.data.value?h.data:null,st:(st.data&&st.data.start_at&&st.data)||null,err:!!(p.error||x.error||k.error)});
+  if(sec==='rute')render()}
+/* Alle stop på dagen i rigtig rækkefølge: den sendte plan, ellers ekspres-afhentning → korteste rute → ekspres-levering */
+function routeStops(day,type){
+  const X=D.rx&&D.rx.day===day?D.rx:{xp:[],sk:[]},L=[],pc=a=>(/\b(\d{4})\b(?!.*\b\d{4}\b)/.exec(a||'')||[])[1]||'';
+  const add=(k,pick,o,v)=>L.push({k,pick,o,id:o.id,key:k+(pick?'p':'d')+o.id,lat:o.lat,lng:o.lng,phone:o.phone,...v});
+  D.orders.forEach(o=>{if(o.status==='annulleret')return;const v={name:o.name,postcode:o.postcode,addr:(o.address||'')+(o.postcode?', '+o.postcode+' '+townOf(o):''),status:o.status,driver:o.driver_id||''};
+    if(o.pickup_date===day&&['ny','bekræftet','hentet'].includes(o.status))add('jd',true,o,{...v,slot:o.pickup_slot,done:o.status==='hentet'});
+    if(o.delivery_date===day&&['klar','leveret'].includes(o.status))add('jd',false,o,{...v,slot:o.delivery_slot,done:o.status==='leveret'})});
+  (X.xp||[]).filter(o=>o.day===day).forEach(o=>{const v={name:o.hotel?o.hotel+(o.room?' · vær. '+o.room:''):o.name,postcode:pc(o.address),addr:o.address||'',driver:''};add('xp',true,o,{...v,done:!!o.picked_up_at});add('xp',false,o,{...v,done:!!o.delivered_at})});
+  (X.sk||[]).forEach(o=>{const v={name:o.name,postcode:o.postcode,addr:(o.address||'')+(o.postcode?', '+o.postcode+' '+(o.town||''):''),driver:''};
+    if(o.pickup_date===day)add('sk',true,o,{...v,slot:o.pickup_slot,done:!!o.picked_up_at||o.status!=='bekraeftet'});if(o.delivery_date===day)add('sk',false,o,{...v,slot:o.delivery_slot,done:['leveret','udleveret'].includes(o.status)})});
+  let out;
+  if(X.plan){out=[];const used=new Set();for(const s of X.plan.stops||[]){
+      const pick=s.type==='pickup',f=L.find(x=>x.k===s.k&&String(x.id)===String(s.id)&&x.pick===pick);
+      if(f){used.add(f.key);out.push({...f,slot:s.window||f.slot})}
+      else if(s.k==='way')out.push({k:'way',key:'way'+(s.key||s.type)+out.length,name:s.name||'Renseriet',addr:s.address||'',postcode:s.postcode,lat:s.lat,lng:s.lng,driver:''});
+      else if(s.k!=='jd'&&!isAdmin())out.push({k:s.k,pick,key:s.k+s.type+s.id,id:s.id,name:s.hotel||String(s.name||'').split(' ')[0],addr:(s.address||'')+(s.postcode?', '+s.postcode+' '+(s.town||''):''),postcode:s.postcode,lat:s.lat,lng:s.lng,slot:s.window,done:!!s.done,driver:''})}
+    out.push(...L.filter(x=>!used.has(x.key)).map(x=>({...x,extra:true})))}
+  else{const st=ui.routeBase,g=l=>JDRoute.shortest(l,st);out=[...g(L.filter(x=>x.k==='xp'&&x.pick)),...g(L.filter(x=>x.k!=='xp')),...g(L.filter(x=>x.k==='xp'&&!x.pick))]}
+  return type==='all'?out:out.filter(x=>x.k!=='way'&&x.pick===(type==='pickup'))}
 /* Kortene på Ruter: tegn, og slå manglende adresser op én gang (gemmes på ordren) */
 let geoBusy=false;
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('rset'))ui.rsetOpen=e.target.open},true);
 function routeMaps(){
-  document.querySelectorAll('[data-map]').forEach(el=>JDRoute.map(el,ui.routeMaps[+el.dataset.map]||[],{empty:'Adresserne findes ikke på kortet endnu.',onPin:id=>{const s=document.getElementById('stop-'+id);if(s){s.scrollIntoView({behavior:'smooth',block:'center'});s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),1600)}}}));
+  document.querySelectorAll('[data-map]').forEach(el=>JDRoute.map(el,ui.routeMaps[+el.dataset.map]||[],{base:ui.routeBase,empty:'Adresserne findes ikke på kortet endnu.',onPin:id=>{const s=document.getElementById('stop-'+id);if(s){s.scrollIntoView({behavior:'smooth',block:'center'});s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),1600)}}}));
   if(geoBusy)return;const need=D.orders.filter(o=>!JDRoute.has(o)&&!o._geoTried&&o.status!=='annulleret'&&((o.pickup_date===ui.routeDay)||(o.delivery_date===ui.routeDay)));
   if(!need.length)return;geoBusy=true;JDRoute.fill(db,cfg,need).then(n=>{geoBusy=false;if(n&&sec==='rute')render()})}
 function head(t,sub,extra=''){return `<div class="head"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div>${extra}</div>`}
@@ -906,22 +939,24 @@ kalender(){
   <div class="card scroll"><table class="stackt"><thead><tr><th>Ordre</th><th>Kunde</th><th>Afhentning</th><th>Status</th><th class="n">Beløb</th></tr></thead><tbody>${pick.concat(del.filter(o=>!pick.includes(o))).map(orderRow).join('')||'<tr><td colspan="5">Intet denne dag.</td></tr>'}</tbody></table></div>`;
 },
 rute(){
-  let base='Helsingør';try{base=localStorage.getItem('jd_base')||base}catch(_){}
-  const isP=ui.routeType==='pickup';
-  let stops=D.orders.filter(o=>o.status!=='annulleret'&&(isP?(o.pickup_date===ui.routeDay&&['ny','bekræftet','hentet'].includes(o.status)):(o.delivery_date===ui.routeDay&&['klar','leveret'].includes(o.status))));
-  const zones=[...new Set(stops.map(zoneOf))].sort();
-  if(ui.zone)stops=stops.filter(o=>zoneOf(o)===ui.zone);
-  const addr=o=>(o.address||'')+(o.postcode?', '+o.postcode+' '+townOf(o):'');
-  const slotOf=o=>isP?o.pickup_slot:o.delivery_slot,done=o=>isP?o.status==='hentet':o.status==='leveret';
-  const byDriver={};stops.forEach(o=>{const k=o.driver_id||'';(byDriver[k]=byDriver[k]||[]).push(o)});
-  ui.routeMaps=[];
-  const groups=Object.entries(byDriver).map(([d,list0],gi)=>{
-    const list=JDRoute.order(list0,slotOf),miss=list.filter(o=>!JDRoute.has(o)).length,km=JDRoute.total(list);
-    ui.routeMaps.push(list.map(o=>({id:o.id,lat:o.lat,lng:o.lng,done:done(o),title:'#'+o.id+' '+o.name+' · '+addr(o)})));
-    return `<div class="card rgroup" style="margin-top:12px"><div class="head" style="margin:0 0 6px"><div><h2>${d?esc(staffName(d)):'Ingen chauffør valgt'} · ${list.length} stop</h2><p class="hint" style="margin:0">${km?'Ca. '+km+' km i alt (luftlinje) · ':''}Rækkefølge: tidsrum, derefter nærmeste næste stop${miss?` · ${miss} adresse${miss>1?'r':''} findes ikke på kortet endnu`:''}</p></div><a class="btn sm" href="${esc(JDRoute.gmaps(list,addr,base))}" target="_blank" rel="noopener">Åbn rute i Google Maps</a></div>${list.length>10?'<p class="hint">Google Maps tager højst 10 stop ad gangen – resten køres som tur 2.</p>':''}
+  const X=D.rx&&D.rx.day===ui.routeDay?D.rx:{loading:true},h=X.home,pl=X.plan;
+  /* Ruten starter hjemme; kun når dagens plan har en anden startadresse, bruges den */
+  let base=h?String(h.value).split(',')[0]+', '+h.postcode+' '+townOf(h):'Helsingør';ui.routeBase=h&&typeof h.lat==='number'?{lat:h.lat,lng:h.lng,name:'Hjemme'}:null;
+  const st=X.st||{};if(st.start_match){base=st.start_match;ui.routeBase=typeof st.start_lat==='number'?{lat:st.start_lat,lng:st.start_lng,name:st.start_match}:null}
+  else if((st.start_at||(pl&&pl.start))==='stjernegade'){base=JDRoute.BASE.name;ui.routeBase=null}
+  if(ui.base&&ui.base.day===ui.routeDay&&ui.base.v)base=ui.base.v;
+  const all=routeStops(ui.routeDay,ui.routeType),zones=[...new Set(all.filter(x=>x.k!=='way').map(zoneOf))].sort();
+  const stops=ui.zone?all.filter(x=>x.k!=='way'&&zoneOf(x)===ui.zone):all;
+  const adm=D.staff.filter(s=>s.active&&s.role==='admin'),hasDrv=D.staff.some(s=>s.active&&s.role==='driver');
+  const byDriver={};stops.forEach(x=>{const k=adm.some(a=>a.user_id===x.driver)?'':x.driver;(byDriver[k]=byDriver[k]||[]).push(x)});
+  ui.routeMaps=[];const IC={xp:'⚡ ',sk:'✂️ ',way:'🏭 ',jd:''};
+  const groups=Object.entries(byDriver).map(([d,list],gi)=>{
+    const n=list.filter(x=>x.k!=='way').length,miss=list.filter(x=>!JDRoute.has(x)).length,km=JDRoute.total(list,ui.routeBase);
+    ui.routeMaps.push(list.map(x=>({id:x.key,lat:x.lat,lng:x.lng,done:x.done,title:x.name+' · '+x.addr})));
+    return `<div class="card rgroup" style="margin-top:12px"><div class="head" style="margin:0 0 6px"><div><h2>${d?esc(staffName(d)):hasDrv||!adm.length?'Ingen chauffør valgt':esc(adm[0].name)} · ${n} stop</h2><p class="hint" style="margin:0">${km?'Ca. '+km+' km i alt (luftlinje) · ':''}${pl?'Samme rækkefølge som den sendte rute':'Foreløbig rækkefølge – den endelige rute lægges aftenen før'}${miss?` · ${miss} adresse${miss>1?'r':''} findes ikke på kortet endnu`:''}</p></div><a class="btn sm" href="${esc(JDRoute.gmaps(list,x=>x.addr,base))}" target="_blank" rel="noopener">Åbn rute i Google Maps</a></div>${list.length>10?'<p class="hint">Google Maps tager højst 10 stop ad gangen – resten køres som tur 2.</p>':''}
     <div class="rmap" data-map="${gi}"></div>
-    ${list.map((o,i)=>`<div class="stop" data-id="${Number(o.id)}" id="stop-${Number(o.id)}"><span class="k ${isP?'':'d'}${done(o)?' ok':''}">${i+1}</span><div style="flex:1"><b>#${Number(o.id)} ${esc(o.name)}</b> · ${esc(slotOf(o)||'')}${done(o)?' · <span class="pill ok">'+(isP?'hentet':'leveret')+'</span>':''}<div class="meta"><span>${esc(addr(o))}${JDRoute.has(o)?'':' <span class="pill off">ikke på kortet</span>'}</span><span><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · ${esc(o.status)}</span></div></div>
-    <label style="min-width:150px">Chauffør${sel('driver_id',[['','– ingen –']].concat(drivers().map(s=>[s.user_id,s.name])),o.driver_id)}</label></div>`).join('')}</div>`}).join('');
+    ${list.map((x,i)=>`<div class="stop" ${x.k==='jd'?`data-id="${Number(x.id)}"`:''} id="stop-${esc(x.key)}"><span class="k ${x.pick?'':'d'}${x.done?' ok':''}">${i+1}</span><div style="flex:1"><b>${IC[x.k]}${x.k==='jd'?'#'+Number(x.id)+' ':''}${esc(x.name)}</b>${x.slot?' · '+esc(x.slot):''}${x.k==='way'?'':` · <span class="pill ${x.done?'ok':''}">${x.pick?(x.done?'hentet':'afhentning'):(x.done?'leveret':'levering')}</span>`}${x.extra?' <span class="pill new">ikke i den sendte rute</span>':''}<div class="meta"><span>${esc(x.addr)}${JDRoute.has(x)?'':' <span class="pill off">ikke på kortet</span>'}</span>${x.phone?`<span><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></span>`:''}</div></div>
+    ${x.k==='jd'?`<label style="min-width:150px">Chauffør${sel('driver_id',[['','– ingen –']].concat(drivers().filter(s=>['admin','driver'].includes(s.role)||s.user_id===x.driver).map(s=>[s.user_id,s.name])),x.driver)}</label>`:''}</div>`).join('')}</div>`}).join('');
   const cap=+setting('slot_capacity',5),used={};D.orders.filter(o=>o.status!=='annulleret').forEach(o=>{if(o.pickup_date===ui.routeDay)used[o.pickup_slot]=(used[o.pickup_slot]||0)+1;if(o.delivery_date===ui.routeDay&&o.delivery_slot)used[o.delivery_slot]=(used[o.delivery_slot]||0)+1});
   const mins=+setting('slot_minutes',120),stopm=+setting('stop_minutes',8),dis=isAdmin()?'':'disabled';
   const capHtml=`<form class="card form" data-form="capacity" style="margin-bottom:12px"><label>Minutter pr. tidsrum<input name="mins" type="number" min="30" max="240" value="${mins}" ${dis}></label><label>Minutter ved døren pr. stop<input name="stopm" type="number" min="1" max="60" value="${stopm}" ${dis}></label><label>Loft: højst stop pr. tidsrum<input name="cap" type="number" min="1" max="50" value="${cap}" ${dis}></label>${isAdmin()?'<button class="btn" type="submit">Gem</button>':''}<p class="hint" style="margin:0;grid-column:1/-1;flex-basis:100%">Systemet regner selv ruten ud: tid ved døren + køretid mellem postnumrene. Stop tæt på hinanden fylder lidt, stop langt væk fylder meget. Et tidsrum er fuldt, når ruten ikke kan nås på ${mins} min, eller når loftet er nået.<br>${['10.00–12.00','12.00–14.00','14.00–16.00','16.00–18.00'].map(s=>`${s}: <b>${used[s]||0} stop</b>`).join(' · ')}</p></form>`;
@@ -932,14 +967,14 @@ rute(){
     ${isAdmin()?`<form class="form one" data-form="closed" style="margin-top:10px"><label>Dato<input name="day" type="date" min="${t0}" required></label><label>Note (kun synlig her)<input name="note" maxlength="200" placeholder="Fx sommerferie"></label><button class="btn" type="submit">Luk dagen</button></form>`:''}
     ${upc.length?`<table class="stackt" style="margin-top:12px"><tbody>${upc.map(c=>`<tr><td>${esc(fmtD(c.day))}</td><td>${esc(c.note||'')}</td><td class="n">${isAdmin()?`<button class="btn line sm" type="button" data-act="delClosed" data-day="${esc(c.day)}">Åbn igen</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="hint" style="margin-top:10px">Ingen ekstra lukkedage.</p>'}
     <details style="margin-top:10px"><summary>Kommende helligdage (altid lukket)</summary><ul style="margin:8px 0 0;padding-left:18px">${hol.map(([d,n])=>`<li>${esc(fmtD(d))} – ${esc(n)}</li>`).join('')}</ul></details></div>`;
-  return head('Ruter & chauffører','Dagens rute på kortet – sorteret efter tidsrum og nærmeste næste stop')+todayHtml()+
-  `<div class="card"><div class="form">
+  return head('Ruter & chauffører','Ekspres først, derefter den korteste rute – uden at køre frem og tilbage')+todayHtml()+
+  `<div class="card"><div class="form rf">
     <label>Dag<input type="date" data-act="routeDay" value="${esc(ui.routeDay)}"></label>
-    <label>Type<select data-act="routeType"><option value="pickup" ${isP?'selected':''}>Afhentninger</option><option value="delivery" ${isP?'':'selected'}>Leveringer</option></select></label>
+    <label>Type<select data-act="routeType">${[['all','Alle'],['pickup','Afhentninger'],['delivery','Leveringer']].map(([v,n])=>`<option value="${v}" ${v===ui.routeType?'selected':''}>${n}</option>`).join('')}</select></label>
     <label>Zone<select data-act="zone"><option value="">Alle zoner</option>${zones.map(z=>`<option ${z===ui.zone?'selected':''}>${esc(z)}</option>`).join('')}</select></label>
-    <label>Start og slut (Google Maps)<input data-act="base" value="${esc(base)}" placeholder="Jeres adresse"></label>
+    <label>Start og slut<input data-act="base" value="${esc(base)}" placeholder="Jeres adresse"></label>
   </div><p class="hint">Vælg chauffør ud for hvert stop – det gemmes med det samme, og chaufføren ser stoppet i sin app i samme rækkefølge.</p></div>
-  ${stops.length?groups:'<div class="empty" style="margin-top:12px">Ingen stop denne dag.</div>'}
+  ${X.err?'<p class="hint" role="alert" style="color:var(--err)">Ruten, ekspres eller skrædder kunne ikke hentes – listen kan mangle stop. Tryk «Opdater» øverst.</p>':''}${stops.length?groups:`<div class="empty" style="margin-top:12px">${X.loading?'Henter …':ui.zone||ui.routeType!=='all'?'Ingen stop med dette filter.':'Ingen stop denne dag.'}</div>`}
   <details class="card rset" style="margin-top:16px" ${ui.rsetOpen?'open':''}><summary><b>⚙️ Indstillinger</b> · ${isAdmin()?'kapacitet og ':''}lukkedage</summary><div style="margin-top:12px">${isAdmin()?capHtml:''}${closedHtml}</div></details>`;
 },
 betalinger(){
@@ -1148,7 +1183,6 @@ async function fn(name,body){
 main.addEventListener('input',e=>{const t=e.target;
   if(t.id==='lbCmp'||t.id==='lbSrc')lbUpdate();
   if(t.dataset.act==='cq'){ui.cq=t.value;const pos=t.selectionStart;render();const n=main.querySelector('[data-act=cq]');n.focus();n.setSelectionRange(pos,pos)}
-  if(t.dataset.act==='base'){try{localStorage.setItem('jd_base',t.value)}catch(_){}}
 });
 main.addEventListener('change',async e=>{const t=e.target;
   if((t.id==='mTry'||t.id==='mTryCam')&&t.files&&t.files.length){const f=t.files[0];t.value='';const out=$('mTryOut'),res=$('mTryRes');res.textContent='';
@@ -1161,6 +1195,7 @@ main.addEventListener('change',async e=>{const t=e.target;
   if((t.id==='mFile'||t.id==='mFileCam')&&t.files&&t.files.length){const fs=[...t.files];t.value='';await mUpload(fs);return}
   if(t.id==='lbSrc')lbUpdate();
   if(t.dataset.act==='csort'){ui.csort=t.value;render();return}
+  if(t.dataset.act==='base'){ui.base={day:ui.routeDay,v:t.value.trim()};render()}
   if(t.dataset.act==='routeDay'){ui.routeDay=t.value||today();ui.zone='';render()}
   if(t.dataset.act==='routeType'){ui.routeType=t.value;ui.zone='';render()}
   if(t.dataset.act==='zone'){ui.zone=t.value;render()}
@@ -1309,7 +1344,6 @@ main.addEventListener('click',async e=>{{const as=e.target.closest('[data-ask]')
     const L=(r.orders||[]).map(o=>`• #${o.id} ${o.name||''} (${o.type==='pickup'?'afhentning':'levering'})`).join('\n');
     if(!confirm(`🚨 NØDSTOP\n\n${r.count} stop flyttes til ${r.new_day_text} (samme tidsrum):\n${L}\n\nHver kunde får denne SMS:\n«JustDry: Vi beklager – vi kan desværre ikke nå afhentningen/leveringen hos dig i dag pga. en uforudset hændelse. Vi kommer i stedet ${r.new_day_text} i samme tidsrum. Passer det ikke, så ring 53 25 67 70.»\n\nFlyt og send nu?`))return;
     const g=await db.rpc('emergency_move_day',{p_go:true});if(g.error){alert(g.error.message);return}alert(`✓ ${g.data.count} stop er flyttet til ${g.data.new_day_text}, og SMS'erne er sendt afsted. Fejler en SMS, får du straks besked.`);const t=await db.rpc('drivers_today');D.today=t.data||[];render();return}
-  if(a==='todayReload'){const r=await db.rpc('drivers_today');D.today=r.data||[];render();return}
   if(a==='dphoto'){const {data,error}=await db.storage.from('garment-intake').createSignedUrl(b.dataset.p,300);if(error||!data){toast('Kunne ikke åbne foto',true);return}window.open(data.signedUrl,'_blank','noopener');return}
   if(a==='reinv'){const tr=b.closest('tr');if(!confirm('Send en ny e-mail til '+tr.dataset.email+'?'))return;b.disabled=true;await invite(tr.dataset.name,tr.dataset.email,tr.dataset.role);b.disabled=false;return}
   if(a==='fjern'){const tr=b.closest('tr'),uid=tr.dataset.uid,n=D.orders.filter(o=>o.driver_id===uid&&isOpen(o)).length;
