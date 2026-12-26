@@ -27,16 +27,16 @@
     return `<ul class="it-list">${rows || `<li class="empty">${L('it_none','Ingen stykker endnu')}</li>`}</ul>
       <div class="it-add"><select aria-label="${L('it_pick','Vælg stykke')}">${opts}</select><button type="button" class="it-plus">＋ ${L('it_add','Tilføj')}</button></div>
       <p class="it-sum" aria-live="polite"></p>
-      <button type="button" class="it-save" ${st.dirty ? '' : 'disabled'}>${L('it_save','Gem ændringer')}</button>`;
+      ${st.free ? '' : `<button type="button" class="it-save" ${st.dirty ? '' : 'disabled'}>${L('it_save','Gem ændringer')}</button>`}`;
   }
 
   function html(o, services, opt) {
     const id = Number(o.id), addOnly = !!(opt && opt.addOnly);
     const prev = state.get(id);
-    state.set(id, { lines: prev && prev.dirty ? prev.lines : linesOf(o), orig: linesOf(o), addOnly, services: services || [], dirty: prev ? prev.dirty : false, pick: prev ? prev.pick : null });
+    state.set(id, { lines: prev && prev.dirty ? prev.lines : linesOf(o), orig: linesOf(o), addOnly, free: !!(opt && opt.free), services: services || [], dirty: prev ? prev.dirty : false, pick: prev ? prev.pick : null });
     return `<section class="items-ed" data-items="${id}"><h3>${L('it_h','Stykker & pris')}</h3>
       ${addOnly ? `<p class="hint"><b>${L('it_addonly','Du kan kun tilføje stykker – ikke fjerne. Er der fejl, så ring til kontoret.')}</b></p>` : ''}
-      <p class="hint">${L('it_hint','Lægger kunden mere i posen, så tilføj det her. Prisen regnes automatisk efter prislisten, og kunden kan se den nye liste på sin ordreside.')}</p>
+      ${opt && opt.free ? '' : `<p class="hint">${L('it_hint','Lægger kunden mere i posen, så tilføj det her. Prisen regnes automatisk efter prislisten, og kunden kan se den nye liste på sin ordreside.')}</p>`}
       <div class="it-body">${body(id)}</div></section>`;
   }
 
@@ -46,6 +46,7 @@
     if (!items.length) { p.textContent = L('it_min','Tilføj mindst ét stykke.'); return; }
     const { data, error } = await db.rpc('price_quote', { p_items: items, p_code: null });
     if (error || !data) { p.textContent = ''; return; }
+    if (st.free) { p.innerHTML = `${data.count} ${L('it_pcs','stk.')} · <b>${kr(data.subtotal)}</b>`; return; } // Privé: ingen gebyr, intet minimum
     p.innerHTML = `${data.count} ${L('it_pcs','stk.')} · ${kr(data.subtotal)}${data.delivery_fee ? ` + ${L('it_fee','levering')} ${kr(data.delivery_fee)}` : ''} = <b>${kr(data.total)}</b>${st.dirty ? ` <small>(${L('it_unsaved','ikke gemt')})</small>` : ''}<br><small>${L('it_code','En eventuel rabatkode trækkes fra, når der gemmes.')}</small>`;
   }
 
@@ -87,5 +88,13 @@
     });
   }
 
-  window.JDItems = { html, attach, reset: id => state.delete(Number(id)) };
+  /* Gemmer, hvis noget er ændret (Privé: «Send til kunden» gemmer selv først) */
+  async function save(db, id) {
+    const st = state.get(Number(id)); if (!st || !st.dirty) return null;
+    const r = await db.rpc('staff_set_items', { p_id: Number(id), p_items: [...st.lines].map(([sid, qty]) => ({ id: sid, qty })) });
+    if (!r.error) { st.dirty = false; st.orig = new Map(st.lines); }
+    return r.error || null;
+  }
+
+  window.JDItems = { html, attach, save, reset: id => state.delete(Number(id)) };
 })();

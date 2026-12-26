@@ -52,7 +52,7 @@ function fromSk(k){
   return {id:'k'+k.id,t:'k',d,h:k.hentet_at?tm(k.hentet_at):k.pickup_date?clock(k.pickup_slot):tm(ok),c:ok,name:k.name,code:k.code,tag:'✂️ Skrædder',slot:k.pickup_slot||(k.pickup_date?'':'ikke planlagt'),pcs:it.reduce((a,i)=>a+(Number(i.qty)||1),0),ph:it.flatMap(i=>[i.photo_path].concat(i.extra_paths||[])).concat((k.media||[]).filter(p=>!/\.(mp4|mov|webm)$/i.test(p))).filter(Boolean).map(p=>'skraedder|'+p),T:SK,n,at,w,off,
     phone:k.phone,place:[k.address,[k.postcode,k.city].filter(Boolean).join(' ')].filter(Boolean).join(', '),items:it.map(i=>(i.qty||1)+' × '+i.kind+(i.task?' – '+i.task:'')),total:k.total,paid:k.paid};
 }
-const extra=()=>(C.D.xp||[]).filter(x=>x.kind!=='callback').map(fromX).concat((C.D.sk||[]).filter(skOk).map(fromSk));
+const extra=()=>(C.D.xp||[]).filter(x=>x.kind!=='callback'&&!x.prive_id).map(fromX).concat((C.D.sk||[]).filter(skOk).map(fromSk));
 const build=L=>{const X=G();return L.map(o=>fromOrder(o,X))};
 function track(o){
   return `<ol class="ol-t">${o.T.map((t,i)=>{const done=i<o.n,now=!o.off&&i===o.n,v=o.at[i],bad=now&&o.bad;

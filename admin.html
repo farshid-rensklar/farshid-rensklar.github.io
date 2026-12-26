@@ -248,8 +248,8 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script src="assets/js/taeppe.js?v=51900b15"></script>
-<script src="assets/js/prive-admin.js?v=ec60ca9d"></script>
-<script src="assets/js/items.js?v=68f08dd8"></script>
+<script src="assets/js/prive-admin.js?v=06b0bb2b"></script>
+<script src="assets/js/items.js?v=ffa98a46"></script>
 <script src="assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="assets/js/mfa.js?v=b3129732"></script>
 <script src="assets/js/pretty.js?v=ffb69ddd"></script>
@@ -262,7 +262,7 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 <script src="assets/js/route-plan-admin.js?v=6e4cdd45"></script>
 <script src="assets/js/review-ask.js?v=d2a4e16f"></script>
 <script src="assets/js/renseri-admin.js?v=6e80866c"></script>
-<script src="assets/js/ordre-liste.js?v=1565dd91"></script>
+<script src="assets/js/ordre-liste.js?v=9985a393"></script>
 <script src="assets/js/partners-admin.js?v=76b3394"></script>
 <script src="assets/js/min-loen.js?v=13d0e32a"></script>
 <script>
@@ -286,6 +286,8 @@ const PSTAT={unpaid:'ikke betalt',pending:'link sendt',paid:'betalt',refunded:'r
 const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revisor',skraedder:'Skrædder (butik)'};
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
+/* Privé-ordrer vises KUN i Admin → Privé (Farshid 26. dec 2026) – OD() er alle andre. Rute, betalinger og regnskab bruger D.orders med alt */
+const OD=()=>D.orders.filter(o=>!o.prive_id);
 /* Menuen (25. dec, Farshid «بساز»): 10 daglige punkter + 5 grupper. NAV_DAY/NAV_GROUPS er den eneste liste; nyt punkt = én linje her. */
 const NAV_DAY=[['dashboard','Dashboard'],['ordrer','Ordrer'],['rute','Ruter & chauffører'],['renseriet','Hos renseriet'],['kalender','Kalender'],['opkald','Opkald'],['kontor','Kontor',1],['skraedderi','Skrædderi',1],['taeppe','Tæppe',1],['prive','Privé',1]];
 const NAV_GROUPS=[
@@ -390,7 +392,7 @@ function giftMsg(c,k){const L=GIFT_TXT[c.lang]||GIFT_TXT.da,p=ORDER_PATH[c.lang]
 /* Kunder = alle fra ordrer (samlet efter telefon) + alle med konto (også uden ordre) */
 const nph=v=>{let x=String(v||'').replace(/[\s\-().]/g,'');if(/^00[1-9]/.test(x))x='+'+x.slice(2);if(/^[2-9]\d{7}$/.test(x))x='+45'+x;return x};
 function custMap(){const m={};
-  D.orders.forEach(o=>{const k=nph(o.phone);if(!k)return;const c=m[k]||(m[k]={key:k,name:o.name,phone:o.phone,email:o.email,address:o.address,n:0,sum:0,last:'',ids:[],at:'',ok:false,lang:'da',acc:false,created:'',first:'',act:''});/* tæl kun gennemførte/betalte ordrer (annullerede og ubetalte tæller ikke som stamkunde-ordrer) */if(o.status!=='annulleret'&&(o.paid||o.status==='leveret'))c.n++;if(o.created_at&&(!c.first||o.created_at<c.first))c.first=o.created_at;if((o.created_at||'')>c.act)c.act=o.created_at;c.ids.push(o.id);if(o.status!=='annulleret')c.sum+=amt(o);if((o.pickup_date||'')>c.last){c.last=o.pickup_date;c.name=o.name;c.address=o.address;c.email=o.email||c.email}if((o.created_at||'')>c.at){c.at=o.created_at||'';c.ok=!!o.offers_ok;c.lang=o.lang||'da'}});
+  OD().forEach(o=>{const k=nph(o.phone);if(!k)return;const c=m[k]||(m[k]={key:k,name:o.name,phone:o.phone,email:o.email,address:o.address,n:0,sum:0,last:'',ids:[],at:'',ok:false,lang:'da',acc:false,created:'',first:'',act:''});/* tæl kun gennemførte/betalte ordrer (annullerede og ubetalte tæller ikke som stamkunde-ordrer) */if(o.status!=='annulleret'&&(o.paid||o.status==='leveret'))c.n++;if(o.created_at&&(!c.first||o.created_at<c.first))c.first=o.created_at;if((o.created_at||'')>c.act)c.act=o.created_at;c.ids.push(o.id);if(o.status!=='annulleret')c.sum+=amt(o);if((o.pickup_date||'')>c.last){c.last=o.pickup_date;c.name=o.name;c.address=o.address;c.email=o.email||c.email}if((o.created_at||'')>c.at){c.at=o.created_at||'';c.ok=!!o.offers_ok;c.lang=o.lang||'da'}});
   const byMail=e=>Object.values(m).find(c=>c.email&&e&&c.email.toLowerCase()===e.toLowerCase());
   (D.custs||[]).forEach(a=>{const k=nph(a.phone);let c=(k&&m[k])||byMail(a.email);
     if(c){c.acc=true;c.uid=a.user_id||'';c.created=a.created_at||'';if(!c.email)c.email=a.email;if(a.created_at&&a.created_at<c.first)c.first=a.created_at;return}
@@ -434,7 +436,7 @@ function giftCard(c){const ok=offersOk(c),k=ui.giftDone&&ui.giftDone.k===c.key?u
 
 let navSec=null,navOpen='';
 function navHtml(){
-  const nNew=D.orders.filter(F_NEW).length,nRev=D.reviews.filter(r=>!r.visible).length,nC=D.complaints.filter(c=>c.status!=='resolved').length;
+  const nNew=OD().filter(F_NEW).length,nRev=D.reviews.filter(r=>!r.visible).length,nC=D.complaints.filter(c=>c.status!=='resolved').length;
   const num={ordrer:nNew,anmeldelser:nRev,klager:nC,kontor:kUnread(),medie:mUnread(),prive:JDPrive.n()},ser=k=>k[0]==='>'?isAdmin():canSec(k);
   const bdg=(n,kb)=>n?`<span class="badge${kb?' kb':''}">${n}</span>`:'';
   const row=([k,n],i)=>k[0]==='>'?`<button type="button" data-href="${k.slice(1)}">${esc(n)}</button>`:`<button type="button" data-sec="${k}" ${k===sec?'aria-current="page"':''}>${i?navIc(k):''}<span>${esc(n)}</span>${bdg(num[k],k==='kontor')}</button>`;
@@ -515,7 +517,7 @@ function render(msg=''){
   justSent=null;
   if(sec==='sikkerhed'&&$('mfaPanel'))JDMFA.panel(db,$('mfaPanel'));
   if(focusName){const f=$('main').querySelector(`form[data-form="${focusName[0]}"]`),x=f&&f.elements[focusName[1]];if(x&&x.focus)x.focus()}
-  if(isAdmin()){if(sec==='prive')JDPrive.attach($('main'),db,render);JDPrive.load(db,()=>{if(sec==='prive')render();else $('nav').innerHTML=navHtml()})}
+  if(isAdmin()){if(sec==='prive')JDPrive.attach($('main'),db,render,{toast,orders:()=>D.orders,services:()=>D.services.filter(s=>s.active),late:id=>{const x=(D.late||[]).find(y=>y.ref===id);return x?lateTxt(x):''}});JDPrive.load(db,()=>{if(sec==='prive')render();else $('nav').innerHTML=navHtml()})}
   if(sec==='taeppe'&&rugOpt()){JDRug.attach($('main'),rugOpt(),render);const i=rgF&&$('main').querySelector(rgF);if(i){i.focus();try{i.setSelectionRange(9,9)}catch(_){}}rugCost()}
   lbUpdate();
   if(sec==='rute'){routeLoad();routeMaps()}
@@ -618,7 +620,7 @@ function orderCard(o){
       ${apologyHtml(o)}${escHtml(o)}
       ${o.invoice_no?`<p class="hint" style="margin:6px 0">🧾 <a href="faktura.html?t=${esc(o.public_token)}" target="_blank" rel="noopener">Faktura nr. ${Number(o.invoice_no)}</a> · ${esc(dt(o.invoice_at))}</p>`:''}
       ${pays.length?`<div class="lines">${pays.map(p=>`<div><span>Betaling ${esc(p.method||'')} · ${esc(p.status)}${p.refunded_amount?' · refunderet '+kr(p.refunded_amount/100):''}</span><span>${kr(p.amount/100)}</span></div>`).join('')}</div>`:''}
-      ${isAdmin()&&!['leveret','annulleret'].includes(o.status)&&!o.paid&&o.payment_status==='unpaid'?JDItems.html(o,D.services.filter(s=>s.active!==false)):''}
+      ${isAdmin()&&!['leveret','annulleret'].includes(o.status)&&!o.paid&&o.payment_status==='unpaid'&&!o.prive_id?JDItems.html(o,D.services.filter(s=>s.active!==false)):''}
       ${garmentsHtml(o)}
       <p class="hint"><a href="${esc(link)}" target="_blank" rel="noopener">Kundens ordreside</a> · <button class="btn line sm" type="button" data-act="copyLink" data-link="${esc(link)}">Kopiér link</button></p>
     </div>
@@ -656,7 +658,7 @@ function garmentsHtml(o){const g=D.garments.filter(x=>x.order_id===o.id);if(!g.l
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pphoto]');if(!b)return;e.preventDefault();const r=await db.storage.from('garment-intake').createSignedUrl(b.dataset.pphoto,600);const u=r&&r.data&&r.data.signedUrl;if(!u){toast('Kunne ikke hente fotoet',true);return}
   const o=document.createElement('div');o.className='cbig';o.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:grid;place-items:center;cursor:zoom-out';o.innerHTML=`<img alt="Mærker" src="${esc(u)}" style="max-width:96vw;max-height:92vh;border-radius:8px">`;o.addEventListener('click',()=>o.remove());document.body.append(o)});
 function orderRow(o){return `<tr class="click" data-open="${Number(o.id)}"><td data-l="Ordre">${esc(o.tracking_code||'#'+o.id)}</td><td data-l="Kunde">${esc(o.name)}<br><span class="hint" style="margin:0">${esc(o.phone)}</span></td><td data-l="Afhentning">${esc(dk(o.pickup_date))}</td><td data-l="Status">${pills(o)}</td><td data-l="Beløb" class="n">${kr(amt(o))}</td></tr>`}
-function search(q){const all=D.orders.concat(D.test||[]);q=q.trim().toLowerCase().replace(/^#/,'');if(!q)return [];const digits=q.replace(/[\s+]/g,'');
+function search(q){const all=OD().concat(D.test||[]);q=q.trim().toLowerCase().replace(/^#/,'');if(!q)return [];const digits=q.replace(/[\s+]/g,'');
   return all.filter(o=>String(o.id)===q||(o.tracking_code||'').toLowerCase()===q||(o.tracking_code||'').toLowerCase()==='jd-'+q||(o.name||'').toLowerCase().includes(q)||(digits.length>=3&&/^\d+$/.test(digits)&&String(o.phone||'').replace(/\D/g,'').includes(digits))||(o.email||'').toLowerCase().includes(q)).sort((a,b)=>b.id-a.id)}
 
 /* 📋 Dagsrapport (kun admin): alt der skete på én dag – gemmes ikke, regnes altid frisk fra databasen */
@@ -767,7 +769,7 @@ let kReading=false;
 async function kMarkRead(){if(kReading||!isAdmin())return;const un=D.kr.filter(r=>!r.read_at);if(!un.length)return;kReading=true;
   for(const r of un){const {error}=await db.rpc('kontor_read',{p_id:r.id});if(!error)r.read_at=new Date().toISOString()}kReading=false;$('nav').innerHTML=navHtml()}
 /* 📊 Kilder i Kontor: nye kunder denne måned og hvor de kom fra (fuld oversigt under 📊 Kilder & annoncer) */
-function kilderCard(){const m=today().slice(0,7),live=D.orders.filter(o=>o.status!=='annulleret'),ph=o=>String(o.phone||'').replace(/\D/g,'')||String(o.email||'').toLowerCase();
+function kilderCard(){const m=today().slice(0,7),live=OD().filter(o=>o.status!=='annulleret'),ph=o=>String(o.phone||'').replace(/\D/g,'')||String(o.email||'').toLowerCase();
   const first=new Map();[...live].sort((x,y)=>x.created_at<y.created_at?-1:1).forEach(o=>{if(!first.has(ph(o)))first.set(ph(o),o.id)});
   const inM=live.filter(o=>(o.created_at||'').slice(0,7)===m),nw=inM.filter(o=>first.get(ph(o))===o.id);
   const NM={facebook:'Facebook',instagram:'Instagram',google:'Google',tiktok:'TikTok',qr:'QR / folder',flyer:'Folder',newsletter:'Nyhedsbrev',friend:'Ven eller familie',other:'Andet',direct:'Direkte / ukendt'};
@@ -882,19 +884,20 @@ opkald(){
   return h;
 },
 dashboard(){
-  const t=today(),live=D.orders.filter(o=>o.status!=='annulleret');
+  const t=today(),live=OD().filter(o=>o.status!=='annulleret'),drive=D.orders.filter(o=>o.status!=='annulleret');
   const sum=a=>a.reduce((x,o)=>x+amt(o),0);
   const dayO=live.filter(o=>o.pickup_date===t);
-  const c=s=>D.orders.filter(o=>s.includes(o.status)).length;
+  const c=s=>OD().filter(o=>s.includes(o.status)).length;
   const notCounted=a=>a.filter(o=>!o.amount_confirmed&&o.final_amount==null).length;
   /* I dag: det man skal gøre – hvert punkt fører direkte til stedet */
-  const pick=live.filter(o=>o.pickup_date===t&&['ny','bekræftet'].includes(o.status)).length,pickDone=live.filter(o=>o.pickup_date===t&&o.status==='hentet').length;
-  const del=live.filter(o=>o.delivery_date===t&&o.status==='klar').length,delDone=live.filter(o=>o.delivery_date===t&&o.status==='leveret').length;
-  const nNew=D.orders.filter(F_NEW).length,toCount=live.filter(o=>['hentet','i rens'].includes(o.status)&&!o.amount_confirmed).length;
+  const pick=drive.filter(o=>o.pickup_date===t&&['ny','bekræftet'].includes(o.status)).length,pickDone=drive.filter(o=>o.pickup_date===t&&o.status==='hentet').length;
+  const del=drive.filter(o=>o.delivery_date===t&&o.status==='klar').length,delDone=drive.filter(o=>o.delivery_date===t&&o.status==='leveret').length;
+  const nNew=OD().filter(F_NEW).length,toCount=live.filter(o=>['hentet','i rens'].includes(o.status)&&!o.amount_confirmed).length;
   const nRev=D.reviews.filter(r=>!r.visible).length,nC=D.complaints.filter(x=>x.status!=='resolved').length;
   const todo=[];
-  const late=D.late||[],nL=late.length;
+  const pv=new Set(D.orders.filter(o=>o.prive_id).map(o=>String(o.id)).concat((D.xp||[]).filter(x=>x.prive_id).map(x=>'x'+x.id))),late=(D.late||[]).filter(x=>!pv.has(x.ref)),nL=late.length,nP=(D.late||[]).length-nL;
   if(nL)todo.push(['⏰',`<b>${nL} ordre${nL===1?'':'r'} ${nL===1?'er forsinket':'er forsinkede'}</b><small>${late.slice(0,3).map(x=>`<span>${esc(String(x.name||x.code).trim().split(' ')[0])} · ${esc(lateTxt(x))}</span>`).join('')}${nL>3?`<span>og ${nL-3} mere</span>`:''}</small>`,'gov','late','late']);
+  if(nP)todo.push(['⏰',`<b>Privé: ${nP} ${nP===1?'er forsinket':'er forsinkede'}</b>`,'sec','prive','late']);
   if(setting('orders_open','true')==='false')todo.push(['🔒','Kunderne kan ikke bestille – der er lukket','sec','services']);
   if(pick||pickDone)todo.push(['🚗',`<b>${pick}</b> afhentning${pick===1?'':'er'}${pickDone?` <small>(${pickDone} klaret)</small>`:''}`,'route','pickup']);
   if(del||delDone)todo.push(['📦',`<b>${del}</b> levering${del===1?'':'er'}${delDone?` <small>(${delDone} klaret)</small>`:''}`,'route','delivery']);
@@ -934,7 +937,7 @@ kontor(){
 ordrer(){
   const t=today();
   if(ui.open){const o=D.orders.find(x=>x.id===ui.open)||(D.test||[]).find(x=>x.id===ui.open);if(o)return head('Ordre #'+Number(o.id),'',`<button class="btn line sm" type="button" data-act="closeOrder">‹ Tilbage</button>`)+orderCard(o)}
-  const X=JDOrd.page(ui.view,ui.q,ui.q?search(ui.q):null,D.orders,D.test||[]);
+  const X=JDOrd.page(ui.view,ui.q,ui.q?search(ui.q):null,OD(),D.test||[]);
   /* Ingen faner (Farshid 24. dec): kun dagene + søgning. Et filter kommer kun fra Dashboard («3 nye → Se dem») og kan fjernes igen */
   const FN={late:'Forsinkede',new:'Nye',progress:'I gang',ready:'Klar til levering',open:'Ikke færdige',done:'Leveret',off:'Annulleret'};
   return head(ui.q?'Søgning: '+esc(ui.q):FN[X.v]||'Ordrer',X.sub)+(ui.q||FN[X.v]?'<div class="tools"><button class="btn line" type="button" data-act="view" data-v="today">‹ Alle ordrer</button></div>':'')+X.html;
@@ -942,9 +945,9 @@ ordrer(){
 kalender(){
   const [y,m]=ui.month.split('-').map(Number),first=new Date(y,m-1,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
   const cells=[];for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);cells.push(d)}
-  const pc={},dc={};D.orders.filter(o=>o.status!=='annulleret').forEach(o=>{pc[o.pickup_date]=(pc[o.pickup_date]||0)+1;if(o.delivery_date)dc[o.delivery_date]=(dc[o.delivery_date]||0)+1});
+  const pc={},dc={};OD().filter(o=>o.status!=='annulleret').forEach(o=>{pc[o.pickup_date]=(pc[o.pickup_date]||0)+1;if(o.delivery_date)dc[o.delivery_date]=(dc[o.delivery_date]||0)+1});
   const title=first.toLocaleDateString('da-DK',{month:'long',year:'numeric'});
-  const pick=D.orders.filter(o=>o.pickup_date===ui.day&&o.status!=='annulleret'),del=D.orders.filter(o=>o.delivery_date===ui.day&&o.status!=='annulleret');
+  const pick=OD().filter(o=>o.pickup_date===ui.day&&o.status!=='annulleret'),del=OD().filter(o=>o.delivery_date===ui.day&&o.status!=='annulleret');
   return head('Kalender',esc(title)+' · <span class="pill">afhentning</span> <span class="pill" style="background:var(--navy);color:#fff">levering</span>',`<div class="tools" style="margin:0"><button class="btn line sm" type="button" data-act="mon" data-v="-1">‹ Forrige</button><button class="btn line sm" type="button" data-act="mon" data-v="0">I dag</button><button class="btn line sm" type="button" data-act="mon" data-v="1">Næste ›</button></div>`)+
   `<div class="card"><div class="cal">${['Man','Tir','Ons','Tor','Fre','Lør','Søn'].map(d=>`<div class="dn">${d}</div>`).join('')}${cells.map(d=>{const k=iso(d);return `<button type="button" data-act="day" data-v="${k}" class="${d.getMonth()!==m-1?'out':''} ${k===today()?'today':''}" aria-pressed="${k===ui.day}"><b>${d.getDate()}</b>${pc[k]?`<small title="afhentninger">${pc[k]} ↑</small>`:''}${dc[k]?`<small class="d" title="leveringer">${dc[k]} ↓</small>`:''}</button>`}).join('')}</div></div>
   <h2 style="margin:18px 0 10px">${esc(dk(ui.day))} · ${pick.length} afhentninger · ${del.length} leveringer</h2>
