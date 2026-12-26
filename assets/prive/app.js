@@ -46,13 +46,14 @@
   function news() {
     return D.news ? '<div class="su ny"><i>Nyhed</i><b>' + e(D.news.t) + '</b><span>' + e(D.news.b) + '</span>' + (D.news_ok == null ? '<div class="ja"><span>Vil du have besked om nyheder?</span><button data-o="1">Ja tak</button><button data-o="0">Nej</button></div>' : '') + '</div>' : '';
   }
-  /* «på torsdag» uden dato (Farshid 26. dec). Datoen vises kun, når det ikke er den førstkommende. */
+  /* Overskriften er «Vi kommer hver torsdag» (Farshid 26. dec kl. 14.23). Dag eller dato kun efter pause/spring over, ved helligdag på en torsdag, og når besøget ligger længere ude. */
   function when(s) { var n = Math.round((dt(s) - dt(iso(new Date()))) / 864e5); return n === 0 ? 'i dag' : n === 1 ? 'i morgen' : n > 0 && n < 8 ? 'på ' + wd(s) : wd(s) + ' ' + dm(s) }
+  function head(s) { var n = Math.round((dt(s) - dt(iso(new Date()))) / 864e5); return !D.pause_to && !D.skip && n >= 0 && n < 8 && dt(s).getDay() === 4 ? 'hver torsdag' : when(s) }
   function hd() { return D.skip && !D.bring && D.next && !D.pause_to ? D.next : D.day }
   /* Vi kommer altid; ét tryk på en tid = ja. «Ikke i denne uge» = vi kører ikke derhen (Farshid 26. dec) */
   function ask() {
     if (D.skip) return '<p class="nt">✓ Vi henter ikke din taske ' + when(D.day) + '.</p>' + (D.can && D.slot ? '<button class="o" style="margin-top:8px" data-s="' + e(D.slot) + '">Kom alligevel</button>' : D.can ? times() : '');
-    return (D.can ? '<b>Hvornår passer det dig?</b>' : '') + times() + '<p class="nt">' + (!D.can ? 'Tiden er lagt fast. Ring, hvis noget ændrer sig.' : D.chosen ? '✓ Vi kommer mellem ' + e(D.slot.replace('–', ' og ')) + '.' : D.slot ? 'Sidst valgte du ' + e(D.slot) + '.' : 'Vælg senest kl. 20 dagen før.') + '</p>' + (D.can ? '<button class="o" data-n>Ikke i denne uge</button>' : '');
+    return (D.can ? '<b>Hvornår passer det dig?</b>' : '') + times() + '<p class="nt">' + (!D.can ? 'Vi kommer ' + when(D.day) + '. Ring, hvis noget ændrer sig.' : D.chosen ? '✓ Vi kommer ' + when(D.day) + ' mellem ' + e(D.slot.replace('–', ' og ')) + '.' : D.slot ? 'Sidst valgte du ' + e(D.slot) + '.' : 'Vælg senest kl. 20 dagen før.') + '</p>' + (D.can ? '<button class="o" data-n>Ikke i denne uge</button>' : '');
   }
   function times() { return '<div class="ti">' + D.slots.map(function (s) { var y = s === D.slot && !D.skip && (D.chosen || !D.can); return '<button data-s="' + e(s) + '"' + (y ? ' class="on" aria-pressed="true"' : '') + (D.can ? '' : ' disabled') + '>' + e(s) + '</button>' }).join('') + '</div>' }
   /* Beskeder: appen skal ligge på telefonen (Apples regel), og kunden skal selv sige ja. Boksen bliver stående, til det er gjort. Svarer hun ikke på beskeden, får hun en SMS. */
@@ -76,7 +77,7 @@
   }
   function home() {
     var on = D.pause_to;
-    return LG + setup() + news() + '<div class="nx">' + (on ? '<span class="l">Pause til ' + dm(on) + '</span>' : D.skip && D.bring ? '<span class="l">Kun med dit rene tøj</span>' : '') + '<h1>Vi kommer' + (on || (D.skip && !D.bring) ? ' igen' : '') + '<br>' + when(hd()) + '</h1>' +
+    return LG + setup() + news() + '<div class="nx">' + (on ? '<span class="l">Pause til ' + dm(on) + '</span>' : D.skip && D.bring ? '<span class="l">Kun med dit rene tøj</span>' : '') + '<h1>Vi kommer' + (on || (D.skip && !D.bring) ? ' igen' : '') + '<br>' + head(hd()) + '</h1>' +
       (on ? '<button class="o" data-p="slut">Stop pausen</button>' : ask()) + '</div>' + er() + (D.fail ? '<div class="dn" style="border-color:#E0675B"><span><b>Kortet blev afvist</b><br>Skift kort, så prøver vi igen.</span><button data-k>Skift kort</button></div>' : '') + wishes() +
       kn('taske', 't', 'Min taske', D.orders.length ? 'Billeder og priser' : 'Bare fyld den') + kn('ekspres', 'x', 'Ekspres', 'Når det haster') + (D.rug_on ? kn('taeppe', 'r', 'Tæppe', 'Vi tager det med') : '') + GAR +
       '<button class="o" style="margin:18px 0 4px" data-v="ven">Anbefal os til en ven</button>' +
