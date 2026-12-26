@@ -32,16 +32,15 @@
     var N = { ekspres: 'Ekspres', taeppe: 'Tæppe', igen: 'Vask det igen' };
     return D.wishes.filter(function (w) { return w.kind === 'igen' || !w.day || w.day >= iso(new Date()) }).map(function (w) { return '<div class="dn"><span><b>✓ ' + N[w.kind] + '</b><br>' + (w.kind === 'igen' ? 'Vi ringer til dig.' : 'Vi henter ' + wd(w.day) + ' ' + dm(w.day) + '.') + '</span>' + (w.status === 'ny' ? '<button data-c="' + w.id + '">Fortryd</button>' : '') + '</div>' }).join('');
   }
-  /* Kunden deler selv via telefonens egen dele-menu (SMS, WhatsApp, Messenger …). Linket har taskens nummer, aldrig kundens nøgle. Ingen præmie for at dele. */
-  var del = false;
-  function vlink() { return 'https://justdry.dk/prive.html?jd_src=ven' + (D.bag && !DEMO ? '~' + D.bag : '') }
+  /* Anbefal: kundens egen SMS-app åbner med nummer og tekst klar, og hun trykker selv Send. Vi sender aldrig selv til vennen (uanmodet reklame). Linket har taskens nummer, aldrig kundens nøgle. Uden nummer vælger hun vennen i SMS-appen. */
   function ven() {
-    return page('Anbefal til en ven', '<p class="l">Send linket fra din egen telefon.</p><div style="height:16px"></div><button class="g" data-del>' + (del ? '✓ Linket er kopieret' : 'Send til en ven') + '</button>' + (window.JDQR ? '<p class="l c" style="margin-top:30px">Er I sammen? Lad din ven scanne her.</p><div class="qr">' + JDQR.svg(vlink(), 230) + '</div>' : ''));
+    return page('Anbefal os til en ven', '<label for="vn">Din vens mobilnummer</label><input type="tel" id="vn" inputmode="tel" autocomplete="off" maxlength="16">' + er() + '<button class="g" data-del>Send SMS</button>');
   }
   function share() {
-    var u = vlink(), t = 'Jeg får hentet mit tøj ved døren hver torsdag med JustDry Privé, og leveringen er gratis. Se, hvor nemt det er:';
-    if (navigator.share) return navigator.share({ text: t, url: u }).catch(function () { });
-    (navigator.clipboard ? navigator.clipboard.writeText(t + ' ' + u) : Promise.reject()).then(function () { del = true; draw(); setTimeout(function () { del = false; if (view === 'ven') draw() }, 2500) }).catch(function () { prompt('Kopiér linket', u) });
+    var n = document.getElementById('vn').value.replace(/[^\d+]/g, '').replace(/^00/, '+'); if (/^(45)?[2-9]\d{7}$/.test(n)) n = '+45' + n.slice(-8);
+    if (n && !/^\+\d{8,15}$/.test(n)) { var v = document.getElementById('vn').value; msg = 'Nummeret er forkert. Skriv 8 cifre.'; draw(); var i = document.getElementById('vn'); i.value = v; i.focus(); return }
+    msg = ''; var t = 'Jeg får hentet mit tøj ved døren hver torsdag med JustDry Privé, og leveringen er gratis. Se, hvor nemt det er: https://justdry.dk/prive.html?jd_src=ven' + (D.bag && !DEMO ? '~' + D.bag : '');
+    location.href = 'sms:' + n + (IOS ? '&' : '?') + 'body=' + encodeURIComponent(t);
   }
   /* Nyhed fra Admin → Privé. Kortet ses af alle; besked på telefonen kun til dem, der selv har sagt ja (markedsføringsloven § 10). */
   function news() {
@@ -78,7 +77,7 @@
     return LG + setup() + news() + '<div class="nx"><span class="l">' + (on ? 'Pause til ' + dm(on) + '. Vi kommer igen' : D.skip ? (D.bring ? 'Vi kommer kun med dit rene tøj' : 'Vi kommer igen') : D.chosen || !D.can ? 'Vi kommer' : 'Skal vi komme?') + '</span><h1>' + cap(wd(hd())) + '<br>' + dm(hd()) + '</h1>' +
       (on ? '<button class="o" data-p="slut">Stop pausen</button>' : ask()) + '</div>' + er() + (D.fail ? '<div class="dn" style="border-color:#E0675B"><span><b>Kortet blev afvist</b><br>Skift kort, så prøver vi igen.</span><button data-k>Skift kort</button></div>' : '') + wishes() +
       kn('taske', 't', 'Min taske', D.orders.length ? 'Billeder og priser' : 'Bare fyld den') + kn('ekspres', 'x', 'Ekspres', 'Når det haster') + (D.rug_on ? kn('taeppe', 'r', 'Tæppe', 'Vi tager det med') : '') + GAR +
-      '<button class="o" style="margin:18px 0 4px" data-v="ven">Anbefal til en ven</button>' +
+      '<button class="o" style="margin:18px 0 4px" data-v="ven">Anbefal os til en ven</button>' +
       '<div class="nb">' + (on ? '' : '<button data-v="pause">Hold pause</button>') + '<button data-v="mere">Mit kort og mere</button></div>';
   }
   function kn(v, i, a, b) { return '<button class="kn" data-v="' + v + '">' + ic(i) + '<div><b>' + a + '</b><span>' + b + '</span></div><i>›</i></button>' }
@@ -132,6 +131,7 @@
     else if (d.p) { var i = document.getElementById('pd'); if (!i.value) { i.focus(); if (i.showPicker) try { i.showPicker() } catch (_) { } return } act('prive_pause', { p_to: i.value }, function () { view = ''; history.replaceState({}, ''); scrollTo(0, 0) }) }
     else if ('k' in d) card(); else if ('r' in d) load(); else if ('i' in d && inst) { var q = inst; inst = null; q.prompt(); q.userChoice.then(draw, draw) } else if ('e' in d) rpc('prive_stop').then(function () { D.status = 'stoppet'; plain('Tak for denne gang.', '<p class="l c">Vi leverer dit tøj og henter taskerne.</p>' + CALL) }).catch(function () { msg = 'Prøv igen – eller ring 53 25 67 70.'; draw() });
   });
+  M.addEventListener('input', function (x) { if (x.target.id === 'vn' && msg) { msg = ''; var r = M.querySelector('.er'); if (r) r.textContent = '' } });
   addEventListener('beforeinstallprompt', function (x) { x.preventDefault(); inst = x; if (D && D.status === 'aktiv' && (!view || view === 'mere')) draw() });
   addEventListener('appinstalled', function () { inst = null });
   if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('/sw.js').catch(function () { });
