@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>/* 19. dec (Farshid): ingen gemt kurv – ny tom kurv hver gang (undtagen retur fra afbrudt betaling) */try{if(!/[?&](ppc|pp|xppc|igen)=/.test(location.search))localStorage.removeItem('jd_cart')}catch(e){}</script>
+<script>/* 19. dec (Farshid): ingen gemt kurv – ny tom kurv hver gang (undtagen retur fra afbrudt betaling) */try{if(!/[?&](ppc|pp|xppc|igen)=/.test(location.search))localStorage.removeItem('jd_cart');
+/* 26. dec: ?kurv=shirt:2,suit:1 = tøj valgt i prislisten på forsiden/en byside */var km=/[?&]kurv=([^&#]+)/.exec(location.search);if(km){var ki={};decodeURIComponent(km[1]).split(',').forEach(function(x){var m=/^([a-z0-9-]{2,30}):(\d{1,2})$/.exec(x);if(m&&+m[2]>0&&+m[2]<=50)ki[m[1]]=+m[2]});if(Object.keys(ki).length)localStorage.setItem('jd_cart',JSON.stringify({v:1,items:ki,coupon:null,at:Date.now()}));var ku=new URL(location.href);ku.searchParams.delete('kurv');history.replaceState(history.state,'',ku.pathname+ku.search+ku.hash)}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reinigung buchen – JustDry</title>
@@ -283,6 +284,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
     <style>.rugc{display:flex;align-items:center;gap:13px;width:100%;margin:0 0 10px;padding:11px 14px;text-align:left;border:1.5px solid #C9A45A;border-radius:14px;background:linear-gradient(120deg,#0F2E4D,#0A2440);color:#fff;font:14px/1.4 Inter,system-ui,sans-serif;cursor:pointer}.rugc[hidden]{display:none}.rugc svg{flex:0 0 38px;width:38px;height:auto}.rugc>span{flex:1;min-width:0}.rugc strong{display:flex;align-items:center;gap:8px;margin-bottom:3px;font:600 21px/1.15 "Cormorant Garamond",serif}.rugc small{padding:2px 7px;border-radius:99px;background:#C9A45A;color:#071D32;font:700 10px/1.3 Inter,sans-serif;letter-spacing:.08em}.rugc .rp{display:flex;justify-content:space-between;gap:10px;color:#C9D4DF}.rugc .rp b{color:#E9CC88;font-weight:600;white-space:nowrap}.wfn a{color:#E9CC88;font-weight:600;white-space:nowrap;text-decoration:none;display:inline-block;padding:4px 0}</style>
     <button type="button" class="rugc" id="rugc" aria-expanded="false" hidden><svg viewBox="0 0 92 124" aria-hidden="true"><g fill="none" stroke="#C9A45A"><path d="M10 4v7M18 4v7M26 4v7M34 4v7M42 4v7M50 4v7M58 4v7M66 4v7M74 4v7M82 4v7M10 113v7M18 113v7M26 113v7M34 113v7M42 113v7M50 113v7M58 113v7M66 113v7M74 113v7M82 113v7" stroke-width="1.6"/><rect x="5" y="11" width="82" height="102" rx="1.5" stroke-width="2" fill="#123253"/><rect x="11" y="17" width="70" height="90"/><rect x="19" y="25" width="54" height="74" stroke-width="1.4" fill="#071D32"/><path d="M46 32 66 62 46 92 26 62Z" stroke-width="1.6"/><path d="M46 44 58 62 46 80 34 62Z" fill="#C9A45A" stroke="none"/><path d="M46 53 52 62 46 71 40 62Z" fill="#071D32" stroke="none"/><path d="M19 25h12L19 41zM73 25H61l12 16zM19 99h12L19 83zM73 99H61l12-16z" fill="#C9A45A" stroke="none" opacity=".75"/></g></svg><span><strong>Teppichwäsche <small>NEU</small></strong><span class="rp"><span>Maschinell gewebt</span><b id="rugA"></b></span><span class="rp"><span>Handgeknüpft</span><b id="rugB"></b></span></span></button>
     <div class="tabs" role="group" aria-label="Kategorien" id="tabs"></div>
+    <h3 class="plh" id="plh"></h3>
     <ul class="items" id="items"></ul>
     </div>
   </section>
@@ -375,6 +377,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
     <button class="pwa-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/><path d="M10.5 18.5h3"/></svg>App installieren</button>
   </div>
 </footer>
+<script src="../assets/js/prisliste.js?v=3e50d6f9"></script>
 <script src="../config.js?v=cd66ca26"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="../assets/js/chat.js?v=504a44ca" defer></script>
@@ -501,13 +504,13 @@ const cart=new Map();                  // key -> qty   (key = id when live, code
 const keyOf=s=>s.id!=null?'i'+s.id:'c'+s.code;
 let cur='popular',coupon=null,quote=null,places=null,live=false;
 
-function cats(){return [{key:'popular',name:T.popular}].concat(CATS)}
+function cats(){return window.JDPL?JDPL.cats().filter(c=>c.key==='popular'||SERVICES.some(s=>JDPL.cat(s)===c.key)):[{key:'popular',name:T.popular}].concat(CATS)}
 window.JD_NSERV=()=>SERVICES.filter(bagOk).length;
-function list(){return (cur==='all'?SERVICES.slice():cur==='popular'?SERVICES.filter(s=>s.popular):cur==='rugs'?SERVICES.filter(JDRUG):SERVICES.filter(s=>s.cat===cur)).filter(bagOk)}
+function list(){return (cur==='all'?SERVICES.slice():cur==='popular'?SERVICES.filter(s=>s.popular):cur==='rugs'?SERVICES.filter(JDRUG):SERVICES.filter(s=>(window.JDPL?JDPL.cat(s):s.cat)===cur)).filter(bagOk)}
 function qtyBtns(s,q){const n=esc(s.name);return `<span class="q"><button type="button" data-k="${keyOf(s)}" data-d="-1" aria-label="${esc(fill(T.remove,{name:s.name}))}" ${q?'':'disabled'}>−</button><output aria-live="polite">${q}</output><button type="button" class="plus" data-k="${keyOf(s)}" data-d="1" aria-label="${esc(fill(T.add,{name:s.name}))}" ${q>=50||(JDKG(s)&&q>=1)?'disabled':''}>+</button></span>`}
 function drawRug(){const c=$('rugc');if(!c)return;const a=SERVICES.find(s=>s.code==='rug'),b=SERVICES.find(s=>s.code==='rug-hand');c.hidden=!(a&&b);if(c.hidden){if(cur==='rugs')cur='popular';return}$('rugA').textContent=a.price+' DKK/m²';$('rugB').textContent=b.price+' DKK/m²';c.setAttribute('aria-expanded',String(cur==='rugs'))}
 $('rugc').addEventListener('click',()=>{if(cur==='rugs')cur=window.jdRugFrom||'popular';else{window.jdRugFrom=cur;cur='rugs'}drawTabs();drawItems();drawCart()});
-function drawTabs(){drawRug();$('tabs').innerHTML=cats().map(c=>`<button type="button" data-c="${esc(c.key)}" aria-pressed="${c.key===cur}">${esc(c.name)}</button>`).join('')}
+function drawTabs(){drawRug();$('tabs').innerHTML=cats().map(c=>`<button type="button" data-c="${esc(c.key)}" aria-pressed="${c.key===cur}">${esc(c.name)}</button>`).join('');const h=$('plh'),c=cats().find(c=>c.key===cur);if(h){h.hidden=!c;h.textContent=c?c.name:''}}
 function drawItems(){$('items').innerHTML=list().map(s=>{const q=cart.get(keyOf(s))||0;return `<li class="${q?'on':''}"><span class="n">${esc(JDRUG(s)?s.name.replace(/\s*\(.*\)/,''):s.name)}</span><span class="p">${money(s.price)}${JDRUG(s)?'/m²':JDKG(s)?'/kg':''}</span>${qtyBtns(s,q)}</li>`}).join('')}
 function lines(){return [...cart].map(([k,q])=>({s:SERVICES.find(x=>keyOf(x)===k),q})).filter(x=>x.s)}
 function local(){
@@ -1062,7 +1065,10 @@ var h=document.querySelector('header');var off=(h?h.getBoundingClientRect().heig
 var man=false;['touchstart','wheel'].forEach(function(k){addEventListener(k,function(){man=true},{once:true,passive:true})});window.scrollTo({top:window.scrollY+dd(),behavior:'smooth'});[500,1000,1600].forEach(function(ms){setTimeout(function(){var d=dd();if(!man&&Math.abs(d)>6)window.scrollTo({top:window.scrollY+d,behavior:ms<1600?'smooth':'auto'})},ms)})},true)})();</script>
 <!-- 19. dec (v13.10, Farshid: «همین مدل اکسپرس رو میاری توی عادی»): bestil i ekspres-look – flad tøjliste med «Vis alle», guld-stepper, flydende kurv-bjælke «N stk. · X kr. / Mangler …  Bestil →», guld-kort -->
 <style>
-#tabs,#ch{display:none!important}
+#ch{display:none!important}
+/* 26. dec (Farshid): prislisten i kategorier – knapperne kommer fra assets/js/prisliste.js */
+#tabs{flex-wrap:wrap;overflow:visible;margin:6px 0 0;padding:0}#tabs button{padding:0 15px}#tabs button[aria-pressed=true]{font-weight:600}
+.plh{font:600 26px/1.2 "Cormorant Garamond",serif;color:#E9CC88;margin:20px 0 4px}.plh[hidden],.jdMore[hidden]{display:none!important}
 #catalog{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 #items{list-style:none;margin:0;padding:0}
 #items li{display:flex!important;align-items:center;gap:10px;min-height:54px;border:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important;border-radius:0!important;background:none!important;padding:0!important;font-size:15px;color:#E8EEF4}
@@ -1098,7 +1104,7 @@ var all=false,btn=document.createElement('button');btn.type='button';btn.id='jdM
 function setCat(c){var b=document.createElement('button');b.type='button';b.dataset.c=c;b.style.display='none';tabs.appendChild(b);b.click()}
 /* 25. dec (Farshid): i tæppe-visningen er knappen «Tilbage» – til den menu, kunden kom fra */
 function rugs(){var r=$('rugc');return !!r&&!r.hidden&&r.getAttribute('aria-expanded')==='true'}
-function lab(){var n=0;try{n=window.JD_NSERV()}catch(_){n=0}btn.textContent=rugs()?'← Zurück':all?S[1]:S[0].replace('{n}',n||'')}
+function lab(){var n=0;try{n=window.JD_NSERV()}catch(_){n=0}btn.hidden=!rugs();btn.textContent='← Zurück'}
 btn.onclick=function(){if(rugs()){$('rugc').click();lab();var k=$('catalog');k&&k.scrollIntoView({block:'start'});return}var y=btn.getBoundingClientRect().top;all=!all;setCat(all?'all':'popular');lab();if(!all){var c=$('catalog');c&&c.scrollIntoView({block:'start'})}else window.scrollBy(0,btn.getBoundingClientRect().top-y)};
 setTimeout(lab,0);new MutationObserver(lab).observe(items,{childList:true});
 /* Flydende kurv-bjælke som ekspres */
