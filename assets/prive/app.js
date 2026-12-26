@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   var C = window.JUSTDRY, S = C.supabaseUrl.replace(/\/$/, ''), M = document.getElementById('m'), H = { 'Content-Type': 'application/json', apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + C.supabaseAnonKey };
-  var DEMO = /^#demo(-aften)?$/.test(location.hash), AFT = location.hash === '#demo-aften' /* aftenen før: tiden er lagt */, T = null, D = null, view = '', msg = '', xd = null, xr = null, ph = {}, busy = false, inst = null;
+  var DEMO = /^#demo(-aften|-sted)?$/.test(location.hash), STED = /-sted$/.test(location.hash) /* linket i aften-SMS'en: kun hvor tasken står */, AFT = STED || location.hash === '#demo-aften' /* aftenen før: tiden er lagt */, T = null, D = null, view = STED ? 'sted' : '', msg = '', xd = null, xr = null, ph = {}, busy = false, inst = null;
   function mem(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch (e) { } return null }
-  var h = (/^#([0-9a-f]{32})$/.exec(location.hash) || [])[1]; if (!DEMO) { T = h || mem('jd_prive'); if (h) mem('jd_prive', h) }
+  var h = (/^#([0-9a-f]{32})(-sted)?$/.exec(location.hash) || [])[1]; if (!DEMO) { T = h || mem('jd_prive'); if (h) mem('jd_prive', h) }
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';' }) }
   var DN = ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'], MN = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december'];
   function dt(s) { var a = String(s).split('-'); return new Date(+a[0], a[1] - 1, +a[2]) }
@@ -54,17 +54,17 @@
   function when(s) { var n = Math.round((dt(s) - dt(iso(new Date()))) / 864e5); return n === 0 ? 'i dag' : n === 1 ? 'i morgen' : n > 0 && n < 8 ? 'på ' + wd(s) : wd(s) + ' ' + dm(s) }
   function head(s) { var n = Math.round((dt(s) - dt(iso(new Date()))) / 864e5); return !D.pause_to && !D.skip && !D.time && n >= 0 && n < 8 && dt(s).getDay() === 4 ? 'hver torsdag' : when(s) }
   function hd() { return D.skip && !D.bring && D.next && !D.pause_to ? D.next : D.day }
-  /* Vi siger tiden aftenen før – kunden vælger den ikke (Farshid 26. dec kl. 15.21). Når den er lagt, kan hun sige, hvor tasken står; det huskes til næste gang. */
+  /* Vi siger tiden aftenen før – kunden vælger den ikke (Farshid 26. dec kl. 15.21). Forsiden siger KUN, hvornår vi kommer; stedet vælges på linket i SMS'en (view «sted»), og «Ikke i denne uge» ligger i Min profil (Farshid 26. dec kl. 15.46: «اینجا اینقدر شلوغ نکن») */
   function klo(x) { var a = x.split('.'); return +a[0] + (a[1] === '00' ? '' : '.' + a[1]) }
+  function tid() { return '<b class="kl">mellem kl. ' + klo(D.time[0]) + ' og ' + klo(D.time[1]) + '</b>' }
   function ask() {
-    if (D.skip) return '<p class="nt">✓ Vi henter ikke din taske ' + when(D.day) + '.</p>' + (D.back ? '<button class="o" data-come>Kom alligevel</button>' : '');
-    return (D.skipped ? '<p class="nt">✓ Vi henter ikke din taske ' + when(D.skipped) + '.</p>' : '') + (D.time ? '<b class="kl">mellem kl. ' + klo(D.time[0]) + ' og ' + klo(D.time[1]) + '</b>' + sted() : '<p class="nt">Aftenen før siger vi, hvad tid.</p>') +
-      (D.can ? '<button class="o" data-n>Ikke i denne uge</button>' : D.time ? '' : '<p class="nt">Ring, hvis noget ændrer sig.</p>');
+    var x = D.skip ? D.day : D.skipped;
+    return (x ? '<p class="nt">✓ Vi henter ikke din taske ' + when(x) + '.</p>' : '') + (D.skip ? '' : D.time ? tid() : '<p class="nt">Vi skriver tiden aftenen før, ca. kl. 21.</p>');
   }
   var DOR = 'Ved hoveddøren', GAR1 = 'I garagen', pm = '';
   function sted() {
     var y = function (v, t, p) { var on = D.place === p; return '<button data-pl="' + (on ? '' : v) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><i>✓ </i>' + t + '</button>' };
-    return '<div class="st"><b>Ikke hjemme?</b><div class="dg">' + y('dor', 'Ved døren', DOR) + y('garage', 'I garagen', GAR1) + '</div>' + (D.vt || DEMO ? '<label class="o fo">' + (D.photo ? '✓ Billedet er sendt' : 'Tag et billede af stedet') + '<input type="file" accept="image/*" capture="environment" id="pf"></label>' : '') + (pm ? '<p class="er" role="alert">' + pm + '</p>' : '') + '</div>';
+    return '<button class="bk" data-b>‹ Forside</button><div class="nx"><h1>Vi kommer<br>' + when(D.day) + '</h1>' + tid() + '</div><div class="st"><b>Ikke hjemme?</b><div class="dg">' + y('dor', 'Ved døren', DOR) + y('garage', 'I garagen', GAR1) + '</div>' + (D.vt || DEMO ? '<label class="o fo">' + (D.photo ? '✓ Billedet er sendt' : 'Tag et billede af stedet') + '<input type="file" accept="image/*" capture="environment" id="pf"></label>' : '') + (pm ? '<p class="er" role="alert">' + pm + '</p>' : '') + '</div>' + er() + (D.can ? '<div class="nb"><button data-n>Ikke i denne uge</button></div>' : '');
   }
   /* Billede af stedet: gøres mindre på telefonen og gemmes på ugens ordre (samme vej som på ordre.html) */
   function shot(f) {
@@ -183,12 +183,13 @@
     var m = D.me || {}, dn = function (a, b, x) { return '<div class="dn"><span><b>' + a + '</b><br>' + b + '</span>' + x + '</div>' };
     return page('Min profil', '<div class="f mi">' + [['Adresse', m.address], ['Mobil', tlf(m.phone)], ['E-mail', m.email]].concat(D.bag ? [['Taske', 'Nr. ' + D.bag]] : []).map(function (x) { return '<div class="r"><span><small>' + x[0] + '</small>' + e(x[1] || '–') + '</span></div>' }).join('') + '</div>' + (ok ? '<p class="nt" role="status">✓ Gemt. Vi bruger det fra nu af.</p>' : '') + '<button class="o" style="margin:12px 0 22px" data-ret>Ret</button>' + er() +
       dn('Kort •••• ' + e(D.card || ''), 'Vi trækker først, når du har set billeder og priser.', '<button data-k>Skift</button>') +
+      (D.pause_to ? '' : D.skip ? dn('Ikke i denne uge', 'Vi kommer igen ' + when(D.next || D.day) + '.', D.back ? '<button data-come>Kom alligevel</button>' : '') : D.can ? dn('Ikke i denne uge?', 'Så springer vi ' + when(D.day).replace(/^på /, '') + ' over.', '<button data-n>Spring over</button>') : '') +
       (D.pause_to ? dn('Pause', 'Til ' + dm(D.pause_to), '<button data-p="slut">Stop pausen</button>') : dn('Skal du rejse?', 'Så holder vi pause.', '<button data-v="pause">Hold pause</button>')) +
       dn('Nyheder på telefonen', D.news_ok ? 'Slået til' : 'Slået fra', '<button data-o="' + (D.news_ok ? 0 : 1) + '">' + (D.news_ok ? 'Slå fra' : 'Slå til') + '</button>') + setup() + CALL + '<div class="nb"><button data-v="stop">Stop som kunde</button><a class="lk" style="padding:8px" href="prive.html#vilkaar">Vilkår</a></div>');
   }
   function draw() {
-    var x;
-    if (view === 'ordrer') x = bag(); else if (view === 'ekspres') x = xp(); else if (view === 'pause') x = pause(); else if (view === 'mere') x = mere(); else if (view === 'ven') x = ven();
+    var x; if (view === 'sted' && (!D.time || D.skip)) view = '';
+    if (view === 'sted') x = sted(); else if (view === 'ordrer') x = bag(); else if (view === 'ekspres') x = xp(); else if (view === 'pause') x = pause(); else if (view === 'mere') x = mere(); else if (view === 'ven') x = ven();
     else if (view === 'taeppe') x = page('Tæppe', '<p class="l">Vi tager det med ' + wd(D.day) + ' ' + dm(D.day) + '. Vi måler det hos dig og siger prisen, før vi kører.</p>' + er() + '<div style="height:20px"></div><button class="g" data-w="taeppe">Tag mit tæppe med</button>');
     else if (view === 'stop') x = page('Stop som kunde', '<p class="l">Vi leverer dit tøj og henter taskerne. Du kan altid komme tilbage.</p>' + er() + '<div style="height:18px"></div><button class="o" data-e>Ja, stop</button><div style="height:12px"></div><button class="g" data-b>Nej, bliv</button>');
     else x = home();
@@ -207,7 +208,7 @@
     if (d.a) return toggle(d.a); if ('m' in d) { more = true; return draw() }
     if ('ret' in d) { ret = D.me || {}; ok = false; return draw() } if ('luk' in d) { ret = null; msg = ''; return draw() } if ('gem' in d) return gem();
     if ('del' in d) return share(); if (d.o) return act('prive_news_ok', { p_on: d.o === '1' });
-    if ('b' in d) { if (history.state && history.state.v) history.back(); else go('') } else if (d.v) go(d.v); else if ('pl' in d) act('prive_place', { p_place: d.pl || null }, function () { if (!D.place) D.photo = false }); else if ('come' in d) act('prive_come'); else if ('n' in d) act('prive_skip'); else if ('u' in d) { if (DEMO) { son = true; return draw() } Notification.requestPermission().then(sub).then(draw) } else if (d.x) { xd = d.x; draw() } else if (d.d) qty(b); else if ('xf' in d) { xf = false; draw() }
+    if ('b' in d) { if (history.state && history.state.v) history.back(); else go('') } else if (d.v) go(d.v); else if ('pl' in d) act('prive_place', { p_place: d.pl || null }, function () { if (!D.place) D.photo = false }); else if ('come' in d) act('prive_come'); else if ('n' in d) act('prive_skip', null, function () { if (view === 'sted') view = '' }); else if ('u' in d) { if (DEMO) { son = true; return draw() } Notification.requestPermission().then(sub).then(draw) } else if (d.x) { xd = d.x; draw() } else if (d.d) qty(b); else if ('xf' in d) { xf = false; draw() }
     else if (d.w) {
       var it = d.w === 'ekspres' ? Object.keys(xq).filter(function (n) { return xq[n] > 0 }).map(function (n) { return { n: n, q: xq[n] } }) : null, xday = d.w === 'ekspres' ? xd : null;
       act('prive_wish', { p_kind: d.w, p_day: xday, p_note: null, p_items: it }, function () { /* videre til Mine ordrer med den nye åben */
@@ -225,6 +226,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && D && D.status === 'aktiv' && !DEMO && !view) load() });
   var cs = (/[?&]kort=([^&]+)/.exec(location.search) || [])[1];
   if (!DEMO && !T) return gone();
-  history.replaceState({}, '', location.pathname + '#' + (DEMO ? AFT ? 'demo-aften' : 'demo' : T)); /* nøglen bliver i adressen, så hjemmeskærms-appen på iPhone også har den */
+  history.replaceState({}, '', location.pathname + '#' + (DEMO ? STED ? 'demo-sted' : AFT ? 'demo-aften' : 'demo' : T)); /* nøglen bliver i adressen, så hjemmeskærms-appen på iPhone også har den */
   if (cs && cs !== 'nej' && !DEMO) { plain('Et øjeblik …', ''); fn('prive-card', { t: T, s: decodeURIComponent(cs) }).catch(function () { }).then(load) } else load().then(function () { if (D && D.status === 'aktiv' && canPush() && Notification.permission === 'granted') sub().then(function () { if (!view) draw() }) });
 })();
