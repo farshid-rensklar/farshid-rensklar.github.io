@@ -190,6 +190,7 @@
     if (ret) return ret1();
     var m = D.me || {}, dn = function (a, b, x) { return '<div class="dn"><span><b>' + a + '</b><br>' + b + '</span>' + x + '</div>' };
     return page('Min profil', '<div class="f mi">' + [['Adresse', m.address], ['Mobil', tlf(m.phone)], ['E-mail', m.email]].concat(D.bag ? [['Taske', 'Nr. ' + D.bag]] : []).map(function (x) { return '<div class="r"><span><small>' + x[0] + '</small>' + e(x[1] || '–') + '</span></div>' }).join('') + '</div>' + (ok ? '<p class="nt" role="status">✓ Gemt. Vi bruger det fra nu af.</p>' : '') + '<button class="o" style="margin:12px 0 22px" data-ret>Ret</button>' + er() +
+      dn('Priser', 'Faste priser. Levering er altid gratis.', '<button data-v="priser">Se priser</button>') +
       dn('Kort •••• ' + e(D.card || ''), 'Vi trækker først, når du har set billeder og priser.', '<button data-k>Skift</button>') +
       (D.pause_to ? '' : D.skip ? dn('Ikke i denne uge', 'Vi kommer igen ' + when(D.next || D.day) + '.', D.back ? '<button data-come>Kom alligevel</button>' : '') : D.can ? dn('Ikke i denne uge?', 'Så springer vi ' + when(D.day).replace(/^på /, '') + ' over.', '<button data-n>Spring over</button>') : '') +
       (D.pause_to ? dn('Pause', 'Til ' + dm(D.pause_to), '<button data-p="slut">Stop pausen</button>') : dn('Skal du rejse?', 'Så holder vi pause.', '<button data-v="pause">Hold pause</button>')) +
@@ -198,10 +199,10 @@
   function draw() {
     var x; if (view === 'sted' && (!D.time || D.skip)) view = '';
     if (view === 'sted') x = sted(); else if (view === 'ordrer') x = bag(); else if (view === 'ekspres') x = xp(); else if (view === 'pause') x = pause(); else if (view === 'mere') x = mere(); else if (view === 'ven') x = ven();
-    else if (view === 'taeppe') x = rug();
+    else if (view === 'taeppe') x = rug(); else if (view === 'priser') x = page('Priser', '<p class="l">Faste priser. Levering er altid gratis.</p><div id="prl"></div>');
     else if (view === 'stop') x = page('Stop som kunde', '<p class="l">Vi leverer dit tøj og henter taskerne. Du kan altid komme tilbage.</p>' + er() + '<div style="height:18px"></div><button class="o" data-e>Ja, stop</button><div style="height:12px"></div><button class="g" data-b>Nej, bliv</button>');
     else x = home();
-    M.innerHTML = x + '<div style="height:34px"></div>'; if (view === 'ekspres' && !xr && !xf) xpris();
+    M.innerHTML = x + '<div style="height:34px"></div>'; if (view === 'ekspres' && !xr && !xf) xpris(); if (view === 'priser') JDPris(document.getElementById('prl'));
     if (view === 'ordrer' && op) photos(op); if (view === 'mere' && ret) geo = JDAdr(document.getElementById('ma'), document.getElementById('ms'));
   }
   function card() { if (DEMO) { msg = 'Her åbner Stripe, hvor kunden skriver sit kort.'; return draw() } if (busy) return; busy = true; fn('prive-card', { t: T }).then(function (j) { busy = false; if (/^https:\/\/checkout\.stripe\.com\//.test(j.url || '')) location.href = j.url; else throw 0 }).catch(function () { busy = false; msg = 'Kortsiden kunne ikke åbnes. Prøv igen – eller ring 53 25 67 70.'; D.status === 'ny' ? needCard() : D.status === 'stoppet' ? load() : draw() }) }
