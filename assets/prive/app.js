@@ -14,7 +14,7 @@
   function kr(n) { return Math.round(+n || 0).toString().replace(/\B(?=(\d{3})+$)/g, '.') + ' kr.' }
   var IC = { t: 'M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2', x: 'M13 3 5 14h6l-1 7 8-11h-6z', r: 'M5 6h14v12H5zM8 9h8v6H8zM5 6V4M9 6V4M12 6V4M15 6V4M19 6V4M5 20v-2M9 20v-2M12 20v-2M15 20v-2M19 20v-2', g: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4' };
   function ic(k) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[k] + '"/></svg>' }
-  var LG = '<img class="lg" src="assets/brand/logo-light.png" alt="JustDry" width="92" height="93"><div class="pr">PRIVÉ</div>', GAR = '<div class="gar">' + ic('g') + '<div><b>Ikke tilfreds?</b><span>Vi vasker det igen – gratis.</span></div></div>', CALL = '<a class="o" style="margin-top:14px" href="tel:+4553256770">Ring 53 25 67 70</a>';
+  var LG = '<img class="lg" src="assets/brand/logo-light.png" alt="JustDry" width="92" height="93"><div class="pr">PRIVÉ</div>', GAR = '<button class="gar" data-v="klage">' + ic('g') + '<div><b>Ikke tilfreds?</b><span>Vi vasker det igen – gratis.</span></div><i>›</i></button>', CALL = '<a class="o" style="margin-top:14px" href="tel:+4553256770">Ring 53 25 67 70</a>';
   function dord(d, k, l) { /* eksempel: rigtige tøjfotos (Pexels, gratis) */
     var F = { 'Jakkesæt': 'jakkesaet', 'Skjorte': 'skjorte', 'Kjole': 'kjole', 'Frakke': 'frakke' }, o = { token: '', id: k, kind: 'taske', day: iso(add(d, -7 * k)), status: k > 1 ? 'leveret' : 'i rens', billed: true, paid: true, total: 0, lines: [] };
     ph['taske' + k] = l.map(function (x) { o.lines.push({ n: (x[1] > 1 ? x[1] + ' × ' : '') + x[0], kr: x[1] * x[2] }); o.total += x[1] * x[2]; return { u: 'assets/prive/demo-' + F[x[0]] + '.jpg', c: x[0] } }); return o;
@@ -34,7 +34,7 @@
   var ERR = { phone: 'Skriv dit mobilnummer – 8 cifre.', email: 'Skriv din e-mail.', address: 'Vælg din adresse på listen – med vej, nummer og postnummer.', area: 'Vi kører desværre ikke dertil endnu. Ring 53 25 67 70.', exists: 'Nummeret hører til en anden kunde. Ring 53 25 67 70.', items: 'Vælg dit tøj først.', rug: 'Vælg dit tæppe først.', off: 'Vi henter ikke tæpper lige nu.', late: 'Det er for sent at ændre. Ring 53 25 67 70, så finder vi ud af det.', date: 'Den dag er desværre ikke mulig. Vælg en anden.', rate: 'For mange forsøg. Prøv igen om lidt.' };
   function act(n, b, after) { if (busy) return; busy = true; msg = ''; rpc(n, b).then(function (j) { busy = false; if (j && j.status) D = j; if (after) after(j); draw() }).catch(function (x) { busy = false; msg = ERR[(/JD:(\w+)/.exec(x.message) || [])[1]] || 'Ingen forbindelse. Prøv igen – eller ring 53 25 67 70.'; draw(); if (/JD:date/.test(x.message)) xpris() }) }
   function er() { return msg ? '<p class="er" role="alert">' + e(msg) + '</p>' : '' }
-  function go(v) { ret = null; ok = false; if (v === 'ordrer') { op = ''; more = false } view = v; msg = ''; if (v) history.pushState({ v: v }, ''); draw(); scrollTo(0, 0); if (v === 'ekspres') xpris() }
+  function go(v) { ret = null; ok = false; if (v === 'klage') kl = { p: [], n: '' }; if (v === 'ordrer') { op = ''; more = false } view = v; msg = ''; if (v) history.pushState({ v: v }, ''); draw(); scrollTo(0, 0); if (v === 'ekspres') xpris() }
   addEventListener('popstate', function (x) { if (!D || D.status !== 'aktiv') return; view = (x.state && x.state.v) || ''; msg = ''; ret = null; ok = false; draw() });
   /* Anbefal: kundens egen SMS-app åbner med nummer og tekst klar, og hun trykker selv Send. Vi sender aldrig selv til vennen (uanmodet reklame). Linket har taskens nummer, aldrig kundens nøgle. Uden nummer vælger hun vennen i SMS-appen. */
   function ven() {
@@ -66,13 +66,36 @@
     var y = function (v, t, p) { var on = D.place === p; return '<button data-pl="' + (on ? '' : v) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><i>✓ </i>' + t + '</button>' };
     return '<button class="bk" data-b>‹ Forside</button><div class="nx"><h1>Vi kommer<br>' + when(D.day) + '</h1>' + tid() + '</div><div class="st"><b>Ikke hjemme?</b><div class="dg">' + y('dor', 'Ved døren', DOR) + y('garage', 'I garagen', GAR1) + '</div>' + (D.vt || DEMO ? '<label class="o fo">' + (D.photo ? '✓ Billedet er sendt' : 'Tag et billede af stedet') + '<input type="file" accept="image/*" capture="environment" id="pf"></label>' : '') + (pm ? '<p class="er" role="alert">' + pm + '</p>' : '') + '</div>' + er() + (D.can ? '<div class="nb"><button data-n>Ikke i denne uge</button></div>' : '');
   }
+  /* Ikke tilfreds (Farshid 27. dec 2026): KUN billede (kamera eller galleri) + «Hvad er der galt?» → Send. Intet valg af tøj eller dato – vi stoler på kunden. Mindst ét billede eller en tekst. Lander i Admin → Privé (RPC prive_klage); Farshid ringer selv. */
+  var kl = { p: [], n: '' };
+  function kok() { return kl.p.length > 0 || kl.n.trim().length > 2 }
+  function klage() {
+    if (kl.done) return '<div class="tk">' + ic('g') + '<h1>Tak for din henvendelse</h1><p class="l">Vi kontakter dig hurtigst muligt.</p></div><button class="g" data-b>Til forsiden</button>';
+    return page('Ikke tilfreds?', '<p class="l" style="margin-bottom:22px">Vi vasker det igen – gratis.</p>' + (kl.p.length ? '<div class="kp">' + kl.p.map(function (p, i) { return '<div><img src="' + p.u + '" alt="Dit billede ' + (i + 1) + '"><button data-kx="' + i + '" aria-label="Fjern billede ' + (i + 1) + '">×</button></div>' }).join('') + '</div>' : '') +
+      (kl.p.length < 3 ? '<div class="dg kf"><label>' + KI.c + 'Tag billede<input type="file" accept="image/*" capture="environment" data-kf></label><label>' + KI.g + 'Vælg fra galleri<input type="file" accept="image/*" multiple data-kf></label></div>' : '') +
+      '<label class="kh" for="kn">Hvad er der galt?</label><textarea id="kn" maxlength="600" placeholder="Fx en plet på ærmet">' + e(kl.n) + '</textarea>' + er() + '<div style="height:14px"></div><button class="g" data-ks' + (kok() ? '' : ' disabled') + '>Send</button>');
+  }
+  var KI = { c: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>', g: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.5" cy="9" r="1.4"/></svg>' };
+  function kadd(fs) {
+    msg = ''; Promise.all([].slice.call(fs, 0, 3 - kl.p.length).map(small)).then(function (l) { l.forEach(function (b) { kl.p.push({ b: b, u: URL.createObjectURL(b) }) }); draw() }).catch(function () { msg = 'Billedet kunne ikke åbnes. Prøv et andet.'; draw() });
+  }
+  function ksend(b) {
+    if (busy || !kok()) return; busy = true; msg = ''; b.disabled = true; b.textContent = 'Sender …';
+    (DEMO ? Promise.resolve() : crypto.subtle.digest('SHA-256', new TextEncoder().encode(T)).then(function (h) {
+      var dir = [].map.call(new Uint8Array(h), function (x) { return ('0' + x.toString(16)).slice(-2) }).join('');
+      return Promise.all(kl.p.map(function (p) { if (p.s) return p.s; var n = dir + '/' + crypto.randomUUID() + '.jpg'; return fetch(S + '/storage/v1/object/customer-klage/' + n, { method: 'POST', headers: { apikey: H.apikey, Authorization: H.Authorization, 'Content-Type': 'image/jpeg' }, body: p.b }).then(function (r) { if (!r.ok) throw new Error('x'); return p.s = n }) }));
+    }).then(function (l) { return rpc('prive_klage', { p_note: kl.n.trim(), p_photos: l }) })).then(function () { busy = false; kl = { done: 1, p: [], n: '' }; draw(); scrollTo(0, 0) }).catch(function (x) { busy = false; msg = ERR[(/JD:(\w+)/.exec(x.message) || [])[1]] || 'Det blev ikke sendt. Prøv igen – eller ring 53 25 67 70.'; draw() });
+  }
   /* Billede af stedet: gøres mindre på telefonen og gemmes på ugens ordre (samme vej som på ordre.html) */
-  function shot(f) {
-    pm = ''; if (DEMO) { D.photo = true; return draw() }
-    createImageBitmap(f).then(function (bm) {
+  function small(f) {
+    return createImageBitmap(f).then(function (bm) {
       var k = Math.min(1, 1280 / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
       return new Promise(function (r, x) { c.toBlob(function (b) { b ? r(b) : x() }, 'image/jpeg', .8) });
-    }).then(function (b) {
+    });
+  }
+  function shot(f) {
+    pm = ''; if (DEMO) { D.photo = true; return draw() }
+    small(f).then(function (b) {
       var p = D.vt + '/' + crypto.randomUUID() + '.jpg';
       return fetch(S + '/storage/v1/object/customer-place/' + p, { method: 'POST', headers: { apikey: H.apikey, Authorization: H.Authorization, 'Content-Type': 'image/jpeg' }, body: b }).then(function (r) { if (!r.ok) throw 0; return fetch(S + '/rest/v1/rpc/order_set_place_photo', { method: 'POST', headers: H, body: JSON.stringify({ p_token: D.vt, p_path: p }) }) }).then(function (r) { return r.json() }).then(function (j) { if (!j || !j.ok) throw 0 });
     }).then(function () { D.photo = true; draw() }).catch(function () { pm = 'Billedet blev ikke sendt. Prøv igen.'; draw() });
@@ -198,7 +221,7 @@
   }
   function draw() {
     var x; if (view === 'sted' && (!D.time || D.skip)) view = '';
-    if (view === 'sted') x = sted(); else if (view === 'ordrer') x = bag(); else if (view === 'ekspres') x = xp(); else if (view === 'pause') x = pause(); else if (view === 'mere') x = mere(); else if (view === 'ven') x = ven();
+    if (view === 'sted') x = sted(); else if (view === 'ordrer') x = bag(); else if (view === 'ekspres') x = xp(); else if (view === 'pause') x = pause(); else if (view === 'mere') x = mere(); else if (view === 'ven') x = ven(); else if (view === 'klage') x = klage();
     else if (view === 'taeppe') x = rug(); else if (view === 'priser') x = page('Priser', '<p class="l">Faste priser. Levering er altid gratis.</p><div id="prl"></div>');
     else if (view === 'stop') x = page('Stop som kunde', '<p class="l">Vi leverer dit tøj og henter taskerne. Du kan altid komme tilbage.</p>' + er() + '<div style="height:18px"></div><button class="o" data-e>Ja, stop</button><div style="height:12px"></div><button class="g" data-b>Nej, bliv</button>');
     else x = home();
@@ -216,6 +239,7 @@
     var b = ev.target.closest('button'); if (!b) return; var d = b.dataset;
     if (d.a) return toggle(d.a); if ('m' in d) { more = true; return draw() }
     if ('ret' in d) { ret = D.me || {}; ok = false; return draw() } if ('luk' in d) { ret = null; msg = ''; return draw() } if ('gem' in d) return gem();
+    if (d.kx) { kl.p.splice(+d.kx, 1); return draw() } if ('ks' in d) return ksend(b);
     if ('del' in d) return share(); if (d.o) return act('prive_news_ok', { p_on: d.o === '1' });
     if ('b' in d) { if (history.state && history.state.v) history.back(); else go('') } else if (d.v) go(d.v); else if ('pl' in d) act('prive_place', { p_place: d.pl || null }, function () { if (!D.place) D.photo = false }); else if ('come' in d) act('prive_come'); else if ('n' in d) act('prive_skip', null, function () { if (view === 'sted') view = '' }); else if ('u' in d) { if (DEMO) { son = true; return draw() } Notification.requestPermission().then(sub).then(draw) } else if (d.x) { xd = d.x; draw() } else if (d.rk) { rq[d.rk] = !rq[d.rk]; msg = ''; draw() } else if (d.d) qty(b); else if ('xf' in d) { xf = false; draw() }
     else if (d.w) {
@@ -228,7 +252,8 @@
     else if ('k' in d) card(); else if ('r' in d) load(); else if ('i' in d && inst) { var q = inst; inst = null; q.prompt(); q.userChoice.then(draw, draw) } else if ('e' in d) rpc('prive_stop').then(function () { D.status = 'stoppet'; plain('Tak for denne gang.', '<p class="l c">Vi leverer dit tøj og henter taskerne.</p>' + CALL) }).catch(function () { msg = 'Prøv igen – eller ring 53 25 67 70.'; draw() });
   });
   M.addEventListener('input', function (x) { if (x.target.id === 'vn' && msg) { msg = ''; var r = M.querySelector('.er'); if (r) r.textContent = '' } });
-  M.addEventListener('change', function (x) { if (x.target.id === 'pf' && x.target.files[0]) shot(x.target.files[0]) });
+  M.addEventListener('input', function (x) { if (x.target.id === 'kn') { kl.n = x.target.value; M.querySelector('[data-ks]').disabled = !kok() } });
+  M.addEventListener('change', function (x) { if ('kf' in x.target.dataset && x.target.files.length) return kadd(x.target.files); if (x.target.id === 'pf' && x.target.files[0]) shot(x.target.files[0]) });
   addEventListener('beforeinstallprompt', function (x) { x.preventDefault(); inst = x; if (D && D.status === 'aktiv' && (!view || (view === 'mere' && !ret))) draw() });
   addEventListener('appinstalled', function () { inst = null });
   if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('/sw.js').catch(function () { });
