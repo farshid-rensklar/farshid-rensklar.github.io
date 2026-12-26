@@ -20,20 +20,21 @@
     ph['taske' + k] = l.map(function (x) { o.lines.push({ n: (x[1] > 1 ? x[1] + ' × ' : '') + x[0], kr: x[1] * x[2] }); o.total += x[1] * x[2]; return { u: 'assets/prive/demo-' + F[x[0]] + '.jpg', c: x[0] } }); return o;
   }
   function demo(n, b) {
-    if (!D) { var d = new Date(); do d = add(d, 1); while (d.getDay() !== 4); D = { first: 'Anna', status: 'aktiv', bag: 7, card: '4242', brand: 'visa', day: iso(d), can: true, slot: '12–14', chosen: false, pause_to: null, slots: ['10–12', '12–14', '14–16'], wishes: [], rug_on: true, news: { t: 'Regntøj, der holder dig tør', b: 'Vi gør jakken vandtæt igen. Læg den bare i tasken.' }, orders: [dord(d, 1, [['Jakkesæt', 1, 245], ['Skjorte', 2, 39], ['Kjole', 1, 179]]), dord(d, 2, [['Frakke', 1, 279], ['Skjorte', 1, 39]]), dord(d, 3, [['Jakkesæt', 1, 245], ['Skjorte', 3, 39]])] } }
+    if (!D) { var d = new Date(); do d = add(d, 1); while (d.getDay() !== 4); D = { first: 'Anna', status: 'aktiv', bag: 7, me: { address: 'Strandvejen 100, 2900 Hellerup', phone: '20304050', email: 'anna@eksempel.dk' }, card: '4242', brand: 'visa', day: iso(d), can: true, slot: '12–14', chosen: false, pause_to: null, slots: ['10–12', '12–14', '14–16'], wishes: [], rug_on: true, news: { t: 'Regntøj, der holder dig tør', b: 'Vi gør jakken vandtæt igen. Læg den bare i tasken.' }, orders: [dord(d, 1, [['Jakkesæt', 1, 245], ['Skjorte', 2, 39], ['Kjole', 1, 179]]), dord(d, 2, [['Frakke', 1, 279], ['Skjorte', 1, 39]]), dord(d, 3, [['Jakkesæt', 1, 245], ['Skjorte', 3, 39]])] } }
     if (n === 'prive_news_ok') D.news_ok = b.p_on; if (n === 'prive_slot') { D.slot = b.p_slot; D.chosen = true; D.skip = false } if (n === 'prive_skip') { D.skip = D.chosen = true; D.next = iso(add(dt(D.day), 7)) } if (n === 'prive_pause') { D.pause_to = b.p_to; var x = add(new Date(), 1); while (x.getDay() !== 4 || (b.p_to && iso(x) <= b.p_to)) x = add(x, 1); D.day = iso(x); D.chosen = D.skip = false }
     if (n === 'prive_wish') { var w = { id: Date.now(), wid: Date.now(), kind: b.p_kind, token: '', day: b.p_kind === 'taeppe' ? D.day : b.p_day, status: 'aftalt', billed: false, paid: false, total: 0, lines: [] };
       (b.p_items || []).forEach(function (i) { var p = price(i.n) * i.q; w.lines.push({ n: (i.q > 1 ? i.q + ' × ' : '') + i.n, kr: p }); w.total += p }); D.orders.unshift(w) }
+    if (n === 'prive_update') D.me = { address: b.p.address, phone: b.p.phone.replace(/\D/g, '').slice(-8), email: b.p.email };
     if (n === 'prive_wish_cancel') D.orders = D.orders.filter(function (w) { return w.wid !== b.p_id });
     return Promise.resolve(n === 'prive_stop' ? true : D);
   }
   function rpc(n, b) { b = b || {}; if (DEMO) return demo(n, b); if (n !== 'push_public_key') b.p_token = T; return fetch(S + '/rest/v1/rpc/' + n, { method: 'POST', headers: H, body: JSON.stringify(b) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'x'); return j }) }) }
   function fn(n, b) { return fetch(S + '/functions/v1/' + n, { method: 'POST', headers: H, body: JSON.stringify(b) }).then(function (r) { return r.json() }) }
-  var ERR = { items: 'Vælg dit tøj først.', late: 'Det er for sent at ændre. Ring 53 25 67 70, så finder vi ud af det.', date: 'Den dag er desværre ikke mulig. Vælg en anden.', rate: 'For mange forsøg. Prøv igen om lidt.' };
+  var ERR = { phone: 'Skriv dit mobilnummer – 8 cifre.', email: 'Skriv din e-mail.', address: 'Vælg din adresse på listen – med vej, nummer og postnummer.', area: 'Vi kører desværre ikke dertil endnu. Ring 53 25 67 70.', exists: 'Nummeret hører til en anden kunde. Ring 53 25 67 70.', items: 'Vælg dit tøj først.', late: 'Det er for sent at ændre. Ring 53 25 67 70, så finder vi ud af det.', date: 'Den dag er desværre ikke mulig. Vælg en anden.', rate: 'For mange forsøg. Prøv igen om lidt.' };
   function act(n, b, after) { if (busy) return; busy = true; msg = ''; rpc(n, b).then(function (j) { busy = false; if (j && j.status) D = j; if (after) after(j); draw() }).catch(function (x) { busy = false; msg = ERR[(/JD:(\w+)/.exec(x.message) || [])[1]] || 'Ingen forbindelse. Prøv igen – eller ring 53 25 67 70.'; draw() }) }
   function er() { return msg ? '<p class="er" role="alert">' + e(msg) + '</p>' : '' }
-  function go(v) { if (v === 'ordrer') { op = ''; more = false } view = v; msg = ''; if (v) history.pushState({ v: v }, ''); draw(); scrollTo(0, 0) }
-  addEventListener('popstate', function (x) { if (!D || D.status !== 'aktiv') return; view = (x.state && x.state.v) || ''; msg = ''; draw() });
+  function go(v) { ret = null; ok = false; if (v === 'ordrer') { op = ''; more = false } view = v; msg = ''; if (v) history.pushState({ v: v }, ''); draw(); scrollTo(0, 0) }
+  addEventListener('popstate', function (x) { if (!D || D.status !== 'aktiv') return; view = (x.state && x.state.v) || ''; msg = ''; ret = null; ok = false; draw() });
   /* Anbefal: kundens egen SMS-app åbner med nummer og tekst klar, og hun trykker selv Send. Vi sender aldrig selv til vennen (uanmodet reklame). Linket har taskens nummer, aldrig kundens nøgle. Uden nummer vælger hun vennen i SMS-appen. */
   function ven() {
     return page('Anbefal os til en ven', '<label for="vn">Din vens mobilnummer</label><input type="tel" id="vn" inputmode="tel" autocomplete="off" maxlength="16">' + er() + '<button class="g" data-del>Send SMS</button>');
@@ -79,11 +80,23 @@
   }
   function home() {
     var on = D.pause_to;
-    return LG + setup() + news() + '<div class="nx">' + (on ? '<span class="l">Pause til ' + dm(on) + '</span>' : D.skip && D.bring ? '<span class="l">Kun med dit rene tøj</span>' : '') + '<h1>Vi kommer' + (on || (D.skip && !D.bring) ? ' igen' : '') + '<br>' + head(hd()) + '</h1>' +
+    return '<div class="hd">' + LG + '<button class="me" data-v="mere" aria-label="Min profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-4 3.600-6 7.500-6s6.900 2 7.500 6"/></svg></button></div>' + setup() + news() + '<div class="nx">' + (on ? '<span class="l">Pause til ' + dm(on) + '</span>' : D.skip && D.bring ? '<span class="l">Kun med dit rene tøj</span>' : '') + '<h1>Vi kommer' + (on || (D.skip && !D.bring) ? ' igen' : '') + '<br>' + head(hd()) + '</h1>' +
       (on ? '<button class="o" data-p="slut">Stop pausen</button>' : ask()) + '</div>' + er() + (D.fail ? '<div class="dn" style="border-color:#E0675B"><span><b>Kortet blev afvist</b><br>Skift kort, så prøver vi igen.</span><button data-k>Skift kort</button></div>' : '') +
       kn('ordrer', 't', 'Mine ordrer', soon()) + kn('ekspres', 'x', 'Ekspres', 'Når det haster') + (D.rug_on ? kn('taeppe', 'r', 'Tæppe', 'Vi tager det med') : '') + GAR +
-      '<button class="o" style="margin:18px 0 4px" data-v="ven">Anbefal os til en ven</button>' +
-      '<div class="nb">' + (on ? '' : '<button data-v="pause">Hold pause</button>') + '<button data-v="mere">Mit kort og mere</button></div>';
+      '<button class="o" style="margin:18px 0 4px" data-v="ven">Anbefal os til en ven</button>';
+  }
+  /* Oplysningerne gives én gang ved tilmeldingen; «Ret», hvis kunden flytter eller får nyt nummer (Farshid 26. dec kl. 15.09). Alt, der ikke er leveret endnu, følger med til den nye adresse (prive_update). */
+  var ret = null, ok = false, geo = null;
+  function tlf(s) { return String(s || '').replace(/^(\d\d)(\d\d)(\d\d)(\d\d)$/, '$1 $2 $3 $4') }
+  function ret1() {
+    var m = ret;
+    return page('Ret oplysninger', '<label for="ma">Adresse</label><div class="ax"><input type="text" id="ma" autocomplete="street-address" maxlength="160" value="' + e(m.address) + '"><div class="sg" id="ms" hidden></div></div><label for="mt">Mobilnummer</label><input type="tel" id="mt" inputmode="tel" autocomplete="tel-national" maxlength="16" value="' + e(tlf(m.phone)) + '"><label for="me">E-mail</label><input type="email" id="me" autocomplete="email" maxlength="120" value="' + e(m.email) + '">' + er() + '<div style="height:18px"></div><button class="g" data-gem>Gem</button><button class="o" style="margin-top:12px" data-luk>Annuller</button>');
+  }
+  function gem() {
+    var g = geo && geo(), v = function (i) { return document.getElementById(i).value.trim() }; ret = { address: v('ma'), phone: v('mt'), email: v('me'), lat: g ? g.lat : ret.address === v('ma') ? ret.lat : null, lng: g ? g.lng : ret.address === v('ma') ? ret.lng : null };
+    var f = !/\d/.test(ret.address) || !/\b[1-4]\d{3}\b/.test(ret.address) ? 'address' : !/^(00)?(45)?[2-9]\d{7}$/.test(ret.phone.replace(/\D/g, '')) ? 'phone' : !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(ret.email) ? 'email' : '';
+    if (f) { msg = ERR[f]; draw(); var i = document.getElementById({ address: 'ma', phone: 'mt', email: 'me' }[f]); i.classList.add('bad'); return i.focus() }
+    act('prive_update', { p: ret }, function () { ret = null; ok = true; scrollTo(0, 0) });
   }
   /* Næste aftale (ekspres eller tæppe) – ellers bare hvad siden viser */
   function soon() { var o = D.orders.filter(function (x) { return x.status === 'aftalt' }).sort(function (a, b) { return a.day < b.day ? -1 : 1 })[0]; return o ? '✓ ' + KN[o.kind] + ' ' + when(o.day) : 'Billeder og priser' }
@@ -133,9 +146,9 @@
   /* Ekspres: dag → de 12 varer med − / + → bestil. Ingen betaling her: kortet er gemt, og vi trækker efter optælling (Farshid 26. dec kl. 14.42) */
   function xp() {
     var n = new Date(), l = []; for (var i = 1; i <= 3 && l.length < 2; i++) { var d = add(n, i); if (d.getDay() === 0 || (i === 1 && n.getHours() >= 21)) continue; l.push(iso(d)) } if (l.indexOf(xd) < 0) xd = l[0];
-    return page('Ekspres', '<p class="l">Hvornår skal vi hente?</p><div class="dg">' + l.map(function (d) { return '<button data-x="' + d + '"' + (d === xd ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><i>✓ </i>' + (d === iso(add(n, 1)) ? 'I morgen' : cap(wd(d)) + ' ' + dt(d).getDate() + '.') + '</button>' }).join('') + '</div><p class="nt" style="margin-bottom:18px">Vi henter om morgenen.</p>' +
+    return page('Ekspres', '<p class="l">Hvornår skal vi hente?</p><div class="dg">' + l.map(function (d) { return '<button data-x="' + d + '"' + (d === xd ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><i>✓ </i>' + (d === iso(add(n, 1)) ? 'I morgen' : cap(wd(d)) + ' ' + dt(d).getDate() + '.') + '</button>' }).join('') + '</div><p class="nt" style="margin-bottom:18px">Vi henter om morgenen og leverer samme aften.</p>' +
       (xr ? '<div class="f xl">' + xr.map(function (r) { var c = xq[r.name] || 0; return '<div class="r" data-n="' + e(r.name) + '"><span>' + e(r.name) + '<small>' + kr(r.price) + '</small></span><button data-d="-1" aria-label="Færre ' + e(r.name) + '"' + (c ? '' : ' disabled') + '>−</button><b aria-live="polite">' + c + '</b><button data-d="1" aria-label="Flere ' + e(r.name) + '">+</button></div>' }).join('') + '</div>' : xf ? '<button class="o" data-xf>Prøv igen</button>' : '<p class="nt">Henter priser …</p>') +
-      er() + '<div class="xs"><button class="g" data-w="ekspres"' + (xsum() ? '' : ' disabled') + '>' + xbtn() + '</button></div><div class="k"><div><b>Tilbage inden for 24 timer</b></div></div><div class="k"><div><b>Gratis levering</b></div></div><p class="l" style="margin-top:18px">Haster det i dag? <a class="lk" href="tel:+4553256770">Ring 53 25 67 70</a></p>');
+      er() + '<div class="xs"><button class="g" data-w="ekspres"' + (xsum() ? '' : ' disabled') + '>' + xbtn() + '</button></div>');
   }
   /* Tallene rettes på stedet, så siden ikke hopper */
   function qty(b) {
@@ -146,9 +159,14 @@
   var XV = ['Jakkesæt', 'Blazer', 'Bukser', 'Skjorte', 'Bluse', 'Vest', 'Slips / butterfly', 'Kjole', 'Kjole, lang', 'Vinterjakke / dunjakke', 'Frakke, kort', 'Frakke, lang'], xb = false, xf = false;
   function xpris() { if (xb) return; xb = true; xf = false; fetch(S + '/rest/v1/express_prices?select=name,price', { headers: H }).then(function (r) { return r.ok ? r.json() : [] }).then(function (l) { var o = XV.map(function (n) { return l.filter(function (r) { return r.name === n })[0] }).filter(Boolean); xb = false; if (!o.length) throw 0; xr = o; if (view === 'ekspres') draw() }).catch(function () { xb = false; xf = true; if (view === 'ekspres') draw() }) }
   function pause() { var t = new Date(); return page('Hold pause', '<p class="l">Hvornår er du hjemme igen?</p><label for="pd">Pause til og med</label><input type="date" id="pd" min="' + iso(add(t, 1)) + '" max="' + iso(add(t, 360)) + '">' + er() + '<div style="height:16px"></div><button class="g" data-p="start">Hold pause</button><p class="l" style="margin-top:16px">Vi kommer igen af os selv.</p>') }
+  /* Min profil (ikonet øverst til højre): alt, der sjældent bruges, så forsiden kun har torsdag, Mine ordrer, Ekspres og Tæppe (Farshid 26. dec kl. 15.10) */
   function mere() {
-    return page('Mit kort og mere', (D.bag ? '<div class="k"><div><b>Taske nr. ' + D.bag + '</b></div></div>' : '') + '<div class="k"><div><b>Kort •••• ' + e(D.card || '') + '</b><span>Vi trækker først, når du har set billeder og priser.</span></div></div><div style="height:18px"></div><button class="o" data-k>Skift kort</button>' + er() +
-      setup() + '<div class="dn" style="margin-top:18px"><span><b>Nyheder på telefonen</b><br>' + (D.news_ok ? 'Slået til' : 'Slået fra') + '</span><button data-o="' + (D.news_ok ? 0 : 1) + '">' + (D.news_ok ? 'Slå fra' : 'Slå til') + '</button></div>' + CALL + '<div class="nb"><button data-v="stop">Stop som kunde</button><a class="lk" style="padding:8px" href="prive.html#vilkaar">Vilkår</a></div>');
+    if (ret) return ret1();
+    var m = D.me || {}, dn = function (a, b, x) { return '<div class="dn"><span><b>' + a + '</b><br>' + b + '</span>' + x + '</div>' };
+    return page('Min profil', '<div class="f mi">' + [['Adresse', m.address], ['Mobil', tlf(m.phone)], ['E-mail', m.email]].concat(D.bag ? [['Taske', 'Nr. ' + D.bag]] : []).map(function (x) { return '<div class="r"><span><small>' + x[0] + '</small>' + e(x[1] || '–') + '</span></div>' }).join('') + '</div>' + (ok ? '<p class="nt" role="status">✓ Gemt. Vi bruger det fra nu af.</p>' : '') + '<button class="o" style="margin:12px 0 22px" data-ret>Ret</button>' + er() +
+      dn('Kort •••• ' + e(D.card || ''), 'Vi trækker først, når du har set billeder og priser.', '<button data-k>Skift</button>') +
+      (D.pause_to ? dn('Pause', 'Til ' + dm(D.pause_to), '<button data-p="slut">Stop pausen</button>') : dn('Skal du rejse?', 'Så holder vi pause.', '<button data-v="pause">Hold pause</button>')) +
+      dn('Nyheder på telefonen', D.news_ok ? 'Slået til' : 'Slået fra', '<button data-o="' + (D.news_ok ? 0 : 1) + '">' + (D.news_ok ? 'Slå fra' : 'Slå til') + '</button>') + setup() + CALL + '<div class="nb"><button data-v="stop">Stop som kunde</button><a class="lk" style="padding:8px" href="prive.html#vilkaar">Vilkår</a></div>');
   }
   function draw() {
     var x;
@@ -157,7 +175,7 @@
     else if (view === 'stop') x = page('Stop som kunde', '<p class="l">Vi leverer dit tøj og henter taskerne. Du kan altid komme tilbage.</p>' + er() + '<div style="height:18px"></div><button class="o" data-e>Ja, stop</button><div style="height:12px"></div><button class="g" data-b>Nej, bliv</button>');
     else x = home();
     M.innerHTML = x + '<div style="height:34px"></div>'; if (view === 'ekspres' && !xr && !xf) xpris();
-    if (view === 'ordrer' && op) photos(op);
+    if (view === 'ordrer' && op) photos(op); if (view === 'mere' && ret) geo = JDAdr(document.getElementById('ma'), document.getElementById('ms'));
   }
   function card() { if (DEMO) { msg = 'Her åbner Stripe, hvor kunden skriver sit kort.'; return draw() } if (busy) return; busy = true; fn('prive-card', { t: T }).then(function (j) { busy = false; if (/^https:\/\/checkout\.stripe\.com\//.test(j.url || '')) location.href = j.url; else throw 0 }).catch(function () { busy = false; msg = 'Kortsiden kunne ikke åbnes. Prøv igen – eller ring 53 25 67 70.'; D.status === 'ny' ? needCard() : D.status === 'stoppet' ? load() : draw() }) }
   function plain(t, x) { M.innerHTML = LG + '<div class="nx"><h1>' + t + '</h1></div>' + x }
@@ -169,6 +187,7 @@
   M.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return; var d = b.dataset;
     if (d.a) return toggle(d.a); if ('m' in d) { more = true; return draw() }
+    if ('ret' in d) { ret = D.me || {}; ok = false; return draw() } if ('luk' in d) { ret = null; msg = ''; return draw() } if ('gem' in d) return gem();
     if ('del' in d) return share(); if (d.o) return act('prive_news_ok', { p_on: d.o === '1' });
     if ('b' in d) { if (history.state && history.state.v) history.back(); else go('') } else if (d.v) go(d.v); else if (d.s) act('prive_slot', { p_slot: d.s }); else if ('n' in d) act('prive_skip'); else if ('u' in d) { if (DEMO) { son = true; return draw() } Notification.requestPermission().then(sub).then(draw) } else if (d.x) { xd = d.x; draw() } else if (d.d) qty(b); else if ('xf' in d) { xf = false; draw() }
     else if (d.w) {
@@ -181,7 +200,7 @@
     else if ('k' in d) card(); else if ('r' in d) load(); else if ('i' in d && inst) { var q = inst; inst = null; q.prompt(); q.userChoice.then(draw, draw) } else if ('e' in d) rpc('prive_stop').then(function () { D.status = 'stoppet'; plain('Tak for denne gang.', '<p class="l c">Vi leverer dit tøj og henter taskerne.</p>' + CALL) }).catch(function () { msg = 'Prøv igen – eller ring 53 25 67 70.'; draw() });
   });
   M.addEventListener('input', function (x) { if (x.target.id === 'vn' && msg) { msg = ''; var r = M.querySelector('.er'); if (r) r.textContent = '' } });
-  addEventListener('beforeinstallprompt', function (x) { x.preventDefault(); inst = x; if (D && D.status === 'aktiv' && (!view || view === 'mere')) draw() });
+  addEventListener('beforeinstallprompt', function (x) { x.preventDefault(); inst = x; if (D && D.status === 'aktiv' && (!view || (view === 'mere' && !ret))) draw() });
   addEventListener('appinstalled', function () { inst = null });
   if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('/sw.js').catch(function () { });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && D && D.status === 'aktiv' && !DEMO && !view) load() });
