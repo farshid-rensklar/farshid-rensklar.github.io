@@ -101,7 +101,7 @@
   function stryg() {
     var p = D.wash_pr || [], on = D.iron !== false; if (D.iron == null) return '';
     var h = function (v, t) { var a = on === !!v; return '<button data-ir="' + v + '" aria-pressed="' + a + '"><b>' + t + '</b><small>' + (p[v] ? kr(p[v]) + ' pr. kg' : '') + '</small></button>' };
-    return '<div class="sw' + (on ? ' r' : '') + '" role="group" aria-label="Dit vasketøj">' + h(0, 'Vask &amp; fold') + h(1, 'Vask &amp; strygning') + '</div><p class="nt c" role="status" style="margin:0 0 14px">' + (iok ? '✓ Gælder, næste gang vi henter.' : on ? 'Vi stryger dit vasketøj.' : 'Vi vasker og folder dit vasketøj.') + '</p>';
+    return '<div class="sb"><h2>Skal vi stryge dit vasketøj?</h2><div class="sw' + (on ? ' hr' : '') + '" role="group" aria-label="Skal vi stryge dit vasketøj?">' + h(0, 'Vask &amp; fold') + h(1, 'Vask &amp; strygning') + '</div><p role="status">' + (on ? '<b>Dit tøj kommer strøget tilbage.</b> Også T-shirts. Undertøj og strømper lægger vi sammen.' : '<b>Dit tøj kommer foldet tilbage.</b> Vi stryger det ikke.') + (iok ? '<i>✓ Gemt. Gælder, næste gang vi henter.</i>' : '') + '</p></div>';
   }
   function home() {
     var on = D.pause_to;
