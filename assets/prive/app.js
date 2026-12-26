@@ -16,8 +16,8 @@
   function ic(k) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[k] + '"/></svg>' }
   var LG = '<img class="lg" src="assets/brand/logo-light.png" alt="JustDry" width="92" height="93"><div class="pr">PRIVÉ</div>', GAR = '<div class="gar">' + ic('g') + '<div><b>Ikke tilfreds?</b><span>Vi vasker det igen – gratis.</span></div></div>', CALL = '<a class="o" style="margin-top:14px" href="tel:+4553256770">Ring 53 25 67 70</a>';
   function demo(n, b) {
-    if (!D) { var d = new Date(); do d = add(d, 1); while (d.getDay() !== 4); D = { first: 'Anna', status: 'aktiv', bag: 7, card: '4242', brand: 'visa', day: iso(d), can: true, slot: '12–14', chosen: false, pause_to: null, slots: ['10–12', '12–14', '14–16'], wishes: [], rug_on: true, orders: [{ token: '', day: iso(add(d, -7)), back: iso(d), id: 1, kind: 'taske', status: 'i rens', billed: true, paid: true, lines: [{ n: 'Jakkesæt', kr: 245 }, { n: '2 × Skjorte', kr: 78 }, { n: 'Kjole', kr: 179 }], total: 502 }] } }
-    if (n === 'prive_slot') { D.slot = b.p_slot; D.chosen = true; D.skip = false } if (n === 'prive_skip') { D.skip = D.chosen = true; D.next = iso(add(dt(D.day), 7)) } if (n === 'prive_pause') { D.pause_to = b.p_to; var x = add(new Date(), 1); while (x.getDay() !== 4 || (b.p_to && iso(x) <= b.p_to)) x = add(x, 1); D.day = iso(x); D.chosen = D.skip = false }
+    if (!D) { var d = new Date(); do d = add(d, 1); while (d.getDay() !== 4); D = { first: 'Anna', status: 'aktiv', bag: 7, card: '4242', brand: 'visa', day: iso(d), can: true, slot: '12–14', chosen: false, pause_to: null, slots: ['10–12', '12–14', '14–16'], wishes: [], rug_on: true, news: { t: 'Regntøj, der holder dig tør', b: 'Vi gør jakken vandtæt igen. Læg den bare i tasken.' }, orders: [{ token: '', day: iso(add(d, -7)), back: iso(d), id: 1, kind: 'taske', status: 'i rens', billed: true, paid: true, lines: [{ n: 'Jakkesæt', kr: 245 }, { n: '2 × Skjorte', kr: 78 }, { n: 'Kjole', kr: 179 }], total: 502 }] } }
+    if (n === 'prive_news_ok') D.news_ok = b.p_on; if (n === 'prive_slot') { D.slot = b.p_slot; D.chosen = true; D.skip = false } if (n === 'prive_skip') { D.skip = D.chosen = true; D.next = iso(add(dt(D.day), 7)) } if (n === 'prive_pause') { D.pause_to = b.p_to; var x = add(new Date(), 1); while (x.getDay() !== 4 || (b.p_to && iso(x) <= b.p_to)) x = add(x, 1); D.day = iso(x); D.chosen = D.skip = false }
     if (n === 'prive_wish' && !D.wishes.some(function (w) { return w.kind === b.p_kind })) D.wishes.unshift({ id: Date.now(), kind: b.p_kind, day: b.p_kind === 'taeppe' ? D.day : b.p_day, status: 'ny' }); if (n === 'prive_wish_cancel') D.wishes = D.wishes.filter(function (w) { return w.id !== b.p_id });
     return Promise.resolve(n === 'prive_stop' ? true : D);
   }
@@ -31,6 +31,21 @@
   function wishes() {
     var N = { ekspres: 'Ekspres', taeppe: 'Tæppe', igen: 'Vask det igen' };
     return D.wishes.filter(function (w) { return w.kind === 'igen' || !w.day || w.day >= iso(new Date()) }).map(function (w) { return '<div class="dn"><span><b>✓ ' + N[w.kind] + '</b><br>' + (w.kind === 'igen' ? 'Vi ringer til dig.' : 'Vi henter ' + wd(w.day) + ' ' + dm(w.day) + '.') + '</span>' + (w.status === 'ny' ? '<button data-c="' + w.id + '">Fortryd</button>' : '') + '</div>' }).join('');
+  }
+  /* Kunden deler selv via telefonens egen dele-menu (SMS, WhatsApp, Messenger …). Linket har taskens nummer, aldrig kundens nøgle. Ingen præmie for at dele. */
+  var del = false;
+  function vlink() { return 'https://justdry.dk/prive.html?jd_src=ven' + (D.bag && !DEMO ? '~' + D.bag : '') }
+  function ven() {
+    return page('Anbefal til en ven', '<p class="l">Send linket fra din egen telefon.</p><div style="height:16px"></div><button class="g" data-del>' + (del ? '✓ Linket er kopieret' : 'Send til en ven') + '</button>' + (window.JDQR ? '<p class="l c" style="margin-top:30px">Er I sammen? Lad din ven scanne her.</p><div class="qr">' + JDQR.svg(vlink(), 230) + '</div>' : ''));
+  }
+  function share() {
+    var u = vlink(), t = 'Jeg får hentet mit tøj ved døren hver torsdag med JustDry Privé, og leveringen er gratis. Se, hvor nemt det er:';
+    if (navigator.share) return navigator.share({ text: t, url: u }).catch(function () { });
+    (navigator.clipboard ? navigator.clipboard.writeText(t + ' ' + u) : Promise.reject()).then(function () { del = true; draw(); setTimeout(function () { del = false; if (view === 'ven') draw() }, 2500) }).catch(function () { prompt('Kopiér linket', u) });
+  }
+  /* Nyhed fra Admin → Privé. Kortet ses af alle; besked på telefonen kun til dem, der selv har sagt ja (markedsføringsloven § 10). */
+  function news() {
+    return D.news ? '<div class="su ny"><i>Nyhed</i><b>' + e(D.news.t) + '</b><span>' + e(D.news.b) + '</span>' + (D.news_ok == null ? '<div class="ja"><span>Vil du have besked om nyheder?</span><button data-o="1">Ja tak</button><button data-o="0">Nej</button></div>' : '') + '</div>' : '';
   }
   function hd() { return D.skip && !D.bring && D.next && !D.pause_to ? D.next : D.day }
   /* Dagens spørgsmål: ét tryk på en tid = ja. «Ikke i denne uge» = vi kører ikke derhen (Farshid 26. dec) */
@@ -60,9 +75,10 @@
   }
   function home() {
     var on = D.pause_to;
-    return LG + setup() + '<div class="nx"><span class="l">' + (on ? 'Pause til ' + dm(on) + '. Vi kommer igen' : D.skip ? (D.bring ? 'Vi kommer kun med dit rene tøj' : 'Vi kommer igen') : D.chosen || !D.can ? 'Vi kommer' : 'Skal vi komme?') + '</span><h1>' + cap(wd(hd())) + '<br>' + dm(hd()) + '</h1>' +
+    return LG + setup() + news() + '<div class="nx"><span class="l">' + (on ? 'Pause til ' + dm(on) + '. Vi kommer igen' : D.skip ? (D.bring ? 'Vi kommer kun med dit rene tøj' : 'Vi kommer igen') : D.chosen || !D.can ? 'Vi kommer' : 'Skal vi komme?') + '</span><h1>' + cap(wd(hd())) + '<br>' + dm(hd()) + '</h1>' +
       (on ? '<button class="o" data-p="slut">Stop pausen</button>' : ask()) + '</div>' + er() + (D.fail ? '<div class="dn" style="border-color:#E0675B"><span><b>Kortet blev afvist</b><br>Skift kort, så prøver vi igen.</span><button data-k>Skift kort</button></div>' : '') + wishes() +
       kn('taske', 't', 'Min taske', D.orders.length ? 'Billeder og priser' : 'Bare fyld den') + kn('ekspres', 'x', 'Ekspres', 'Når det haster') + (D.rug_on ? kn('taeppe', 'r', 'Tæppe', 'Vi tager det med') : '') + GAR +
+      '<button class="o" style="margin:18px 0 4px" data-v="ven">Anbefal til en ven</button>' +
       '<div class="nb">' + (on ? '' : '<button data-v="pause">Hold pause</button>') + '<button data-v="mere">Mit kort og mere</button></div>';
   }
   function kn(v, i, a, b) { return '<button class="kn" data-v="' + v + '">' + ic(i) + '<div><b>' + a + '</b><span>' + b + '</span></div><i>›</i></button>' }
@@ -90,11 +106,11 @@
   function pause() { var t = new Date(); return page('Hold pause', '<p class="l">Hvornår er du hjemme igen?</p><label for="pd">Pause til og med</label><input type="date" id="pd" min="' + iso(add(t, 1)) + '" max="' + iso(add(t, 360)) + '">' + er() + '<div style="height:16px"></div><button class="g" data-p="start">Hold pause</button><p class="l" style="margin-top:16px">Vi kommer igen af os selv.</p>') }
   function mere() {
     return page('Mit kort og mere', (D.bag ? '<div class="k"><div><b>Taske nr. ' + D.bag + '</b></div></div>' : '') + '<div class="k"><div><b>Kort •••• ' + e(D.card || '') + '</b><span>Vi trækker først, når du har set billeder og priser.</span></div></div><div style="height:18px"></div><button class="o" data-k>Skift kort</button>' + er() +
-      setup() + CALL + '<div class="nb"><button data-v="stop">Stop som kunde</button><a class="lk" style="padding:8px" href="prive.html#vilkaar">Vilkår</a></div>');
+      setup() + '<div class="dn" style="margin-top:18px"><span><b>Nyheder på telefonen</b><br>' + (D.news_ok ? 'Slået til' : 'Slået fra') + '</span><button data-o="' + (D.news_ok ? 0 : 1) + '">' + (D.news_ok ? 'Slå fra' : 'Slå til') + '</button></div>' + CALL + '<div class="nb"><button data-v="stop">Stop som kunde</button><a class="lk" style="padding:8px" href="prive.html#vilkaar">Vilkår</a></div>');
   }
   function draw() {
     var x;
-    if (view === 'taske') x = bag(); else if (view === 'ekspres') x = xp(); else if (view === 'pause') x = pause(); else if (view === 'mere') x = mere();
+    if (view === 'taske') x = bag(); else if (view === 'ekspres') x = xp(); else if (view === 'pause') x = pause(); else if (view === 'mere') x = mere(); else if (view === 'ven') x = ven();
     else if (view === 'taeppe') x = page('Tæppe', '<p class="l">Vi tager det med ' + wd(D.day) + ' ' + dm(D.day) + '. Vi måler det hos dig og siger prisen, før vi kører.</p>' + er() + '<div style="height:20px"></div><button class="g" data-w="taeppe">Tag mit tæppe med</button><div style="height:12px"></div>' + GAR);
     else if (view === 'igen') x = page('Vask det igen', '<p class="l">Hvad skal vi vaske igen?</p><label for="ig">Skriv kort</label><textarea id="ig" maxlength="400" placeholder="Fx: den hvide skjorte har stadig en plet"></textarea>' + er() + '<div style="height:14px"></div><button class="g" data-w="igen">Send</button><p class="l" style="margin-top:14px">Vi ringer og henter det. Det er gratis.</p>');
     else if (view === 'stop') x = page('Stop som kunde', '<p class="l">Vi leverer dit tøj og henter taskerne. Du kan altid komme tilbage.</p>' + er() + '<div style="height:18px"></div><button class="o" data-e>Ja, stop</button><div style="height:12px"></div><button class="g" data-b>Nej, bliv</button>');
@@ -109,6 +125,7 @@
   function load() { return rpc('prive_home').then(function (j) { D = j; if (D.status === 'stoppet') { var u = D.orders.some(function (o) { return !o.paid || o.status !== 'leveret' }); return plain('Tak for denne gang.', '<p class="l c">Du er altid velkommen tilbage.</p>' + (u ? '<div style="height:20px"></div>' + bags() : '') + CALL) } if (D.status === 'ny') return needCard(); if (!document.activeElement || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) draw() }).catch(function (x) { if (/JD:notfound/.test(x.message)) { mem('jd_prive', null); return gone() } if (!D) plain('Ingen forbindelse', '<button class="g" data-r>Prøv igen</button>' + CALL) }) }
   M.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return; var d = b.dataset;
+    if ('del' in d) return share(); if (d.o) return act('prive_news_ok', { p_on: d.o === '1' });
     if ('b' in d) { if (history.state && history.state.v) history.back(); else go('') } else if (d.v) go(d.v); else if (d.s) act('prive_slot', { p_slot: d.s }); else if ('n' in d) act('prive_skip'); else if ('u' in d) { if (DEMO) { son = true; return draw() } Notification.requestPermission().then(sub).then(draw) } else if (d.x) { xd = d.x; draw() }
     else if (d.w) { var n = d.w === 'igen' ? (document.getElementById('ig').value || '').trim() : null; if (d.w === 'igen' && n.length < 3) { document.getElementById('ig').focus(); return } act('prive_wish', { p_kind: d.w, p_day: d.w === 'ekspres' ? xd : null, p_note: n }, function () { view = ''; history.replaceState({}, ''); scrollTo(0, 0) }) }
     else if (d.c) act('prive_wish_cancel', { p_id: +d.c }); else if (d.p === 'slut') act('prive_pause', { p_to: null });
