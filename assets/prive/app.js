@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var C = window.JUSTDRY, S = C.supabaseUrl.replace(/\/$/, ''), M = document.getElementById('m'), H = { 'Content-Type': 'application/json', apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + C.supabaseAnonKey };
-  var DEMO = location.hash === '#demo', T = null, D = null, view = '', msg = '', xd = null, xr = null, ph = {}, busy = false, inst = null;
+  var DEMO = /^#demo(-aften)?$/.test(location.hash), AFT = location.hash === '#demo-aften' /* aftenen før: tiden er lagt */, T = null, D = null, view = '', msg = '', xd = null, xr = null, ph = {}, busy = false, inst = null;
   function mem(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch (e) { } return null }
   var h = (/^#([0-9a-f]{32})$/.exec(location.hash) || [])[1]; if (!DEMO) { T = h || mem('jd_prive'); if (h) mem('jd_prive', h) }
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';' }) }
@@ -20,8 +20,9 @@
     ph['taske' + k] = l.map(function (x) { o.lines.push({ n: (x[1] > 1 ? x[1] + ' × ' : '') + x[0], kr: x[1] * x[2] }); o.total += x[1] * x[2]; return { u: 'assets/prive/demo-' + F[x[0]] + '.jpg', c: x[0] } }); return o;
   }
   function demo(n, b) {
-    if (!D) { var d = new Date(); do d = add(d, 1); while (d.getDay() !== 4); D = { first: 'Anna', status: 'aktiv', bag: 7, me: { address: 'Strandvejen 100, 2900 Hellerup', phone: '20304050', email: 'anna@eksempel.dk' }, card: '4242', brand: 'visa', day: iso(d), can: true, slot: '12–14', chosen: false, pause_to: null, slots: ['10–12', '12–14', '14–16'], wishes: [], rug_on: true, news: { t: 'Regntøj, der holder dig tør', b: 'Vi gør jakken vandtæt igen. Læg den bare i tasken.' }, orders: [dord(d, 1, [['Jakkesæt', 1, 245], ['Skjorte', 2, 39], ['Kjole', 1, 179]]), dord(d, 2, [['Frakke', 1, 279], ['Skjorte', 1, 39]]), dord(d, 3, [['Jakkesæt', 1, 245], ['Skjorte', 3, 39]])] } }
-    if (n === 'prive_news_ok') D.news_ok = b.p_on; if (n === 'prive_slot') { D.slot = b.p_slot; D.chosen = true; D.skip = false } if (n === 'prive_skip') { D.skip = D.chosen = true; D.next = iso(add(dt(D.day), 7)) } if (n === 'prive_pause') { D.pause_to = b.p_to; var x = add(new Date(), 1); while (x.getDay() !== 4 || (b.p_to && iso(x) <= b.p_to)) x = add(x, 1); D.day = iso(x); D.chosen = D.skip = false }
+    if (!D) { var d = new Date(); do d = add(d, 1); while (d.getDay() !== 4); D = { first: 'Anna', status: 'aktiv', bag: 7, me: { address: 'Strandvejen 100, 2900 Hellerup', phone: '20304050', email: 'anna@eksempel.dk' }, card: '4242', brand: 'visa', day: iso(d), can: true, pause_to: null, back: true, time: null, place: null, wishes: [], rug_on: true, news: { t: 'Regntøj, der holder dig tør', b: 'Vi gør jakken vandtæt igen. Læg den bare i tasken.' }, orders: [dord(d, 1, [['Jakkesæt', 1, 245], ['Skjorte', 2, 39], ['Kjole', 1, 179]]), dord(d, 2, [['Frakke', 1, 279], ['Skjorte', 1, 39]]), dord(d, 3, [['Jakkesæt', 1, 245], ['Skjorte', 3, 39]])] } }
+    if (AFT && !D.aft) { D.aft = 1; D.news = null; D.day = iso(add(new Date(), 1)); D.time = ['10.00', '12.00']; D.back = false }
+    if (n === 'prive_news_ok') D.news_ok = b.p_on; if (n === 'prive_place') D.place = { dor: DOR, garage: GAR1 }[b.p_place] || null; if (n === 'prive_come') D.skip = false; if (n === 'prive_skip') { D.skip = true; D.next = iso(add(dt(D.day), 7)) } if (n === 'prive_pause') { D.pause_to = b.p_to; var x = add(new Date(), 1); while (x.getDay() !== 4 || (b.p_to && iso(x) <= b.p_to)) x = add(x, 1); D.day = iso(x); D.skip = false }
     if (n === 'prive_wish') { var w = { id: Date.now(), wid: Date.now(), kind: b.p_kind, token: '', day: b.p_kind === 'taeppe' ? D.day : b.p_day, status: 'aftalt', billed: false, paid: false, total: 0, lines: [] };
       (b.p_items || []).forEach(function (i) { var p = price(i.n) * i.q; w.lines.push({ n: (i.q > 1 ? i.q + ' × ' : '') + i.n, kr: p }); w.total += p }); D.orders.unshift(w) }
     if (n === 'prive_update') D.me = { address: b.p.address, phone: b.p.phone.replace(/\D/g, '').slice(-8), email: b.p.email };
@@ -51,14 +52,31 @@
   }
   /* Overskriften er «Vi kommer hver torsdag» (Farshid 26. dec kl. 14.23). Dag eller dato kun efter pause/spring over, ved helligdag på en torsdag, og når besøget ligger længere ude. */
   function when(s) { var n = Math.round((dt(s) - dt(iso(new Date()))) / 864e5); return n === 0 ? 'i dag' : n === 1 ? 'i morgen' : n > 0 && n < 8 ? 'på ' + wd(s) : wd(s) + ' ' + dm(s) }
-  function head(s) { var n = Math.round((dt(s) - dt(iso(new Date()))) / 864e5); return !D.pause_to && !D.skip && n >= 0 && n < 8 && dt(s).getDay() === 4 ? 'hver torsdag' : when(s) }
+  function head(s) { var n = Math.round((dt(s) - dt(iso(new Date()))) / 864e5); return !D.pause_to && !D.skip && !D.time && n >= 0 && n < 8 && dt(s).getDay() === 4 ? 'hver torsdag' : when(s) }
   function hd() { return D.skip && !D.bring && D.next && !D.pause_to ? D.next : D.day }
-  /* Vi kommer altid; ét tryk på en tid = ja. «Ikke i denne uge» = vi kører ikke derhen (Farshid 26. dec) */
+  /* Vi siger tiden aftenen før – kunden vælger den ikke (Farshid 26. dec kl. 15.21). Når den er lagt, kan hun sige, hvor tasken står; det huskes til næste gang. */
+  function klo(x) { var a = x.split('.'); return +a[0] + (a[1] === '00' ? '' : '.' + a[1]) }
   function ask() {
-    if (D.skip) return '<p class="nt">✓ Vi henter ikke din taske ' + when(D.day) + '.</p>' + (D.can && D.slot ? '<button class="o" style="margin-top:8px" data-s="' + e(D.slot) + '">Kom alligevel</button>' : D.can ? times() : '');
-    return (D.can ? '<b>Hvornår passer det dig?</b>' : '') + times() + '<p class="nt">' + (!D.can ? 'Vi kommer ' + when(D.day) + '. Ring, hvis noget ændrer sig.' : D.chosen ? '✓ Vi kommer ' + when(D.day) + ' mellem ' + e(D.slot.replace('–', ' og ')) + '.' : D.slot ? 'Sidst valgte du ' + e(D.slot) + '.' : 'Vælg senest kl. 20 dagen før.') + '</p>' + (D.can ? '<button class="o" data-n>Ikke i denne uge</button>' : '');
+    if (D.skip) return '<p class="nt">✓ Vi henter ikke din taske ' + when(D.day) + '.</p>' + (D.back ? '<button class="o" data-come>Kom alligevel</button>' : '');
+    return (D.skipped ? '<p class="nt">✓ Vi henter ikke din taske ' + when(D.skipped) + '.</p>' : '') + (D.time ? '<b class="kl">mellem kl. ' + klo(D.time[0]) + ' og ' + klo(D.time[1]) + '</b>' + sted() : '<p class="nt">Aftenen før siger vi, hvad tid.</p>') +
+      (D.can ? '<button class="o" data-n>Ikke i denne uge</button>' : D.time ? '' : '<p class="nt">Ring, hvis noget ændrer sig.</p>');
   }
-  function times() { return '<div class="ti">' + D.slots.map(function (s) { var y = s === D.slot && !D.skip && (D.chosen || !D.can); return '<button data-s="' + e(s) + '"' + (y ? ' class="on" aria-pressed="true"' : '') + (D.can ? '' : ' disabled') + '>' + e(s) + '</button>' }).join('') + '</div>' }
+  var DOR = 'Ved hoveddøren', GAR1 = 'I garagen', pm = '';
+  function sted() {
+    var y = function (v, t, p) { var on = D.place === p; return '<button data-pl="' + (on ? '' : v) + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><i>✓ </i>' + t + '</button>' };
+    return '<div class="st"><b>Ikke hjemme?</b><div class="dg">' + y('dor', 'Ved døren', DOR) + y('garage', 'I garagen', GAR1) + '</div>' + (D.vt || DEMO ? '<label class="o fo">' + (D.photo ? '✓ Billedet er sendt' : 'Tag et billede af stedet') + '<input type="file" accept="image/*" capture="environment" id="pf"></label>' : '') + (pm ? '<p class="er" role="alert">' + pm + '</p>' : '') + '</div>';
+  }
+  /* Billede af stedet: gøres mindre på telefonen og gemmes på ugens ordre (samme vej som på ordre.html) */
+  function shot(f) {
+    pm = ''; if (DEMO) { D.photo = true; return draw() }
+    createImageBitmap(f).then(function (bm) {
+      var k = Math.min(1, 1280 / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+      return new Promise(function (r, x) { c.toBlob(function (b) { b ? r(b) : x() }, 'image/jpeg', .8) });
+    }).then(function (b) {
+      var p = D.vt + '/' + crypto.randomUUID() + '.jpg';
+      return fetch(S + '/storage/v1/object/customer-place/' + p, { method: 'POST', headers: { apikey: H.apikey, Authorization: H.Authorization, 'Content-Type': 'image/jpeg' }, body: b }).then(function (r) { if (!r.ok) throw 0; return fetch(S + '/rest/v1/rpc/order_set_place_photo', { method: 'POST', headers: H, body: JSON.stringify({ p_token: D.vt, p_path: p }) }) }).then(function (r) { return r.json() }).then(function (j) { if (!j || !j.ok) throw 0 });
+    }).then(function () { D.photo = true; draw() }).catch(function () { pm = 'Billedet blev ikke sendt. Prøv igen.'; draw() });
+  }
   /* Beskeder: appen skal ligge på telefonen (Apples regel), og kunden skal selv sige ja. Boksen bliver stående, til det er gjort. Svarer hun ikke på beskeden, får hun en SMS. */
   var IOS = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), PK = null, son = false, perr = '';
   function inApp() { return matchMedia('(display-mode: standalone)').matches || !!navigator.standalone }
@@ -189,7 +207,7 @@
     if (d.a) return toggle(d.a); if ('m' in d) { more = true; return draw() }
     if ('ret' in d) { ret = D.me || {}; ok = false; return draw() } if ('luk' in d) { ret = null; msg = ''; return draw() } if ('gem' in d) return gem();
     if ('del' in d) return share(); if (d.o) return act('prive_news_ok', { p_on: d.o === '1' });
-    if ('b' in d) { if (history.state && history.state.v) history.back(); else go('') } else if (d.v) go(d.v); else if (d.s) act('prive_slot', { p_slot: d.s }); else if ('n' in d) act('prive_skip'); else if ('u' in d) { if (DEMO) { son = true; return draw() } Notification.requestPermission().then(sub).then(draw) } else if (d.x) { xd = d.x; draw() } else if (d.d) qty(b); else if ('xf' in d) { xf = false; draw() }
+    if ('b' in d) { if (history.state && history.state.v) history.back(); else go('') } else if (d.v) go(d.v); else if ('pl' in d) act('prive_place', { p_place: d.pl || null }, function () { if (!D.place) D.photo = false }); else if ('come' in d) act('prive_come'); else if ('n' in d) act('prive_skip'); else if ('u' in d) { if (DEMO) { son = true; return draw() } Notification.requestPermission().then(sub).then(draw) } else if (d.x) { xd = d.x; draw() } else if (d.d) qty(b); else if ('xf' in d) { xf = false; draw() }
     else if (d.w) {
       var it = d.w === 'ekspres' ? Object.keys(xq).filter(function (n) { return xq[n] > 0 }).map(function (n) { return { n: n, q: xq[n] } }) : null, xday = d.w === 'ekspres' ? xd : null;
       act('prive_wish', { p_kind: d.w, p_day: xday, p_note: null, p_items: it }, function () { /* videre til Mine ordrer med den nye åben */
@@ -200,12 +218,13 @@
     else if ('k' in d) card(); else if ('r' in d) load(); else if ('i' in d && inst) { var q = inst; inst = null; q.prompt(); q.userChoice.then(draw, draw) } else if ('e' in d) rpc('prive_stop').then(function () { D.status = 'stoppet'; plain('Tak for denne gang.', '<p class="l c">Vi leverer dit tøj og henter taskerne.</p>' + CALL) }).catch(function () { msg = 'Prøv igen – eller ring 53 25 67 70.'; draw() });
   });
   M.addEventListener('input', function (x) { if (x.target.id === 'vn' && msg) { msg = ''; var r = M.querySelector('.er'); if (r) r.textContent = '' } });
+  M.addEventListener('change', function (x) { if (x.target.id === 'pf' && x.target.files[0]) shot(x.target.files[0]) });
   addEventListener('beforeinstallprompt', function (x) { x.preventDefault(); inst = x; if (D && D.status === 'aktiv' && (!view || (view === 'mere' && !ret))) draw() });
   addEventListener('appinstalled', function () { inst = null });
   if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('/sw.js').catch(function () { });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && D && D.status === 'aktiv' && !DEMO && !view) load() });
   var cs = (/[?&]kort=([^&]+)/.exec(location.search) || [])[1];
   if (!DEMO && !T) return gone();
-  history.replaceState({}, '', location.pathname + '#' + (DEMO ? 'demo' : T)); /* nøglen bliver i adressen, så hjemmeskærms-appen på iPhone også har den */
+  history.replaceState({}, '', location.pathname + '#' + (DEMO ? AFT ? 'demo-aften' : 'demo' : T)); /* nøglen bliver i adressen, så hjemmeskærms-appen på iPhone også har den */
   if (cs && cs !== 'nej' && !DEMO) { plain('Et øjeblik …', ''); fn('prive-card', { t: T, s: decodeURIComponent(cs) }).catch(function () { }).then(load) } else load().then(function () { if (D && D.status === 'aktiv' && canPush() && Notification.permission === 'granted') sub().then(function () { if (!view) draw() }) });
 })();
