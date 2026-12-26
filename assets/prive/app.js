@@ -32,9 +32,9 @@
   function rpc(n, b) { b = b || {}; if (DEMO) return demo(n, b); if (n !== 'push_public_key') b.p_token = T; return fetch(S + '/rest/v1/rpc/' + n, { method: 'POST', headers: H, body: JSON.stringify(b) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'x'); return j }) }) }
   function fn(n, b) { return fetch(S + '/functions/v1/' + n, { method: 'POST', headers: H, body: JSON.stringify(b) }).then(function (r) { return r.json() }) }
   var ERR = { phone: 'Skriv dit mobilnummer – 8 cifre.', email: 'Skriv din e-mail.', address: 'Vælg din adresse på listen – med vej, nummer og postnummer.', area: 'Vi kører desværre ikke dertil endnu. Ring 53 25 67 70.', exists: 'Nummeret hører til en anden kunde. Ring 53 25 67 70.', items: 'Vælg dit tøj først.', late: 'Det er for sent at ændre. Ring 53 25 67 70, så finder vi ud af det.', date: 'Den dag er desværre ikke mulig. Vælg en anden.', rate: 'For mange forsøg. Prøv igen om lidt.' };
-  function act(n, b, after) { if (busy) return; busy = true; msg = ''; rpc(n, b).then(function (j) { busy = false; if (j && j.status) D = j; if (after) after(j); draw() }).catch(function (x) { busy = false; msg = ERR[(/JD:(\w+)/.exec(x.message) || [])[1]] || 'Ingen forbindelse. Prøv igen – eller ring 53 25 67 70.'; draw() }) }
+  function act(n, b, after) { if (busy) return; busy = true; msg = ''; rpc(n, b).then(function (j) { busy = false; if (j && j.status) D = j; if (after) after(j); draw() }).catch(function (x) { busy = false; msg = ERR[(/JD:(\w+)/.exec(x.message) || [])[1]] || 'Ingen forbindelse. Prøv igen – eller ring 53 25 67 70.'; draw(); if (/JD:date/.test(x.message)) xpris() }) }
   function er() { return msg ? '<p class="er" role="alert">' + e(msg) + '</p>' : '' }
-  function go(v) { ret = null; ok = false; if (v === 'ordrer') { op = ''; more = false } view = v; msg = ''; if (v) history.pushState({ v: v }, ''); draw(); scrollTo(0, 0) }
+  function go(v) { ret = null; ok = false; if (v === 'ordrer') { op = ''; more = false } view = v; msg = ''; if (v) history.pushState({ v: v }, ''); draw(); scrollTo(0, 0); if (v === 'ekspres') xpris() }
   addEventListener('popstate', function (x) { if (!D || D.status !== 'aktiv') return; view = (x.state && x.state.v) || ''; msg = ''; ret = null; ok = false; draw() });
   /* Anbefal: kundens egen SMS-app åbner med nummer og tekst klar, og hun trykker selv Send. Vi sender aldrig selv til vennen (uanmodet reklame). Linket har taskens nummer, aldrig kundens nøgle. Uden nummer vælger hun vennen i SMS-appen. */
   function ven() {
@@ -157,13 +157,13 @@
       ph[k] = l.filter(function (x) { return /^https:\/\//.test(x.u || '') }); each(function (n) { if (n.dataset.q === k) n.querySelector('.ph').innerHTML = pics(k) });
     }).catch(function () { pt[k] = 0 });
   }
-  var xq = {};
+  var xq = {}, xl = null; /* xl = de to næste åbne dage; kommer ALTID fra databasen (prive_express_days: søndag, helligdage, lukkedage, kl. 21) */
   function price(n) { var p = (xr || []).filter(function (r) { return r.name === n })[0]; return p ? +p.price : 0 }
   function xsum() { return Object.keys(xq).reduce(function (a, n) { return a + xq[n] * price(n) }, 0) }
   function xbtn() { var t = xsum(); return t ? 'Bestil ekspres · ' + kr(t) : 'Vælg dit tøj' }
   /* Ekspres: dag → de 12 varer med − / + → bestil. Ingen betaling her: kortet er gemt, og vi trækker efter optælling (Farshid 26. dec kl. 14.42) */
   function xp() {
-    var n = new Date(), l = []; for (var i = 1; i <= 3 && l.length < 2; i++) { var d = add(n, i); if (d.getDay() === 0 || (i === 1 && n.getHours() >= 21)) continue; l.push(iso(d)) } if (l.indexOf(xd) < 0) xd = l[0];
+    var n = new Date(), l = xl || []; if (l.indexOf(xd) < 0) xd = l[0];
     return page('Ekspres', '<p class="l">Hvornår skal vi hente?</p><div class="dg">' + l.map(function (d) { return '<button data-x="' + d + '"' + (d === xd ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><i>✓ </i>' + (d === iso(add(n, 1)) ? 'I morgen' : cap(wd(d)) + ' ' + dt(d).getDate() + '.') + '</button>' }).join('') + '</div><p class="nt" style="margin-bottom:18px">Vi henter om morgenen og leverer samme aften.</p>' +
       (xr ? '<div class="f xl">' + xr.map(function (r) { var c = xq[r.name] || 0; return '<div class="r" data-n="' + e(r.name) + '"><span>' + e(r.name) + '<small>' + kr(r.price) + '</small></span><button data-d="-1" aria-label="Færre ' + e(r.name) + '"' + (c ? '' : ' disabled') + '>−</button><b aria-live="polite">' + c + '</b><button data-d="1" aria-label="Flere ' + e(r.name) + '">+</button></div>' }).join('') + '</div>' : xf ? '<button class="o" data-xf>Prøv igen</button>' : '<p class="nt">Henter priser …</p>') +
       er() + '<div class="xs"><button class="g" data-w="ekspres"' + (xsum() ? '' : ' disabled') + '>' + xbtn() + '</button></div>');
@@ -175,7 +175,7 @@
   }
   /* De 12 ekspres-varer (samme som ekspres.html). Vises her og ikke som link, fordi ekspres.html siger «Minimumsbestilling 500 kr.» – det gælder ikke Privé (Farshid 26. dec) */
   var XV = ['Jakkesæt', 'Blazer', 'Bukser', 'Skjorte', 'Bluse', 'Vest', 'Slips / butterfly', 'Kjole', 'Kjole, lang', 'Vinterjakke / dunjakke', 'Frakke, kort', 'Frakke, lang'], xb = false, xf = false;
-  function xpris() { if (xb) return; xb = true; xf = false; fetch(S + '/rest/v1/express_prices?select=name,price', { headers: H }).then(function (r) { return r.ok ? r.json() : [] }).then(function (l) { var o = XV.map(function (n) { return l.filter(function (r) { return r.name === n })[0] }).filter(Boolean); xb = false; if (!o.length) throw 0; xr = o; if (view === 'ekspres') draw() }).catch(function () { xb = false; xf = true; if (view === 'ekspres') draw() }) }
+  function xpris() { if (xb) return; xb = true; xf = false; Promise.all([fetch(S + '/rest/v1/express_prices?select=name,price', { headers: H }), fetch(S + '/rest/v1/rpc/prive_express_days', { method: 'POST', headers: H, body: '{}' })].map(function (q) { return q.then(function (r) { return r.ok ? r.json() : [] }) })).then(function (a) { var l = a[0], o = XV.map(function (n) { return l.filter(function (r) { return r.name === n })[0] }).filter(Boolean); xb = false; if (!o.length || !a[1].length) throw 0; xr = o; xl = a[1]; if (view === 'ekspres') draw() }).catch(function () { xb = false; xf = true; if (view === 'ekspres') draw() }) }
   function pause() { var t = new Date(); return page('Hold pause', '<p class="l">Hvornår er du hjemme igen?</p><label for="pd">Pause til og med</label><input type="date" id="pd" min="' + iso(add(t, 1)) + '" max="' + iso(add(t, 360)) + '">' + er() + '<div style="height:16px"></div><button class="g" data-p="start">Hold pause</button><p class="l" style="margin-top:16px">Vi kommer igen af os selv.</p>') }
   /* Min profil (ikonet øverst til højre): alt, der sjældent bruges, så forsiden kun har torsdag, Mine ordrer, Ekspres og Tæppe (Farshid 26. dec kl. 15.10) */
   function mere() {
@@ -223,7 +223,7 @@
   addEventListener('beforeinstallprompt', function (x) { x.preventDefault(); inst = x; if (D && D.status === 'aktiv' && (!view || (view === 'mere' && !ret))) draw() });
   addEventListener('appinstalled', function () { inst = null });
   if ('serviceWorker' in navigator && !DEMO) navigator.serviceWorker.register('/sw.js').catch(function () { });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && D && D.status === 'aktiv' && !DEMO && !view) load() });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && D && view === 'ekspres') xpris(); if (!document.hidden && D && D.status === 'aktiv' && !DEMO && !view) load() });
   var cs = (/[?&]kort=([^&]+)/.exec(location.search) || [])[1];
   if (!DEMO && !T) return gone();
   history.replaceState({}, '', location.pathname + '#' + (DEMO ? STED ? 'demo-sted' : AFT ? 'demo-aften' : 'demo' : T)); /* nøglen bliver i adressen, så hjemmeskærms-appen på iPhone også har den */
