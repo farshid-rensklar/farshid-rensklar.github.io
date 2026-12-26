@@ -104,8 +104,21 @@
     RING.classList.toggle('live', TODAY_OK); RING.classList.toggle('off', !TODAY_OK); RING.disabled = !TODAY_OK;
     RING.innerHTML = '<i>' + (TODAY_OK ? '📞' : '☎') + '</i>' + (TODAY_OK ? t.ring : t.fullT);
   }
+  /* 26.12: dagene kommer fra databasen (express_days: søndag, helligdage, kontorets lukkedage, kl. 21); reglerne i browseren er kun reserve uden net */
+  var SRV = null;
+  function refreshDays() {
+    if (LINK) return;
+    now = D.now(); buildDays();
+    fetch(SB + '/rest/v1/rpc/express_days', { method: 'POST', headers: HDR, body: '{}' }).then(function (r) { return r.ok ? r.json() : null }).then(function (a) { if (Array.isArray(a) && a.length) { SRV = a; now = D.now(); buildDays() } }).catch(function () { });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshDays() });
+  addEventListener('pageshow', function (e) { if (e.persisted) refreshDays() });
+  setInterval(function () { var n = D.now(); if (n.iso !== now.iso || n.hour !== now.hour) refreshDays() }, 30000);
   function buildDays() {
-    days = [];
+    if (!$('xpForm') || !B || !B.isConnected) return; /* tak-kortet vises */
+    var et = E ? E.textContent : '';
+    days = (SRV || []).filter(function (d) { return d > now.iso && !(D.addDays(now.iso, 1) === d && now.hour >= CFG.cut) });
+    if (days.length < 2) days = [];
     for (var i = 1; days.length < 2 && i < 30; i++) {
       var iso = D.addDays(now.iso, i);
       if (iso < CFG.open || closed(iso)) continue;
@@ -118,7 +131,7 @@
       days.map(function (iso) { var l = dlabel(iso, true); return '<button type="button" data-d="' + iso + '"><b>' + esc(l.a) + '</b><small>' + esc(l.b) + '</small></button>' }).join('') +
       '</div><p class="dn">' + t.dayNote + '</p>';
     if (sel && days.indexOf(sel) < 0) sel = null;
-    mode();
+    mode(); if (E) E.textContent = et;
   }
   DY.addEventListener('click', function (e) { var b = e.target.closest('button[data-d]'); if (!b) return; sel = b.dataset.d; mode(); });
   function mode() {
@@ -353,6 +366,7 @@
       } catch (e) {
         B.disabled = false; B.textContent = bt; var m0 = String(e);
         E.textContent = /JD:link/.test(m0) ? t.expired : /JD:room/.test(m0) ? t.eRoom : /JD:address/.test(m0) ? t.eAddr : /JD:full/.test(m0) ? t.eFull : /JD:area/.test(m0) ? f(t.eArea, { p: (/\b(\d{4})\b(?!.*\b\d{4}\b)/.exec(addr) || [])[1] || '' }) : /JD:limit/.test(m0) ? t.eLimit : /JD:late|JD:date/.test(m0) ? t.eLate : /JD:min/.test(m0) ? f(t.eEmpty, { m: fmt(MIN) }) : /JD:phone/.test(m0) ? t.ePhone : t.eErr;
+        if (/JD:late|JD:date/.test(m0)) refreshDays();
         return;
       }
     }
@@ -371,7 +385,7 @@
     }
   });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { body.classList.toggle('xpform', es[0].isIntersecting) }, { threshold: .25 }).observe(f0);
-  if (!LINK) buildDays();
+  if (!LINK) refreshDays();
   getCfg();
   draw();
   /* v13.71: sprogskift på ekspres-siden – kurv, dag, felter og plads på siden følger med */
