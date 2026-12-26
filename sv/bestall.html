@@ -656,7 +656,11 @@ $('dato').addEventListener('change',slots);slots();
 let offD=null;function offDate(){const d=$('dato').value;if(d===offD)return;offD=d;quote=null;drawCart();requote()}
 $('dato').addEventListener('change',offDate);$('dato').addEventListener('input',offDate);offDate();
 /* Ekstra lukkedage fra kontoret (helligdage kender JDDays selv) */
-if(db)db.rpc('closed_dates',{p_from:$('dato').min,p_to:$('dato').max}).then(r=>{if(r&&r.data){JDDays.addClosed(r.data);if(JDDays.isClosed($('dato').value)){$('dato').value=firstOpen();slots();offDate()}}}).catch(()=>{});
+/* 26. dec: dagene rykker selv, når siden har stået åben (ny dag/nyt klokkeslæt), og dag-knapperne følger kontorets lukkedage */
+function freshDays(){const e=$('dato'),m=new Date();m.setDate(m.getDate()+60);e.min=firstOpen(true);e.max=iso(m);if(!e.value||e.value<e.min||e.value>e.max||JDDays.isClosed(e.value)){e.value=firstOpen();dShow();slots();offDate()}document.dispatchEvent(new Event('jd-dage'))}
+function closedDays(){freshDays();if(db)db.rpc('closed_dates',{p_from:$('dato').min,p_to:$('dato').max}).then(r=>{if(r&&r.data&&r.data.length){JDDays.addClosed(r.data);freshDays()}}).catch(()=>{})}
+closedDays();document.addEventListener('visibilitychange',()=>{if(!document.hidden)closedDays()});addEventListener('pageshow',e=>{if(e.persisted)closedDays()});
+{let h=JDDays.now();setInterval(()=>{const n=JDDays.now();if(n.iso!==h.iso||n.hour!==h.hour){h=n;closedDays()}},30000)}
 const CONTACT=['navn','tlf','email','adr','post'];
 try{const c=JSON.parse(localStorage.getItem('jd_contact')||'null');if(c){CONTACT.forEach(id=>{if(c[id])$(id).value=c[id]});$('remember').checked=true}}catch(_){}
 function bagUi(){$('wantbagRow').hidden=true;$('bagHave').hidden=true} /* v12.88: gratis pose fjernet (Farshid 18. dec) */
@@ -1001,13 +1005,13 @@ dt.classList.add('dpick');if(hint){var h=document.createElement('p');h.className
 var on=$('offNote');if(on)box.appendChild(on);var tm=$('tid-m');if(tm)box.appendChild(tm);
 /* 24.12: fejlen («fuldt booket», «vi henter ikke den dag») lå i den skjulte del – nu under dagene */var dm=$('dato-m');if(dm){dm.style.cssText='display:block;color:var(--err);font-size:14px;line-height:1.45;margin-top:8px';box.appendChild(dm)}
 if(fh){var n=fh.querySelector('.num');fh.textContent=M[1]}
-var days=[],d=new Date((dt.min||iso(new Date()))+'T12:00:00Z');for(var k=0;k<40&&days.length<2;k++){var s=iso(d);if((!dt.max||s<=dt.max)&&!(window.JDDays&&JDDays.isClosed&&JDDays.isClosed(s)))days.push(s);d.setUTCDate(d.getUTCDate()+1)}
+var days=[];function calc(){days=[];var d=new Date((dt.min||iso(new Date()))+'T12:00:00Z');for(var k=0;k<40&&days.length<2;k++){var s=iso(d);if((!dt.max||s<=dt.max)&&!(window.JDDays&&JDDays.isClosed&&JDDays.isClosed(s)))days.push(s);d.setUTCDate(d.getUTCDate()+1)}}
 var more=document.createElement('button');more.type='button';
 function paint(){var v=dt.value;ch.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.d===v||(b===more&&v&&days.indexOf(v)<0))});
 if(v&&days.indexOf(v)<0){var l=lab(v);more.innerHTML='<b>'+l[0]+'</b><small>'+l[1]+'</small>'}else more.innerHTML='<b>'+M[0]+'</b><small>📅</small>'}
-days.forEach(function(s){var b=document.createElement('button');b.type='button';b.dataset.d=s;var l=lab(s);b.innerHTML='<b>'+l[0]+'</b><small>'+l[1]+'</small>';b.onclick=function(){dt.value=s;dt.dispatchEvent(new Event('input',{bubbles:true}));dt.dispatchEvent(new Event('change',{bubbles:true}));paint()};ch.appendChild(b)});
+function build(){calc();ch.textContent='';days.forEach(function(s){var b=document.createElement('button');b.type='button';b.dataset.d=s;var l=lab(s);b.innerHTML='<b>'+l[0]+'</b><small>'+l[1]+'</small>';b.onclick=function(){dt.value=s;dt.dispatchEvent(new Event('input',{bubbles:true}));dt.dispatchEvent(new Event('change',{bubbles:true}));paint()};ch.appendChild(b)});ch.appendChild(more);paint()}
 more.onclick=function(){try{if(dt.showPicker){dt.style.pointerEvents='auto';dt.showPicker();return}}catch(e){}lbl.style.height='auto';lbl.style.overflow='visible';dt.classList.remove('dpick');dt.focus()};
-ch.appendChild(more);dt.addEventListener('change',paint);dt.addEventListener('input',paint);paint()}
+build();document.addEventListener('jd-dage',build);dt.addEventListener('change',paint);dt.addEventListener('input',paint)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,0)});else setTimeout(go,0)})();</script>
 <!-- 19. dec: intet synligt postnummer – det tages fra adressen; svar om området vises under adressen -->
 <style>#postLine,label[for=post],#post-ok{display:none!important}#f .r2:has(#adr){grid-template-columns:1fr!important}</style>
