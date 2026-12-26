@@ -52,14 +52,14 @@
   }
   /* Overskriften er «Vi kommer hver torsdag» (Farshid 26. dec kl. 14.23). Dag eller dato kun efter pause/spring over, ved helligdag på en torsdag, og når besøget ligger længere ude. */
   function when(s) { var n = Math.round((dt(s) - dt(iso(new Date()))) / 864e5); return n === 0 ? 'i dag' : n === 1 ? 'i morgen' : n > 0 && n < 8 ? 'på ' + wd(s) : wd(s) + ' ' + dm(s) }
-  function head(s) { var n = Math.round((dt(s) - dt(iso(new Date()))) / 864e5); return !D.pause_to && !D.skip && !D.time && n >= 0 && n < 8 && dt(s).getDay() === 4 ? 'hver torsdag' : when(s) }
+  function head(s) { var n = Math.round((dt(s) - dt(iso(new Date()))) / 864e5); return !D.pause_to && !D.skip && n >= 0 && n < 8 && (DEMO || dt(s).getDay() === 4) ? 'hver torsdag' : when(s) }
   function hd() { return D.skip && !D.bring && D.next && !D.pause_to ? D.next : D.day }
-  /* Vi siger tiden aftenen før – kunden vælger den ikke (Farshid 26. dec kl. 15.21). Forsiden siger KUN, hvornår vi kommer; stedet vælges på linket i SMS'en (view «sted»), og «Ikke i denne uge» ligger i Min profil (Farshid 26. dec kl. 15.46: «اینجا اینقدر شلوغ نکن») */
+  /* Vi siger tiden aftenen før – kunden vælger den ikke (Farshid 26. dec kl. 15.21). Forsiden er ALTID den samme: «hver torsdag» (Farshid kl. 16.06) – klokkeslættet står kun i SMS'en/beskeden og på linket; stedet vælges på linket i SMS'en (view «sted»), og «Ikke i denne uge» ligger i Min profil (Farshid 26. dec kl. 15.46: «اینجا اینقدر شلوغ نکن») */
   function klo(x) { var a = x.split('.'); return +a[0] + (a[1] === '00' ? '' : '.' + a[1]) }
   function tid() { return '<b class="kl">mellem kl. ' + klo(D.time[0]) + ' og ' + klo(D.time[1]) + '</b>' }
   function ask() {
     var x = D.skip ? D.day : D.skipped;
-    return (x ? '<p class="nt">✓ Vi henter ikke din taske ' + when(x) + '.</p>' : '') + (D.skip ? '' : D.time ? tid() : '<p class="nt">Vi skriver tiden aftenen før, ca. kl. 21.</p>');
+    return (x ? '<p class="nt">✓ Vi henter ikke din taske ' + when(x) + '.</p>' : '') + (D.skip ? '' : '<p class="nt">Vi skriver tiden aftenen før, ca. kl. 21.</p>');
   }
   var DOR = 'Ved hoveddøren', GAR1 = 'I garagen', pm = '';
   function sted() {
