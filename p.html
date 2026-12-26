@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>JustDry Privé</title><meta name="referrer" content="no-referrer">
-<!-- 26. dec 2026: kort link fra Privé-SMS'en (justdry.dk/p#<nøgle som base64url, 22 tegn>d) → kundens app, siden «Hvor står tasken?». Nøglen står efter #, så den aldrig sendes til en server. -->
+<!-- 26. dec 2026: kort link fra Privé-SMS'en (justdry.dk/p#<nøgle som base64url, 22 tegn>, + d = aften-SMS'en) → kundens app, siden «Hvor står tasken?». Nøglen står efter #, så den aldrig sendes til en server. -->
 <script>
-(function(){var c=/^#([\w-]{22})d?$/.exec(location.hash),u='/prive-app.html';
-  if(c)try{u+='#'+Array.prototype.map.call(atob(c[1].replace(/-/g,'+').replace(/_/g,'/')),function(x){return('0'+x.charCodeAt(0).toString(16)).slice(-2)}).join('')+'-sted'}catch(e){}
+(function(){var c=/^#([\w-]{22})(d?)$/.exec(location.hash),u='/prive-app.html';
+  if(c)try{u+='#'+Array.prototype.map.call(atob(c[1].replace(/-/g,'+').replace(/_/g,'/')),function(x){return('0'+x.charCodeAt(0).toString(16)).slice(-2)}).join('')+(c[2]?'-sted':'')}catch(e){}
   location.replace(u);})();
 </script>
 <style>body{margin:0;background:#071D32;color:#fff;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}</style>
