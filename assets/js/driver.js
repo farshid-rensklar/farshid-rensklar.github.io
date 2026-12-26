@@ -20,7 +20,7 @@ if(ALL.fa)Object.assign(ALL.fa,{w_min2:'حداقل ۵۰۰ کرون برای کل
 Object.assign(ALL.da,{r_h:'📏 Mål tæppet',r_pay:'QR og betalingslink',r_need:'Skriv længde og bredde i meter',r_fix:'Ret målene',r_reason:'Hvorfor rettes målene?',r_err:'Kunne ikke gemme målene',pb_meas:'📏 Mål tæppet og tag betaling ved døren'});
 Object.assign(ALL.en,{r_h:'📏 Measure the rug',r_pay:'QR and payment link',r_need:'Type length and width in metres',r_fix:'Correct the size',r_reason:'Why is the size corrected?',r_err:'Could not save the size',pb_meas:'📏 Measure the rug and take payment at the door'});
 if(ALL.fa)Object.assign(ALL.fa,{r_h:'📏 متر کردن فرش',r_pay:'QR و لینک پرداخت',r_need:'طول و عرض را به متر بنویس',r_fix:'اصلاح اندازه',r_reason:'چرا اندازه اصلاح می‌شود؟',r_err:'اندازه ذخیره نشد',pb_meas:'📏 دم در فرش را متر کن و پول بگیر'});
-const hasRug=o=>hasCode(o,'rug')||hasCode(o,'rug-hand'),rugOpt=o=>{const p=c=>{const sv=services.find(v=>v.code===c),it=sv&&(o.items||[]).find(x=>Number(x.id)===Number(sv.id));return Number(it&&it.price)||Number(sv&&sv.price)||0};return {key:'o'+o.id,prices:{rug:p('rug'),'rug-hand':p('rug-hand')},lang:LANG}};
+const hasRug=o=>hasCode(o,'rug')||hasCode(o,'rug-hand'),rugOpt=o=>{const p=c=>{const sv=services.find(v=>v.code===c),it=sv&&(o.items||[]).find(x=>Number(x.id)===Number(sv.id));return Number(it&&it.price)||Number(sv&&sv.price)||0};return {key:'o'+o.id,first:hasCode(o,'rug')?'rug':'rug-hand',prices:{rug:p('rug'),'rug-hand':p('rug-hand')},lang:LANG}};
 const hasWF=o=>(Array.isArray(o.items)?o.items:[]).some(x=>{const sv=services.find(v=>Number(v.id)===Number(x.id));return sv&&(sv.code==='wash-fold'||sv.code==='curtains')}),hasCode=(o,c)=>(Array.isArray(o.items)?o.items:[]).some(x=>{const sv=services.find(v=>Number(v.id)===Number(x.id));return sv&&sv.code===c}),kgTx=o=>[o.wash_kg,o.curtain_kg].filter(k=>k!=null).map(k=>String(k).replace('.',',')).join(' + ');
 const payUrl=o=>{const P={da:'ordre.html',en:'en/ordre.html',de:'de/ordre.html',sv:'sv/ordre.html'};return 'https://justdry.dk/'+(P[o.lang]||P.da)+'?t='+encodeURIComponent(o.public_token||'')};
 let LANG=(()=>{try{const s=localStorage.getItem('jd_drv_lang');if(ALL[s])return s}catch(e){}return 'da'})();
@@ -562,7 +562,7 @@ function deliverPanel(o){const all=allOf(o.id);if(!all.length)return '';const do
 /* Afhentning (v12.16) – helt enkelt: ét foto pr. stykke. Typen er valgt på forhånd ud fra ordren; ingen skrivning. */
 const SVC2CAT=c=>/^(shirt|shirt-5|tux-shirt|tshirt|blouse|leather-blouse)$/.test(c)?'shirt':/trousers$/.test(c)?'trousers':/^(blazer|suit|tux-jacket|waistcoat|leather-jacket|leather-vest)$/.test(c)?'suit'
   :/^(coat-|down-|heavy-coat|windbreaker|leather-coat)/.test(c)?'coat':/^(dress|evening|wedding|christening|jumpsuit|skirt|leather-dress|leather-skirt)/.test(c)?'dress':c==='sweater'?'knitwear':c==='fill-bag'?'bag'
-  :/^(duvet|pillow|throw|sleeping|bedspread|topper|cloth|napkin|curtains)/.test(c)?'home':'other';
+  :/^(duvet|pillow|throw|sleeping|bedspread|topper|cloth|napkin|curtains|rug)/.test(c)?'home':'other';
 function expected(o){const out=[];(Array.isArray(o.items)?o.items:[]).forEach(x=>{const s=services.find(v=>v.id===+x.id),cat=SVC2CAT(s&&s.code||'');
   const per=s&&s.code==='shirt-5'?5:1; /* skjortepakke = 5 skjorter */
   for(let i=0;i<Math.min((+x.qty||0)*per,30);i++)out.push({cat,name:x.name||(s&&s.name)||CATS()[cat]})});return out}

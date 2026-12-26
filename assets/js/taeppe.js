@@ -15,7 +15,7 @@ const calc=(r,p)=>{const l=num(r.l),b=num(r.b);if(!l||!b)return null;const m=Mat
 const st=k=>ST[k]||(ST[k]={cur:{t:'rug',l:'',b:''},done:[]});
 /* o = {key, prices:{rug,'rug-hand'}, lang, cost:{rug,'rug-hand'} (inkl. moms, kun admin)} */
 function all(o){const s=st(o.key),c=calc(s.cur,o.prices),d=s.done.map(r=>calc(r,o.prices));return c?d.concat(c):d}
-function html(o){const s=st(o.key),T=TX[o.lang]||TX.da;
+function html(o){if(!ST[o.key]&&o.first)st(o.key).cur.t=o.first;const s=st(o.key),T=TX[o.lang]||TX.da;
  return css+`<div class="rg" data-rg="${o.key}">${s.done.length?`<ul>${s.done.map((r,i)=>{const c=calc(r,o.prices);return `<li><span>${r.t==='rug'?T.a:T.b} · <bdi>${mtr(c.l)} × ${mtr(c.b)} m</bdi></span><b>${kr(c.kr)}</b><button type="button" data-rx="${i}" aria-label="${T.del}">×</button></li>`}).join('')}</ul>`:''}
  <div class="two">${['rug','rug-hand'].map((t,i)=>`<button type="button" class="ty" data-rt="${t}" aria-pressed="${s.cur.t===t}">${i?T.b:T.a}<small>${o.prices[t]} ${T.u}</small></button>`).join('')}</div>
  <div class="two"><label>${T.l}<input data-rl inputmode="decimal" autocomplete="off" maxlength="5" value="${s.cur.l}"></label><label>${T.w}<input data-rb inputmode="decimal" autocomplete="off" maxlength="5" value="${s.cur.b}"></label></div>
