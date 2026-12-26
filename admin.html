@@ -248,7 +248,7 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script src="assets/js/taeppe.js?v=51900b15"></script>
-<script src="assets/js/prive-admin.js?v=42dc9ed2"></script>
+<script src="assets/js/prive-admin.js?v=ec60ca9d"></script>
 <script src="assets/js/items.js?v=68f08dd8"></script>
 <script src="assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="assets/js/mfa.js?v=b3129732"></script>
@@ -286,10 +286,10 @@ const PSTAT={unpaid:'ikke betalt',pending:'link sendt',paid:'betalt',refunded:'r
 const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revisor',skraedder:'Skrædder (butik)'};
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
-/* Menuen (25. dec, Farshid «بساز»): 9 daglige punkter + 5 grupper. NAV_DAY/NAV_GROUPS er den eneste liste; nyt punkt = én linje her. */
-const NAV_DAY=[['dashboard','Dashboard'],['ordrer','Ordrer'],['rute','Ruter & chauffører'],['renseriet','Hos renseriet'],['kalender','Kalender'],['opkald','Opkald'],['kontor','Kontor',1],['skraedderi','Skrædderi',1],['taeppe','Tæppe',1]];
+/* Menuen (25. dec, Farshid «بساز»): 10 daglige punkter + 5 grupper. NAV_DAY/NAV_GROUPS er den eneste liste; nyt punkt = én linje her. */
+const NAV_DAY=[['dashboard','Dashboard'],['ordrer','Ordrer'],['rute','Ruter & chauffører'],['renseriet','Hos renseriet'],['kalender','Kalender'],['opkald','Opkald'],['kontor','Kontor',1],['skraedderi','Skrædderi',1],['taeppe','Tæppe',1],['prive','Privé',1]];
 const NAV_GROUPS=[
-  ['kunder','Kunder',[['kunder','Kunder'],['prive','Privé',1],['klager','Klager & feedback'],['anmeldelser','Anmeldelser'],['kuponer','Rabatkoder'],['bedom','Bed om anmeldelse',1]]],
+  ['kunder','Kunder',[['kunder','Kunder'],['klager','Klager & feedback'],['anmeldelser','Anmeldelser'],['kuponer','Rabatkoder'],['bedom','Bed om anmeldelse',1]]],
   ['okonomi','Økonomi',[['>regnskab.html','Regnskab',1],['betalinger','Betalinger'],['rapporter','Rapporter'],['minloen','Min løn',1],['revisor','Revisor',1]]],
   ['marketing','Marketing',[['medie','Medie & Marketing',1],['marketing','Kilder & annoncer',1]]],
   ['team','Team',[['medarbejdere','Medarbejdere',1],['chauffoerer','Chauffører',1],['kundeservice','Kundeservice',1],['partnere','Partnere',1]]],
@@ -435,7 +435,7 @@ function giftCard(c){const ok=offersOk(c),k=ui.giftDone&&ui.giftDone.k===c.key?u
 let navSec=null,navOpen='';
 function navHtml(){
   const nNew=D.orders.filter(F_NEW).length,nRev=D.reviews.filter(r=>!r.visible).length,nC=D.complaints.filter(c=>c.status!=='resolved').length;
-  const num={ordrer:nNew,anmeldelser:nRev,klager:nC,kontor:kUnread(),medie:mUnread()},ser=k=>k[0]==='>'?isAdmin():canSec(k);
+  const num={ordrer:nNew,anmeldelser:nRev,klager:nC,kontor:kUnread(),medie:mUnread(),prive:JDPrive.n()},ser=k=>k[0]==='>'?isAdmin():canSec(k);
   const bdg=(n,kb)=>n?`<span class="badge${kb?' kb':''}">${n}</span>`:'';
   const row=([k,n],i)=>k[0]==='>'?`<button type="button" data-href="${k.slice(1)}">${esc(n)}</button>`:`<button type="button" data-sec="${k}" ${k===sec?'aria-current="page"':''}>${i?navIc(k):''}<span>${esc(n)}</span>${bdg(num[k],k==='kontor')}</button>`;
   /* Skifter siden, åbnes dens gruppe selv; ellers bestemmer trykket */
@@ -515,7 +515,7 @@ function render(msg=''){
   justSent=null;
   if(sec==='sikkerhed'&&$('mfaPanel'))JDMFA.panel(db,$('mfaPanel'));
   if(focusName){const f=$('main').querySelector(`form[data-form="${focusName[0]}"]`),x=f&&f.elements[focusName[1]];if(x&&x.focus)x.focus()}
-  if(sec==='prive'&&isAdmin()){JDPrive.attach($('main'),db,render);JDPrive.load(db,()=>{if(sec==='prive')render()})}
+  if(isAdmin()){if(sec==='prive')JDPrive.attach($('main'),db,render);JDPrive.load(db,()=>{if(sec==='prive')render();else $('nav').innerHTML=navHtml()})}
   if(sec==='taeppe'&&rugOpt()){JDRug.attach($('main'),rugOpt(),render);const i=rgF&&$('main').querySelector(rgF);if(i){i.focus();try{i.setSelectionRange(9,9)}catch(_){}}rugCost()}
   lbUpdate();
   if(sec==='rute'){routeLoad();routeMaps()}
@@ -856,7 +856,7 @@ async function mUpload(files){const out=$('mUpOut'),note=($('mNote')||{}).value|
   if(n){toast('✓ Sendt til Claude – bruges i de næste opslag');render()}else if(out)out.textContent=''}
 const V={
 skraedderi(){if(!isAdmin())return '';return JDSK.html()},
-prive(){if(!isAdmin())return '';return head('Privé','Faste kunder med taske.')+JDPrive.html()},
+prive(){if(!isAdmin())return '';return head('Privé','Alt fra dine Privé-kunder.')+JDPrive.html()},
 taeppe(){if(!isAdmin())return '';return head('Tæppe','Skriv målene, så ser du prisen.')+(rugOpt()?`<div class="card" id="rugDash" style="max-width:560px">${JDRug.html(rugOpt())}<a class="btn" href="bestil.html?taeppe=1" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px">Se menuen, som kunden ser den ›</a>${(D.services.find(x=>x.code==='rug')||{}).active?'':'<p class="hint" style="margin:8px 0 0">Slukket: kun du kan se den.</p>'}</div>`:'<p class="hint">Tæppepriserne findes ikke under Priser & services.</p>')},
 renseriet(){return JDRens.html()},
 partnere(){if(!isAdmin())return '';return JDPartners.html()},
