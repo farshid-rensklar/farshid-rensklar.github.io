@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#071D32"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/prive/prive.css?v=610dc648">
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#071D32"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/prive/prive.css?v=91a74a1c">
 <title>JustDry Privé</title></head><body>
 <div class="top"><b>Gratis levering</b><span>med abonnement</span></div>
 <main class="w">
@@ -10,7 +10,7 @@
 <a class="o" href="#priser">Se priserne</a>
 <h2>Sådan foregår det</h2>
 <div class="s"><i>1</i><div><b>Vi kommer med din taske</b><span>Den er din, så længe du er kunde.</span></div></div>
-<div class="s"><i>2</i><div><b>Fyld den i ugens løb</b><span>Vasketøj i vaskeposen. Resten renser vi. Du skal ikke tælle noget.</span></div></div>
+<div class="s"><i>2</i><div><b>Fyld den i ugens løb</b><span>Vasketøj i vaskeposen – med eller uden strygning. Resten renser vi.</span></div></div>
 <div class="s"><i>3</i><div><b>Aftenen før siger vi tiden</b><span>På SMS og i din app. Ikke hjemme? Tryk på linket i SMS'en.</span></div></div>
 <div class="s"><i>4</i><div><b>Torsdag henter vi den</b><span>Du giver os den fulde taske og får en tom med det samme.</span></div></div>
 <div class="s"><i>5</i><div><b>Billederne kommer til dig</b><span>Når vi har hentet tasken, sender vi billeder af hvert stykke – med priser.</span></div></div>
@@ -31,13 +31,14 @@
 <label for="t">Mobilnummer</label><input type="tel" id="t" autocomplete="tel-national" inputmode="tel" maxlength="16">
 <label for="a">Adresse</label><div class="ax"><input type="text" id="a" autocomplete="street-address" maxlength="160" placeholder="Vej, nr., postnr. og by"><div class="sg" id="sg" hidden></div></div>
 <label for="e">E-mail</label><input type="email" id="e" autocomplete="email" maxlength="120">
+<fieldset class="iv" id="iv"><legend>Hvordan vil du have dit vasketøj?</legend><label><input type="radio" name="iron" value="0"><span><b>Vask &amp; fold</b><small data-kg="0">Uden strygning</small></span></label><label><input type="radio" name="iron" value="1"><span><b>Vask &amp; strygning</b><small data-kg="1">Med strygning</small></span></label></fieldset>
 <label class="ck"><input type="checkbox" id="ok"><span>Jeg accepterer <a href="#vilkaar">vilkårene for Privé</a> og beder jer gå i gang med det samme.</span></label>
 <div class="er" id="er" role="alert"></div>
 <button class="g" id="go">Fortsæt til kort</button>
 <p class="l c" style="font-size:14.5px;margin-top:12px">Vi trækker ingen penge nu.</p></form>
 <section class="vk" id="vilkaar"><h2>Vilkår for Privé</h2>
 <h3>Hvad du får</h3><p>Vi henter din taske hver torsdag og leverer tøjet den følgende torsdag. Er torsdagen en helligdag, kommer vi en dag før eller efter – datoen står i din app. Aftenen før får du tiden på SMS og i appen. Du behøver ikke være hjemme: sig i appen, hvor tasken står. Du kan springe en uge over til og med dagen før. Afhentning, levering og tasken er gratis.</p>
-<h3>Pris</h3><p>Der er ingen månedlig betaling. Du betaler kun for det tøj, vi renser og vasker, efter prislisten her på siden og i din app den dag, vi henter. Du vælger selv: Det, du lægger i vaskeposen, vasker og folder vi, og det betales pr. kg. Resten af tasken renser vi, og det betales pr. stykke. Ser vi, at vaskemærket siger noget andet, følger vi mærket. Der er intet minimum – heller ikke på ekspres. Ekspres har egne priser, som står i din app. Er tasken tom, koster det ikke noget.</p>
+<h3>Pris</h3><p>Der er ingen månedlig betaling. Du betaler kun for det tøj, vi renser og vasker, efter prislisten her på siden og i din app den dag, vi henter. Du vælger selv: Det, du lægger i vaskeposen, vasker vi, og det betales pr. kg. Du vælger selv, om vi også skal stryge det. Du kan skifte i din app, og det gælder, næste gang vi henter. Med strygning stryger vi dit tøj – også T-shirts. Undertøj, strømper, håndklæder og andre personlige ting lægger vi sammen uden at stryge dem. Det samme gælder tøj, der ikke tåler strygning. Resten af tasken renser vi, og det betales pr. stykke. Ser vi, at vaskemærket siger noget andet, følger vi mærket. Der er intet minimum – heller ikke på ekspres. Ekspres har egne priser, som står i din app. Er tasken tom, koster det ikke noget.</p>
 <h3>Betaling</h3><p>Dit kort gemmes hos Stripe – vi ser aldrig kortnummeret. Når vi har talt tøjet, sender vi billeder og priser til dig. Beløbet trækkes tidligst dagen efter. Er der noget galt, så ring, før vi trækker. Du kan skifte kort i din app.</p>
 <h3>Pause og opsigelse</h3><p>Du er ikke bundet. Hold pause eller stop i din app, når du vil – til og med dagen før, vi kommer. Når du stopper, leverer vi dit tøj og henter taskerne.</p>
 <h3>Fortrydelsesret</h3><p>Du har 14 dages fortrydelsesret, fra du bliver kunde. Du beder os gå i gang med det samme, så du betaler for det tøj, vi når at rense eller vaske, inden du fortryder. Skriv til info@justdry.dk eller ring.</p>
@@ -45,4 +46,4 @@
 <h3>Dine oplysninger</h3><p>Vi gemmer navn, adresse, mobilnummer, e-mail, dine valg i appen og de sidste fire cifre af kortet, så længe du er kunde. Du kan selv rette adresse, mobilnummer og e-mail i din app. Slår du beskeder til, gemmer vi telefonens adresse til beskeder, til du stopper. Nyheder sender vi kun, hvis du har sagt ja, og du kan altid slå dem fra i appen. Linket til din app er din nøgle – del det ikke.</p>
 <h3>Resten</h3><p>Ellers gælder <a class="lk" href="handelsbetingelser.html">handelsbetingelserne</a> og <a class="lk" href="privatlivspolitik.html">privatlivspolitikken</a>.</p></section>
 <p class="ft">JustDry · Drives af Stjerne Skrædderi<br>Stjernegade 16F, 3000 Helsingør · CVR 46637771<br><a href="tel:+4553256770">53 25 67 70</a> · info@justdry.dk</p>
-</main><script src="config.js?v=cd66ca26"></script><script src="assets/prive/adr.js?v=7689061b"></script><script src="assets/js/prisliste.js?v=6e58ae6c"></script><script src="assets/prive/priser.js?v=e8627b54"></script><script src="assets/prive/prive.js?v=5269a47d"></script></body></html>
+</main><script src="config.js?v=cd66ca26"></script><script src="assets/prive/adr.js?v=7689061b"></script><script src="assets/js/prisliste.js?v=6e58ae6c"></script><script src="assets/prive/priser.js?v=29f0090d"></script><script src="assets/prive/prive.js?v=0fc6679c"></script></body></html>
