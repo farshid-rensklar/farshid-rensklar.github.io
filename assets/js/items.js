@@ -32,8 +32,8 @@
 
   function html(o, services, opt) {
     const id = Number(o.id), addOnly = !!(opt && opt.addOnly);
-    // Privé med strygning: 99 kr./kg. Kun visning – den rigtige pris sættes af databasen (settings.prive_wash_price)
-    if (opt && opt.free && opt.iron) services = (services || []).map(s => s.code === 'wash-fold' ? { ...s, name: 'Vask & strygning (pr. kg)', price: 99 } : s);
+    // Privé: «Vask & strygning» 99 kr./kg. Kun visning – den rigtige pris sættes af databasen (settings.prive_wash_price)
+    if (opt && opt.free) services = (services || []).map(s => s.code === 'wash-fold' ? { ...s, name: 'Vask & strygning (pr. kg)', price: 99 } : s);
     const prev = state.get(id);
     state.set(id, { lines: prev && prev.dirty ? prev.lines : linesOf(o), orig: linesOf(o), addOnly, free: !!(opt && opt.free), services: services || [], dirty: prev ? prev.dirty : false, pick: prev ? prev.pick : null });
     return `<section class="items-ed" data-items="${id}"><h3>${L('it_h','Stykker & pris')}</h3>
