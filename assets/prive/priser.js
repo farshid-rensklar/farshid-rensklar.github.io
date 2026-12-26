@@ -14,7 +14,9 @@
     if (!box) return; var all = false, op = '';
     function draw(l) {
       var by = {}; l.forEach(function (s) { by[s.code] = s });
-      var h = '<div class="f">' + TOP.filter(function (c) { return by[c] }).map(function (c) { return row(by[c]) }).join('') + '</div>';
+      var top = TOP.filter(function (c) { return by[c] }), sec = function (t, d, l) { return l.length ? '<p class="pt"><b>' + t + '</b>' + d + '</p><div class="f">' + l.map(function (c) { return row(by[c]) }).join('') + '</div>' : '' };
+      /* Farshid 26. dec kl. 18.23: kunden skal kunne se, hvad der er vask, og hvad der er rens. Hun sorterer kun ét: nettet eller ikke nettet. Lyst/mørkt sorterer vi selv. */
+      var h = sec('Vask', 'Alt i nettet – vasket og foldet', top.filter(function (c) { return KG[c] })) + sec('Rens', 'Resten af tasken – renset og presset', top.filter(function (c) { return !KG[c] }));
       if (!all) h += '<button class="o" type="button" data-pa>Se alle priser</button>';
       else h += '<div class="pc">' + JDPL.cats().filter(function (k) { return k.key !== 'popular' }).map(function (k) {
         var x = l.filter(function (s) { return s.code !== 'wash-fold' && !/^rug/.test(s.code) && JDPL.cat({ code: s.code, cat: s.category }) === k.key }); if (!x.length) return '';
