@@ -1,0 +1,94 @@
+/* JustDry Privé – kundens app. Nøglen ligger efter # (sendes aldrig til en server) og huskes på telefonen. #demo = prøv med eksempeldata (26. dec 2026) */
+(function () {
+  'use strict';
+  var C = window.JUSTDRY, S = C.supabaseUrl.replace(/\/$/, ''), M = document.getElementById('m'), H = { 'Content-Type': 'application/json', apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + C.supabaseAnonKey };
+  var DEMO = location.hash === '#demo', T = null, D = null, view = '', msg = '', xd = null, xr = null, ph = {}, busy = false, inst = null;
+  function mem(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch (e) { } return null }
+  var h = (/^#([0-9a-f]{32})$/.exec(location.hash) || [])[1]; if (!DEMO) { T = h || mem('jd_prive'); if (h) mem('jd_prive', h) }
+  function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';' }) }
+  var DN = ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'], MN = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december'];
+  function dt(s) { var a = String(s).split('-'); return new Date(+a[0], a[1] - 1, +a[2]) }
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) }
+  function add(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x }
+  function wd(s) { return DN[dt(s).getDay()] } function dm(s) { var d = dt(s); return d.getDate() + '. ' + MN[d.getMonth()] } function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1) }
+  function kr(n) { return Math.round(+n || 0).toString().replace(/\B(?=(\d{3})+$)/g, '.') + ' kr.' }
+  var IC = { t: 'M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2', x: 'M13 3 5 14h6l-1 7 8-11h-6z', r: 'M5 6h14v12H5zM8 9h8v6H8zM5 6V4M9 6V4M12 6V4M15 6V4M19 6V4M5 20v-2M9 20v-2M12 20v-2M15 20v-2M19 20v-2', g: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4' };
+  function ic(k) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[k] + '"/></svg>' }
+  var LG = '<img class="lg" src="assets/brand/logo-light.png" alt="JustDry" width="92" height="93"><div class="pr">PRIVÉ</div>', GAR = '<div class="gar">' + ic('g') + '<div><b>Ikke tilfreds?</b><span>Vi vasker det igen – gratis.</span></div></div>', CALL = '<a class="o" style="margin-top:14px" href="tel:+4553256770">Ring 53 25 67 70</a>';
+  function demo(n, b) {
+    if (!D) { var d = new Date(); do d = add(d, 1); while (d.getDay() !== 4); D = { first: 'Anna', status: 'aktiv', bag: 7, card: '4242', brand: 'visa', day: iso(d), can: true, slot: '12–14', chosen: false, pause_to: null, slots: ['10–12', '12–14', '14–16'], wishes: [], rug_on: true, orders: [{ token: '', day: iso(add(d, -7)), back: iso(d), status: 'i_rens', items: [{ name: 'Jakkesæt', qty: 1, price: 245 }, { name: 'Skjorte', qty: 2, price: 39 }, { name: 'Kjole', qty: 1, price: 179 }], total: 502 }] } }
+    if (n === 'prive_slot') { D.slot = b.p_slot; D.chosen = true } if (n === 'prive_pause') { D.pause_to = b.p_to; var x = add(new Date(), 1); while (x.getDay() !== 4 || (b.p_to && iso(x) <= b.p_to)) x = add(x, 1); D.day = iso(x); D.chosen = false }
+    if (n === 'prive_wish' && !D.wishes.some(function (w) { return w.kind === b.p_kind })) D.wishes.unshift({ id: Date.now(), kind: b.p_kind, day: b.p_kind === 'taeppe' ? D.day : b.p_day, status: 'ny' }); if (n === 'prive_wish_cancel') D.wishes = D.wishes.filter(function (w) { return w.id !== b.p_id });
+    return Promise.resolve(n === 'prive_stop' ? true : D);
+  }
+  function rpc(n, b) { b = b || {}; if (DEMO) return demo(n, b); b.p_token = T; return fetch(S + '/rest/v1/rpc/' + n, { method: 'POST', headers: H, body: JSON.stringify(b) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'x'); return j }) }) }
+  function fn(n, b) { return fetch(S + '/functions/v1/' + n, { method: 'POST', headers: H, body: JSON.stringify(b) }).then(function (r) { return r.json() }) }
+  var ERR = { late: 'Det er for sent at ændre. Ring 53 25 67 70, så finder vi ud af det.', date: 'Den dag er desværre ikke mulig. Vælg en anden.', rate: 'For mange forsøg. Prøv igen om lidt.' };
+  function act(n, b, after) { if (busy) return; busy = true; msg = ''; rpc(n, b).then(function (j) { busy = false; if (j && j.status) D = j; if (after) after(j); draw() }).catch(function (x) { busy = false; msg = ERR[(/JD:(\w+)/.exec(x.message) || [])[1]] || 'Ingen forbindelse. Prøv igen – eller ring 53 25 67 70.'; draw() }) }
+  function er() { return msg ? '<p class="er" role="alert">' + e(msg) + '</p>' : '' }
+  function go(v) { view = v; msg = ''; if (v) history.pushState({ v: v }, ''); draw(); scrollTo(0, 0) }
+  addEventListener('popstate', function (x) { if (!D) return; view = (x.state && x.state.v) || ''; msg = ''; draw() });
+  function wishes() {
+    var N = { ekspres: 'Ekspres', taeppe: 'Tæppe', igen: 'Vask det igen' };
+    return D.wishes.filter(function (w) { return w.kind === 'igen' || !w.day || w.day >= iso(new Date()) }).map(function (w) { return '<div class="dn"><span><b>✓ ' + N[w.kind] + '</b><br>' + (w.kind === 'igen' ? 'Vi ringer til dig.' : 'Vi henter ' + wd(w.day) + ' ' + dm(w.day) + '.') + '</span>' + (w.status === 'ny' ? '<button data-c="' + w.id + '">Fortryd</button>' : '') + '</div>' }).join('');
+  }
+  function home() {
+    var on = D.pause_to;
+    return LG + '<div class="nx"><span class="l">' + (on ? 'Pause til ' + dm(on) + '. Vi kommer igen' : 'Vi kommer') + '</span><h1>' + cap(wd(D.day)) + '<br>' + dm(D.day) + '</h1>' +
+      (on ? '<button class="o" data-p="slut">Stop pausen</button>' : '<b>Hvornår passer det dig?</b><div class="ti">' + D.slots.map(function (s) { return '<button data-s="' + e(s) + '"' + (s === D.slot ? ' class="on" aria-pressed="true"' : '') + (D.can ? '' : ' disabled') + '>' + e(s) + '</button>' }).join('') + '</div><p class="nt">' + (!D.can ? 'Tiden er lagt fast. Ring, hvis noget ændrer sig.' : D.chosen ? '✓ Vi kommer mellem ' + e(D.slot.replace('–', ' og ')) + '.' : D.slot ? 'Samme tid som sidst. Tryk for at ændre.' : 'Vælg senest kl. 20 dagen før.') + '</p>') + '</div>' + er() + wishes() +
+      kn('taske', 't', 'Min taske', D.orders.length ? 'Billeder og priser' : 'Bare fyld den') + kn('ekspres', 'x', 'Ekspres', 'Når det haster') + (D.rug_on ? kn('taeppe', 'r', 'Tæppe', 'Vi tager det med') : '') + GAR +
+      '<div class="nb">' + (on ? '' : '<button data-v="pause">Hold pause</button>') + '<button data-v="mere">Mit kort og mere</button></div>';
+  }
+  function kn(v, i, a, b) { return '<button class="kn" data-v="' + v + '">' + ic(i) + '<div><b>' + a + '</b><span>' + b + '</span></div><i>›</i></button>' }
+  function page(t, x) { return '<button class="bk" data-b>‹ Tilbage</button><h2 style="margin-top:14px">' + t + '</h2>' + x }
+  function bag() {
+    if (!D.orders.length) return page('Min taske', '<p class="l">' + (D.bag ? 'Din taske har nummer ' + D.bag + '.<br>' : '') + 'Fyld den bare. Når vi har hentet den, ser du billeder og priser her.</p><div style="height:14px"></div>' + GAR);
+    return page('Min taske', D.orders.map(function (o, k) {
+      var done = o.status === 'leveret', p = ph[o.token] || [];
+      return '<p class="l" style="margin-top:' + (k ? 34 : 0) + 'px">Hentet ' + wd(o.day) + ' ' + dm(o.day) + '.' + (o.back ? '<br>' + (done ? 'Leveret ' : 'Tilbage ') + wd(o.back) + ' ' + dm(o.back) + '.' : '') + '</p>' + (p.length ? '<div class="ph">' + p.map(function (u) { return '<a href="' + e(u) + '" target="_blank" rel="noopener"><img src="' + e(u) + '" alt="Dit tøj" loading="lazy"></a>' }).join('') + '</div>' : '') +
+        '<div class="f">' + (o.items || []).map(function (i) { return '<div class="r"><span>' + (i.qty > 1 ? i.qty + ' × ' : '') + e(i.name) + '</span><b>' + kr(i.price * (i.qty || 1)) + '</b></div>' }).join('') + '<div class="r"><span>Levering</span><b>Gratis</b></div><div class="r t"><span>I alt</span><b>' + kr(o.total) + '</b></div></div>' + (o.paid ? '<p class="nt">✓ Betalt</p>' : '');
+    }).join('') + GAR + '<button class="o" style="margin-top:18px" data-v="igen">Vask det igen</button>');
+  }
+  function xp() {
+    var n = new Date(), l = []; for (var i = 1; i <= 3 && l.length < 2; i++) { var d = add(n, i); if (d.getDay() === 0 || (i === 1 && n.getHours() >= 21)) continue; l.push(iso(d)) } if (l.indexOf(xd) < 0) xd = l[0];
+    return page('Ekspres', '<p class="l">Hvornår skal vi hente?</p><div class="dg">' + l.map(function (d) { var t = d === iso(add(n, 1)); return '<button data-x="' + d + '"' + (d === xd ? ' class="on" aria-pressed="true"' : '') + '><b>' + (t ? 'I morgen' : cap(wd(d))) + '</b>' + (t ? wd(d) : dm(d)) + '</button>' }).join('') + '</div>' + er() + '<button class="g" data-w="ekspres">Hent mit tøj</button><div style="height:10px"></div><div class="k"><div><b>Tilbage inden for 24 timer</b></div></div><div class="k"><div><b>Gratis levering</b></div></div><details class="xr"' + (xr ? '' : ' hidden') + '><summary>Se priser</summary><div class="f">' + (xr || []).map(function (r) { return '<div class="r"><span>' + e(r.name) + '</span><b>' + kr(r.price) + '</b></div>' }).join('') + '</div></details><div style="height:14px"></div>' + GAR);
+  }
+  /* De 12 ekspres-varer (samme som ekspres.html). Vises her og ikke som link, fordi ekspres.html siger «Minimumsbestilling 500 kr.» – det gælder ikke Privé (Farshid 26. dec) */
+  var XV = ['Jakkesæt', 'Blazer', 'Bukser', 'Skjorte', 'Bluse', 'Vest', 'Slips / butterfly', 'Kjole', 'Kjole, lang', 'Vinterjakke / dunjakke', 'Frakke, kort', 'Frakke, lang'], xb = false;
+  function xpris() { if (xb) return; xb = true; fetch(S + '/rest/v1/express_prices?select=name,price', { headers: H }).then(function (r) { return r.ok ? r.json() : [] }).then(function (l) { var o = XV.map(function (n) { return l.filter(function (r) { return r.name === n })[0] }).filter(Boolean); xb = false; if (o.length) { xr = o; if (view === 'ekspres') draw() } }).catch(function () { xb = false }) }
+  function pause() { var t = new Date(); return page('Hold pause', '<p class="l">Hvornår er du hjemme igen?</p><label for="pd">Pause til og med</label><input type="date" id="pd" min="' + iso(add(t, 1)) + '" max="' + iso(add(t, 360)) + '">' + er() + '<div style="height:16px"></div><button class="g" data-p="start">Hold pause</button><p class="l" style="margin-top:16px">Vi kommer igen af os selv.</p>') }
+  function mere() {
+    var ios = /iPhone|iPad/.test(navigator.userAgent), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    return page('Mit kort og mere', (D.bag ? '<div class="k"><div><b>Taske nr. ' + D.bag + '</b></div></div>' : '') + '<div class="k"><div><b>Kort •••• ' + e(D.card || '') + '</b><span>Vi trækker først, når du har set billeder og priser.</span></div></div><div style="height:18px"></div><button class="o" data-k>Skift kort</button>' + er() +
+      (app ? '' : '<h2 style="font-size:27px">Læg appen på telefonen</h2>' + (ios ? '<p class="l">Tryk på Del-knappen i Safari, og vælg «Føj til hjemmeskærm».</p>' : inst ? '<div style="height:10px"></div><button class="g" data-i>Læg på startskærmen</button>' : '<p class="l">Tryk på ⋮ i browseren, og vælg «Føj til startskærm».</p>')) + CALL + '<div class="nb"><button data-v="stop">Stop som kunde</button><a class="lk" style="padding:8px" href="prive.html#vilkaar">Vilkår</a></div>');
+  }
+  function draw() {
+    var x;
+    if (view === 'taske') x = bag(); else if (view === 'ekspres') x = xp(); else if (view === 'pause') x = pause(); else if (view === 'mere') x = mere();
+    else if (view === 'taeppe') x = page('Tæppe', '<p class="l">Vi tager det med ' + wd(D.day) + ' ' + dm(D.day) + '. Vi måler det hos dig og siger prisen, før vi kører.</p>' + er() + '<div style="height:20px"></div><button class="g" data-w="taeppe">Tag mit tæppe med</button><div style="height:12px"></div>' + GAR);
+    else if (view === 'igen') x = page('Vask det igen', '<p class="l">Hvad skal vi vaske igen?</p><label for="ig">Skriv kort</label><textarea id="ig" maxlength="400" placeholder="Fx: den hvide skjorte har stadig en plet"></textarea>' + er() + '<div style="height:14px"></div><button class="g" data-w="igen">Send</button><p class="l" style="margin-top:14px">Vi ringer og henter det. Det er gratis.</p>');
+    else if (view === 'stop') x = page('Stop som kunde', '<p class="l">Vi leverer dit tøj og henter taskerne. Du kan altid komme tilbage.</p>' + er() + '<div style="height:18px"></div><button class="o" data-e>Ja, stop</button><div style="height:12px"></div><button class="g" data-b>Nej, bliv</button>');
+    else x = home();
+    M.innerHTML = x + '<div style="height:34px"></div>'; if (view === 'ekspres' && !xr) xpris();
+    if (view === 'taske' && !DEMO) D.orders.slice(0, 3).forEach(function (o) { if (ph[o.token]) return; ph[o.token] = []; fn('order-photos', { t: o.token }).then(function (j) { if (!j || !j.ok) return; var l = [].concat(j.all || []); (j.items || []).forEach(function (g) { (g.photos || []).slice(0, 1).forEach(function (p) { l.push(p.url) }) }); ph[o.token] = l.filter(function (u) { return /^https:\/\//.test(u || '') }).slice(0, 12); if (view === 'taske') draw() }).catch(function () { }) });
+  }
+  function card() { if (DEMO) { msg = 'Her åbner Stripe, hvor kunden skriver sit kort.'; return draw() } if (busy) return; busy = true; fn('prive-card', { t: T }).then(function (j) { busy = false; if (/^https:\/\/checkout\.stripe\.com\//.test(j.url || '')) location.href = j.url; else throw 0 }).catch(function () { busy = false; msg = 'Kortsiden kunne ikke åbnes. Prøv igen – eller ring 53 25 67 70.'; D.status === 'ny' ? needCard() : draw() }) }
+  function plain(t, x) { M.innerHTML = LG + '<div class="nx"><h1>' + t + '</h1></div>' + x }
+  function needCard() { plain('Næsten færdig, ' + e(D.first) + '.', '<p class="l c">Vi mangler kun dit kort. Vi trækker ingen penge nu.</p>' + er() + '<div style="height:20px"></div><button class="g" data-k>Tilføj kort</button>' + CALL) }
+  function gone() { plain('Velkommen.', '<p class="l c">Åbn din app med linket fra os – eller bliv fast kunde.</p><div style="height:20px"></div><a class="g" href="prive.html">Se JustDry Privé</a>' + CALL) }
+  function load() { return rpc('prive_home').then(function (j) { D = j; if (D.status === 'stoppet') return plain('Tak for denne gang.', '<p class="l c">Du er altid velkommen tilbage.</p>' + CALL); if (D.status === 'ny') return needCard(); if (!document.activeElement || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) draw() }).catch(function (x) { if (/JD:notfound/.test(x.message)) { mem('jd_prive', null); return gone() } if (!D) plain('Ingen forbindelse', '<button class="g" data-r>Prøv igen</button>' + CALL) }) }
+  M.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return; var d = b.dataset;
+    if ('b' in d) { if (history.state && history.state.v) history.back(); else go('') } else if (d.v) go(d.v); else if (d.s) act('prive_slot', { p_slot: d.s }); else if (d.x) { xd = d.x; draw() }
+    else if (d.w) { var n = d.w === 'igen' ? (document.getElementById('ig').value || '').trim() : null; if (d.w === 'igen' && n.length < 3) { document.getElementById('ig').focus(); return } act('prive_wish', { p_kind: d.w, p_day: d.w === 'ekspres' ? xd : null, p_note: n }, function () { view = ''; history.replaceState({}, ''); scrollTo(0, 0) }) }
+    else if (d.c) act('prive_wish_cancel', { p_id: +d.c }); else if (d.p === 'slut') act('prive_pause', { p_to: null });
+    else if (d.p) { var i = document.getElementById('pd'); if (!i.value) { i.focus(); if (i.showPicker) try { i.showPicker() } catch (_) { } return } act('prive_pause', { p_to: i.value }, function () { view = ''; history.replaceState({}, ''); scrollTo(0, 0) }) }
+    else if ('k' in d) card(); else if ('r' in d) load(); else if ('i' in d && inst) { inst.prompt(); inst = null } else if ('e' in d) rpc('prive_stop').then(function () { D.status = 'stoppet'; plain('Tak for denne gang.', '<p class="l c">Vi leverer dit tøj og henter taskerne.</p>' + CALL) }).catch(function () { msg = 'Prøv igen – eller ring 53 25 67 70.'; draw() });
+  });
+  addEventListener('beforeinstallprompt', function (x) { x.preventDefault(); inst = x });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && D && D.status === 'aktiv' && !DEMO && !view) load() });
+  var cs = (/[?&]kort=([^&]+)/.exec(location.search) || [])[1];
+  if (!DEMO && !T) return gone();
+  history.replaceState({}, '', location.pathname + '#' + (DEMO ? 'demo' : T)); /* nøglen bliver i adressen, så hjemmeskærms-appen på iPhone også har den */
+  if (cs && cs !== 'nej' && !DEMO) { plain('Et øjeblik …', ''); fn('prive-card', { t: T, s: decodeURIComponent(cs) }).catch(function () { }).then(load) } else load();
+})();
