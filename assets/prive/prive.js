@@ -29,6 +29,7 @@
     }, 250);
   });
   A.addEventListener('blur', function () { setTimeout(shut, 200) });
+  $('nyb').addEventListener('click', function () { var b = this; b.disabled = true; rpc('prive_wait', { p_name: $('n').value, p_phone: $('t').value, p_address: A.value }).then(function () { $('ny').innerHTML = '<p class="l" role="status">✓ Tak. Vi skriver, når vi kommer til dit område.</p>' }).catch(function () { b.disabled = false; b.textContent = 'Prøv igen' }) });
   var M = { name: ['n', 'Skriv dit navn.'], phone: ['t', 'Skriv dit mobilnummer – 8 cifre.'], email: ['e', 'E-mailen ser ikke rigtig ud.'], address: ['a', 'Vælg din adresse på listen – med vej, nummer og postnummer.'], area: ['a', 'Vi kører desværre ikke dertil endnu.'], terms: ['ok', 'Sæt flueben ved vilkårene.'], exists: ['t', 'Nummeret er allerede fast kunde. Åbn din app – eller ring 53 25 67 70.'], rate: ['', 'For mange forsøg. Prøv igen om lidt.'] };
   function err(c) { var m = M[c]; $('er').textContent = m ? m[1] : 'Noget gik galt. Prøv igen – eller ring 53 25 67 70.'; if (m && m[0]) { $(m[0]).classList.add('bad'); $(m[0]).focus() } }
   $('fm').addEventListener('input', function (e) { e.target.classList.remove('bad'); $('er').textContent = '' });
@@ -46,6 +47,6 @@
       tk = t; mem('jd_prive', t);
       return fetch(S + '/functions/v1/prive-card', { method: 'POST', headers: H, body: JSON.stringify({ t: t }) }).then(function (r) { return r.json() });
     }).then(function (j) { location.href = j && /^https:\/\/checkout\.stripe\.com\//.test(j.url || '') ? j.url : 'prive-app.html#' + tk })
-      .catch(function (x) { busy = false; $('go').disabled = false; $('go').textContent = 'Fortsæt til kort'; var c = (/JD:(\w+)/.exec(x.message) || [])[1]; if (c === 'soon') return soon(); err(c) });
+      .catch(function (x) { busy = false; $('go').disabled = false; $('go').textContent = 'Fortsæt til kort'; var c = (/JD:(\w+)/.exec(x.message) || [])[1]; if (c === 'soon') return soon(); if (c === 'notyet') { $('fm').hidden = true; $('ny').hidden = false; $('ny').scrollIntoView({ block: 'center' }); return } err(c) });
   });
 })();

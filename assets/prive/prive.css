@@ -22,3 +22,4 @@ label{display:block;font-weight:600;font-size:15px;margin:16px 0 6px}label small
 [hidden]{display:none!important}
 .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
 .xr{padding:14px 0 0}.xr summary{color:#E9CC88;cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px;list-style:none}.xr summary::-webkit-details-marker{display:none}
+.su{border:1.5px solid #C9A45A;border-radius:18px;background:#0C2A46;padding:16px 18px;margin:20px 0 4px;text-align:center}.su b{display:block;font-size:18px}.su span{display:block;color:#C9D4DF;margin-top:6px;line-height:1.7}.su .g{margin-top:12px}.nx .o{margin-top:12px}

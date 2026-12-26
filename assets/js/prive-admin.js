@@ -1,7 +1,7 @@
 /* Admin → Privé (kun admin). ALT fra en Privé-kunde – taske, ekspres, tæppe, vask igen – står HER, samlet pr. kunde (Farshid 26. dec 2026). Data: RPC prive_week() */
 (function () {
   'use strict';
-  var W = null, L = 0, F = false, O = {}, EX = false, X = {}, ED = null, Q = {}, IV = { ph: '', msg: '', bad: 0, ask: 0 }, XP = null;
+  var W = null, L = 0, F = false, O = {}, EX = false, X = {}, ED = null, Q = {}, IV = { ph: '', msg: '', bad: 0, ask: 0 }, XP = null, AR = null;
   /* De 12 ekspres-varer (samme som i kundens app); prisen kommer altid fra express_prices */
   var XV = ['Jakkesæt', 'Blazer', 'Bukser', 'Skjorte', 'Bluse', 'Vest', 'Slips / butterfly', 'Kjole', 'Kjole, lang', 'Vinterjakke / dunjakke', 'Frakke, kort', 'Frakke, lang'];
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';' }) }
@@ -49,9 +49,9 @@
   function card(m, ex) {
     var o = !!O[m.id], nd = need(m), n = m.items.filter(live), g = m.items.filter(function (i) { return !live(i) }), seen = {};
     var chips = n.filter(function (i) { if (seen[i.kind]) return false; return seen[i.kind] = 1 }).map(function (i) { var x = n.some(function (y) { return y.kind === i.kind && y.status === 'ny' }); return '<span class="pill' + (x ? ' new' : '') + '">' + K[i.kind] + (x ? ' · ny' : '') + '</span>' }).join('');
-    var s = m.status === 'stoppet' ? 'Stoppet' : m.status === 'ny' ? 'Mangler kort' : m.pause_to ? 'Pause til ' + dt(m.pause_to) : m.slot ? 'Kl. ' + m.slot + (m.chosen ? ' · valgt' : ' · som sidst') : 'Har ikke valgt tid';
+    var s = m.status === 'stoppet' ? 'Stoppet' : m.status === 'ny' ? 'Mangler kort' : m.pause_to ? 'Pause til ' + dt(m.pause_to) : m.skip ? 'Ikke i denne uge' : m.chosen ? 'Ja, kl. ' + m.slot : (m.asked ? 'Har ikke svaret' : 'Ikke svaret endnu') + (m.slot ? ' · sidst kl. ' + m.slot : '');
     return '<div class="card"><button type="button" class="pv-h" data-pvo="' + m.id + '" aria-expanded="' + o + '"><span class="pv-n">' + (m.bag ? 'Nº ' + m.bag : '–') + '</span><span><b>' + e(m.name) + '</b><small>' + e(s) + '</small>' + (chips || nd ? '<span class="pv-c">' + (nd ? '<span class="pill new">' + (m.items.some(function (i) { return i.fail && !i.paid }) ? 'Kort afvist' : 'Mangler priser') + '</span>' : '') + chips + '</span>' : '') + '</span><i aria-hidden="true">›</i></button>' +
-      (o ? '<div class="pv-b"><div class="pv-a"><a class="btn" href="' + (ex ? '#prive' : 'tel:+45' + e(m.phone)) + '">Ring</a><a class="btn line" ' + (ex ? 'href="#prive"' : 'target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.address) + '"') + '>Kort</a></div><p class="hint" style="margin:8px 0 0">' + e(m.address) + '<br>' + e(m.phone) + '</p>' + (n.length ? '<h3>Nu</h3>' + n.map(function (i) { return row(i, ex) }).join('') : '') + (g.length ? '<h3>Tidligere</h3>' + g.map(function (i) { return row(i, ex) }).join('') : '') + (m.items.length ? '' : '<p class="hint" style="margin:12px 0 0">Ingen bestillinger endnu.</p>') + '</div>' : '') + '</div>';
+      (o ? '<div class="pv-b"><div class="pv-a"><a class="btn" href="' + (ex ? '#prive' : 'tel:+45' + e(m.phone)) + '">Ring</a><a class="btn line" ' + (ex ? 'href="#prive"' : 'target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.address) + '"') + '>Kort</a></div><p class="hint" style="margin:8px 0 0">' + e(m.address) + '<br>' + e(m.phone) + (m.app ? '<br>Beskeder i appen er slået til' : '<br>Ingen beskeder i appen – får SMS') + '</p>' + (n.length ? '<h3>Nu</h3>' + n.map(function (i) { return row(i, ex) }).join('') : '') + (g.length ? '<h3>Tidligere</h3>' + g.map(function (i) { return row(i, ex) }).join('') : '') + (m.items.length ? '' : '<p class="hint" style="margin:12px 0 0">Ingen bestillinger endnu.</p>') + '</div>' : '') + '</div>';
   }
   /* Invitér en almindelig kunde: nummeret skrives selv, efter at kunden har sagt ja */
   function invite(D, ex) {
@@ -61,17 +61,23 @@
         : '<button type="button" class="btn" data-pvi="send"' + (on && !ex ? '' : ' disabled') + '>Send linket på SMS</button>' + (on ? '' : '<p class="hint">Kan sendes, når Privé er åben.</p>') + (IV.msg ? '<p role="status" style="margin:10px 0 0;font-weight:600;color:' + (IV.bad ? 'var(--err)' : 'var(--tealInk)') + '">' + e(IV.msg) + '</p>' : '')) +
       '<h3 style="margin:18px 0 0;font-size:15px">Kommer ofte</h3>' + (L.length ? L.map(function (c) { return '<div class="pv-r"><div><b>' + e(c.name) + '</b><p>' + c.n + ' gange på 30 dage · ' + kr(c.kr) + (c.sent ? '<br>Linket sendt ' + e(dt(String(c.sent).slice(0, 10))) : '') + '</p></div><button type="button" class="btn line sm" data-pvc="' + e(c.phone) + '">Vælg</button></div>' }).join('') : '<p class="hint">Kunder, der bestiller mindst 2 gange på 30 dage, kommer her af sig selv.</p>') + '</div>';
   }
+  /* Ét område ad gangen, så turene bliver korte (Farshid 26. dec). Tomt felt = alle postnumre. Inviterede kunder kommer altid ind. */
+  function areas() {
+    var w = W.waiting || [];
+    return '<div class="card pv-i"><h2 style="margin:0 0 4px">Områder</h2><p class="hint" style="margin:0 0 10px">Skriv de postnumre, vi kører til. Tomt = alle.</p><input id="pvAr" inputmode="text" autocomplete="off" placeholder="Fx 2900, 2930" aria-label="Postnumre" value="' + e(AR == null ? W.areas || '' : AR) + '"><button type="button" class="btn" data-pvar>Gem</button>' +
+      (w.length ? '<h3 style="margin:18px 0 0;font-size:15px">Venter på os</h3>' + w.map(function (x) { return '<div class="pv-r"><div><b>' + e(x.pc) + ' · ' + x.n + (x.n === 1 ? ' kunde' : ' kunder') + '</b><p>' + e(x.names) + '</p></div><span></span></div>' }).join('') : '') + '</div>';
+  }
   window.JDPrive = {
     n: function () { return W ? W.members.reduce(function (a, m) { return a + news(m) + need(m) }, 0) : 0 },
     html: function () {
       if (F && !W) return '<p class="hint">Kunne ikke hente Privé. Tryk Opdater.</p>'; if (!W) return '<p class="hint">Henter …</p>';
-      var ex = EX && !W.members.length, D = ex ? sample() : W, a = D.members.slice(), go = a.filter(function (m) { return m.status === 'aktiv' && !m.pause_to });
+      var ex = EX && !W.members.length, D = ex ? sample() : W, a = D.members.slice(), go = a.filter(function (m) { return m.status === 'aktiv' && !m.pause_to && !m.skip });
       function rank(m) { return m.status === 'stoppet' ? 3 : m.status === 'ny' ? 2 : m.pause_to ? 1 : 0 }
       a.sort(function (x, y) { return (news(y) + need(y) > 0) - (news(x) + need(x) > 0) || rank(x) - rank(y) || String(x.slot || '~').localeCompare(String(y.slot || '~')) || (x.bag || 1e6) - (y.bag || 1e6) });
       return CSS + '<div class="pv">' + (W.open === 'true' ? '' : '<p class="hint" style="margin:0">Lukket: ingen kan melde sig til endnu.</p>') +
         (ex ? '<p class="hint" style="margin:0">Eksempel – ikke rigtige kunder.</p>' : '') +
         (a.length ? '<h2 style="margin:6px 0 0">' + e(big(D.day)) + ' · ' + go.length + (go.length === 1 ? ' kunde' : ' kunder') + '</h2>' + a.map(function (m) { return card(m, ex) }).join('') : '<div class="empty">Ingen Privé-kunder endnu.</div>') +
-        invite(D, ex) +
+        invite(D, ex) + (ex ? '' : areas()) +
         (W.members.length ? '' : '<button type="button" class="btn line" data-pvx style="min-height:48px">' + (ex ? 'Skjul eksemplet' : 'Vis et eksempel') + '</button>') +
         '<div class="pv-a" style="margin-top:4px">' + [['prive.html#demo', 'Se siden ›'], ['prive-app.html#demo', 'Se appen ›']].map(function (x) { return '<a class="btn" href="' + x[0] + '" target="_blank" rel="noopener">' + x[1] + '</a>' }).join('') + '</div>' + (ex ? '' : '<button type="button" class="btn line" data-pvop style="min-height:48px">' + (W.open === 'true' ? 'Luk for nye kunder' : 'Åbn Privé for tilmelding') + '</button>') + '</div>';
     },
@@ -112,6 +118,8 @@
           render();
         });
       });
+      var ar = el.querySelector('#pvAr'); if (ar) ar.oninput = function () { AR = ar.value };
+      on('[data-pvar]', function (b) { var v = (el.querySelector('#pvAr').value.match(/\d+/g) || []); if (v.some(function (x) { return !/^[1-4]\d{3}$/.test(x) })) return say('Skriv postnumre med 4 cifre.', true); b.disabled = true; db.from('settings').update({ value: v.join(', ') }).eq('key', 'prive_areas').then(function (r) { b.disabled = false; if (r && r.error) return say('Det lykkedes ikke.', true); AR = null; say('✓ Gemt'); JDPrive.load(db, render, 1) }) });
       on('[data-pvop]', function (b) { var o = W.open === 'true'; if (!confirm(o ? 'Luk for nye Privé-kunder? De nuværende beholder alt.' : 'Åbn Privé? Så kan alle med kortet eller linket melde sig til.')) return; b.disabled = true; db.from('settings').update({ value: o ? 'false' : 'true' }).eq('key', 'prive_open').then(function (r) { if (r && r.error) say('Det lykkedes ikke.', true); JDPrive.load(db, render, 1) }) });
       el.querySelectorAll('[data-pvo]').forEach(function (b) { b.onclick = function () { var k = b.dataset.pvo; O[k] = !O[k]; render() } });
       el.querySelectorAll('[data-pvx]').forEach(function (b) { b.onclick = function () { EX = !EX; O = EX ? { '-1': true } : {}; render() } });
