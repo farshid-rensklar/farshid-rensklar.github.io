@@ -21,3 +21,4 @@
 .plbar a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;background:#C9A45A;color:#071D32;font:600 16px Inter,sans-serif;text-decoration:none;white-space:nowrap}
 html.plon .scta{display:none!important}html.plon .jdc-b{bottom:calc(98px + env(safe-area-inset-bottom))!important}
 html.mopen .plbar{display:none}
+@media(max-width:480px){.pltabs{gap:8px 7px}.pltabs button{padding:0 11px;font-size:14px}}

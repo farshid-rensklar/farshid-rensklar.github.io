@@ -377,7 +377,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
     <button class="pwa-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/><path d="M10.5 18.5h3"/></svg>Installer appen</button>
   </div>
 </footer>
-<script src="assets/js/prisliste.js?v=3e50d6f9"></script>
+<script src="assets/js/prisliste.js?v=6e58ae6c"></script>
 <script src="config.js?v=cd66ca26"></script>
 <script src="assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="assets/js/chat.js?v=504a44ca" defer></script>
@@ -1068,6 +1068,7 @@ var man=false;['touchstart','wheel'].forEach(function(k){addEventListener(k,func
 #ch{display:none!important}
 /* 26. dec (Farshid): prislisten i kategorier – knapperne kommer fra assets/js/prisliste.js */
 #tabs{flex-wrap:wrap;overflow:visible;margin:6px 0 0;padding:0}#tabs button{padding:0 15px}#tabs button[aria-pressed=true]{font-weight:600}
+@media(max-width:480px){#tabs{gap:8px 7px}#tabs button{padding:0 11px;font-size:14px}}
 .plh{font:600 26px/1.2 "Cormorant Garamond",serif;color:#E9CC88;margin:20px 0 4px}.plh[hidden],.jdMore[hidden]{display:none!important}
 #catalog{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 #items{list-style:none;margin:0;padding:0}

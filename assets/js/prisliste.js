@@ -8,10 +8,10 @@ var C={sk:'shirt shirt-5 tux-shirt tshirt sweater blouse',bu:'trousers ski-trous
  hj:'duvet-single duvet-double pillow throw sleeping-bag bedspread topper-single topper-double cloth-3 cloth-3plus cloth-6plus napkin curtains wash-fold fill-bag rug rug-hand',
  sp:'leather-trousers leather-jacket leather-coat leather-vest leather-dress leather-blouse leather-skirt leather-gloves'};
 var K=['popular','sk','bu','js','kj','ja','hj','sp'],N={
- da:['Populære','Skjorter','Bukser','Jakkesæt','Kjoler','Jakker','Dyner & hjem','Skind & pels'],
- en:['Popular','Shirts','Trousers','Suits','Dresses','Jackets','Duvets & home','Leather & fur'],
- de:['Beliebt','Hemden','Hosen','Anzüge','Kleider','Jacken','Decken & Haushalt','Leder & Pelz'],
- sv:['Populära','Skjortor','Byxor','Kostymer','Klänningar','Jackor','Täcken & hem','Skinn & päls']};
+ da:['Populære','Skjorter','Bukser & nederdele','Jakkesæt','Kjoler','Jakker','Dyner & hjem','Skind & pels'],
+ en:['Popular','Shirts','Trousers & skirts','Suits','Dresses','Jackets','Duvets & home','Leather & fur'],
+ de:['Beliebt','Hemden','Hosen & Röcke','Anzüge','Kleider','Jacken','Decken & Haushalt','Leder & Pelz'],
+ sv:['Populära','Skjortor','Byxor & kjolar','Kostymer','Klänningar','Jackor','Täcken & hem','Skinn & päls']};
 var M={};Object.keys(C).forEach(function(k){C[k].split(' ').forEach(function(c){M[c]=k})});
 var FB={'Tøj':'sk','Frakker & kjoler':'ja','Bolig':'hj','Læder':'sp'};
 var L=(document.documentElement.lang||'da').slice(0,2);if(!N[L])L='da';
