@@ -20,6 +20,28 @@ if(ALL.fa)Object.assign(ALL.fa,{w_min2:'حداقل ۵۰۰ کرون برای کل
 Object.assign(ALL.da,{r_h:'📏 Mål tæppet',r_one:'Tæppe',r_save:'Gem mål',r_pay:'QR og betalingslink',r_need:'Skriv længde og bredde i meter',r_fix:'Ret målene',r_reason:'Hvorfor rettes målene?',r_err:'Kunne ikke gemme målene',pb_meas:'📏 Mål tæppet og tag betaling ved døren'});
 Object.assign(ALL.en,{r_h:'📏 Measure the rug',r_one:'Rug',r_save:'Save size',r_pay:'QR and payment link',r_need:'Type length and width in metres',r_fix:'Correct the size',r_reason:'Why is the size corrected?',r_err:'Could not save the size',pb_meas:'📏 Measure the rug and take payment at the door'});
 if(ALL.fa)Object.assign(ALL.fa,{r_h:'📏 متر کردن فرش',r_one:'فرش',r_save:'ذخیره‌ی اندازه‌ها',r_pay:'QR و لینک پرداخت',r_need:'طول و عرض را به متر بنویس',r_fix:'اصلاح اندازه',r_reason:'چرا اندازه اصلاح می‌شود؟',r_err:'اندازه ذخیره نشد',pb_meas:'📏 دم در فرش را متر کن و پول بگیر'});
+/* 27.12: plet (+75 kr. pr. stykke) – kunden vælger den i bestillingen; chaufføren kan sætte en glemt plet på ved døren. Prisen regnes i databasen (driver_stain). */
+Object.assign(ALL.da,{sp_h:'Hvor er pletten?',sp_p:'Kunden har bestilt for {t} Giv pletten gratis, eller tag {n} pr. stykke.',sp_free:'Gratis – den ordner vi',sp_pay:'{n} – kunden betaler',sp_fok:'✓ Gratis – sig til kunden: «Den ordner vi for dig»',sp_g:'gratis',sp_add:'+ Plet på tøjet',sp_ok:'✓ Pletten er sat på',sp_none:'Vælg det tøj, der har pletten',sp_due:'Kunden mangler at betale {n} Lad kunden scanne koden og betale med MobilePay eller kort.',sp_close:'Færdig',sp_paid:'Ordren er betalt på en anden måde – ring til kontoret.'});
+Object.assign(ALL.en,{sp_h:'Where is the stain?',sp_p:'The customer has ordered for {t} Give the stain for free, or charge {n} per item.',sp_free:'Free – on us',sp_pay:'{n} – customer pays',sp_fok:'✓ Free – tell the customer: “This one is on us”',sp_g:'free',sp_add:'+ Stain on an item',sp_ok:'✓ Stain added',sp_none:'Choose the item with the stain',sp_due:'The customer still has to pay {n}. Let them scan the code and pay with MobilePay or card.',sp_close:'Done',sp_paid:'The order was paid another way – call the office.'});
+if(ALL.fa)Object.assign(ALL.fa,{sp_h:'لکه روی کدومه؟',sp_p:'مشتری \u2068{t}\u2069 خرید کرده. یا مجانی بده، یا هر لباس \u2068{n}\u2069.',sp_free:'مجانی، این با ما',sp_pay:'\u2068{n}\u2069، مشتری میده',sp_fok:'✓ مجانی شد. به مشتری بگو: این با ما',sp_g:'مجانی',sp_add:'+ لباس لکه داره',sp_ok:'✓ لکه اضافه شد',sp_none:'لباسی که لکه داره رو انتخاب کن',sp_due:'مشتری هنوز \u2068{n}\u2069 بدهکاره. بذار کد رو اسکن کنه و با MobilePay یا کارت پرداخت کنه.',sp_close:'تمام',sp_paid:'این سفارش جور دیگه‌ای پرداخت شده – به دفتر زنگ بزن.'});
+const stSvc=()=>services.find(v=>v.code==='stain'),stLine=o=>{const s=stSvc();return s?(o.items||[]).find(x=>+x.id===+s.id):null},stKr=n=>new Intl.NumberFormat('da-DK').format(n||0)+' kr.';
+const stItems=o=>(o.items||[]).map(x=>({x,s:services.find(v=>+v.id===+x.id)})).filter(({s})=>s&&!/^(stain|wash-fold|curtains|fill-bag|rug|rug-hand|leather-.*|wedding-dress.*)$/.test(s.code)).map(({x,s})=>({id:+x.id,name:s.name,max:(+x.qty||0)*(s.code==='shirt-5'?5:1)}));
+const stFree=o=>Array.isArray(o.free_stain)?o.free_stain:[];
+const stainHtml=o=>{const s=stSvc(),l=stLine(o),F=stFree(o);if(!s||o.prive_id)return '';const can=['ny','bekræftet','hentet'].includes(o.status)&&stItems(o).length;
+  return (l?`<p class="note"><b>⚠ ${esc(+l.qty>1&&!l.on?l.qty+' × '+l.name:l.name)}</b></p>`:'')+(F.length?`<p class="note"><b>⚠ Pletbehandling – ${esc(F.map(z=>(z.q>1?z.q+' × ':'')+((services.find(v=>+v.id===+z.id)||{}).name||'')).join(', '))} (${esc(T('sp_g'))})</b></p>`:'')+(can?`<button type="button" class="big line" data-stain="${Number(o.id)}" style="margin:8px 0">${esc(T('sp_add'))}</button>`:'')};
+function stainSheet(o){const s=stSvc(),l=stLine(o),I=stItems(o),paid={},free={},n={},sum=Number(o.final_amount??o.total)||0;(l&&l.on||[]).forEach(z=>paid[z.id]=+z.q);stFree(o).forEach(z=>free[z.id]=+z.q);
+  const top=i=>Math.max(0,i.max-(paid[i.id]||0)-(free[i.id]||0));I.forEach(i=>n[i.id]=0);if(I.length===1&&top(I[0])===1)n[I[0].id]=1;
+  const draw=()=>{const R=$('stRows');if(!R)return;R.innerHTML=I.map(i=>`<li><span class="n">${esc(i.name)}</span><span class="qty"><button type="button" data-s="${i.id}" data-d="-1" aria-label="− ${esc(i.name)}"${n[i.id]?'':' disabled'}>−</button><b>${n[i.id]}</b><button type="button" data-s="${i.id}" data-d="1" aria-label="+ ${esc(i.name)}"${n[i.id]<top(i)?'':' disabled'}>＋</button></span></li>`).join('')};
+  sheet(`<h2>${esc(T('sp_h'))}</h2><p>${esc(T('sp_p',{n:stKr(s.price),t:stKr(sum)}))}</p><ul class="it-list" id="stRows"></ul><button class="big gold" type="button" id="stFree">${esc(T('sp_free'))}</button><button class="big line" type="button" id="stPay">${esc(T('sp_pay',{n:stKr(s.price)}))}</button><button class="big line" type="button" id="stX">${esc(T('d_cancel'))}</button>`);draw();
+  $('stRows').onclick=e=>{const b=e.target.closest('button');if(!b)return;n[b.dataset.s]+=+b.dataset.d;draw()};$('stX').onclick=closeSheet;
+  const save=async(b,gratis)=>{const base=gratis?free:paid,on=I.map(i=>({id:i.id,q:(base[i.id]||0)+n[i.id]})).filter(z=>z.q>0),tx=b.textContent;if(!I.some(i=>n[i.id])){toast(T('sp_none'),true);return}
+    b.disabled=true;b.textContent=T('saving');const r=await db.rpc(gratis?'driver_stain_free':'driver_stain',{p_order:o.id,p_on:on});
+    if(r.error){toast(isNet(r.error)?T('q_nonet'):/JD:paid/.test(r.error.message||'')?T('sp_paid'):T('e_generic'),true);b.disabled=false;b.textContent=tx;return}
+    const due=gratis?0:r.data.due;if(navigator.vibrate)navigator.vibrate(40);if(!(due>0))toast(T(gratis?'sp_fok':'sp_ok'));JDItems.reset(o.id);await load();if(flow)flowRender();
+    if(due>0){$('sheetIn').innerHTML=`<h2>${esc(T('sp_ok'))}</h2><p>${esc(T('sp_due',{n:stKr(due)}))}</p><div class="revqr" style="text-align:center;margin:0 0 14px">${window.JDQR?JDQR.svg(payUrl({lang:o.lang,public_token:r.data.token}),240):''}</div><button class="big" type="button" id="stX">${esc(T('sp_close'))}</button>`;$('stX').onclick=async()=>{closeSheet();await load();if(flow)flowRender()}}
+    else closeSheet()};
+  $('stFree').onclick=e=>save(e.currentTarget,true);$('stPay').onclick=e=>save(e.currentTarget,false)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stain]');if(!b)return;const o=orders.find(x=>x.id===+b.dataset.stain);if(o)stainSheet(o)});
 const hasRug=o=>hasCode(o,'rug')||hasCode(o,'rug-hand'),rugOpt=o=>{const p=c=>{const sv=services.find(v=>v.code===c),it=sv&&(o.items||[]).find(x=>Number(x.id)===Number(sv.id));return Number(it&&it.price)||Number(sv&&sv.price)||0};return {key:'o'+o.id,first:hasCode(o,'rug')?'rug':'rug-hand',prices:{rug:p('rug'),'rug-hand':p('rug-hand')},lang:LANG}};
 const hasWF=o=>(Array.isArray(o.items)?o.items:[]).some(x=>{const sv=services.find(v=>Number(v.id)===Number(x.id));return sv&&(sv.code==='wash-fold'||sv.code==='curtains')}),hasCode=(o,c)=>(Array.isArray(o.items)?o.items:[]).some(x=>{const sv=services.find(v=>Number(v.id)===Number(x.id));return sv&&sv.code===c}),kgTx=o=>[o.wash_kg,o.curtain_kg].filter(k=>k!=null).map(k=>String(k).replace('.',',')).join(' + ');
 const payUrl=o=>{const P={da:'ordre.html',en:'en/ordre.html',de:'de/ordre.html',sv:'sv/ordre.html'};return 'https://justdry.dk/'+(P[o.lang]||P.da)+'?t='+encodeURIComponent(o.public_token||'')};
@@ -113,7 +135,7 @@ async function start(){
 let loadSeq=0;
 async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må ikke overskrive en nyere
   // RLS: en chauffør får kun ordrer, hvor driver_id = sit eget id
-  let q=db.from('orders').select('id,tracking_code,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,customer_place,customer_place_photo,pickup_photo,prive_id,prive_bill_at,prive_members(bag_no),expert,donate,want_bag,fragrance_free,items,total,coupon_code,paid,payment_status,public_token,wash_kg,curtain_kg,rugs,weighed_at,final_amount,amount_confirmed,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
+  let q=db.from('orders').select('id,tracking_code,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,customer_place,customer_place_photo,pickup_photo,prive_id,prive_bill_at,prive_members(bag_no),expert,donate,want_bag,fragrance_free,items,total,coupon_code,paid,payment_status,public_token,wash_kg,curtain_kg,rugs,free_stain,weighed_at,final_amount,amount_confirmed,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
   if(me.role!=='driver')q=q.or('driver_id.eq.'+me.user_id+',driver_id.is.null'); // v12.99: admin som chauffør ser også ordrer uden chauffør
   const [o,l,sv]=await Promise.all([q,db.from('locations').select('postcode,town,zone'),db.from('services').select('id,code,name,price,category,sort').eq('active',true).order('sort')]);
   if(seq!==loadSeq)return;
@@ -414,7 +436,7 @@ function card(x){const o=x.o,s=fsGet();
   case 'count':if(o.prive_id)return `<h2>${esc(T('s_cnt_h'))}</h2><div class="cnt"><button type="button" data-c="-1" aria-label="−"${needOf(o)<=1?' disabled':''}>−</button><b id="fCnt">${needOf(o)}</b><button type="button" data-c="1" aria-label="+">＋</button></div>${swHtml(x.k,T('s_cnt_sw',{n:needOf(o)}))}${hasRug(o)?'':`<button type="button" class="lnk" id="fEmpty">${esc(T('pv_empty'))}</button>`}`;
     {const exp=expected(o).length,c=needOf(o),more=c>exp,less=exp>0&&c<exp;
     return `<h2>${esc(T('s_cnt_h'))}</h2><p>${esc(T('s_cnt_p',{n:exp}))}</p>
-      <div class="cnt"><button type="button" data-c="-1" aria-label="−"${c<=1?' disabled':''}>−</button><b id="fCnt">${c}</b><button type="button" data-c="1" aria-label="+">＋</button></div>
+      <div class="cnt"><button type="button" data-c="-1" aria-label="−"${c<=1?' disabled':''}>−</button><b id="fCnt">${c}</b><button type="button" data-c="1" aria-label="+">＋</button></div>${stainHtml(o)}
       ${more?`<p class="warn">${esc(T('s_cnt_more',{n:c-exp}))}</p>${JDItems.html(o,services,{addOnly:true})}`:''}
       ${less?`<p class="warn">${esc(T('s_cnt_less'))}</p><label class="fr">${esc(T('s_cnt_reason'))}<textarea id="fWhy" maxlength="300"></textarea></label>`:''}
       ${swHtml(x.k,T('s_cnt_sw',{n:c}),more)}`}
@@ -435,7 +457,7 @@ function card(x){const o=x.o,s=fsGet();
       <div class="qcats">${Object.entries(CATS()).map(([c,v])=>`<button type="button" class="qc" data-fqcat="${c}" aria-pressed="${c===cur}">${esc(v)}</button>`).join('')}</div>
       <label class="ftag">${esc(T('t_lbl'))}<input id="fTag" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${esc(T('t_ph'))}"></label>
       <label class="cam big gold"><span>${esc(T('q_cam'))}</span><input class="fq-photo" type="file" accept="image/*" capture="environment" data-u="${esc(u)}"></label>
-      <button type="button" class="lnk" id="fFix">${esc(T('s_ph_fix'))}</button>`}
+      ${stainHtml(o)}<button type="button" class="lnk" id="fFix">${esc(T('s_ph_fix'))}</button>`}
   case 'pocket':{const P=(s.pk||{})[o.id]||[],found=flow.pkt&&flow.pkt[o.id];
     if(!found)return `<h2>${esc(T('s_pk_h'))}</h2><p>${esc(T('s_pk_p'))}</p><div class="big2"><button class="big line" type="button" id="fPkNo">${esc(T('s_pk_no'))}</button><button class="big gold" type="button" id="fPkYes">${esc(T('s_pk_yes'))}</button></div>`;
     return `<h2>${esc(T('s_pk_h'))}</h2>${P.length?`<p class="okline">${esc(T('s_pk_n',{n:P.length}))}</p>`:`<p>${esc(T('s_pk_photo'))}</p>`}
@@ -565,7 +587,7 @@ const SVC2CAT=c=>/^(shirt|shirt-5|tux-shirt|tshirt|blouse|leather-blouse)$/.test
   :/^(coat-|down-|heavy-coat|windbreaker|leather-coat)/.test(c)?'coat':/^(dress|evening|wedding|christening|jumpsuit|skirt|leather-dress|leather-skirt)/.test(c)?'dress':c==='sweater'?'knitwear':c==='fill-bag'?'bag'
   :/^(duvet|pillow|throw|sleeping|bedspread|topper|cloth|napkin|curtains|rug)/.test(c)?'home':'other';
 function expected(o){const out=[],R=Array.isArray(o.rugs)?o.rugs:null;if(R)R.forEach(()=>out.push({cat:'home',name:T('r_one')})); /* hvert målt tæppe = ét stykke med eget foto */
-  (Array.isArray(o.items)?o.items:[]).forEach(x=>{const s=services.find(v=>v.id===+x.id),cat=SVC2CAT(s&&s.code||'');if(R&&s&&/^rug/.test(s.code))return;
+  (Array.isArray(o.items)?o.items:[]).forEach(x=>{const s=services.find(v=>v.id===+x.id),cat=SVC2CAT(s&&s.code||'');if(R&&s&&/^rug/.test(s.code)||s&&s.code==='stain')return;
   const per=s&&s.code==='shirt-5'?5:1; /* skjortepakke = 5 skjorter */
   for(let i=0;i<Math.min((+x.qty||0)*per,30);i++)out.push({cat,name:x.name||(s&&s.name)||CATS()[cat]})});return out}
 function nextCat(o){const have={};allOf(o.id).filter(g=>g.photos>0).forEach(g=>have[g.category]=(have[g.category]||0)+1);
@@ -697,7 +719,7 @@ function draw(){
       <div class="acts"><a href="tel:${esc(o.phone)}">${esc(T('ring'))}</a><a href="${esc(mapUrl(o))}" target="_blank" rel="noopener">${esc(T('map'))}</a>
       ${done?`<p style="grid-column:1/-1;text-align:center;color:var(--soft)">✓ ${esc(T(isP?'picked':'delivered'))} ${at?esc(tm(at)):''}${isP?' · '+docsOf(o.id).length+' '+esc(T('reg_count')):''}</p>`:`<button class="go" type="button" data-a="${isP?'picked_up':'delivered'}" ${isP&&docsOf(o.id).length<needOf(o)?`disabled title="${esc(T('reg_first'))}"`:''}${!isP&&allOf(o.id).some(g=>g.status!=='delivered')?`disabled title="${esc(T('scan_first'))}"`:''}>${esc(T(isP?'mark_pick':'mark_del'))}</button>`}</div>
       ${isP&&['ny','bekræftet','hentet'].includes(o.status)&&!o.paid&&!o.prive_id?JDItems.html(o,services,{addOnly:true}):''}
-      ${isP&&!done?docsPanel(o):''}${!isP&&!done?deliverPanel(o):''}</article>`}).join('');
+      ${isP?stainHtml(o):''}${isP&&!done?docsPanel(o):''}${!isP&&!done?deliverPanel(o):''}</article>`}).join('');
   JDItems.attach(L,db,async id=>{JDItems.reset(id);await load()},toast);
   if(!isP)document.querySelectorAll('[data-deliver]').forEach(sec=>{const id=+sec.dataset.deliver;
     JDScan.attach(sec.querySelector('.dscan'),async code=>{const r=sec.querySelector('.dres');

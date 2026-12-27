@@ -456,7 +456,7 @@ const FLAGS={late:'Forsinket',missing:'Stykke ikke leveret',complaint:'Åben kla
 const cap=s=>{s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)};
 const cday=v=>{if(!v)return '';const d=new Date(String(v).length===10?v+'T12:00:00':v);return d.toLocaleDateString('da-DK',{day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})};
 const ctime=v=>v?new Date(v).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-const pieces=x=>(x.garments||[]).length||(x.items||[]).reduce((a,i)=>a+(+i.qty||0),0);
+const pieces=x=>(x.garments||[]).length||(x.items||[]).filter(i=>!/^Pletbehandling/.test(i.name||'')).reduce((a,i)=>a+(+i.qty||0),0);
 const cUrls=(()=>{const m=new Map(),t=new Map(),H=m.has.bind(m),S=m.set.bind(m);m.has=k=>H(k)&&Date.now()-t.get(k)<3e6;m.set=(k,v)=>{t.set(k,Date.now());Promise.resolve(v).then(u=>{if(!u)m.delete(k)});return S(k,v)};return m})();const cSign=p=>{if(!cUrls.has(p))cUrls.set(p,db.storage.from('garment-intake').createSignedUrl(p,3600).then(r=>r&&r.data&&r.data.signedUrl||'').catch(()=>''));return cUrls.get(p)};
 const rpImgs=root=>root.querySelectorAll('img[data-rp]:not([src])').forEach(im=>db.storage.from('review-photos').createSignedUrl(im.dataset.rp,3600).then(r=>{const u=r&&r.data&&r.data.signedUrl;if(u){im.src=u;im.parentNode.href=u}else im.remove()}).catch(()=>im.remove()));
 const cImgs=root=>root.querySelectorAll('img[data-cp]:not([src])').forEach(im=>cSign(im.dataset.cp).then(u=>{if(u)im.src=u;else im.remove()}));
@@ -611,7 +611,7 @@ function orderCard(o){
         <span>Adresse: <a href="${esc(maps)}" target="_blank" rel="noopener">${esc(o.address)}${o.postcode?', '+esc(o.postcode)+' '+esc(townOf(o)):''}</a> · zone ${esc(zoneOf(o))}</span>
         ${o.referred_by?`<span>Anbefalet af: ${esc(o.referred_by)}</span>`:''}
       </div>
-      <div class="lines">${items.length?items.map(x=>`<div><span>${Number(x.qty)||0} × ${esc(x.name)}</span><span>${kr((Number(x.qty)||0)*(Number(x.price)||0))}</span></div>`).join(''):'<div><span>Tælles ved afhentning</span><span></span></div>'}
+      <div class="lines">${items.length?items.map(x=>`<div><span>${Number(x.qty)||0} × ${esc(x.name)}</span><span>${kr((Number(x.qty)||0)*(Number(x.price)||0))}</span></div>`).join(''):'<div><span>Tælles ved afhentning</span><span></span></div>'}${(o.free_stain||[]).map(z=>`<div><span>${+z.q} × Pletbehandling – ${esc((D.services.find(v=>v.id===+z.id)||{}).name||'')}</span><span>gratis</span></div>`).join('')}
         ${o.discount?`<div><span>Rabat${o.coupon_code?' ('+esc(o.coupon_code)+')':''}</span><span>−${kr(o.discount)}</span></div>`:(o.coupon_code?`<div><span>Rabatkode ${esc(o.coupon_code)} (trækkes fra ved optælling)</span><span></span></div>`:'')}
         <div><span>Levering</span><span>${o.delivery_fee?kr(o.delivery_fee):'Gratis'}</span></div>
         <div class="tot"><span>I alt ved bestilling</span><span>${kr(o.total)}</span></div>

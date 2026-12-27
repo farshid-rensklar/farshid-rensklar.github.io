@@ -377,7 +377,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
     <button class="pwa-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/><path d="M10.5 18.5h3"/></svg>Install the app</button>
   </div>
 </footer>
-<script src="../assets/js/prisliste.js?v=995a338e"></script>
+<script src="../assets/js/prisliste.js?v=f7a3afb8"></script>
 <script src="../config.js?v=cd66ca26"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="../assets/js/chat.js?v=504a44ca" defer></script>
@@ -512,7 +512,13 @@ function drawRug(){const c=$('rugc');if(!c)return;const a=SERVICES.find(s=>s.cod
 $('rugc').addEventListener('click',()=>{if(cur==='rugs')cur=window.jdRugFrom||'popular';else{window.jdRugFrom=cur;cur='rugs'}drawTabs();drawItems();drawCart()});
 function drawTabs(){drawRug();$('tabs').innerHTML=cats().map(c=>`<button type="button" data-c="${esc(c.key)}" aria-pressed="${c.key===cur}">${esc(c.name)}</button>`).join('');const h=$('plh'),c=cats().find(c=>c.key===cur);if(h){h.hidden=!c;h.textContent=c?c.name:''}}
 function drawItems(){$('items').innerHTML=list().map(s=>{const q=cart.get(keyOf(s))||0;return `<li class="${q?'on':''}"><span class="n">${esc(JDRUG(s)?s.name.replace(/\s*\(.*\)/,''):s.name)}</span><span class="p">${money(s.price)}${JDRUG(s)?'/m²':JDKG(s)?'/kg':''}</span>${qtyBtns(s,q)}</li>`}).join('')}
-function lines(){return [...cart].map(([k,q])=>({s:SERVICES.find(x=>keyOf(x)===k),q})).filter(x=>x.s)}
+function clothes(){return [...cart].map(([k,q])=>({s:SERVICES.find(x=>keyOf(x)===k),q})).filter(x=>x.s)}
+/* 27.12: plet (+75 kr. pr. stykke) – egen linje sidst, med hvilket tøj det gælder. Boksen bor i prisliste.js (JDStain) */
+let STAIN=null;
+function lines(){const L=clothes(),n=STAIN?JDStain.count():0;return n?L.concat({s:{...STAIN,name:STAIN.name+' – '+JDStain.label()},q:n,plet:1}):L}
+function pitems(){return lines().map(({s,q,plet})=>plet?{id:s.id,qty:q,on:JDStain.list().map(x=>({id:(SERVICES.find(v=>v.code===x.code)||{}).id,q:x.q}))}:{id:s.id,qty:q})}
+if(window.JDStain)JDStain.init({items:()=>clothes().map(({s,q})=>({code:s.code,name:s.name,q})),place:b=>{const j=document.querySelector('.jsum');(j||$('fh')).after(b)},change:()=>{quote=null;drawCart();requote();save()}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#send')&&window.JDStain&&JDStain.missing()){e.preventDefault();e.stopImmediatePropagation();JDStain.nag()}},true);
 function local(){
   const L=lines(),WF=L.some(x=>JDKG(x.s)),sub=L.reduce((a,x)=>a+(JDKG(x.s)?0:x.q*x.s.price),0);
   const disc=!coupon||!sub?0:Math.min(sub,coupon.kind==='percent'?Math.round(sub*coupon.value/100):coupon.value);
@@ -523,7 +529,7 @@ function drawCart(){
   freeSet();const L=lines(),v=quote||local();
   $('lines').innerHTML=L.map(({s,q})=>`<li><span>${esc(JDRUG(s)?s.name.replace(/\s*\(.*\)/,''):s.name)}</span><span class="lp">${JDKG(s)?money(s.price)+(JDRUG(s)?'/m²':'/kg'):money(q*s.price)}</span>${qtyBtns(s,q)}</li>`).join('');
   $('empty').hidden=!!L.length;
-  const n=L.reduce((a,x)=>a+x.q,0);
+  const n=L.reduce((a,x)=>a+(x.plet?0:x.q),0);if(window.JDStain)JDStain.draw();
   $('pcs').textContent=n?fill(T.pieces,{n}):'';
   $('sub').textContent=v.sub?money(v.sub):'–';
   $('discRow').hidden=!v.disc;$('discLbl').textContent=coupon?T.discount+' ('+coupon.code+')':T.discount;$('disc').textContent='−'+money(v.disc||0);
@@ -543,11 +549,11 @@ function drawCart(){
 /* Tøjlisten er valgfri: lukket, til kunden åbner den (eller der allerede ligger noget i kurven) */
 function openCat(focus){if(!$('catBody').hidden)return;$('catBody').hidden=false;document.body.classList.add('cat-open');$('catOpen').setAttribute('aria-expanded','true');if(focus){const b=$('tabs').querySelector('button');if(b)b.focus()}}
 $('catOpen').addEventListener('click',()=>openCat(true));
-function save(){try{const it={};for(const [k,q] of cart){const s=SERVICES.find(x=>keyOf(x)===k);if(s)it[s.code]=q}
+function save(){try{const it={};for(const [k,q] of cart){const s=SERVICES.find(x=>keyOf(x)===k);if(s)it[s.code]=q}if(window.JDStain){JDStain.count();Object.assign(it,JDStain.keys())}
   if(Object.keys(it).length||coupon)localStorage.setItem('jd_cart',JSON.stringify({v:1,items:it,coupon:coupon?coupon.code:null,at:Date.now()}));else localStorage.removeItem('jd_cart');
 }catch(_){}}
 function restore(){try{const c=JSON.parse(localStorage.getItem('jd_cart')||'null');if(!c||!c.items||Date.now()-(c.at||0)>30*864e5)return;
-  for(const [code,q] of Object.entries(c.items)){const s=SERVICES.find(x=>x.code===code);if(s&&bagOk(s)&&q>0&&q<=50)cart.set(keyOf(s),q|0)}
+  for(const [code,q] of Object.entries(c.items)){const s=SERVICES.find(x=>x.code===code);if(s&&bagOk(s)&&q>0&&q<=50)cart.set(keyOf(s),q|0)}if(window.JDStain)JDStain.load(c.items);
   if(c.coupon)$('kode').value=c.coupon}catch(_){}}
 function change(k,d){const q=Math.max(0,Math.min(50,(cart.get(k)||0)+d));if(q)cart.set(k,q);else cart.delete(k);quote=null;drawItems();drawCart();requote();save()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.c;drawTabs();drawItems()});
@@ -562,7 +568,7 @@ const PP={on:!!(cfg.paymentsEnabled&&cfg.prepay),t:{"pay": "Go to payment", "goi
 let qt=0,qn=0;
 function requote(){
   if(!db||!live)return;clearTimeout(qt);
-  const items=lines().map(({s,q})=>({id:s.id,qty:q}));const my=++qn;
+  const items=pitems();const my=++qn;
   qt=setTimeout(async()=>{
     const {data,error}=await db.rpc('price_quote',{p_items:items,p_code:coupon?coupon.code:null,p_date:$('dato').value||null});
     if(!error&&data&&my===qn){quote={sub:data.subtotal,disc:data.discount,fee:data.delivery_fee,total:data.total};drawCart()}
@@ -601,10 +607,10 @@ if(db){
     if(st.data){const g=k=>{const r=st.data.find(x=>x.key===k);return r?+r.value:null};FREE_STD=g('free_delivery_from')??FREE_STD;{const x=k=>(st.data.find(r=>r.key===k)||{}).value;OFF={on:x('opening_offer_on')==='true',from:x('opening_offer_from')||OFF.from,to:x('opening_offer_to')||OFF.to,min:g('opening_offer_free_from')||OFF.min}}FEE=g('delivery_fee')??FEE;freeSet()}
     if(s.data&&s.data.length){
       const old=new Map([...cart].map(([k,q])=>[SERVICES.find(x=>keyOf(x)===k)?.code,q]));
-      SERVICES=s.data.map(x=>({id:x.id,code:x.code,cat:x.category,name:(x.names&&x.names[LANG])||x.name,price:x.price,popular:x.popular}));
+      SERVICES=s.data.map(x=>({id:x.id,code:x.code,cat:x.category,name:(x.names&&x.names[LANG])||x.name,price:x.price,popular:x.popular}));STAIN=SERVICES.find(x=>x.code==='stain')||null;SERVICES=SERVICES.filter(x=>x.code!=='stain');if(window.JDStain)JDStain.price(STAIN&&STAIN.price);
       const seen=[];SERVICES.forEach(x=>{if(!seen.includes(x.cat))seen.push(x.cat)});
       CATS=seen.map(c=>({key:c,name:(T.catNames[c]||c)}));
-      cart.clear();for(const [code,q] of old){const hit=SERVICES.find(x=>x.code===code);if(hit)cart.set(keyOf(hit),q)}
+      cart.clear();if(window.JDStain)JDStain.clear();for(const [code,q] of old){const hit=SERVICES.find(x=>x.code===code);if(hit)cart.set(keyOf(hit),q)}
       live=true;$('catalog').dataset.live='1';restore();
     }
     $('items').classList.remove('loading');postInfo();drawTabs();drawItems();drawCart();requote();
@@ -813,7 +819,7 @@ f.addEventListener('submit',async e=>{
   const errs=validate();const first=Object.keys(errs)[0];
   if(first){err.textContent=errs.dato||errs.post||T.err.required;errGo(first);return}
   rememberContact();
-  if(db&&live&&lines().length&&!quote){clearTimeout(qt);try{const {data}=await db.rpc('price_quote',{p_items:lines().map(({s,q})=>({id:s.id,qty:q})),p_code:coupon?coupon.code:null,p_date:$('dato').value||null});if(data)quote={sub:data.subtotal,disc:data.discount,fee:data.delivery_fee,total:data.total}}catch(_){}drawCart()}
+  if(db&&live&&lines().length&&!quote){clearTimeout(qt);try{const {data}=await db.rpc('price_quote',{p_items:pitems(),p_code:coupon?coupon.code:null,p_date:$('dato').value||null});if(data)quote={sub:data.subtotal,disc:data.discount,fee:data.delivery_fee,total:data.total}}catch(_){}drawCart()}
   const v=id=>$(id).value.trim(),x=quote||local(),L=lines();
   const extra=[!HAS_BAG&&$('wantbag').checked?T.want_bag_plain:'',v('besk')].filter(Boolean);
   const dateTxt=new Date(v('dato')+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});
@@ -855,7 +861,7 @@ confirmBtn.addEventListener('click',async()=>{
   busy=true;confirmBtn.disabled=true;confirmBtn.textContent=T.sending;err2.textContent='';
   const v=id=>$(id).value.trim();
   const payload={client_ref:ref,name:v('navn'),phone:v('tlf'),email:v('email')||null,address:v('adr'),postcode:v('post'),
-    pickup_date:v('dato'),pickup_slot:$('tid').value,items:lines().map(({s,q})=>({id:s.id,qty:q})),
+    pickup_date:v('dato'),pickup_slot:$('tid').value,items:pitems(),
     coupon:coupon?coupon.code:(v('kode')?v('kode').toUpperCase():null),note:v('besk')||null,
     want_bag:!HAS_BAG&&$('wantbag').checked,attr:window.JD_ATTR||null,offers:$('offers').checked,lang:LANG};
   let res;
@@ -888,7 +894,7 @@ confirmBtn.addEventListener('click',async()=>{
   okShow('',dateTxt,o.tracking);
   $('okLink').href=link;
   $('review').hidden=true;$('ok').hidden=false;$('mbar').hidden=true;document.body.classList.remove('cart-on');$('ok').focus();$('ok').scrollIntoView({block:'center'});jdChat(v('navn'),o.token);
-  cart.clear();coupon=null;quote=null;ref=uuid();drawItems();drawCart();
+  cart.clear();if(window.JDStain)JDStain.clear();coupon=null;quote=null;ref=uuid();drawItems();drawCart();
 });
 /* v12.83: betal ved bestilling – tekster, tilbage fra Stripe (?pp=…&k=…) og afbrudt betaling (?ppc=1) */
 if(PP.on){
@@ -906,7 +912,7 @@ if(PP.on){
         const dateTxt=new Date(r.date+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});
         okShow(PP.t.paid,dateTxt,r.tracking);
         $('okLink').href=STATUS_URL+'?t='+encodeURIComponent(r.token);$('ok').hidden=false;document.body.classList.remove('cart-on');$('ok').focus();$('ok').scrollIntoView({block:'center'});
-        try{cart.clear();coupon=null;quote=null;ref=uuid();drawItems();drawCart()}catch(_){}
+        try{cart.clear();if(window.JDStain)JDStain.clear();coupon=null;quote=null;ref=uuid();drawItems();drawCart()}catch(_){}
         try{jdChat(r.name,r.token)}catch(_){}
         return}
       if(r&&(r.status==='failed'||r.status==='expired')){restore();$('whenPanel').hidden=false;f.hidden=false;$('mbar').hidden=false;

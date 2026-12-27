@@ -7,19 +7,19 @@
 (()=>{
 const I={
   da:{rd_btn:'🧺 Aflever på renseriet',rd_h:'Giv · {p}',rd_batch:'Hold i dag',rd_batch_p:'Gives sammen og kommer samlet tilbage {d}',rd_now:'nu',rd_wait:'venter',rd_say:'Sig til renseriet: det her er fra',rd_none_r:'Ingen tæpper at aflevere lige nu.',rd_close:'Luk',rd_count:'{d} af {n} kunder afleveret',rd_none:'Intet tøj at aflevere lige nu.',
-    rd_load:'Henter …',rd_open:'Tryk for at åbne',rd_pcs:'{n} stk.',rd_give:'Giv disse {n} stykker til renseriet',rd_photo:'📷 Foto: tøjet sammen med sedlen',
+    rd_load:'Henter …',rd_open:'Tryk for at åbne',rd_pcs:'{n} stk.',rd_stain:'Behandl pletten FØR rensen – varme fra rens og strygning sætter den fast.',rd_give:'Giv disse {n} stykker til renseriet',rd_photo:'📷 Foto: tøjet sammen med sedlen',
     rd_photo2:'📷 Tag fotoet igen',rd_read:'Læser nummeret …',rd_pick:'Er det nummeret?',rd_ticket:'Kvitteringsnummer',rd_cnt:'Antal på kvitteringen',rd_price:'Pris (kr., valgfri)',
     rd_done:'✓ Afleveret',rd_need:'Tag fotoet og skriv nummeret',rd_short:'Nummeret skal have mindst 4 cifre',rd_all:'✓ Alt tøjet er afleveret',rd_mis:'Kvitteringen siger {c} stk. – vi har {n} stk. Tjek posen sammen med renseriet.',rd_force:'Gem alligevel',
     rd_taken:'Nummeret hører allerede til {o}',rd_err:'Kunne ikke gemme – prøv igen',rd_ok:'✓ {name} afleveret · kvittering {t}',rd_up:'Gemmer …',
     rd_lock:'Aflever først alt tøjet (kvittering pr. kunde)',rd_noocr:'Kunne ikke læse nummeret – skriv det'},
   en:{rd_btn:'🧺 Drop off at the cleaner',rd_h:'Hand over · {p}',rd_batch:'Today\'s batch',rd_batch_p:'Handed over together, back together {d}',rd_now:'now',rd_wait:'waiting',rd_say:'Tell the cleaner: this is from',rd_none_r:'No rugs to drop off right now.',rd_close:'Close',rd_count:'{d} of {n} customers dropped off',rd_none:'Nothing to drop off right now.',
-    rd_load:'Loading …',rd_open:'Tap to open',rd_pcs:'{n} pcs',rd_give:'Give these {n} pieces to the cleaner',rd_photo:'📷 Photo: the clothes with the slip',
+    rd_load:'Loading …',rd_open:'Tap to open',rd_pcs:'{n} pcs',rd_stain:'Treat the stain BEFORE cleaning – heat from cleaning and ironing sets it.',rd_give:'Give these {n} pieces to the cleaner',rd_photo:'📷 Photo: the clothes with the slip',
     rd_photo2:'📷 Retake photo',rd_read:'Reading the number …',rd_pick:'Is this the number?',rd_ticket:'Receipt number',rd_cnt:'Count on the receipt',rd_price:'Price (kr., optional)',
     rd_done:'✓ Dropped off',rd_need:'Take the photo and type the number',rd_short:'The number must have at least 4 digits',rd_all:'✓ All clothes are dropped off',rd_mis:'The receipt says {c} pcs – we have {n} pcs. Check the bag with the cleaner.',rd_force:'Save anyway',
     rd_taken:'That number already belongs to {o}',rd_err:'Could not save – try again',rd_ok:'✓ {name} dropped off · receipt {t}',rd_up:'Saving …',
     rd_lock:'Drop off all clothes first (one receipt per customer)',rd_noocr:'Could not read the number – type it'},
   fa:{rd_batch:'دستهٔ امروز',rd_batch_p:'با هم داده می‌شوند و با هم برمی‌گردند: {d}',rd_now:'الان',rd_wait:'در صف',rd_say:'به اقبال بگو: این مالِ',rd_none_r:'فعلاً فرشی برای دادن نیست.',rd_btn:'🧺 دادن به خشکشویی',rd_h:'دادن · {p}',rd_close:'بستن',rd_count:'{d} از {n} مشتری داده شد',rd_none:'فعلاً لباسی برای دادن نیست.',
-    rd_load:'در حال بارگذاری …',rd_open:'برای باز کردن بزن',rd_pcs:'{n} لباس',rd_give:'این {n} لباس را به خشکشویی بده',rd_photo:'📷 عکس: لباس‌ها با کاغذ',
+    rd_load:'در حال بارگذاری …',rd_open:'برای باز کردن بزن',rd_pcs:'{n} لباس',rd_stain:'اول لکه رو بگیر، بعد بده خشکشویی – گرما لکه رو ثابت می‌کنه.',rd_give:'این {n} لباس را به خشکشویی بده',rd_photo:'📷 عکس: لباس‌ها با کاغذ',
     rd_photo2:'📷 دوباره عکس بگیر',rd_read:'در حال خواندن شماره …',rd_pick:'شماره همین است؟',rd_ticket:'شمارهٔ رسید',rd_cnt:'تعداد روی رسید',rd_price:'قیمت (کرون، اختیاری)',
     rd_done:'✓ دادم',rd_need:'عکس بگیر و شماره را بنویس',rd_short:'شماره باید حداقل ۴ رقم باشد',rd_all:'✓ همهٔ لباس‌ها داده شد',rd_mis:'روی رسید {c} تکه نوشته – ما {n} تکه داریم. کیسه را با خشکشویی چک کن.',rd_force:'با این حال ذخیره کن',
     rd_taken:'این شماره مال {o} است',rd_err:'ذخیره نشد – دوباره امتحان کن',rd_ok:'✓ {name} داده شد · رسید {t}',rd_up:'در حال ذخیره …',
@@ -113,7 +113,7 @@ function draw(){const O=ov(),L=st.list;O.querySelector('#rdH').textContent=T('rd
   let h=`<div class="w" style="padding:0">${msg}${batchHtml(L,cur,d)}`;
   if(cur){const n=cur.garments.length,f=st.f||{},mis=f.count&&+f.count!==n;
     h+=`<div class="soft2">${e(T('rd_say'))}</div><div style="font-size:26px;font-weight:800">${e(cur.name||'')} <span dir="ltr" style="color:#C9D3DD;font-size:15px">${e(cur.tracking||'')}</span></div>
-      <div style="color:#E9CC88;font-weight:800">${e(T('rd_give',{n}))}</div>
+      <div style="color:#E9CC88;font-weight:800">${e(T('rd_give',{n}))}</div>${cur.stain?`<div style="background:#7a1f1a;color:#fff;border-radius:12px;padding:10px 12px;font-weight:700">⚠ ${e(cur.stain)}<br>${e(T('rd_stain'))}</div>`:''}
       <div class="cards">${cur.garments.map(g=>{const url=g.photo&&st.urls[g.photo],cat=(X().cats()||{})[g.category]||g.category||'';
         return `<div class="card">${url?`<img src="${e(url)}" alt="">`:`<div class="nf">👕</div>`}<div class="in">${e(cat)}${g.color?' · '+e(g.color):''}${g.tag?`<div class="tg" dir="ltr">🏷 ${e(g.tag)}</div>`:''}</div></div>`}).join('')}</div>
       <div class="tk"><label class="cam">${e(T(f.file?'rd_photo2':'rd_photo'))}<input type="file" accept="image/*" capture="environment" hidden data-rd="photo"></label>

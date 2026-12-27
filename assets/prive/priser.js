@@ -9,7 +9,7 @@
     if (data) return Promise.resolve(data);
     function q(u) { return fetch(C.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + u, { headers: { apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + C.supabaseAnonKey } }).then(function (r) { if (!r.ok) throw 0; return r.json() }) }
     /* Kun Privé (Farshid 26. dec kl. 19.13): «Vask & strygning» i stedet for Vask & fold, egen pris i settings.prive_wash_price. */
-    return Promise.all([q('services?active=eq.true&select=code,name,price,category&order=sort'), q('settings?key=eq.prive_wash_price&select=value')]).then(function (a) {
+    return Promise.all([q('services?active=eq.true&code=neq.stain&select=code,name,price,category&order=sort'), q('settings?key=eq.prive_wash_price&select=value')]).then(function (a) {
       var l = a[0], p = a[1] && a[1][0] && Number(a[1][0].value); if (!Array.isArray(l) || !l.length || !p) throw 0;
       l.forEach(function (s) { if (s.code === 'wash-fold') { s.name = 'Vask & strygning (pr. kg)'; s.price = p } }); return data = l });
   }
