@@ -64,6 +64,23 @@ function tap(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation(
  var f=b.dataset.t?'[data-t="'+b.dataset.t+'"]':b.dataset.p?'[data-p="'+b.dataset.p+'"][data-d="'+b.dataset.d+'"]':'';A.draw();O.change();if(f){var y=box.querySelector(f);if(y&&!y.disabled)y.focus({preventScroll:true})}}
 return A})();
 
+/* Kurv-ur (Farshid 27. dec): uret starter, når det første stykke lægges i kurven; efter 30 min. tømmes den af sig selv. Er kunden stadig i gang (rørt siden inden for 5 min.), venter vi, til hun er færdig */
+var UR=18e5,RO=3e5,EMPTY=null;
+function ses(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){}return null}
+function harKurv(){try{var k=JSON.parse(ses('jd_kurv')||'null');return !!(k&&k.items&&Object.keys(k.items).length)}catch(e){return false}}
+function ur(ind){if(!harKurv()){ses('jd_t0',null);return}
+ var n=Date.now(),t=+ses('jd_t0');if(!t){ses('jd_t0',String(n));ses('jd_akt',String(n));return}
+ if(n-t<UR||n-(+ses('jd_akt')||0)<RO)return;
+ ses('jd_kurv',null);ses('jd_t0',null);ses('jd_sprog',null);try{localStorage.removeItem('jd_cart')}catch(e){}
+ if(ind)return;if(EMPTY)return EMPTY();
+ if(el('items')&&el('dato')){var w={at:n,y:Math.round(scrollY),k:'be',d:el('dato').value,f:{}};FE.forEach(function(i){if(el(i))w.f[i]=el(i).value});ses('jd_sprog',JSON.stringify(w));location.reload()}}
+var sidst=0;function rort(){var n=Date.now();if(n-sidst<3000)return;sidst=n;ur();ses('jd_akt',String(n))}
+['pointerdown','keydown','scroll'].forEach(function(x){window.addEventListener(x,rort,{passive:true,capture:true})});
+document.addEventListener('click',function(){setTimeout(ur,60)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)ur()});window.addEventListener('pageshow',function(e){if(e.persisted)ur()});setInterval(function(){ur()},10000);
+if(/[?&](ppc|pp|xppc|xpp|igen)=/.test(location.search))ses('jd_akt',String(Date.now()));/* retur fra betaling: kurven bliver */
+ur(true);
+
 /* Sprogskift (Farshid 27. dec: «گم نشن»): valgt tøj, tæppe, kategori, felter og plads på siden følger med til det andet sprog – på forsider, bysider og bestil */
 var SK='jd_sprog',W=null,PL=null,FE=['navn','tlf','adr','post','email','besk'];
 try{W=JSON.parse(sessionStorage.getItem(SK)||'null');sessionStorage.removeItem(SK);if(W&&Date.now()-W.at>60000)W=null}catch(e){W=null}
@@ -123,7 +140,7 @@ function show(k){var ra=rg('rug'),rb=rg('rug-hand');rc.hidden=!(ra&&rb);if(rc.hi
 function kurv(){JDStain.count();var k=JDStain.keys();return Object.keys(cart).map(function(c){return c+':'+cart[c]}).concat(Object.keys(cart).length?Object.keys(k).map(function(c){return c+':'+k[c]}):[]).join(',')}
 JDStain.init({items:function(){return rows.filter(function(li){return cart[li.dataset.code]}).map(function(li){return{code:li.dataset.code,name:li.querySelector('.n').textContent.trim(),q:cart[li.dataset.code]}})},place:function(b){rb0.parentNode.insertBefore(b,rb0.nextSibling)},change:function(){draw()}});var SP=75;JDStain.price(SP);/* som priserne i HTML'en: databasen retter den i live() */
 function link(href){var u=new URL(href,location.href);u.searchParams.set('kurv',kurv());return u.pathname+u.search.replace(/%3A/g,':').replace(/%2C/g,',')+u.hash}
-/* Kurven følger kunden rundt på sitet (samme fane, 2 timer): forside, bysider og bestil deler sessionStorage «jd_kurv». Kommer kunden ind udefra, er den tom (Farshid 27. dec) */
+/* Kurven følger kunden rundt på sitet (samme fane, 30 min. – se «Kurv-ur»): forside, bysider og bestil deler sessionStorage «jd_kurv». Kommer kunden ind udefra, er den tom (Farshid 27. dec) */
 var KK='jd_kurv',CP=null;
 function keep(){try{if(!Object.keys(cart).length)return sessionStorage.removeItem(KK);var it={},k=JDStain.keys(),c;for(c in cart)it[c]=cart[c];for(c in k)it[c]=k[c];sessionStorage.setItem(KK,JSON.stringify({v:1,items:it,coupon:CP,at:Date.now()}))}catch(_){}}
 function fetchCart(back){try{var k=JSON.parse(sessionStorage.getItem(KK)||'null'),t=(performance.getEntriesByType('navigation')[0]||{}).type||'navigate',inne=back||t!=='navigate'||(document.referrer&&new URL(document.referrer).origin===location.origin);
@@ -142,6 +159,7 @@ box.addEventListener('click',function(e){var b=e.target.closest('.q button');if(
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||!kurv()||a===bar.lastChild)return;
  var p=new URL(a.href,location.href);if(p.origin===location.origin&&p.pathname===new URL(ORDER,location.href).pathname)a.setAttribute('href',link(a.href))},true);
 PL={cart:function(){return cart},cur:function(){return cur}};
+EMPTY=function(){fetchCart(true);show(cur);draw()};
 fetchCart();
 if(W&&W.k==='pl'){rows.forEach(function(li){var q=+(W.cart||{})[li.dataset.code];if(q>0&&q<=50)cart[li.dataset.code]=q});JDStain.load(W.plet);if(W.cur)cur=W.cur}
 box.classList.add('ready');show(cur);draw();if(W&&W.k==='pl'){if(document.readyState==='complete')toY();else window.addEventListener('load',toY)}
