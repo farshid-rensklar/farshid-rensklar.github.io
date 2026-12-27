@@ -20,7 +20,7 @@
     ph['taske' + k] = l.map(function (x) { o.lines.push({ n: (x[1] > 1 ? x[1] + ' × ' : '') + x[0], kr: x[1] * x[2] }); o.total += x[1] * x[2]; return { u: 'assets/prive/demo-' + F[x[0]] + '.jpg', c: x[0] } }); return o;
   }
   function demo(n, b) {
-    if (!D) { var d = new Date(), tn = function (x) { do x = add(x, 1); while (x.getDay() !== 4 || /-(12-(24|25|26|31)|01-01)$/.test(iso(x))); return x }, nx = tn(d); do d = add(d, 1); while (d.getDay() !== 4); D = { first: 'Anna', status: 'aktiv', bag: 7, me: { address: 'Strandvejen 100, 2900 Hellerup', phone: '20304050', email: 'anna@eksempel.dk' }, card: '4242', brand: 'visa', day: iso(nx), can: true, pause_to: null, rug_pr: { rug: 260, 'rug-hand': 299 }, rug_back: iso(tn(tn(nx))), back: true, time: null, place: null, wishes: [], rug_on: true, news: { t: 'Regntøj, klar til regnen', b: 'Vi gør jakken vandafvisende igen. Læg den bare i tasken.' }, orders: [dord(d, 1, [['Jakkesæt', 1, 245], ['Skjorte', 2, 39], ['Kjole', 1, 179]]), dord(d, 2, [['Frakke', 1, 279], ['Skjorte', 1, 39]]), dord(d, 3, [['Jakkesæt', 1, 245], ['Skjorte', 3, 39]])] } }
+    if (!D) { var d = new Date(), tn = function (x) { do x = add(x, 1); while (x.getDay() !== 4 || /-(12-(24|25|26|31)|01-01)$/.test(iso(x))); return x }, nx = tn(d); do d = add(d, 1); while (d.getDay() !== 4); D = { first: 'Anna', status: 'aktiv', bag: 7, me: { address: 'Strandvejen 100, 2900 Hellerup', phone: '20304050', email: 'anna@eksempel.dk' }, card: '4242', brand: 'visa', day: iso(nx), can: true, pause_to: null, rug_pr: { rug: 260, 'rug-hand': 299 }, rug_back: iso(tn(tn(nx))), back: true, time: null, place: null, wishes: [], rug_on: true, news: null, orders: [dord(d, 1, [['Jakkesæt', 1, 245], ['Skjorte', 2, 39], ['Kjole', 1, 179]]), dord(d, 2, [['Frakke', 1, 279], ['Skjorte', 1, 39]]), dord(d, 3, [['Jakkesæt', 1, 245], ['Skjorte', 3, 39]])] } }
     if (AFT && !D.aft) { D.aft = 1; D.news = null; D.day = iso(add(new Date(), 1)); D.time = ['10.00', '12.00']; D.back = false }
     if (n === 'prive_news_ok') D.news_ok = b.p_on; if (n === 'prive_place') D.place = { dor: DOR, garage: GAR1 }[b.p_place] || null; if (n === 'prive_come') D.skip = false; if (n === 'prive_skip') { D.skip = true; D.next = iso(add(dt(D.day), 7)) } if (n === 'prive_pause') { D.pause_to = b.p_to; var x = add(new Date(), 1); while (x.getDay() !== 4 || (b.p_to && iso(x) <= b.p_to)) x = add(x, 1); D.day = iso(x); D.skip = false }
     if (n === 'prive_wish') { var w = { id: Date.now(), wid: Date.now(), kind: b.p_kind, token: '', day: b.p_kind === 'taeppe' ? D.day : b.p_day, status: 'aftalt', billed: false, paid: false, total: 0, lines: [] };
@@ -38,7 +38,7 @@
   addEventListener('popstate', function (x) { if (!D || D.status !== 'aktiv') return; view = (x.state && x.state.v) || ''; msg = ''; ret = null; ok = false; draw() });
   /* Anbefal: kundens egen SMS-app åbner med nummer og tekst klar, og hun trykker selv Send. Vi sender aldrig selv til vennen (uanmodet reklame). Linket har taskens nummer, aldrig kundens nøgle. Uden nummer vælger hun vennen i SMS-appen. */
   function ven() {
-    return page('Anbefal os til en ven', '<label for="vn">Din vens mobilnummer</label><input type="tel" id="vn" inputmode="tel" autocomplete="off" maxlength="16">' + er() + '<button class="g" data-del>Send SMS</button>');
+    return page('Anbefal os til en ven', '<label for="vn">Din vens mobilnummer</label><input type="tel" id="vn" inputmode="tel" autocomplete="off" maxlength="16">' + er() + '<div style="height:16px"></div><button class="g" data-del>Send SMS</button>');
   }
   function share() {
     var n = document.getElementById('vn').value.replace(/[^\d+]/g, '').replace(/^00/, '+'); if (/^(45)?[2-9]\d{7}$/.test(n)) n = '+45' + n.slice(-8);
@@ -59,7 +59,7 @@
   function tid() { return '<b class="kl">mellem kl. ' + klo(D.time[0]) + ' og ' + klo(D.time[1]) + '</b>' }
   function ask() {
     var x = D.skip ? D.day : D.skipped;
-    return (x ? '<p class="nt">✓ Vi henter ikke din taske ' + when(x) + '.</p>' : '') + (D.skip ? '' : '<p class="nt">Vi skriver tiden aftenen før, ca. kl. 21.</p>');
+    return (x ? '<p class="nt">✓ Vi henter ikke din taske ' + when(x) + '.</p>' : '') + (D.skip ? '' : '<p class="nt">Vi skriver tiden aftenen før</p>');
   }
   var DOR = 'Ved hoveddøren', GAR1 = 'I garagen', pm = '';
   function sted() {
