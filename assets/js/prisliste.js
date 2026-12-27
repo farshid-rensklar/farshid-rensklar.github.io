@@ -107,6 +107,10 @@ var rc=document.createElement('button');rc.type='button';rc.className='rugc';
 rc.innerHTML='<svg viewBox="0 0 92 124" aria-hidden="true"><g fill="none" stroke="#C9A45A"><path d="M10 4v7M18 4v7M26 4v7M34 4v7M42 4v7M50 4v7M58 4v7M66 4v7M74 4v7M82 4v7M10 113v7M18 113v7M26 113v7M34 113v7M42 113v7M50 113v7M58 113v7M66 113v7M74 113v7M82 113v7" stroke-width="1.6"/><rect x="5" y="11" width="82" height="102" rx="1.5" stroke-width="2" fill="#123253"/><rect x="11" y="17" width="70" height="90"/><rect x="19" y="25" width="54" height="74" stroke-width="1.4" fill="#071D32"/><path d="M46 32 66 62 46 92 26 62Z" stroke-width="1.6"/><path d="M46 44 58 62 46 80 34 62Z" fill="#C9A45A" stroke="none"/><path d="M46 53 52 62 46 71 40 62Z" fill="#071D32" stroke="none"/><path d="M19 25h12L19 41zM73 25H61l12 16zM19 99h12L19 83zM73 99H61l12-16z" fill="#C9A45A" stroke="none" opacity=".75"/></g></svg><span><strong>'+R[0]+' <small>'+R[1]+'</small></strong><span class="rp"><span>'+R[2]+'</span><b></b></span><span class="rp"><span>'+R[3]+'</span><b></b></span></span>';
 var rn=document.createElement('p');rn.className='rugn';rn.hidden=true;rn.textContent=R[4];
 tabs.parentNode.insertBefore(rc,tabs);box.parentNode.insertBefore(rn,box.nextSibling);
+/* I tæppe-visningen er tøj-kategorierne væk (Farshid 27. dec); knappen fører tilbage til tøjet, og kurven bliver */
+var BK={da:'← Tilbage',en:'← Back',de:'← Zurück',sv:'← Tillbaka'}[L];
+var rb0=document.createElement('button');rb0.type='button';rb0.className='rugb';rb0.hidden=true;rn.parentNode.insertBefore(rb0,rn.nextSibling);
+rb0.addEventListener('click',function(){show(from);window.scrollTo({top:rc.getBoundingClientRect().top+scrollY-90,behavior:'instant'})});
 rc.addEventListener('click',function(){if(cur==='rugs')show(from);else{from=cur;show('rugs')}});
 rows.forEach(function(li){var n=li.querySelector('.n').textContent,q=document.createElement('span');q.className='q';
  q.innerHTML='<button type="button" data-d="-1">−</button><output aria-live="polite">0</output><button type="button" data-d="1">+</button>';
@@ -114,14 +118,21 @@ rows.forEach(function(li){var n=li.querySelector('.n').textContent,q=document.cr
 var bar=document.createElement('div');bar.className='plbar';bar.hidden=true;bar.innerHTML='<div><b></b><small></small></div><a></a>';document.body.appendChild(bar);
 bar.lastChild.textContent=X.go;
 function show(k){var ra=rg('rug'),rb=rg('rug-hand');rc.hidden=!(ra&&rb);if(rc.hidden&&k==='rugs')k='popular';cur=k;if(!rc.hidden)[ra,rb].forEach(function(x,i){rc.querySelectorAll('.rp b')[i].textContent=money(x.dataset.price)+'/m²'});
- rc.setAttribute('aria-expanded',String(k==='rugs'));rn.hidden=k!=='rugs';if(k==='rugs')h.textContent=R[0];[].forEach.call(tabs.children,function(b){var on=b.dataset.c===k;b.setAttribute('aria-pressed',String(on));if(on)h.textContent=b.textContent});
+ rc.setAttribute('aria-expanded',String(k==='rugs'));rn.hidden=rb0.hidden=k!=='rugs';tabs.style.display=k==='rugs'?'none':'';if(k==='rugs')h.textContent=R[0];[].forEach.call(tabs.children,function(b){var on=b.dataset.c===k;b.setAttribute('aria-pressed',String(on));if(on)h.textContent=b.textContent});
  rows.forEach(function(li){li.hidden=li.dataset.off==='1'||(k==='rugs'?!/^rug/.test(li.dataset.code):k==='popular'?li.dataset.pop!=='1':JDPL.cat({code:li.dataset.code})!==k)})}
 function kurv(){JDStain.count();var k=JDStain.keys();return Object.keys(cart).map(function(c){return c+':'+cart[c]}).concat(Object.keys(cart).length?Object.keys(k).map(function(c){return c+':'+k[c]}):[]).join(',')}
-JDStain.init({items:function(){return rows.filter(function(li){return cart[li.dataset.code]}).map(function(li){return{code:li.dataset.code,name:li.querySelector('.n').textContent.trim(),q:cart[li.dataset.code]}})},place:function(b){rn.parentNode.insertBefore(b,rn.nextSibling)},change:function(){draw()}});var SP=75;JDStain.price(SP);/* som priserne i HTML'en: databasen retter den i live() */
+JDStain.init({items:function(){return rows.filter(function(li){return cart[li.dataset.code]}).map(function(li){return{code:li.dataset.code,name:li.querySelector('.n').textContent.trim(),q:cart[li.dataset.code]}})},place:function(b){rb0.parentNode.insertBefore(b,rb0.nextSibling)},change:function(){draw()}});var SP=75;JDStain.price(SP);/* som priserne i HTML'en: databasen retter den i live() */
 function link(href){var u=new URL(href,location.href);u.searchParams.set('kurv',kurv());return u.pathname+u.search.replace(/%3A/g,':').replace(/%2C/g,',')+u.hash}
+/* Kurven følger kunden rundt på sitet (samme fane, 2 timer): forside, bysider og bestil deler sessionStorage «jd_kurv». Kommer kunden ind udefra, er den tom (Farshid 27. dec) */
+var KK='jd_kurv',CP=null;
+function keep(){try{if(!Object.keys(cart).length)return sessionStorage.removeItem(KK);var it={},k=JDStain.keys(),c;for(c in cart)it[c]=cart[c];for(c in k)it[c]=k[c];sessionStorage.setItem(KK,JSON.stringify({v:1,items:it,coupon:CP,at:Date.now()}))}catch(_){}}
+function fetchCart(back){try{var k=JSON.parse(sessionStorage.getItem(KK)||'null'),t=(performance.getEntriesByType('navigation')[0]||{}).type||'navigate',inne=back||t!=='navigate'||(document.referrer&&new URL(document.referrer).origin===location.origin);
+ cart={};JDStain.clear();if(!k||!k.items||!inne||Date.now()-k.at>72e5)return sessionStorage.removeItem(KK);CP=k.coupon||null;
+ rows.forEach(function(li){var q=+k.items[li.dataset.code];if(q>0&&q<=50&&li.dataset.off!=='1')cart[li.dataset.code]=q});JDStain.load(k.items)}catch(_){}}
+window.addEventListener('pageshow',function(e){if(e.persisted){fetchCart(true);draw()}});
 function draw(){var n=0,t=0,w=false,m=false;rows.forEach(function(li){var c=li.dataset.code,q=cart[c]||0;li.classList.toggle('on',q>0);li.querySelector('output').textContent=q;
   li.querySelector('[data-d="1"]').disabled=q>=50||(KG[c]&&q>=1);if(q){n+=q;if(KG[c]==='/m²')m=true;else if(KG[c])w=true;else t+=q*li.dataset.price}});
- JDStain.draw();t+=SP*JDStain.count();
+ JDStain.draw();t+=SP*JDStain.count();rb0.textContent=BK;keep();
  bar.hidden=!n;document.documentElement.classList.toggle('plon',n>0);if(!n)return;
  bar.querySelector('b').textContent=n+(L==='en'&&n===1?' item':X.pcs)+(t?' · '+money(t):'');bar.querySelector('small').textContent=w||m?(t?'+ ':'')+[w&&X.w,m&&X.m].filter(Boolean).join(' · '):'';
  var pc=document.body.dataset.pc,a=ORDER+(pc?'?post='+pc:'');if(window.JD_TAG)a=JD_TAG(a);bar.lastChild.href=link(a)}
@@ -131,8 +142,9 @@ box.addEventListener('click',function(e){var b=e.target.closest('.q button');if(
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||!kurv()||a===bar.lastChild)return;
  var p=new URL(a.href,location.href);if(p.origin===location.origin&&p.pathname===new URL(ORDER,location.href).pathname)a.setAttribute('href',link(a.href))},true);
 PL={cart:function(){return cart},cur:function(){return cur}};
+fetchCart();
 if(W&&W.k==='pl'){rows.forEach(function(li){var q=+(W.cart||{})[li.dataset.code];if(q>0&&q<=50)cart[li.dataset.code]=q});JDStain.load(W.plet);if(W.cur)cur=W.cur}
-box.classList.add('ready');show(cur);if(W&&W.k==='pl'){draw();if(document.readyState==='complete')toY();else window.addEventListener('load',toY)}
+box.classList.add('ready');show(cur);draw();if(W&&W.k==='pl'){if(document.readyState==='complete')toY();else window.addEventListener('load',toY)}
 /* Prisen er altid databasens (samme som i bestillingen) */
 function live(){var c=window.JUSTDRY||{};if(!c.supabaseUrl||!c.supabaseAnonKey||!window.fetch)return;
  fetch(c.supabaseUrl.replace(/\/$/,'')+'/rest/v1/services?active=eq.true&select=code,price',{headers:{apikey:c.supabaseAnonKey,Authorization:'Bearer '+c.supabaseAnonKey}})

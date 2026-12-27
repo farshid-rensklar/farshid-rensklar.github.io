@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<script>/* 19. dec (Farshid): ingen gemt kurv – ny tom kurv hver gang (undtagen retur fra afbrudt betaling) */try{if(!/[?&](ppc|pp|xppc|igen)=/.test(location.search))localStorage.removeItem('jd_cart');
-/* 26. dec: ?kurv=shirt:2,suit:1 = tøj valgt i prislisten på forsiden/en byside */var km=/[?&]kurv=([^&#]+)/.exec(location.search);if(km){var ki={};decodeURIComponent(km[1]).split(',').forEach(function(x){var m=/^([a-z0-9-]{2,30}):(\d{1,2})$/.exec(x);if(m&&+m[2]>0&&+m[2]<=50)ki[m[1]]=+m[2]});if(Object.keys(ki).length)localStorage.setItem('jd_cart',JSON.stringify({v:1,items:ki,coupon:null,at:Date.now()}));var ku=new URL(location.href);ku.searchParams.delete('kurv');history.replaceState(history.state,'',ku.pathname+ku.search+ku.hash)}}catch(e){}</script>
+<script>/* 19. dec (Farshid): ingen gemt kurv – ny tom kurv hver gang (undtagen retur fra afbrudt betaling) */try{var jc0=null;if(!/[?&](ppc|pp|xppc|igen)=/.test(location.search)){localStorage.removeItem('jd_cart');
+/* 27. dec (Farshid): kurven følger kunden rundt på sitet (sessionStorage jd_kurv, samme fane, 2 timer) – tom igen, når kunden kommer ind udefra */try{var jk=JSON.parse(sessionStorage.getItem('jd_kurv')||'null'),jn=(performance.getEntriesByType('navigation')[0]||{}).type||'navigate';if(jk&&jk.items&&Date.now()-jk.at<72e5&&(jn!=='navigate'||(document.referrer&&new URL(document.referrer).origin===location.origin))){jc0=jk.coupon||null;jk.at=Date.now();localStorage.setItem('jd_cart',JSON.stringify(jk))}else sessionStorage.removeItem('jd_kurv')}catch(e){}}
+/* 26. dec: ?kurv=shirt:2,suit:1 = tøj valgt i prislisten på forsiden/en byside */var km=/[?&]kurv=([^&#]+)/.exec(location.search);if(km){var ki={};decodeURIComponent(km[1]).split(',').forEach(function(x){var m=/^([a-z0-9-]{2,30}):(\d{1,2})$/.exec(x);if(m&&+m[2]>0&&+m[2]<=50)ki[m[1]]=+m[2]});if(Object.keys(ki).length){var js=JSON.stringify({v:1,items:ki,coupon:jc0,at:Date.now()});localStorage.setItem('jd_cart',js);sessionStorage.setItem('jd_kurv',js)}var ku=new URL(location.href);ku.searchParams.delete('kurv');history.replaceState(history.state,'',ku.pathname+ku.search+ku.hash)}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reinigung buchen – JustDry</title>
@@ -377,7 +378,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
     <button class="pwa-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/><path d="M10.5 18.5h3"/></svg>App installieren</button>
   </div>
 </footer>
-<script src="../assets/js/prisliste.js?v=f7a3afb8"></script>
+<script src="../assets/js/prisliste.js?v=841338e9"></script>
 <script src="../config.js?v=cd66ca26"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="../assets/js/chat.js?v=504a44ca" defer></script>
@@ -510,7 +511,7 @@ function list(){return (cur==='all'?SERVICES.slice():cur==='popular'?SERVICES.fi
 function qtyBtns(s,q){const n=esc(s.name);return `<span class="q"><button type="button" data-k="${keyOf(s)}" data-d="-1" aria-label="${esc(fill(T.remove,{name:s.name}))}" ${q?'':'disabled'}>−</button><output aria-live="polite">${q}</output><button type="button" class="plus" data-k="${keyOf(s)}" data-d="1" aria-label="${esc(fill(T.add,{name:s.name}))}" ${q>=50||(JDKG(s)&&q>=1)?'disabled':''}>+</button></span>`}
 function drawRug(){const c=$('rugc');if(!c)return;const a=SERVICES.find(s=>s.code==='rug'),b=SERVICES.find(s=>s.code==='rug-hand');c.hidden=!(a&&b);if(c.hidden){if(cur==='rugs')cur='popular';return}$('rugA').textContent=a.price+' DKK/m²';$('rugB').textContent=b.price+' DKK/m²';c.setAttribute('aria-expanded',String(cur==='rugs'))}
 $('rugc').addEventListener('click',()=>{if(cur==='rugs')cur=window.jdRugFrom||'popular';else{window.jdRugFrom=cur;cur='rugs'}drawTabs();drawItems();drawCart()});
-function drawTabs(){drawRug();$('tabs').innerHTML=cats().map(c=>`<button type="button" data-c="${esc(c.key)}" aria-pressed="${c.key===cur}">${esc(c.name)}</button>`).join('');const h=$('plh'),c=cats().find(c=>c.key===cur);if(h){h.hidden=!c;h.textContent=c?c.name:''}}
+function drawTabs(){drawRug();$('tabs').style.display=cur==='rugs'?'none':''; /* 27. dec (Farshid): ingen tøj-kategorier, når kunden er i tæpper */$('tabs').innerHTML=cats().map(c=>`<button type="button" data-c="${esc(c.key)}" aria-pressed="${c.key===cur}">${esc(c.name)}</button>`).join('');const h=$('plh'),c=cats().find(c=>c.key===cur);if(h){h.hidden=!c;h.textContent=c?c.name:''}}
 function drawItems(){$('items').innerHTML=list().map(s=>{const q=cart.get(keyOf(s))||0;return `<li class="${q?'on':''}"><span class="n">${esc(JDRUG(s)?s.name.replace(/\s*\(.*\)/,''):s.name)}</span><span class="p">${money(s.price)}${JDRUG(s)?'/m²':JDKG(s)?'/kg':''}</span>${qtyBtns(s,q)}</li>`}).join('')}
 function clothes(){return [...cart].map(([k,q])=>({s:SERVICES.find(x=>keyOf(x)===k),q})).filter(x=>x.s)}
 /* 27.12: plet (+75 kr. pr. stykke) – egen linje sidst, med hvilket tøj det gælder. Boksen bor i prisliste.js (JDStain) */
@@ -550,8 +551,11 @@ function drawCart(){
 function openCat(focus){if(!$('catBody').hidden)return;$('catBody').hidden=false;document.body.classList.add('cat-open');$('catOpen').setAttribute('aria-expanded','true');if(focus){const b=$('tabs').querySelector('button');if(b)b.focus()}}
 $('catOpen').addEventListener('click',()=>openCat(true));
 function save(){try{const it={};for(const [k,q] of cart){const s=SERVICES.find(x=>keyOf(x)===k);if(s)it[s.code]=q}if(window.JDStain){JDStain.count();Object.assign(it,JDStain.keys())}
-  if(Object.keys(it).length||coupon)localStorage.setItem('jd_cart',JSON.stringify({v:1,items:it,coupon:coupon?coupon.code:null,at:Date.now()}));else localStorage.removeItem('jd_cart');
+  if(Object.keys(it).length||coupon){const j=JSON.stringify({v:1,items:it,coupon:coupon?coupon.code:null,at:Date.now()});localStorage.setItem('jd_cart',j);sessionStorage.setItem('jd_kurv',j)}else{localStorage.removeItem('jd_cart');sessionStorage.removeItem('jd_kurv')}
 }catch(_){}}
+/* tilbage-knappen: siden kan ligge i telefonens hukommelse med en gammel kurv */
+window.addEventListener('pageshow',e=>{if(!e.persisted)return;try{const f=x=>{const c=JSON.parse(x||'null');return JSON.stringify(Object.entries(c&&c.items||{}).sort())};if(f(localStorage.getItem('jd_cart'))!==f(sessionStorage.getItem('jd_kurv'))||jdSeen!==f(sessionStorage.getItem('jd_kurv')))location.reload()}catch(_){}});
+window.addEventListener('pagehide',()=>{try{const c=JSON.parse(sessionStorage.getItem('jd_kurv')||'null');jdSeen=JSON.stringify(Object.entries(c&&c.items||{}).sort())}catch(_){}});let jdSeen='[]';
 function restore(){try{const c=JSON.parse(localStorage.getItem('jd_cart')||'null');if(!c||!c.items||Date.now()-(c.at||0)>30*864e5)return;
   for(const [code,q] of Object.entries(c.items)){const s=SERVICES.find(x=>x.code===code);if(s&&bagOk(s)&&q>0&&q<=50)cart.set(keyOf(s),q|0)}if(window.JDStain)JDStain.load(c.items);
   if(c.coupon)$('kode').value=c.coupon}catch(_){}}
@@ -889,7 +893,7 @@ confirmBtn.addEventListener('click',async()=>{
   const o=res.data;
   if(!$('ffRow').hidden&&$('ffree').checked){try{await db.rpc('order_fragrance',{p_token:o.token,p_on:true})}catch(_){}}
   const link=STATUS_URL+'?t='+encodeURIComponent(o.token);
-  try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x.token!==o.token);a.unshift({id:o.id,token:o.token,code:o.tracking,date:v('dato')});localStorage.setItem(k,JSON.stringify(a.slice(0,10)));localStorage.removeItem('jd_cart')}catch(_){}
+  try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x.token!==o.token);a.unshift({id:o.id,token:o.token,code:o.tracking,date:v('dato')});localStorage.setItem(k,JSON.stringify(a.slice(0,10)));localStorage.removeItem('jd_cart');sessionStorage.removeItem('jd_kurv')}catch(_){}
   const dateTxt=new Date(v('dato')+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});
   okShow('',dateTxt,o.tracking);
   $('okLink').href=link;
@@ -908,7 +912,7 @@ if(PP.on){
     $('whenPanel').hidden=true;f.hidden=true;$('mbar').hidden=true;box(PP.t.wait);
     (async()=>{for(let i=0;i<40;i++){let r=null;try{r=(await db.rpc('prepay_status',{p_id:ppId,p_key:ppK})).data}catch(_){}
       if(r&&r.status==='placed'){$('ppBox').remove();sessionStorage.removeItem('jd_pp');
-        try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x.token!==r.token);a.unshift({id:r.id,token:r.token,code:r.tracking,date:r.date});localStorage.setItem(k,JSON.stringify(a.slice(0,10)));localStorage.removeItem('jd_cart')}catch(_){}
+        try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x.token!==r.token);a.unshift({id:r.id,token:r.token,code:r.tracking,date:r.date});localStorage.setItem(k,JSON.stringify(a.slice(0,10)));localStorage.removeItem('jd_cart');sessionStorage.removeItem('jd_kurv')}catch(_){}
         const dateTxt=new Date(r.date+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});
         okShow(PP.t.paid,dateTxt,r.tracking);
         $('okLink').href=STATUS_URL+'?t='+encodeURIComponent(r.token);$('ok').hidden=false;document.body.classList.remove('cart-on');$('ok').focus();$('ok').scrollIntoView({block:'center'});
