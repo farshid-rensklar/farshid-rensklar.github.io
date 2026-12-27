@@ -4,7 +4,7 @@
   'use strict';
   var C = window.JUSTDRY, TOP = ['wash-fold', 'shirt', 'trousers', 'suit', 'dress', 'coat-short'], KG = { 'wash-fold': 1, curtains: 1 }, data = null;
   function e(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';' }) }
-  function row(s) { return '<div class="r"><span>' + e(s.name.replace(/ \((pr\. kg)\)$/, '')) + '</span><b>' + String(Math.round(s.price)).replace(/\B(?=(\d{3})+$)/g, '.') + ' kr.' + (KG[s.code] ? ' pr. kg' : '') + '</b></div>' }
+  function row(s) { return '<div class="r"><span>' + e(s.name.replace(/ \((pr\. kg|pr\. m²)\)$/, '')) + '</span><b>' + String(Math.round(s.price)).replace(/\B(?=(\d{3})+$)/g, '.') + ' kr.' + (KG[s.code] ? ' pr. kg' : /^rug/.test(s.code) ? ' pr. m²' : '') + '</b></div>' }
   function get() {
     if (data) return Promise.resolve(data);
     function q(u) { return fetch(C.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + u, { headers: { apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + C.supabaseAnonKey } }).then(function (r) { if (!r.ok) throw 0; return r.json() }) }
@@ -19,7 +19,7 @@
       var by = {}; l.forEach(function (s) { by[s.code] = s });
       var top = TOP.filter(function (c) { return by[c] }), sec = function (t, d, l) { return l.length ? '<p class="pt"><b>' + t + '</b>' + d + '</p><div class="f">' + l.map(function (c) { return row(by[c]) }).join('') + '</div>' : '' };
       /* Farshid 26. dec kl. 18.23: kunden skal kunne se, hvad der er vask, og hvad der er rens. Hun sorterer kun ét: i vaskeposen eller ej. Lyst/mørkt sorterer vi selv. */
-      var h = sec('Vask', 'Én pris for alt i vaskeposen. Vi vasker, stryger og lægger sammen – også T-shirts og sengetøj. Kun undertøj, strømper og håndklæder stryger vi ikke.', top.filter(function (c) { return KG[c] })) + sec('Rens', 'Resten af tasken – renset og presset', top.filter(function (c) { return !KG[c] }));
+      var h = sec('Vask', 'Én pris for alt i vaskeposen. Vi vasker, stryger og lægger sammen – også T-shirts og sengetøj. Kun undertøj, strømper og håndklæder stryger vi ikke.', top.filter(function (c) { return KG[c] })) + sec('Rens', 'Resten af tasken – renset og presset', top.filter(function (c) { return !KG[c] })) + sec('Tæppe', 'Vi måler det og tager billeder, når vi henter det', ['rug', 'rug-hand'].filter(function (c) { return by[c] }));
       if (!all) h += '<button class="o" type="button" data-pa>Se alle priser</button>';
       else h += '<div class="pc">' + JDPL.cats().filter(function (k) { return k.key !== 'popular' }).map(function (k) {
         var x = l.filter(function (s) { return s.code !== 'wash-fold' && !/^rug/.test(s.code) && JDPL.cat({ code: s.code, cat: s.category }) === k.key }); if (!x.length) return '';

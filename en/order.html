@@ -377,7 +377,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
     <button class="pwa-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/><path d="M10.5 18.5h3"/></svg>Install the app</button>
   </div>
 </footer>
-<script src="../assets/js/prisliste.js?v=6e58ae6c"></script>
+<script src="../assets/js/prisliste.js?v=995a338e"></script>
 <script src="../config.js?v=cd66ca26"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="../assets/js/chat.js?v=504a44ca" defer></script>
@@ -508,7 +508,7 @@ function cats(){return window.JDPL?JDPL.cats().filter(c=>c.key==='popular'||SERV
 window.JD_NSERV=()=>SERVICES.filter(bagOk).length;
 function list(){return (cur==='all'?SERVICES.slice():cur==='popular'?SERVICES.filter(s=>s.popular):cur==='rugs'?SERVICES.filter(JDRUG):SERVICES.filter(s=>(window.JDPL?JDPL.cat(s):s.cat)===cur)).filter(bagOk)}
 function qtyBtns(s,q){const n=esc(s.name);return `<span class="q"><button type="button" data-k="${keyOf(s)}" data-d="-1" aria-label="${esc(fill(T.remove,{name:s.name}))}" ${q?'':'disabled'}>−</button><output aria-live="polite">${q}</output><button type="button" class="plus" data-k="${keyOf(s)}" data-d="1" aria-label="${esc(fill(T.add,{name:s.name}))}" ${q>=50||(JDKG(s)&&q>=1)?'disabled':''}>+</button></span>`}
-function drawRug(){const c=$('rugc');if(!c)return;const a=SERVICES.find(s=>s.code==='rug'),b=SERVICES.find(s=>s.code==='rug-hand');c.hidden=!(a&&b);if(c.hidden){if(cur==='rugs')cur='popular';return}$('rugA').textContent=a.price+' DKK/m²';$('rugB').textContent=b.price+' DKK/m²';c.setAttribute('aria-expanded',String(cur==='rugs'))}
+function drawRug(){const c=$('rugc');if(!c)return;const a=SERVICES.find(s=>s.code==='rug'),b=SERVICES.find(s=>s.code==='rug-hand');c.hidden=!(a&&b);if(c.hidden){if(cur==='rugs')cur='popular';return}$('rugA').textContent='DKK '+a.price+'/m²';$('rugB').textContent='DKK '+b.price+'/m²';c.setAttribute('aria-expanded',String(cur==='rugs'))}
 $('rugc').addEventListener('click',()=>{if(cur==='rugs')cur=window.jdRugFrom||'popular';else{window.jdRugFrom=cur;cur='rugs'}drawTabs();drawItems();drawCart()});
 function drawTabs(){drawRug();$('tabs').innerHTML=cats().map(c=>`<button type="button" data-c="${esc(c.key)}" aria-pressed="${c.key===cur}">${esc(c.name)}</button>`).join('');const h=$('plh'),c=cats().find(c=>c.key===cur);if(h){h.hidden=!c;h.textContent=c?c.name:''}}
 function drawItems(){$('items').innerHTML=list().map(s=>{const q=cart.get(keyOf(s))||0;return `<li class="${q?'on':''}"><span class="n">${esc(JDRUG(s)?s.name.replace(/\s*\(.*\)/,''):s.name)}</span><span class="p">${money(s.price)}${JDRUG(s)?'/m²':JDKG(s)?'/kg':''}</span>${qtyBtns(s,q)}</li>`}).join('')}

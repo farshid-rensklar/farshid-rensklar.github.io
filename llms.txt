@@ -3,13 +3,13 @@
 > JustDry is a dry cleaning (renseri) and laundry service with pickup and delivery at the door in all of North Zealand (Nordsjælland), Denmark. Customers order online at justdry.dk, we collect the clothes at their home, hotel or office, they are cleaned at a perfume-free dry cleaner, and we bring them back to the door. JustDry is run by a family from Helsingør with more than 10 years of experience in dry cleaning and textile care and is run by Stjerne Skrædderi, the tailor shop at Stjernegade 16F, Helsingør (https://stjerneskraedderi.dk) – tailoring and dry cleaning from the same family. Opening soon.
 
 ## Key facts
-- Service: dry cleaning, laundry (wash & fold), duvets/bedding, leather and fur, wedding and party dresses, express dry cleaning, hotel-guest express
+- Service: dry cleaning, laundry (wash & fold), duvets/bedding, rugs and carpets, leather and fur, wedding and party dresses, express dry cleaning, hotel-guest express
 - Area: all of North Zealand, e.g. Helsingør, Espergærde, Snekkersten, Hornbæk, Gilleleje, Humlebæk, Fredensborg, Hillerød, Hørsholm, Rungsted, Allerød, Birkerød, Farum, Lyngby, Gentofte, Frederikssund, Frederiksværk, Helsinge, Slangerup, Stenløse
 - Hours (pickup/delivery): Monday–Friday 10:00–18:00, Saturday 10:00–16:00, Sunday closed
 - Turnaround: normally 3–4 working days; express = picked up in the morning, delivered clean the same evening (order online before 21:00 the evening before)
 - Delivery: free pickup and delivery on orders from 500 kr; otherwise 129 kr
 - Opening offer: free pickup and delivery from 300 kr for pickups on 4-9 January 2027 (pickup day counts; not express or Wash & fold)
-- Payment: online when ordering – MobilePay, card, Apple Pay or Google Pay. Orders containing Wash & fold are paid at pickup, after weighing at the door
+- Payment: online when ordering – MobilePay, card, Apple Pay or Google Pay. Orders containing Wash & fold or rugs are paid at pickup, after weighing or measuring at the door
 - Eco: no perfume – good for allergy sufferers and sensitive skin
 - Every garment is photographed and registered at pickup
 - Languages: Danish, English, German, Swedish
@@ -22,6 +22,7 @@
 - Duvet single 269 kr · double 419 kr
 - Leather or fur jacket 719 kr · leather or fur coat 919 kr · vest 449 kr · Wedding dress from 970 kr
 - Curtains and furniture covers 149 kr/kg, weighed and paid at the door (minimum 500 kr for the whole order, free pickup and delivery)
+- Rug and carpet washing: machine-woven 260 kr/m², hand-knotted 299 kr/m², measured and paid at the door, free pickup and delivery, about 10 days
 - Wash & fold 79 kr/kg (min. 6.5 kg), weighed at the door in front of the customer
 - Express: roughly double the regular price, minimum order 500 kr
 
