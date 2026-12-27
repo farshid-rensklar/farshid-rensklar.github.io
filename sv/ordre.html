@@ -449,7 +449,7 @@ async function load(note){
     ${cancelled?`<p class="cancel">${esc(T.cancelled)}</p><p style="margin:6px 0 0">${esc(cxTxt)}</p>`:track(o,idx)}
     <div class="meta">
       <div><small>${esc(T.pickup)}</small><b>${esc(day(o.pickup_date))}</b>${early||(o.pickup_slot&&o.pickup_slot!=='Tid følger'&&!cancelled)?`<br>${esc(slot(o.pickup_slot))}`:''}</div>
-      ${cancelled?'':`<div><small>${esc(T.delivery)}</small><b>${o.delivery_date?esc(day(o.delivery_date)):esc(((Array.isArray(o.items)?o.items:[]).some(isRug)?'Cirka 10 dagar efter hämtning':T.delivery_tbd))}</b>${o.delivery_slot?'<br>'+esc(slot(o.delivery_slot)):''}</div>`}
+      ${cancelled?'':`<div><small>${esc(T.delivery)}</small><b>${o.delivery_date?esc(day(o.delivery_date)):esc(((Array.isArray(o.items)?o.items:[]).some(isRug)?((Array.isArray(o.items)?o.items:[]).some(x=>!isRug(x))?'Kläder: ca 3–4 vardagar · Matta: ca 2 veckor':'Cirka 2 veckor efter hämtning'):T.delivery_tbd))}</b>${o.delivery_slot?'<br>'+esc(slot(o.delivery_slot)):''}</div>`}
     </div>
     <p style="margin:14px 0 0;font-size:13px;color:var(--soft)">${esc(T.tracking)}: <span class="code" style="font-size:13px;margin:0;padding:3px 7px">${esc(o.tracking||'#'+o.id)}</span></p>
   </section>
