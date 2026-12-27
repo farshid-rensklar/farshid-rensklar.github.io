@@ -119,10 +119,15 @@
     return Promise.all([navigator.serviceWorker.ready, PK || rpc('push_public_key')]).then(function (a) { PK = a[1]; if (!PK) throw 0; return a[0].pushManager.getSubscription().then(function (s) { return s || a[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw(PK) }) }) })
       .then(function (s) { return rpc('prive_push_on', { p_endpoint: s.endpoint, p_p256dh: u64(s.getKey('p256dh')), p_auth: u64(s.getKey('auth')) }) }).then(function () { son = true; perr = '' }).catch(function () { son = false; perr = 'Det lykkedes ikke. Prøv igen.' });
   }
+  /* Pris på reparation af tæppet: kunden siger ja eller nej her; kortet trækkes dagen efter (prive_rep_answer) */
+  function reps() {
+    return (D.reps || []).filter(function (r) { return r.st === 'ask' || r.st === 'pay' }).map(function (r) {
+      return '<div class="su rp"><b>Reparation af dit tæppe</b><span>' + e(r.what) + ' · ' + kr(r.kr) + '</span>' + (r.st === 'ask' ? '<div class="dg"><button class="g" data-rj="' + r.id + '">Ja tak</button><button class="o" data-rn="' + r.id + '">Nej tak</button></div><span>Siger du ja, trækker vi beløbet på dit kort i morgen.</span>' : '<span>' + (r.fail ? 'Kortet blev afvist.' : '✓ Du har sagt ja. Vi går i gang.') + '</span>') + '</div>' }).join('');
+  }
   function home() {
     var on = D.pause_to;
     return '<div class="hd">' + LG + '<button class="me" data-v="mere" aria-label="Min profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-4 3.600-6 7.500-6s6.900 2 7.500 6"/></svg></button></div>' + setup() + news() + '<div class="nx">' + (on ? '<span class="l">Pause til ' + dm(on) + '</span>' : D.skip && D.bring ? '<span class="l">Kun med dit rene tøj</span>' : '') + '<h1>Vi kommer' + (on || (D.skip && !D.bring) ? ' igen' : '') + '<br>' + head(hd()) + '</h1>' +
-      (on ? '<button class="o" data-p="slut">Stop pausen</button>' : ask()) + '</div>' + er() + (D.fail ? '<div class="dn" style="border-color:#E0675B"><span><b>Kortet blev afvist</b><br>Skift kort, så prøver vi igen.</span><button data-k>Skift kort</button></div>' : '') +
+      (on ? '<button class="o" data-p="slut">Stop pausen</button>' : ask()) + '</div>' + reps() + er() + (D.fail ? '<div class="dn" style="border-color:#E0675B"><span><b>Kortet blev afvist</b><br>Skift kort, så prøver vi igen.</span><button data-k>Skift kort</button></div>' : '') +
       kn('ordrer', 't', 'Mine ordrer', soon()) + kn('ekspres', 'x', 'Ekspres', 'Når det haster') + (D.rug_on ? kn('taeppe', 'r', 'Tæppe', 'Vi tager det med') : '') + GAR +
       '<button class="o" style="margin:18px 0 4px" data-v="ven">Anbefal os til en ven</button>';
   }
@@ -238,6 +243,7 @@
   function confirm2(b) { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = 'Tryk igen for at aflyse'; return false }
   M.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return; var d = b.dataset;
+    if (d.rn && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tryk igen'; return } if (d.rj || d.rn) return act('prive_rep_answer', { p_id: +(d.rj || d.rn), p_ja: !!d.rj });
     if (d.a) return toggle(d.a); if ('m' in d) { more = true; return draw() }
     if ('ret' in d) { ret = D.me || {}; ok = false; return draw() } if ('luk' in d) { ret = null; msg = ''; return draw() } if ('gem' in d) return gem();
     if (d.kx) { kl.p.splice(+d.kx, 1); return draw() } if ('ks' in d) return ksend(b);

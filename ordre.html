@@ -285,7 +285,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 </script>
 
 <script src="config.js?v=cd66ca26"></script>
-<script src="assets/js/foto.js?v=65777cff"></script>
+<script src="assets/js/foto.js?v=65777cff"></script><script src="assets/js/rep.js?v=a0638f60"></script>
 <script src="/assets/vendor/supabase-2.45.4.js"></script>
 <script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script>
@@ -407,6 +407,7 @@ async function load(note){
   const [{data,error},svc]=await Promise.all([db.rpc('get_order_public',{p_token:token}),db.from('services').select('id,code,name,names,active')]);
   if(error||!data){empty(T.notfound);return}
   SVC=svc.data||[];
+  if(data.rep_main&&UUID.test(data.rep_main)){location.replace('?t='+encodeURIComponent(data.rep_main)+(q.get('paid')?'&rep=1':''));return}/* reparationen betales for sig, men kunden ser den på sin ordre */
   const o=data,names=new Map(SVC.map(s=>[s.id,(s.names&&s.names[LANG])||s.name])),CTID=new Set(SVC.filter(s=>s.code==='curtains').map(s=>s.id)),WFID=new Set(SVC.filter(s=>s.code==='wash-fold'||s.code==='curtains').map(s=>s.id)),kgOf=x=>CTID.has(x.id)?o.curtain_kg:o.wash_kg,kgTxt=k=>String(k).replace('.',LANG==='en'?'.':','),RGID=new Set(SVC.filter(s=>s.code==='rug'||s.code==='rug-hand').map(s=>s.id)),isRug=x=>RGID.has(x.id)||/\(pr\. m²\)/.test(x.name||''),rugN=c=>{const v=SVC.find(s=>s.code===c);return ((v&&((v.names&&v.names[LANG])||v.name))||({rug:'Maskinvævet','rug-hand':'Håndknyttet'}[c])).replace(/\s*\(.*\)/,'')},hasWF=(Array.isArray(o.items)?o.items:[]).some(x=>WFID.has(x.id)||isRug(x));
   sub.textContent='';sub.hidden=true;
   try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]');if(!o.split&&!a.some(x=>x.token===token)){a.unshift({id:o.id,token,code:o.tracking,date:o.pickup_date});localStorage.setItem(k,JSON.stringify(a.slice(0,10)))}}catch(_){}
@@ -458,6 +459,7 @@ async function load(note){
     <p style="margin:14px 0 0;font-size:13px;color:var(--soft)">${esc(T.tracking)}: <span class="code" style="font-size:13px;margin:0;padding:3px 7px">${esc(o.tracking||'#'+o.id)}</span></p>
   </section>
   <!-- v12.99e: rækkefølge set fra kunden: status/dato → tøj → betaling → ikke hjemme → fotos → flyt/annullér → hjælp -->
+  <div id="repBox"></div>
   ${rugPart(o)}
   ${o.split?`<section class="panel"><p style="margin:0;color:var(--soft)">${esc(RG.part)}</p></section>`:`  <section class="panel sum">
     <h2>Din ordre</h2>
@@ -485,6 +487,7 @@ async function load(note){
   if(note)window.scrollTo({top:0,behavior:'smooth'});
   /* v12.99c: «Få besked på telefonen» fjernet – kunden får SMS (Farshid 19.12) */
   moveMount(o);
+  if(window.JDRepBox&&!cancelled)JDRepBox.mount($('repBox'),{token,db,cfg,lang:LANG,money,esc});
   /* Codex 6 (21.12): foto af vægten (Vask & fold) – signeret link fra order-photos, kun til den med linket */
   if((o.weighed||o.pocket)&&db)fetch(cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/order-photos',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+cfg.supabaseAnonKey},body:JSON.stringify({t:token})}).then(r=>r.json()).then(j=>{const pb=$('pkImg'),pu=((j&&j.pocket)||[]).filter(u=>/^https:\/\//.test(u||''));if(pb&&pu.length){pb.innerHTML=pu.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line,#ddd);display:block"></a>`).join('');pb.hidden=false}const w=$('wImg');if(!w||!j||!j.ok||!/^https:\/\//.test(j.weigh||''))return;w.innerHTML=`<a href="${esc(j.weigh)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit"><img src="${esc(j.weigh)}" alt="" loading="lazy" style="width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line,#ddd)"><span style="font-size:14px;text-decoration:underline">📷 Foto af vægten</span></a>`;w.hidden=false}).catch(()=>{});
   garments(o).catch(()=>{});

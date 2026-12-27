@@ -248,6 +248,7 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
 <script src="assets/js/taeppe.js?v=e121cd65"></script>
+<script src="assets/js/rep-admin.js?v=cbe3afa4"></script>
 <script src="assets/js/prive-admin.js?v=d84d9400"></script>
 <script src="assets/js/items.js?v=fe430a02"></script>
 <script src="assets/js/dkdays.js?v=69faa9a9"></script>
@@ -289,9 +290,10 @@ const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revi
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
 /* Privé-ordrer vises KUN i Admin → Privé (Farshid 26. dec 2026) – OD() er alle andre. Rute, betalinger og regnskab bruger D.orders med alt */
-const OD=()=>D.orders.filter(o=>!o.prive_id&&!o.split_of);
+const OD=()=>D.orders.filter(o=>!o.prive_id&&!o.split_of&&!o.rep_of);
+/* rep_of = kunden har sagt ja til reparation af tæppet: egen betaling og faktura, men ikke en ny ordre (vises under Tæppe/Privé, tæller med i penge) */
 /* split_of = tæppet fra en ordre med tøj: egen levering (Farum, ca. 2 uger), men 0 kr. og ikke en ny ordre (27. dec 2026) */
-const ODL=()=>D.orders.filter(o=>!o.prive_id);
+const ODL=()=>D.orders.filter(o=>!o.prive_id&&!o.rep_of);
 /* Menuen (25. dec, Farshid «بساز»): 10 daglige punkter + 5 grupper. NAV_DAY/NAV_GROUPS er den eneste liste; nyt punkt = én linje her. */
 const NAV_DAY=[['dashboard','Dashboard'],['ordrer','Ordrer'],['rute','Ruter & chauffører'],['renseriet','Hos renseriet'],['pletter','Pletter',1],['kalender','Kalender'],['opkald','Opkald'],['kontor','Kontor',1],['skraedderi','Skrædderi',1],['taeppe','Tæppe',1],['prive','Privé',1]];
 const NAV_GROUPS=[
@@ -347,6 +349,7 @@ async function start(){
 }
 /* Tæppe-beregner på Dashboard (25. dec 2026, Farshid): pris til kunden, og hvad vi betaler tæpperenseriet – kun admin kan læse renseri_priser */
 function rugOpt(){const s=c=>(D.services||[]).find(x=>x.code===c),a=s('rug'),b=s('rug-hand');return isAdmin()&&a&&b?{key:'dash',lang:'da',prices:{rug:a.price,'rug-hand':b.price},cost:D.rugCost||{}}:null}
+const repC=()=>({db,orders:()=>D.orders.concat(D.test||[]),render,toast});
 async function rugCost(){if(D.rugCost||!rugOpt())return;D.rugCost={};const ids=D.services.filter(x=>['rug','rug-hand'].includes(x.code));const {data}=await db.from('renseri_priser').select('service_id,cost').in('service_id',ids.map(x=>x.id));for(const r of data||[]){const x=ids.find(y=>Number(y.id)===Number(r.service_id));if(x)D.rugCost[x.code]=Number(r.cost)}if(sec==='taeppe')render()}
 async function loadAll(){
   D.rx=null;
@@ -522,6 +525,7 @@ function render(msg=''){
   if(sec==='sikkerhed'&&$('mfaPanel'))JDMFA.panel(db,$('mfaPanel'));
   if(focusName){const f=$('main').querySelector(`form[data-form="${focusName[0]}"]`),x=f&&f.elements[focusName[1]];if(x&&x.focus)x.focus()}
   if(isAdmin()){if(sec==='prive')JDPrive.attach($('main'),db,render,{toast,orders:()=>D.orders,services:()=>D.services.filter(s=>s.active),late:id=>{const x=(D.late||[]).find(y=>y.ref===id);return x?lateTxt(x):''}});JDPrive.load(db,()=>{if(sec==='prive')render();else $('nav').innerHTML=navHtml()})}
+  if(isAdmin()&&(sec==='taeppe'||sec==='prive'))JDRepA.attach($('main'),repC());
   if(sec==='taeppe'&&rugOpt()){JDRug.attach($('main'),rugOpt(),render);const i=rgF&&$('main').querySelector(rgF);if(i){i.focus();try{i.setSelectionRange(9,9)}catch(_){}}rugCost()}
   lbUpdate();
   if(sec==='rute'){routeLoad();routeMaps()}
@@ -662,7 +666,7 @@ function garmentsHtml(o){const g=D.garments.filter(x=>x.order_id===o.id);if(!g.l
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pphoto]');if(!b)return;e.preventDefault();const r=await db.storage.from('garment-intake').createSignedUrl(b.dataset.pphoto,600);const u=r&&r.data&&r.data.signedUrl;if(!u){toast('Kunne ikke hente fotoet',true);return}
   const o=document.createElement('div');o.className='cbig';o.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:grid;place-items:center;cursor:zoom-out';o.innerHTML=`<img alt="Mærker" src="${esc(u)}" style="max-width:96vw;max-height:92vh;border-radius:8px">`;o.addEventListener('click',()=>o.remove());document.body.append(o)});
 function orderRow(o){return `<tr class="click" data-open="${Number(o.id)}"><td data-l="Ordre">${esc(o.tracking_code||'#'+o.id)}</td><td data-l="Kunde">${esc(o.name)}<br><span class="hint" style="margin:0">${esc(o.phone)}</span></td><td data-l="Afhentning">${esc(dk(o.pickup_date))}</td><td data-l="Status">${pills(o)}</td><td data-l="Beløb" class="n">${kr(amt(o))}</td></tr>`}
-function search(q){const all=ODL().concat(D.test||[]);q=q.trim().toLowerCase().replace(/^#/,'');if(!q)return [];const digits=q.replace(/[\s+]/g,'');
+function search(q){const all=D.orders.filter(o=>!o.prive_id).concat(D.test||[]);q=q.trim().toLowerCase().replace(/^#/,'');if(!q)return [];const digits=q.replace(/[\s+]/g,'');
   return all.filter(o=>String(o.id)===q||(o.tracking_code||'').toLowerCase()===q||(o.tracking_code||'').toLowerCase()==='jd-'+q||(o.name||'').toLowerCase().includes(q)||(digits.length>=3&&/^\d+$/.test(digits)&&String(o.phone||'').replace(/\D/g,'').includes(digits))||(o.email||'').toLowerCase().includes(q)).sort((a,b)=>b.id-a.id)}
 
 /* 📋 Dagsrapport (kun admin): alt der skete på én dag – gemmes ikke, regnes altid frisk fra databasen */
@@ -759,7 +763,7 @@ function kFor(f){const pr=['','🔴 Vigtig','🟡 Normal','⚪ Kan vente'][f.pri
   <h3 dir="${kd(f.title)}">${esc(f.title)}</h3>${f.why?`<div class="ktxt" dir="${kd(f.why)}">${esc(f.why)}</div>`:''}
   ${f.draft?`<details class="ksec"><summary>✉ Færdig tekst</summary><div class="ktxt kd" dir="${kd(f.draft)}">${esc(f.draft)}</div><button class="btn line sm" type="button" data-act="kCopy">Kopiér</button></details>`:''}${act}</div>`}
 function goalCard(){/* pkt 23 (21.12): målet starter på åbningsdagen (settings orders_open_from) – før det vises åbningsmåneden med forudbestillinger */
-  const t0=today(),of=setting('orders_open_from','')||'',pre=!!of&&t0<of,t=pre?of:t0,m=t.slice(0,7),live=D.orders.filter(o=>o.status!=='annulleret'&&!o.split_of);
+  const t0=today(),of=setting('orders_open_from','')||'',pre=!!of&&t0<of,t=pre?of:t0,m=t.slice(0,7),live=D.orders.filter(o=>o.status!=='annulleret'&&!o.split_of&&!o.rep_of);
   const gm0=+setting('goal_orders_month','230')||230,gd=+setting('goal_orders_day','11')||11;
   const dim=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(),d1=(of&&of.slice(0,7)===m)?+of.slice(8,10):1,span=dim-d1+1;
   const gm=Math.round(gm0*span/dim),nm=live.filter(o=>(o.pickup_date||'').startsWith(m)).length,nd=pre?0:live.filter(o=>o.pickup_date===t0).length;
@@ -862,8 +866,8 @@ async function mUpload(files){const out=$('mUpOut'),note=($('mNote')||{}).value|
   if(n){toast('✓ Sendt til Claude – bruges i de næste opslag');render()}else if(out)out.textContent=''}
 const V={
 skraedderi(){if(!isAdmin())return '';return JDSK.html()},
-prive(){if(!isAdmin())return '';return head('Privé','Alt fra dine Privé-kunder.')+JDPrive.html()},
-taeppe(){if(!isAdmin())return '';return head('Tæppe','Skriv målene, så ser du prisen.')+(rugOpt()?`<div class="card" id="rugDash" style="max-width:560px">${JDRug.html(rugOpt())}<a class="btn" href="bestil.html?taeppe=1" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px">Se menuen, som kunden ser den ›</a>${(D.services.find(x=>x.code==='rug')||{}).active?'':'<p class="hint" style="margin:8px 0 0">Slukket: kun du kan se den.</p>'}</div>`:'<p class="hint">Tæppepriserne findes ikke under Priser & services.</p>')},
+prive(){if(!isAdmin())return '';return head('Privé','Alt fra dine Privé-kunder.')+JDRepA.html(repC(),true)+JDPrive.html()},
+taeppe(){if(!isAdmin())return '';return head('Tæppe','Skriv målene, så ser du prisen.')+(rugOpt()?`<div class="card" id="rugDash" style="max-width:560px">${JDRug.html(rugOpt())}<a class="btn" href="bestil.html?taeppe=1" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px">Se menuen, som kunden ser den ›</a>${(D.services.find(x=>x.code==='rug')||{}).active?'':'<p class="hint" style="margin:8px 0 0">Slukket: kun du kan se den.</p>'}</div>`:'<p class="hint">Tæppepriserne findes ikke under Priser & services.</p>')+JDRepA.html(repC(),false)},
 renseriet(){return JDRens.html()},
 pletter(){if(!isAdmin())return '';return head('Pletter','')+JDPlet.html()},
 partnere(){if(!isAdmin())return '';return JDPartners.html()},
@@ -977,7 +981,7 @@ rute(){
     <div class="rmap" data-map="${gi}"></div>
     ${list.map((x,i)=>`<div class="stop" ${x.k==='jd'?`data-id="${Number(x.id)}"`:''} id="stop-${esc(x.key)}"><span class="k ${x.pick?'':'d'}${x.done?' ok':''}">${i+1}</span><div style="flex:1"><b>${IC[x.k]}${x.k==='jd'?'#'+Number(x.id)+' ':''}${esc(x.name)}</b>${x.slot?' · '+esc(x.slot):''}${x.k==='way'?'':` · <span class="pill ${x.done?'ok':''}">${x.pick?(x.done?'hentet':'afhentning'):(x.done?'leveret':'levering')}</span>`}${x.extra?' <span class="pill new">ikke i den sendte rute</span>':''}<div class="meta"><span>${esc(x.addr)}${JDRoute.has(x)?'':' <span class="pill off">ikke på kortet</span>'}</span>${x.phone?`<span><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></span>`:''}</div></div>
     ${x.k==='jd'?`<label style="min-width:150px">Chauffør${sel('driver_id',[['','– ingen –']].concat(drivers().filter(s=>['admin','driver'].includes(s.role)||s.user_id===x.driver).map(s=>[s.user_id,s.name])),x.driver)}</label>`:''}</div>`).join('')}</div>`}).join('');
-  const cap=+setting('slot_capacity',5),used={};D.orders.filter(o=>o.status!=='annulleret').forEach(o=>{if(!o.split_of&&o.pickup_date===ui.routeDay)used[o.pickup_slot]=(used[o.pickup_slot]||0)+1;if(o.delivery_date===ui.routeDay&&o.delivery_slot)used[o.delivery_slot]=(used[o.delivery_slot]||0)+1});
+  const cap=+setting('slot_capacity',5),used={};D.orders.filter(o=>o.status!=='annulleret').forEach(o=>{if(!o.split_of&&!o.rep_of&&o.pickup_date===ui.routeDay)used[o.pickup_slot]=(used[o.pickup_slot]||0)+1;if(o.delivery_date===ui.routeDay&&o.delivery_slot)used[o.delivery_slot]=(used[o.delivery_slot]||0)+1});
   const mins=+setting('slot_minutes',120),stopm=+setting('stop_minutes',8),dis=isAdmin()?'':'disabled';
   const capHtml=`<form class="card form" data-form="capacity" style="margin-bottom:12px"><label>Minutter pr. tidsrum<input name="mins" type="number" min="30" max="240" value="${mins}" ${dis}></label><label>Minutter ved døren pr. stop<input name="stopm" type="number" min="1" max="60" value="${stopm}" ${dis}></label><label>Loft: højst stop pr. tidsrum<input name="cap" type="number" min="1" max="50" value="${cap}" ${dis}></label>${isAdmin()?'<button class="btn" type="submit">Gem</button>':''}<p class="hint" style="margin:0;grid-column:1/-1;flex-basis:100%">Systemet regner selv ruten ud: tid ved døren + køretid mellem postnumrene. Stop tæt på hinanden fylder lidt, stop langt væk fylder meget. Et tidsrum er fuldt, når ruten ikke kan nås på ${mins} min, eller når loftet er nået.<br>${['10.00–12.00','12.00–14.00','14.00–16.00','16.00–18.00'].map(s=>`${s}: <b>${used[s]||0} stop</b>`).join(' · ')}</p></form>`;
   const t0=today(),hol=[];for(const y of [+t0.slice(0,4),+t0.slice(0,4)+1])for(const [d,n] of JDDays.holidays(y))if(d>=t0&&hol.length<14)hol.push([d,n]);
