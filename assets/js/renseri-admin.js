@@ -4,7 +4,7 @@
 const P={},S={b:null,err:'',busy:false,open:null,url:{}};let C=null;
 const e=s=>C.esc(s);
 const dd=d=>d?new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'short'}):'–';
-const PL={renseri:'Fredensborg',skov:'Skovlunde'},WHY={not_ready:'ikke klar endnu',stain:'pletten sidder der endnu',lost:'VÆK',other:'andet'};
+const PL={renseri:'Fredensborg',skov:'Skovlunde',farum:'Farum (tæpper)'},WHY={not_ready:'ikke klar endnu',stain:'pletten sidder der endnu',lost:'VÆK',other:'andet'};
 const css=`<style>.rn .st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.rn .st div{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 6px;text-align:center}.rn .st b{display:block;font-size:26px}.rn .st span,.rn .k{color:var(--soft);font-size:14px}
 .rn .st .al{border-color:#C4362B}.rn h3{margin:18px 0 8px}.rn .cs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));align-items:start}
 .rn .c{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;display:grid;gap:8px;text-align:left;color:inherit;font:inherit;cursor:pointer;width:100%}.rn .c.al{border-color:#C4362B}

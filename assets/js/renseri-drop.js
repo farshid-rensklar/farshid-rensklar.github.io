@@ -6,19 +6,19 @@
    Bruger window.JDDRV fra driver.js. Ingen alert/confirm-dialoger. */
 (()=>{
 const I={
-  da:{rd_btn:'🧺 Aflever på renseriet',rd_h:'Giv · {p}',rd_batch:'Hold i dag',rd_batch_p:'Gives sammen og kommer samlet tilbage {d}',rd_now:'nu',rd_wait:'venter',rd_say:'Sig til renseriet: det her er fra',rd_close:'Luk',rd_count:'{d} af {n} kunder afleveret',rd_none:'Intet tøj at aflevere lige nu.',
+  da:{rd_btn:'🧺 Aflever på renseriet',rd_h:'Giv · {p}',rd_batch:'Hold i dag',rd_batch_p:'Gives sammen og kommer samlet tilbage {d}',rd_now:'nu',rd_wait:'venter',rd_say:'Sig til renseriet: det her er fra',rd_none_r:'Ingen tæpper at aflevere lige nu.',rd_close:'Luk',rd_count:'{d} af {n} kunder afleveret',rd_none:'Intet tøj at aflevere lige nu.',
     rd_load:'Henter …',rd_open:'Tryk for at åbne',rd_pcs:'{n} stk.',rd_give:'Giv disse {n} stykker til renseriet',rd_photo:'📷 Foto: tøjet sammen med sedlen',
     rd_photo2:'📷 Tag fotoet igen',rd_read:'Læser nummeret …',rd_pick:'Er det nummeret?',rd_ticket:'Kvitteringsnummer',rd_cnt:'Antal på kvitteringen',rd_price:'Pris (kr., valgfri)',
     rd_done:'✓ Afleveret',rd_need:'Tag fotoet og skriv nummeret',rd_short:'Nummeret skal have mindst 4 cifre',rd_all:'✓ Alt tøjet er afleveret',rd_mis:'Kvitteringen siger {c} stk. – vi har {n} stk. Tjek posen sammen med renseriet.',rd_force:'Gem alligevel',
     rd_taken:'Nummeret hører allerede til {o}',rd_err:'Kunne ikke gemme – prøv igen',rd_ok:'✓ {name} afleveret · kvittering {t}',rd_up:'Gemmer …',
     rd_lock:'Aflever først alt tøjet (kvittering pr. kunde)',rd_noocr:'Kunne ikke læse nummeret – skriv det'},
-  en:{rd_btn:'🧺 Drop off at the cleaner',rd_h:'Hand over · {p}',rd_batch:'Today\'s batch',rd_batch_p:'Handed over together, back together {d}',rd_now:'now',rd_wait:'waiting',rd_say:'Tell the cleaner: this is from',rd_close:'Close',rd_count:'{d} of {n} customers dropped off',rd_none:'Nothing to drop off right now.',
+  en:{rd_btn:'🧺 Drop off at the cleaner',rd_h:'Hand over · {p}',rd_batch:'Today\'s batch',rd_batch_p:'Handed over together, back together {d}',rd_now:'now',rd_wait:'waiting',rd_say:'Tell the cleaner: this is from',rd_none_r:'No rugs to drop off right now.',rd_close:'Close',rd_count:'{d} of {n} customers dropped off',rd_none:'Nothing to drop off right now.',
     rd_load:'Loading …',rd_open:'Tap to open',rd_pcs:'{n} pcs',rd_give:'Give these {n} pieces to the cleaner',rd_photo:'📷 Photo: the clothes with the slip',
     rd_photo2:'📷 Retake photo',rd_read:'Reading the number …',rd_pick:'Is this the number?',rd_ticket:'Receipt number',rd_cnt:'Count on the receipt',rd_price:'Price (kr., optional)',
     rd_done:'✓ Dropped off',rd_need:'Take the photo and type the number',rd_short:'The number must have at least 4 digits',rd_all:'✓ All clothes are dropped off',rd_mis:'The receipt says {c} pcs – we have {n} pcs. Check the bag with the cleaner.',rd_force:'Save anyway',
     rd_taken:'That number already belongs to {o}',rd_err:'Could not save – try again',rd_ok:'✓ {name} dropped off · receipt {t}',rd_up:'Saving …',
     rd_lock:'Drop off all clothes first (one receipt per customer)',rd_noocr:'Could not read the number – type it'},
-  fa:{rd_batch:'دستهٔ امروز',rd_batch_p:'با هم داده می‌شوند و با هم برمی‌گردند: {d}',rd_now:'الان',rd_wait:'در صف',rd_say:'به اقبال بگو: این مالِ',rd_btn:'🧺 دادن به خشکشویی',rd_h:'دادن · {p}',rd_close:'بستن',rd_count:'{d} از {n} مشتری داده شد',rd_none:'فعلاً لباسی برای دادن نیست.',
+  fa:{rd_batch:'دستهٔ امروز',rd_batch_p:'با هم داده می‌شوند و با هم برمی‌گردند: {d}',rd_now:'الان',rd_wait:'در صف',rd_say:'به اقبال بگو: این مالِ',rd_none_r:'فعلاً فرشی برای دادن نیست.',rd_btn:'🧺 دادن به خشکشویی',rd_h:'دادن · {p}',rd_close:'بستن',rd_count:'{d} از {n} مشتری داده شد',rd_none:'فعلاً لباسی برای دادن نیست.',
     rd_load:'در حال بارگذاری …',rd_open:'برای باز کردن بزن',rd_pcs:'{n} لباس',rd_give:'این {n} لباس را به خشکشویی بده',rd_photo:'📷 عکس: لباس‌ها با کاغذ',
     rd_photo2:'📷 دوباره عکس بگیر',rd_read:'در حال خواندن شماره …',rd_pick:'شماره همین است؟',rd_ticket:'شمارهٔ رسید',rd_cnt:'تعداد روی رسید',rd_price:'قیمت (کرون، اختیاری)',
     rd_done:'✓ دادم',rd_need:'عکس بگیر و شماره را بنویس',rd_short:'شماره باید حداقل ۴ رقم باشد',rd_all:'✓ همهٔ لباس‌ها داده شد',rd_mis:'روی رسید {c} تکه نوشته – ما {n} تکه داریم. کیسه را با خشکشویی چک کن.',rd_force:'با این حال ذخیره کن',
@@ -58,7 +58,7 @@ async function readNumber(file){if(window.JD_FAKE_OCR)return numbers(window.JD_F
 let st=null;
 async function sign(paths){const need=paths.filter(p=>p&&!st.urls[p]);if(!need.length)return;
   try{const r=await X().db.storage.from('garment-intake').createSignedUrls(need,3600);(r.data||[]).forEach(x=>{if(x.signedUrl)st.urls[x.path]=x.signedUrl})}catch(_){}}
-async function load(){const r=await X().db.rpc('driver_drop_list');if(r.error)throw r.error;return r.data||[]}
+async function load(){const r=await X().db.rpc('driver_drop_list');if(r.error)throw r.error;return (r.data||[]).filter(o=>!!o.rug===(st&&st.place==='farum'))} // tæpper kun i Farum
 const allPhotos=()=>st.list.flatMap(o=>o.garments.map(g=>g.photo)).filter(Boolean);
 
 function ov(){let o=document.getElementById('rdOv');if(!o){o=document.createElement('div');o.id='rdOv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
@@ -108,7 +108,7 @@ function ready(){const f=st.f;return !!(f&&f.file&&/^\d{4,12}$/.test(f.ticket||'
 function draw(){const O=ov(),L=st.list;O.querySelector('#rdH').textContent=T('rd_h',{p:T('p_'+(st.place||'renseri'))});O.querySelector('[data-rd=close]').textContent=T('rd_close');
   const body=O.querySelector('#rdBody'),msg=st.msg?`<div class="msg" role="status" style="background:${st.bad?'#7a1f1a':'#1E7A52'}">${e(st.msg)}</div>`:'';
   if(st.loading){body.innerHTML=`<p>${e(T('rd_load'))}</p>`;return}
-  if(!L.length){body.innerHTML=msg+`<p>${e(T('rd_none'))}</p>`;return}
+  if(!L.length){body.innerHTML=msg+`<p>${e(T(st.place==='farum'?'rd_none_r':'rd_none'))}</p>`;return}
   const d=L.filter(o=>o.done).length,cur=L.find(o=>o.id===st.open&&!o.done);
   let h=`<div class="w" style="padding:0">${msg}${batchHtml(L,cur,d)}`;
   if(cur){const n=cur.garments.length,f=st.f||{},mis=f.count&&+f.count!==n;
@@ -158,14 +158,14 @@ async function onClick(ev){const b=ev.target.closest('[data-rd]');if(!b||!st)ret
     const next=st.list.find(o=>!o.done);if(next){st.open=next.id;st.f={}}else{st.msg=T('rd_all');setTimeout(()=>{if(st&&!st.list.some(o=>!o.done))close()},1600)}draw();ov().scrollTo({top:0,behavior:'smooth'});return}}
 
 function close(){const o=document.getElementById('rdOv');if(o)o.remove();document.body.style.overflow='';if(st&&st.f&&st.f.preview)try{URL.revokeObjectURL(st.f.preview)}catch(_){}const cb=st&&st.cb;st=null;if(cb)cb();else if(X()&&X().reload)X().reload()}
-async function open(place,cb){if(!X())return;st={place:place==='skov'?'skov':'renseri',cb:typeof cb==='function'?cb:null,due:'',list:[],open:null,urls:{},msg:'',bad:false,f:null,loading:true};document.body.style.overflow='hidden';draw();
+async function open(place,cb){if(!X())return;st={place:['skov','farum'].includes(place)?place:'renseri',cb:typeof cb==='function'?cb:null,due:'',list:[],open:null,urls:{},msg:'',bad:false,f:null,loading:true};document.body.style.overflow='hidden';draw();
   try{st.list=await load()}catch(_){st.list=[];st.msg=T('rd_err');st.bad=true}
   const first=st.list.find(o=>!o.done);if(first){st.open=first.id;st.f={}}
-  X().db.rpc('renseri_board').then(r=>{if(st&&r&&r.data&&r.data.due){const l=document.documentElement.lang;st.due=new Date(r.data.due+'T12:00:00').toLocaleDateString(l==='fa'?'fa-IR-u-ca-gregory':l==='en'?'en-GB':'da-DK',{weekday:'long',day:'numeric',month:'long'});if(!st.f||!st.f.file)draw()}},()=>{});
+  X().db.rpc('renseri_board').then(r=>{if(st&&r&&r.data&&st.place==='farum')r.data.due=r.data.due_rug;if(st&&r&&r.data&&r.data.due){const l=document.documentElement.lang;st.due=new Date(r.data.due+'T12:00:00').toLocaleDateString(l==='fa'?'fa-IR-u-ca-gregory':l==='en'?'en-GB':'da-DK',{weekday:'long',day:'numeric',month:'long'});if(!st.f||!st.f.file)draw()}},()=>{});
   st.loading=false;draw();await sign(allPhotos());if(st)draw();
   if(st&&!window.JD_FAKE_OCR&&st.list.some(o=>!o.done))ocrWorker().catch(()=>{})} // hent læseren i forvejen, mens han giver tøjet
 // låsen på renseriet: hvor mange hentede ordrer mangler kvittering?
-async function pending(){try{const r=await X().db.rpc('driver_drop_list');return (r.data||[]).filter(o=>!o.done).length}catch(_){return 0}}
+async function pending(){try{const r=await X().db.rpc('driver_drop_list');return (r.data||[]).filter(o=>!o.done&&!o.rug).length}catch(_){return 0}}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rdrop]');if(b){ev.preventDefault();ev.stopPropagation();open()}},true);
 window.JDRDrop={open,pending,close,read:readNumber,_numbers:numbers};
 })();
