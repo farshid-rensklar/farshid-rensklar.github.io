@@ -380,7 +380,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
     <button class="pwa-btn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/><path d="M10.5 18.5h3"/></svg>Installera appen</button>
   </div>
 </footer>
-<script src="../assets/js/prisliste.js?v=5e050e2a"></script>
+<script src="../assets/js/prisliste.js?v=7ee10b8e"></script>
 <script src="../config.js?v=cd66ca26"></script>
 <script src="../assets/js/dkdays.js?v=69faa9a9"></script>
 <script src="../assets/js/chat.js?v=504a44ca" defer></script>
@@ -829,7 +829,7 @@ f.addEventListener('submit',async e=>{
   rememberContact();
   if(db&&live&&lines().length&&!quote){clearTimeout(qt);try{const {data}=await db.rpc('price_quote',{p_items:pitems(),p_code:coupon?coupon.code:null,p_date:$('dato').value||null});if(data)quote={sub:data.subtotal,disc:data.discount,fee:data.delivery_fee,total:data.total}}catch(_){}drawCart()}
   const v=id=>$(id).value.trim(),x=quote||local(),L=lines();
-  const extra=[!HAS_BAG&&$('wantbag').checked?T.want_bag_plain:'',v('besk')].filter(Boolean);
+  const extra=[!HAS_BAG&&$('wantbag').checked?T.want_bag_plain:'',JDRep.note(v('besk'))].filter(Boolean);
   const dateTxt=new Date(v('dato')+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});
   const town=((places||T.locations).find(p=>p.postcode===v('post'))||{}).town||'';
   $('rvList').innerHTML=`<dt>${esc(T.r_items)}</dt><dd>${L.length?L.map(({s,q})=>`${q} × ${esc(s.name)} – ${money(q*s.price)}`).join('<br>'):esc(T.mail_count)}</dd>
@@ -870,7 +870,7 @@ confirmBtn.addEventListener('click',async()=>{
   const v=id=>$(id).value.trim();
   const payload={client_ref:ref,name:v('navn'),phone:v('tlf'),email:v('email')||null,address:v('adr'),postcode:v('post'),
     pickup_date:v('dato'),pickup_slot:$('tid').value,items:pitems(),
-    coupon:coupon?coupon.code:(v('kode')?v('kode').toUpperCase():null),note:v('besk')||null,
+    coupon:coupon?coupon.code:(v('kode')?v('kode').toUpperCase():null),note:JDRep.note(v('besk'))||null,
     want_bag:!HAS_BAG&&$('wantbag').checked,attr:window.JD_ATTR||null,offers:$('offers').checked,lang:LANG};
   let res;
   if(PP.on&&!lines().some(({s})=>JDKG(s))){let pr;try{let tok=cfg.supabaseAnonKey;try{const se=(await db.auth.getSession()).data.session;if(se)tok=se.access_token}catch(_){}
@@ -897,7 +897,7 @@ confirmBtn.addEventListener('click',async()=>{
   const o=res.data;
   if(!$('ffRow').hidden&&$('ffree').checked){try{await db.rpc('order_fragrance',{p_token:o.token,p_on:true})}catch(_){}}
   const link=STATUS_URL+'?t='+encodeURIComponent(o.token);
-  try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x.token!==o.token);a.unshift({id:o.id,token:o.token,code:o.tracking,date:v('dato')});localStorage.setItem(k,JSON.stringify(a.slice(0,10)));localStorage.removeItem('jd_cart');sessionStorage.removeItem('jd_kurv')}catch(_){}
+  try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x.token!==o.token);a.unshift({id:o.id,token:o.token,code:o.tracking,date:v('dato')});localStorage.setItem(k,JSON.stringify(a.slice(0,10)));localStorage.removeItem('jd_cart');sessionStorage.removeItem('jd_kurv');JDRep.clear()}catch(_){}
   const dateTxt=new Date(v('dato')+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});
   okShow('',dateTxt,o.tracking);
   $('okLink').href=link;
@@ -916,7 +916,7 @@ if(PP.on){
     $('whenPanel').hidden=true;f.hidden=true;$('mbar').hidden=true;box(PP.t.wait);
     (async()=>{for(let i=0;i<40;i++){let r=null;try{r=(await db.rpc('prepay_status',{p_id:ppId,p_key:ppK})).data}catch(_){}
       if(r&&r.status==='placed'){$('ppBox').remove();sessionStorage.removeItem('jd_pp');
-        try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x.token!==r.token);a.unshift({id:r.id,token:r.token,code:r.tracking,date:r.date});localStorage.setItem(k,JSON.stringify(a.slice(0,10)));localStorage.removeItem('jd_cart');sessionStorage.removeItem('jd_kurv')}catch(_){}
+        try{const k='jd_orders',a=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x.token!==r.token);a.unshift({id:r.id,token:r.token,code:r.tracking,date:r.date});localStorage.setItem(k,JSON.stringify(a.slice(0,10)));localStorage.removeItem('jd_cart');sessionStorage.removeItem('jd_kurv');JDRep.clear()}catch(_){}
         const dateTxt=new Date(r.date+'T12:00:00').toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long'});
         okShow(PP.t.paid,dateTxt,r.tracking);
         $('okLink').href=STATUS_URL+'?t='+encodeURIComponent(r.token);$('ok').hidden=false;document.body.classList.remove('cart-on');$('ok').focus();$('ok').scrollIntoView({block:'center'});

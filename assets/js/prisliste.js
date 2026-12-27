@@ -71,7 +71,7 @@ function harKurv(){try{var k=JSON.parse(ses('jd_kurv')||'null');return !!(k&&k.i
 function ur(ind){if(!harKurv()){ses('jd_t0',null);return}
  var n=Date.now(),t=+ses('jd_t0');if(!t){ses('jd_t0',String(n));ses('jd_akt',String(n));return}
  if(n-t<UR||n-(+ses('jd_akt')||0)<RO)return;
- ses('jd_kurv',null);ses('jd_t0',null);ses('jd_sprog',null);try{localStorage.removeItem('jd_cart')}catch(e){}
+ ses('jd_kurv',null);ses('jd_rep',null);ses('jd_t0',null);ses('jd_sprog',null);try{localStorage.removeItem('jd_cart')}catch(e){}
  if(ind)return;if(EMPTY)return EMPTY();
  if(el('items')&&el('dato')){var w={at:n,y:Math.round(scrollY),k:'be',d:el('dato').value,f:{}};FE.forEach(function(i){if(el(i))w.f[i]=el(i).value});ses('jd_sprog',JSON.stringify(w));location.reload()}}
 var sidst=0;function rort(){var n=Date.now();if(n-sidst<3000)return;sidst=n;ur();ses('jd_akt',String(n))}
@@ -80,6 +80,37 @@ document.addEventListener('click',function(){setTimeout(ur,60)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)ur()});window.addEventListener('pageshow',function(e){if(e.persisted)ur()});setInterval(function(){ur()},10000);
 if(/[?&](ppc|pp|xppc|xpp|igen)=/.test(location.search))ses('jd_akt',String(Date.now()));/* retur fra betaling: kurven bliver */
 ur(true);
+
+/* Tæppereparation (Farshid 27. dec kl. 21.35): egen boks i tæppe-visningen på bestil, forsider og bysider. Priserne er tæpperenseriets + 15 % (P herunder). Flueben → «TILBUD REP» i ordrens besked. Fotos kommer, når tæpperenseriet har sagt ja */
+window.JDRep=(function(){
+var P=[865,1095,575],K='jd_rep',box=null,HAS=function(){return false};
+function k(v){return String(v).replace(/\B(?=(\d{3})+$)/g,L==='en'?',':L==='sv'?'\u00a0':'.')}
+var a=k(P[0])+'–'+k(P[1]),X={
+ da:['Vi reparerer også tæpper','Frynser og kanter','på håndknyttede tæpper',a+' kr./m','Huller','fra '+k(P[2])+' kr.','Du får den præcise pris, før vi går i gang. Tæppet bliver altid vasket først.','Jeg vil gerne have en pris på reparation','Vælg også dit tæppe ovenfor.','+ pris på reparation'],
+ en:['We also repair rugs','Fringes and edges','on hand-knotted rugs','DKK '+a+'/m','Holes','from DKK '+k(P[2]),'You get the exact price before we start. The rug is always washed first.','I would like a price for repair','Please also choose your rug above.','+ price for repair'],
+ de:['Wir reparieren auch Teppiche','Fransen und Kanten','bei handgeknüpften Teppichen',a+' DKK/m','Löcher','ab '+k(P[2])+' DKK','Sie bekommen den genauen Preis, bevor wir anfangen. Der Teppich wird immer zuerst gewaschen.','Ich möchte einen Preis für die Reparatur','Wählen Sie oben auch Ihren Teppich.','+ Preis für Reparatur'],
+ sv:['Vi lagar också mattor','Fransar och kanter','på handknutna mattor',a+' DKK/m','Hål','från '+k(P[2])+' DKK','Du får det exakta priset innan vi börjar. Mattan tvättas alltid först.','Jag vill ha ett pris på lagning','Välj också din matta ovan.','+ pris på lagning']}[L];
+var CSS='.rep{margin:12px 0 0;padding:16px;border:1px solid rgba(201,164,90,.75);border-radius:14px;background:rgba(7,29,50,.25);color:#fff;font:15px/1.45 Inter,system-ui,sans-serif;text-align:left}.rep[hidden],.rep [hidden]{display:none!important}.rep h4{margin:0 0 8px;font:600 22px/1.2 "Cormorant Garamond",serif;color:#fff}'+
+ '.rep .rr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid rgba(201,164,90,.28)}.rep .rr span{flex:1 1 0;min-width:0}.rep .rr b{flex:none;color:#E9CC88;font-weight:600;white-space:nowrap}.rep small{display:block;color:#B4C2D0;font-size:13.5px}.rep p{margin:8px 0 0;color:#DCE5EE;font-size:14px}'+
+ '.rep button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin:12px 0 0;padding:0;border:0;background:none;color:inherit;font:600 15px/1.35 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.rep .bx{flex:0 0 26px;height:26px;border:1.5px solid #C9A45A;border-radius:8px;display:grid;place-items:center;color:#071D32;font-weight:700}.rep [aria-checked=true] .bx{background:#E9CC88}.rep .rh{margin:4px 0 0 38px;color:#E9CC88}.repli{color:#E9CC88;font-size:14px}';
+function on(){try{return sessionStorage.getItem(K)==='1'}catch(e){return false}}
+function draw(){if(!box)return;var b=box.querySelector('button'),o=on();b.setAttribute('aria-checked',String(o));b.firstChild.textContent=o?'✓':'';box.querySelector('.rh').hidden=!o||HAS()}
+return{
+ init:function(has){HAS=has;var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);box=document.createElement('div');box.className='rep';box.hidden=true;
+  box.innerHTML='<h4>'+X[0]+'</h4><div class="rr"><span>'+X[1]+'<small>'+X[2]+'</small></span><b>'+X[3]+'</b></div><div class="rr"><span>'+X[4]+'</span><b>'+X[5]+'</b></div><p>'+X[6]+'</p><button type="button" role="checkbox"><span class="bx"></span><span>'+X[7]+'</span></button><p class="rh" hidden>'+X[8]+'</p>';
+  box.querySelector('button').addEventListener('click',function(){try{on()?sessionStorage.removeItem(K):sessionStorage.setItem(K,'1')}catch(e){}draw();line()});draw();return box},
+ line:function(){line()},
+ show:function(v){if(box){box.hidden=!v;draw()}},draw:draw,
+ note:function(t){return on()&&HAS()?(t?t+'\n':'')+'TILBUD REP: kunden vil gerne have en pris på reparation af tæppet':t},
+ clear:function(){try{sessionStorage.removeItem(K)}catch(e){}draw()}};
+/* bestil: en lille linje i kurven, så kunden ser, at ønsket er med */
+function line(){var ul=document.getElementById('lines');if(!ul||document.getElementById('plist'))return;var x=ul.querySelector('.repli'),w=on()&&HAS();if(!w){if(x)x.remove();return}if(!x){x=document.createElement('li');x.className='repli';x.textContent=X[9];ul.appendChild(x)}}
+})();
+/* Bestil-siden */
+if(!document.getElementById('plist'))document.addEventListener('DOMContentLoaded',function(){var c=document.getElementById('rugc'),it=document.getElementById('items'),ul=document.getElementById('lines');if(!c||!it||!ul)return;
+ var b=JDRep.init(function(){try{return/"rug/.test(localStorage.getItem('jd_cart')||'')}catch(e){return false}});
+ function f(){var m=document.getElementById('jdMore')||it.nextSibling;if(b.nextSibling!==m||!b.parentNode)it.parentNode.insertBefore(b,m);JDRep.show(!c.hidden&&c.getAttribute('aria-expanded')==='true')}
+ f();setTimeout(f,300);new MutationObserver(f).observe(c,{attributes:true});new MutationObserver(function(){setTimeout(function(){JDRep.draw();JDRep.line()},0)}).observe(ul,{childList:true})});
 
 /* Sprogskift (Farshid 27. dec: «گم نشن»): valgt tøj, tæppe, kategori, felter og plads på siden følger med til det andet sprog – på forsider, bysider og bestil */
 var SK='jd_sprog',W=null,PL=null,FE=['navn','tlf','adr','post','email','besk'];
@@ -127,6 +158,7 @@ tabs.parentNode.insertBefore(rc,tabs);box.parentNode.insertBefore(rn,box.nextSib
 /* I tæppe-visningen er tøj-kategorierne væk (Farshid 27. dec); knappen fører tilbage til tøjet, og kurven bliver */
 var BK={da:'← Tilbage',en:'← Back',de:'← Zurück',sv:'← Tillbaka'}[L];
 var rb0=document.createElement('button');rb0.type='button';rb0.className='rugb';rb0.hidden=true;rn.parentNode.insertBefore(rb0,rn.nextSibling);
+rb0.parentNode.insertBefore(JDRep.init(function(){return!!(cart.rug||cart['rug-hand'])}),rb0);
 rb0.addEventListener('click',function(){show(from);window.scrollTo({top:rc.getBoundingClientRect().top+scrollY-90,behavior:'instant'})});
 rc.addEventListener('click',function(){if(cur==='rugs')show(from);else{from=cur;show('rugs')}});
 rows.forEach(function(li){var n=li.querySelector('.n').textContent,q=document.createElement('span');q.className='q';
@@ -135,7 +167,7 @@ rows.forEach(function(li){var n=li.querySelector('.n').textContent,q=document.cr
 var bar=document.createElement('div');bar.className='plbar';bar.hidden=true;bar.innerHTML='<div><b></b><small></small></div><a></a>';document.body.appendChild(bar);
 bar.lastChild.textContent=X.go;
 function show(k){var ra=rg('rug'),rb=rg('rug-hand');rc.hidden=!(ra&&rb);if(rc.hidden&&k==='rugs')k='popular';cur=k;if(!rc.hidden)[ra,rb].forEach(function(x,i){rc.querySelectorAll('.rp b')[i].textContent=money(x.dataset.price)+'/m²'});
- rc.setAttribute('aria-expanded',String(k==='rugs'));rn.hidden=rb0.hidden=k!=='rugs';tabs.style.display=k==='rugs'?'none':'';if(k==='rugs')h.textContent=R[0];[].forEach.call(tabs.children,function(b){var on=b.dataset.c===k;b.setAttribute('aria-pressed',String(on));if(on)h.textContent=b.textContent});
+ rc.setAttribute('aria-expanded',String(k==='rugs'));rn.hidden=rb0.hidden=k!=='rugs';JDRep.show(k==='rugs');tabs.style.display=k==='rugs'?'none':'';if(k==='rugs')h.textContent=R[0];[].forEach.call(tabs.children,function(b){var on=b.dataset.c===k;b.setAttribute('aria-pressed',String(on));if(on)h.textContent=b.textContent});
  rows.forEach(function(li){li.hidden=li.dataset.off==='1'||(k==='rugs'?!/^rug/.test(li.dataset.code):k==='popular'?li.dataset.pop!=='1':JDPL.cat({code:li.dataset.code})!==k)})}
 function kurv(){JDStain.count();var k=JDStain.keys();return Object.keys(cart).map(function(c){return c+':'+cart[c]}).concat(Object.keys(cart).length?Object.keys(k).map(function(c){return c+':'+k[c]}):[]).join(',')}
 JDStain.init({items:function(){return rows.filter(function(li){return cart[li.dataset.code]}).map(function(li){return{code:li.dataset.code,name:li.querySelector('.n').textContent.trim(),q:cart[li.dataset.code]}})},place:function(b){rb0.parentNode.insertBefore(b,rb0.nextSibling)},change:function(){draw()}});var SP=75;JDStain.price(SP);/* som priserne i HTML'en: databasen retter den i live() */
@@ -149,7 +181,7 @@ function fetchCart(back){try{var k=JSON.parse(sessionStorage.getItem(KK)||'null'
 window.addEventListener('pageshow',function(e){if(e.persisted){fetchCart(true);draw()}});
 function draw(){var n=0,t=0,w=false,m=false;rows.forEach(function(li){var c=li.dataset.code,q=cart[c]||0;li.classList.toggle('on',q>0);li.querySelector('output').textContent=q;
   li.querySelector('[data-d="1"]').disabled=q>=50||(KG[c]&&q>=1);if(q){n+=q;if(KG[c]==='/m²')m=true;else if(KG[c])w=true;else t+=q*li.dataset.price}});
- JDStain.draw();t+=SP*JDStain.count();rb0.textContent=BK;keep();
+ JDStain.draw();t+=SP*JDStain.count();rb0.textContent=BK;JDRep.draw();keep();
  bar.hidden=!n;document.documentElement.classList.toggle('plon',n>0);if(!n)return;
  bar.querySelector('b').textContent=n+(L==='en'&&n===1?' item':X.pcs)+(t?' · '+money(t):'');bar.querySelector('small').textContent=w||m?(t?'+ ':'')+[w&&X.w,m&&X.m].filter(Boolean).join(' · '):'';
  var pc=document.body.dataset.pc,a=ORDER+(pc?'?post='+pc:'');if(window.JD_TAG)a=JD_TAG(a);bar.lastChild.href=link(a)}
