@@ -64,7 +64,7 @@ function ov(){let o=document.getElementById('rhOv');if(!o){o=document.createElem
 const msgHtml=()=>st.msg?`<div class="msg" role="status" style="background:${st.bad?'#7a1f1a':'#1E7A52'}">${e(st.msg)}</div>`:'';
 function home(){const g=at('car_dirty').length,r=at('renseri').length,n=k=>k?T('rh_n',{n:k}):T('rh_n0');
   return `<div class="top"><h2>🏭 ${e(st.gps?T('rh_at',{p:'\u2068'+T('p_'+st.place)+'\u2069'}):T('rh_h'))}</h2><button type="button" class="x" data-rh="close">${e(T('rh_close'))}</button></div>
-  ${st.gps?'':`<div class="two" role="group" style="grid-template-columns:repeat(3,1fr)">${['renseri','skov','farum'].map(p=>`<button type="button" data-rh="place" data-p="${p}" class="${p===st.place?'g':''}" aria-pressed="${p===st.place}">${e(T('p_'+p))}</button>`).join('')}</div>`}${msgHtml()}
+  ${st.gps?'':`<div class="two" role="group" style="grid-template-columns:repeat(3,1fr)">${['renseri','skov','farum'].map(p=>`<button type="button" data-rh="place" data-p="${p}" style="font-size:15px;padding:0 2px" class="${p===st.place?'g':''}" aria-pressed="${p===st.place}">${e(T('p_'+p))}</button>`).join('')}</div>`}${msgHtml()}
   <button type="button" class="big" data-rh="give">${e(T('rh_give'))}<small>${e(T(st.place==='farum'?'rh_give_r':'rh_give_s'))} · ${e(n(g))}</small></button>
   <button type="button" class="big get" data-rh="get">${e(T('rh_get'))}<small>${e(T(st.place==='farum'?'rh_get_r':'rh_get_s'))} · ${e(n(r))}</small></button>`}
 function whyHtml(o){return `<div class="why" role="group"><h3>⚠️ ${e(T('rh_why_h',{name:nm(o)}))}</h3><p class="soft">${e(T('rh_why_p',{n:left(o)||o.garments.length}))}</p>
