@@ -135,7 +135,7 @@ async function start(){
 let loadSeq=0;
 async function load(){const seq=++loadSeq; // svar fra en ældre indlæsning må ikke overskrive en nyere
   // RLS: en chauffør får kun ordrer, hvor driver_id = sit eget id
-  let q=db.from('orders').select('id,tracking_code,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,customer_place,customer_place_photo,pickup_photo,prive_id,prive_bill_at,prive_members(bag_no),expert,donate,want_bag,fragrance_free,items,total,coupon_code,paid,payment_status,public_token,wash_kg,curtain_kg,rugs,free_stain,weighed_at,final_amount,amount_confirmed,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
+  let q=db.from('orders').select('id,tracking_code,name,phone,address,postcode,pickup_date,pickup_slot,delivery_date,delivery_slot,status,note,customer_place,customer_place_photo,pickup_photo,prive_id,prive_bill_at,prive_members(bag_no),expert,donate,want_bag,fragrance_free,items,total,coupon_code,paid,payment_status,public_token,wash_kg,curtain_kg,rugs,split_of,free_stain,weighed_at,final_amount,amount_confirmed,driver_id,picked_up_at,delivered_at,picked_up_by,delivered_by,lang,on_way_at,lat,lng').neq('status','annulleret').limit(1000);
   if(me.role!=='driver')q=q.or('driver_id.eq.'+me.user_id+',driver_id.is.null'); // v12.99: admin som chauffør ser også ordrer uden chauffør
   const [o,l,sv]=await Promise.all([q,db.from('locations').select('postcode,town,zone'),db.from('services').select('id,code,name,price,category,sort').eq('active',true).order('sort')]);
   if(seq!==loadSeq)return;
@@ -585,8 +585,8 @@ function deliverPanel(o){const all=allOf(o.id);if(!all.length)return '';const do
 /* Afhentning (v12.16) – helt enkelt: ét foto pr. stykke. Typen er valgt på forhånd ud fra ordren; ingen skrivning. */
 const SVC2CAT=c=>/^(shirt|shirt-5|tux-shirt|tshirt|blouse|leather-blouse)$/.test(c)?'shirt':/trousers$/.test(c)?'trousers':/^(blazer|suit|tux-jacket|waistcoat|leather-jacket|leather-vest)$/.test(c)?'suit'
   :/^(coat-|down-|heavy-coat|windbreaker|leather-coat)/.test(c)?'coat':/^(dress|evening|wedding|christening|jumpsuit|skirt|leather-dress|leather-skirt)/.test(c)?'dress':c==='sweater'?'knitwear':c==='fill-bag'?'bag'
-  :/^(duvet|pillow|throw|sleeping|bedspread|topper|cloth|napkin|curtains|rug)/.test(c)?'home':'other';
-function expected(o){const out=[],R=Array.isArray(o.rugs)?o.rugs:null;if(R)R.forEach(()=>out.push({cat:'home',name:T('r_one')})); /* hvert målt tæppe = ét stykke med eget foto */
+  :/^(duvet|pillow|throw|sleeping|bedspread|topper|cloth|napkin|curtains)/.test(c)?'home':/^rug/.test(c)?'rug':'other'; /* tæppe har sin egen type: serveren skiller det fra tøjet (to leveringer) */
+function expected(o){const out=[],R=Array.isArray(o.rugs)?o.rugs:null;if(R)R.forEach(()=>out.push({cat:'rug',name:T('r_one')})); /* hvert målt tæppe = ét stykke med eget foto */
   (Array.isArray(o.items)?o.items:[]).forEach(x=>{const s=services.find(v=>v.id===+x.id),cat=SVC2CAT(s&&s.code||'');if(R&&s&&/^rug/.test(s.code)||s&&s.code==='stain')return;
   const per=s&&s.code==='shirt-5'?5:1; /* skjortepakke = 5 skjorter */
   for(let i=0;i<Math.min((+x.qty||0)*per,30);i++)out.push({cat,name:x.name||(s&&s.name)||CATS()[cat]})});return out}
@@ -599,7 +599,7 @@ function docsPanel(o){const exp=expected(o),list=docsOf(o.id),n=Math.max(exp.len
     +Object.entries(have).map(([c,k])=>Array.from({length:k},()=>`<li class="ok">✓ ${esc(CATS()[c]||c)} <small>(${esc(T('q_extra'))})</small></li>`).join('')).join('');
   return `<section class="docs quick" data-docs="${Number(o.id)}"><h3>📷 ${esc(T('q_h',{d:list.length,n}))}</h3>
   ${rows?`<ul class="exp">${rows}</ul>`:''}
-  <p class="hint">${esc(T('q_next'))}</p><div class="qcats">${Object.entries(CATS()).map(([k,v])=>`<button type="button" class="qc" data-qcat="${k}" aria-pressed="${k===cur}">${esc(v)}</button>`).join('')}</div>
+  <p class="hint">${esc(T('q_next'))}</p><div class="qcats">${Object.entries(CATS()).filter(([k])=>k!=='rug'||hasRug(o)).map(([k,v])=>`<button type="button" class="qc" data-qcat="${k}" aria-pressed="${k===cur}">${esc(v)}</button>`).join('')}</div>
   <label class="cam"><span>${esc(T('q_cam'))}</span><input class="q-photo" type="file" accept="image/*" capture="environment"></label>
   ${list.length?`<div class="tagl"><p class="hint">${esc(T('t_list'))}</p>${list.map((g,i)=>`<label>${i+1}. ${esc(CATS()[g.category]||g.category)}<input class="g-tag" data-u="${esc(g.garment_uuid)}" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${esc(T('t_ph'))}" value="${esc(g.tag_no||'')}"></label>`).join('')}</div>`:''}
   ${exp.length>list.length&&list.length?`<p class="qwarn">⚠ ${esc(T('q_missing',{n:exp.length-list.length}))}</p>`:''}</section>`}
@@ -700,7 +700,7 @@ function draw(){
     const p=mine('picked_up'),v=mine('delivered'),day=orders.filter(o=>(o.delivered_at||'').slice(0,10)===d&&o.delivered_by===me.user_id).length+orders.filter(o=>(o.picked_up_at||'').slice(0,10)===d&&o.picked_up_by===me.user_id).length;
     L.innerHTML=`<div class="stop"><h2>${esc(T('report_h',{m:new Date(d+'T12:00').toLocaleDateString(LOC[LANG],{month:'long',year:'numeric'})}))}</h2><table><tr><td>${esc(T('r_picked'))}</td><td>${p.length}</td></tr><tr><td>${esc(T('r_deliv'))}</td><td>${v.length}</td></tr><tr><td>${esc(T('r_day'))}</td><td>${day}</td></tr></table></div>`;return}
   const isP=tab==='pickup';
-  const list=orders.filter(o=>isP?o.pickup_date===d&&['ny','bekræftet','hentet'].includes(o.status):o.delivery_date===d&&['klar','leveret'].includes(o.status))
+  const list=orders.filter(o=>isP?!o.split_of&&o.pickup_date===d&&['ny','bekræftet','hentet'].includes(o.status):o.delivery_date===d&&['klar','leveret'].includes(o.status))
     .sort((a,b)=>loc(a).zone.localeCompare(loc(b).zone)||SLOTS.indexOf(isP?a.pickup_slot:a.delivery_slot)-SLOTS.indexOf(isP?b.pickup_slot:b.delivery_slot)||String(a.postcode).localeCompare(String(b.postcode)));
   // samme rækkefølge som «Næste stop»: tidsrum, så nærmeste stop (uden koordinater: postnummer)
   if(window.JDRoute){const r=JDRoute.order(list,o=>isP?o.pickup_slot:o.delivery_slot);list.length=0;list.push(...r)}

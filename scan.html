@@ -75,7 +75,7 @@ const $=id=>document.getElementById(id),cfg=window.JUSTDRY||{};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MODES=[['received','Modtaget på renseriet'],['inspection','Gennemgået'],['cleaning_started','Rens startet'],['cleaning_completed','Renset'],['pressing_completed','Presset'],['quality_control','Kvalitetskontrol OK'],['packed','Pak til kunde'],['issue','Problem']];
 const STATUS={collected:'hentet',received:'modtaget',inspection:'gennemgået',cleaning:'renses',pressing:'presset',quality_control:'kontrolleret',packed:'pakket',out_for_delivery:'på vej',delivered:'leveret',issue:'problem'};
-const CAT={coat:'Frakke',suit:'Jakkesæt / blazer',shirt:'Skjorte',trousers:'Bukser',dress:'Kjole',knitwear:'Strik',bag:'Pose – vask & fold',home:'Dyne / boligtekstil',other:'Andet'};
+const CAT={coat:'Frakke',suit:'Jakkesæt / blazer',shirt:'Skjorte',trousers:'Bukser',dress:'Kjole',knitwear:'Strik',bag:'Pose – vask & fold',home:'Dyne / boligtekstil',rug:'Tæppe',other:'Andet'};
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){$('noCfg').hidden=false;return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
 let mode=new URLSearchParams(location.search).get('mode')||'received',packOrder=null,me=null;const log=[];

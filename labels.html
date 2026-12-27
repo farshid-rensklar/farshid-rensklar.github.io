@@ -41,7 +41,7 @@ body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Inter,sans-serif;
 (()=>{
 const $=id=>document.getElementById(id),cfg=window.JUSTDRY||{};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CAT={coat:'Frakke',suit:'Jakkesæt',shirt:'Skjorte',trousers:'Bukser',dress:'Kjole',knitwear:'Strik',bag:'Pose',home:'Bolig',other:'Andet'};
+const CAT={coat:'Frakke',suit:'Jakkesæt',shirt:'Skjorte',trousers:'Bukser',dress:'Kjole',knitwear:'Strik',bag:'Pose',home:'Bolig',rug:'Tæppe',other:'Andet'};
 const msg=t=>{$('out').innerHTML=`<p class="msg">${esc(t)}</p>`};
 if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){msg('Ikke forbundet – udfyld config.js.');return}
 const db=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);

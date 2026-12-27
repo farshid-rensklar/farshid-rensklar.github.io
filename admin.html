@@ -264,7 +264,7 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 <script src="assets/js/plet-admin.js?v=7540e8ce"></script>
 <script src="assets/js/review-ask.js?v=d2a4e16f"></script>
 <script src="assets/js/renseri-admin.js?v=90ead11f"></script>
-<script src="assets/js/ordre-liste.js?v=9985a393"></script>
+<script src="assets/js/ordre-liste.js?v=2ada06e9"></script>
 <script src="assets/js/partners-admin.js?v=76b3394"></script>
 <script src="assets/js/min-loen.js?v=13d0e32a"></script>
 <script>
@@ -289,7 +289,9 @@ const ROLES={admin:'Admin',staff:'Kundeservice',driver:'Chauffør',revisor:'Revi
 const isOpen=o=>!['leveret','annulleret'].includes(o.status);
 const amt=o=>o.final_amount??o.total??0;
 /* Privé-ordrer vises KUN i Admin → Privé (Farshid 26. dec 2026) – OD() er alle andre. Rute, betalinger og regnskab bruger D.orders med alt */
-const OD=()=>D.orders.filter(o=>!o.prive_id);
+const OD=()=>D.orders.filter(o=>!o.prive_id&&!o.split_of);
+/* split_of = tæppet fra en ordre med tøj: egen levering (Farum, ca. 2 uger), men 0 kr. og ikke en ny ordre (27. dec 2026) */
+const ODL=()=>D.orders.filter(o=>!o.prive_id);
 /* Menuen (25. dec, Farshid «بساز»): 10 daglige punkter + 5 grupper. NAV_DAY/NAV_GROUPS er den eneste liste; nyt punkt = én linje her. */
 const NAV_DAY=[['dashboard','Dashboard'],['ordrer','Ordrer'],['rute','Ruter & chauffører'],['renseriet','Hos renseriet'],['pletter','Pletter',1],['kalender','Kalender'],['opkald','Opkald'],['kontor','Kontor',1],['skraedderi','Skrædderi',1],['taeppe','Tæppe',1],['prive','Privé',1]];
 const NAV_GROUPS=[
@@ -563,7 +565,7 @@ function routeStops(day,type){
   const X=D.rx&&D.rx.day===day?D.rx:{xp:[],sk:[]},L=[],pc=a=>(/\b(\d{4})\b(?!.*\b\d{4}\b)/.exec(a||'')||[])[1]||'';
   const add=(k,pick,o,v)=>L.push({k,pick,o,id:o.id,key:k+(pick?'p':'d')+o.id,lat:o.lat,lng:o.lng,phone:o.phone,...v});
   D.orders.forEach(o=>{if(o.status==='annulleret')return;const v={name:o.name,postcode:o.postcode,addr:(o.address||'')+(o.postcode?', '+o.postcode+' '+townOf(o):''),status:o.status,driver:o.driver_id||''};
-    if(o.pickup_date===day&&['ny','bekræftet','hentet'].includes(o.status))add('jd',true,o,{...v,slot:o.pickup_slot,done:o.status==='hentet'});
+    if(!o.split_of&&o.pickup_date===day&&['ny','bekræftet','hentet'].includes(o.status))add('jd',true,o,{...v,slot:o.pickup_slot,done:o.status==='hentet'});
     if(o.delivery_date===day&&['klar','leveret'].includes(o.status))add('jd',false,o,{...v,slot:o.delivery_slot,done:o.status==='leveret'})});
   (X.xp||[]).filter(o=>o.day===day).forEach(o=>{const v={name:o.hotel?o.hotel+(o.room?' · vær. '+o.room:''):o.name,postcode:pc(o.address),addr:o.address||'',driver:''};add('xp',true,o,{...v,done:!!o.picked_up_at});add('xp',false,o,{...v,done:!!o.delivered_at})});
   (X.sk||[]).forEach(o=>{const v={name:o.name,postcode:o.postcode,addr:(o.address||'')+(o.postcode?', '+o.postcode+' '+(o.town||''):''),driver:''};
@@ -652,7 +654,7 @@ function orderCard(o){
   </article>`;
 }
 const GST={collected:'hentet',received:'modtaget',inspection:'gennemgået',cleaning:'renses',pressing:'presset',quality_control:'kontrolleret',packed:'pakket',out_for_delivery:'på vej',delivered:'leveret',issue:'problem'};
-const GCAT={coat:'Frakke',suit:'Jakkesæt / blazer',shirt:'Skjorte',trousers:'Bukser',dress:'Kjole',knitwear:'Strik',bag:'Pose – vask & fold',home:'Dyne / boligtekstil',other:'Andet'};
+const GCAT={coat:'Frakke',suit:'Jakkesæt / blazer',shirt:'Skjorte',trousers:'Bukser',dress:'Kjole',knitwear:'Strik',bag:'Pose – vask & fold',home:'Dyne / boligtekstil',rug:'Tæppe',other:'Andet'};
 function garmentsHtml(o){const g=D.garments.filter(x=>x.order_id===o.id);if(!g.length)return ['hentet','i rens','klar','leveret'].includes(o.status)?'<p class="note">Intet tøj registreret med foto ved afhentning.</p>':'';
   return `<div class="note"><b>Tøj registreret ved afhentning: ${g.length} stk.</b>${g.map(x=>`<div style="margin-top:6px">${x.tag_no?`<span class="ctag" style="margin:0 6px 0 0">🏷 ${esc(x.tag_no)}</span>`:''}<b>${esc(x.garment_code)}</b> · <button class="btn line sm" type="button" data-act="gtag" data-u="${esc(x.garment_uuid)}" data-t="${esc(x.tag_no||'')}">${x.tag_no?'Ret mærke nr.':'+ Mærke nr.'}</button> · ${esc(GCAT[x.category]||x.category)}${x.color?' · '+esc(x.color):''}${x.brand?' · '+esc(x.brand):''} · ${D.gphotos.filter(p=>p.garment_id===x.id).length} foto · <span class="pill ${x.status==='issue'?'new':x.status==='packed'||x.status==='delivered'?'ok':''}">${esc(GST[x.status]||x.status)}</span>${x.partner_code?`<br><span class="hint" style="margin:0">🏭 Renseriets nr. <b dir="ltr">${esc(x.partner_code)}</b>${x.partner_at?' · afleveret '+esc(new Date(x.partner_at).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):''}${x.partner_photo?` · <button type="button" class="btn line sm" data-pphoto="${esc(x.partner_photo)}">📷 Foto af mærkerne</button>`:''}</span>`:''}${x.intake_condition?`<br><span class="hint" style="margin:0">${esc(x.intake_condition)}</span>`:''}${x.ai_description?`<br><span class="hint" style="margin:0" title="Beskrevet automatisk ud fra fotoene">🤖 ${esc(x.ai_description)}</span>`:''}</div>`).join('')}
   <div class="tools" style="margin:8px 0 0"><button class="btn line sm" type="button" data-act="showPhotos">Vis fotos</button><a class="btn line sm" href="labels.html?order=${Number(o.id)}" target="_blank" rel="noopener">Print QR-mærker</a><a class="btn line sm" href="scan.html?mode=packed">Scan / pak</a></div><div class="gimgs" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div></div>`}
@@ -660,7 +662,7 @@ function garmentsHtml(o){const g=D.garments.filter(x=>x.order_id===o.id);if(!g.l
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pphoto]');if(!b)return;e.preventDefault();const r=await db.storage.from('garment-intake').createSignedUrl(b.dataset.pphoto,600);const u=r&&r.data&&r.data.signedUrl;if(!u){toast('Kunne ikke hente fotoet',true);return}
   const o=document.createElement('div');o.className='cbig';o.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:grid;place-items:center;cursor:zoom-out';o.innerHTML=`<img alt="Mærker" src="${esc(u)}" style="max-width:96vw;max-height:92vh;border-radius:8px">`;o.addEventListener('click',()=>o.remove());document.body.append(o)});
 function orderRow(o){return `<tr class="click" data-open="${Number(o.id)}"><td data-l="Ordre">${esc(o.tracking_code||'#'+o.id)}</td><td data-l="Kunde">${esc(o.name)}<br><span class="hint" style="margin:0">${esc(o.phone)}</span></td><td data-l="Afhentning">${esc(dk(o.pickup_date))}</td><td data-l="Status">${pills(o)}</td><td data-l="Beløb" class="n">${kr(amt(o))}</td></tr>`}
-function search(q){const all=OD().concat(D.test||[]);q=q.trim().toLowerCase().replace(/^#/,'');if(!q)return [];const digits=q.replace(/[\s+]/g,'');
+function search(q){const all=ODL().concat(D.test||[]);q=q.trim().toLowerCase().replace(/^#/,'');if(!q)return [];const digits=q.replace(/[\s+]/g,'');
   return all.filter(o=>String(o.id)===q||(o.tracking_code||'').toLowerCase()===q||(o.tracking_code||'').toLowerCase()==='jd-'+q||(o.name||'').toLowerCase().includes(q)||(digits.length>=3&&/^\d+$/.test(digits)&&String(o.phone||'').replace(/\D/g,'').includes(digits))||(o.email||'').toLowerCase().includes(q)).sort((a,b)=>b.id-a.id)}
 
 /* 📋 Dagsrapport (kun admin): alt der skete på én dag – gemmes ikke, regnes altid frisk fra databasen */
@@ -757,7 +759,7 @@ function kFor(f){const pr=['','🔴 Vigtig','🟡 Normal','⚪ Kan vente'][f.pri
   <h3 dir="${kd(f.title)}">${esc(f.title)}</h3>${f.why?`<div class="ktxt" dir="${kd(f.why)}">${esc(f.why)}</div>`:''}
   ${f.draft?`<details class="ksec"><summary>✉ Færdig tekst</summary><div class="ktxt kd" dir="${kd(f.draft)}">${esc(f.draft)}</div><button class="btn line sm" type="button" data-act="kCopy">Kopiér</button></details>`:''}${act}</div>`}
 function goalCard(){/* pkt 23 (21.12): målet starter på åbningsdagen (settings orders_open_from) – før det vises åbningsmåneden med forudbestillinger */
-  const t0=today(),of=setting('orders_open_from','')||'',pre=!!of&&t0<of,t=pre?of:t0,m=t.slice(0,7),live=D.orders.filter(o=>o.status!=='annulleret');
+  const t0=today(),of=setting('orders_open_from','')||'',pre=!!of&&t0<of,t=pre?of:t0,m=t.slice(0,7),live=D.orders.filter(o=>o.status!=='annulleret'&&!o.split_of);
   const gm0=+setting('goal_orders_month','230')||230,gd=+setting('goal_orders_day','11')||11;
   const dim=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(),d1=(of&&of.slice(0,7)===m)?+of.slice(8,10):1,span=dim-d1+1;
   const gm=Math.round(gm0*span/dim),nm=live.filter(o=>(o.pickup_date||'').startsWith(m)).length,nd=pre?0:live.filter(o=>o.pickup_date===t0).length;
@@ -890,7 +892,7 @@ dashboard(){
   const t=today(),live=OD().filter(o=>o.status!=='annulleret'),drive=D.orders.filter(o=>o.status!=='annulleret');
   const sum=a=>a.reduce((x,o)=>x+amt(o),0);
   const dayO=live.filter(o=>o.pickup_date===t);
-  const c=s=>OD().filter(o=>s.includes(o.status)).length;
+  const c=s=>ODL().filter(o=>s.includes(o.status)).length;
   const notCounted=a=>a.filter(o=>!o.amount_confirmed&&o.final_amount==null).length;
   /* I dag: det man skal gøre – hvert punkt fører direkte til stedet */
   const pick=drive.filter(o=>o.pickup_date===t&&['ny','bekræftet'].includes(o.status)).length,pickDone=drive.filter(o=>o.pickup_date===t&&o.status==='hentet').length;
@@ -940,7 +942,7 @@ kontor(){
 ordrer(){
   const t=today();
   if(ui.open){const o=D.orders.find(x=>x.id===ui.open)||(D.test||[]).find(x=>x.id===ui.open);if(o)return head('Ordre #'+Number(o.id),'',`<button class="btn line sm" type="button" data-act="closeOrder">‹ Tilbage</button>`)+orderCard(o)}
-  const X=JDOrd.page(ui.view,ui.q,ui.q?search(ui.q):null,OD(),D.test||[]);
+  const X=JDOrd.page(ui.view,ui.q,ui.q?search(ui.q):null,ODL(),D.test||[]);
   /* Ingen faner (Farshid 24. dec): kun dagene + søgning. Et filter kommer kun fra Dashboard («3 nye → Se dem») og kan fjernes igen */
   const FN={late:'Forsinkede',new:'Nye',progress:'I gang',ready:'Klar til levering',open:'Ikke færdige',done:'Leveret',off:'Annulleret'};
   return head(ui.q?'Søgning: '+esc(ui.q):FN[X.v]||'Ordrer',X.sub)+(ui.q||FN[X.v]?'<div class="tools"><button class="btn line" type="button" data-act="view" data-v="today">‹ Alle ordrer</button></div>':'')+X.html;
@@ -948,9 +950,9 @@ ordrer(){
 kalender(){
   const [y,m]=ui.month.split('-').map(Number),first=new Date(y,m-1,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
   const cells=[];for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);cells.push(d)}
-  const pc={},dc={};OD().filter(o=>o.status!=='annulleret').forEach(o=>{pc[o.pickup_date]=(pc[o.pickup_date]||0)+1;if(o.delivery_date)dc[o.delivery_date]=(dc[o.delivery_date]||0)+1});
+  const pc={},dc={};ODL().filter(o=>o.status!=='annulleret').forEach(o=>{if(!o.split_of)pc[o.pickup_date]=(pc[o.pickup_date]||0)+1;if(o.delivery_date)dc[o.delivery_date]=(dc[o.delivery_date]||0)+1});
   const title=first.toLocaleDateString('da-DK',{month:'long',year:'numeric'});
-  const pick=OD().filter(o=>o.pickup_date===ui.day&&o.status!=='annulleret'),del=OD().filter(o=>o.delivery_date===ui.day&&o.status!=='annulleret');
+  const pick=OD().filter(o=>o.pickup_date===ui.day&&o.status!=='annulleret'),del=ODL().filter(o=>o.delivery_date===ui.day&&o.status!=='annulleret');
   return head('Kalender',esc(title)+' · <span class="pill">afhentning</span> <span class="pill" style="background:var(--navy);color:#fff">levering</span>',`<div class="tools" style="margin:0"><button class="btn line sm" type="button" data-act="mon" data-v="-1">‹ Forrige</button><button class="btn line sm" type="button" data-act="mon" data-v="0">I dag</button><button class="btn line sm" type="button" data-act="mon" data-v="1">Næste ›</button></div>`)+
   `<div class="card"><div class="cal">${['Man','Tir','Ons','Tor','Fre','Lør','Søn'].map(d=>`<div class="dn">${d}</div>`).join('')}${cells.map(d=>{const k=iso(d);return `<button type="button" data-act="day" data-v="${k}" class="${d.getMonth()!==m-1?'out':''} ${k===today()?'today':''}" aria-pressed="${k===ui.day}"><b>${d.getDate()}</b>${pc[k]?`<small title="afhentninger">${pc[k]} ↑</small>`:''}${dc[k]?`<small class="d" title="leveringer">${dc[k]} ↓</small>`:''}</button>`}).join('')}</div></div>
   <h2 style="margin:18px 0 10px">${esc(dk(ui.day))} · ${pick.length} afhentninger · ${del.length} leveringer</h2>
@@ -975,7 +977,7 @@ rute(){
     <div class="rmap" data-map="${gi}"></div>
     ${list.map((x,i)=>`<div class="stop" ${x.k==='jd'?`data-id="${Number(x.id)}"`:''} id="stop-${esc(x.key)}"><span class="k ${x.pick?'':'d'}${x.done?' ok':''}">${i+1}</span><div style="flex:1"><b>${IC[x.k]}${x.k==='jd'?'#'+Number(x.id)+' ':''}${esc(x.name)}</b>${x.slot?' · '+esc(x.slot):''}${x.k==='way'?'':` · <span class="pill ${x.done?'ok':''}">${x.pick?(x.done?'hentet':'afhentning'):(x.done?'leveret':'levering')}</span>`}${x.extra?' <span class="pill new">ikke i den sendte rute</span>':''}<div class="meta"><span>${esc(x.addr)}${JDRoute.has(x)?'':' <span class="pill off">ikke på kortet</span>'}</span>${x.phone?`<span><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a></span>`:''}</div></div>
     ${x.k==='jd'?`<label style="min-width:150px">Chauffør${sel('driver_id',[['','– ingen –']].concat(drivers().filter(s=>['admin','driver'].includes(s.role)||s.user_id===x.driver).map(s=>[s.user_id,s.name])),x.driver)}</label>`:''}</div>`).join('')}</div>`}).join('');
-  const cap=+setting('slot_capacity',5),used={};D.orders.filter(o=>o.status!=='annulleret').forEach(o=>{if(o.pickup_date===ui.routeDay)used[o.pickup_slot]=(used[o.pickup_slot]||0)+1;if(o.delivery_date===ui.routeDay&&o.delivery_slot)used[o.delivery_slot]=(used[o.delivery_slot]||0)+1});
+  const cap=+setting('slot_capacity',5),used={};D.orders.filter(o=>o.status!=='annulleret').forEach(o=>{if(!o.split_of&&o.pickup_date===ui.routeDay)used[o.pickup_slot]=(used[o.pickup_slot]||0)+1;if(o.delivery_date===ui.routeDay&&o.delivery_slot)used[o.delivery_slot]=(used[o.delivery_slot]||0)+1});
   const mins=+setting('slot_minutes',120),stopm=+setting('stop_minutes',8),dis=isAdmin()?'':'disabled';
   const capHtml=`<form class="card form" data-form="capacity" style="margin-bottom:12px"><label>Minutter pr. tidsrum<input name="mins" type="number" min="30" max="240" value="${mins}" ${dis}></label><label>Minutter ved døren pr. stop<input name="stopm" type="number" min="1" max="60" value="${stopm}" ${dis}></label><label>Loft: højst stop pr. tidsrum<input name="cap" type="number" min="1" max="50" value="${cap}" ${dis}></label>${isAdmin()?'<button class="btn" type="submit">Gem</button>':''}<p class="hint" style="margin:0;grid-column:1/-1;flex-basis:100%">Systemet regner selv ruten ud: tid ved døren + køretid mellem postnumrene. Stop tæt på hinanden fylder lidt, stop langt væk fylder meget. Et tidsrum er fuldt, når ruten ikke kan nås på ${mins} min, eller når loftet er nået.<br>${['10.00–12.00','12.00–14.00','14.00–16.00','16.00–18.00'].map(s=>`${s}: <b>${used[s]||0} stop</b>`).join(' · ')}</p></form>`;
   const t0=today(),hol=[];for(const y of [+t0.slice(0,4),+t0.slice(0,4)+1])for(const [d,n] of JDDays.holidays(y))if(d>=t0&&hol.length<14)hol.push([d,n]);
@@ -996,7 +998,7 @@ rute(){
   <details class="card rset" style="margin-top:16px" ${ui.rsetOpen?'open':''}><summary><b>⚙️ Indstillinger</b> · ${isAdmin()?'kapacitet og ':''}lukkedage</summary><div style="margin-top:12px">${isAdmin()?capHtml:''}${closedHtml}</div></details>`;
 },
 betalinger(){
-  const live=D.orders.filter(o=>o.status!=='annulleret'),paid=live.filter(o=>o.paid),unpaid=live.filter(o=>!o.paid);
+  const live=D.orders.filter(o=>o.status!=='annulleret'&&!o.split_of),paid=live.filter(o=>o.paid),unpaid=live.filter(o=>!o.paid);
   const by={};paid.forEach(o=>{const k=o.payment_method||'ukendt';by[k]=(by[k]||0)+amt(o)});
   return head('Betalinger','Hvad er betalt, og hvad mangler'+(cfg.paymentsEnabled?'':' · online betaling er ikke slået til endnu (se README)'))+
   `<div class="grid4"><div class="card stat"><span>Betalt i alt</span><b>${kr(paid.reduce((a,o)=>a+amt(o),0))}</b></div><div class="card stat"><span>Mangler betaling</span><b>${kr(unpaid.reduce((a,o)=>a+amt(o),0))}</b></div><div class="card stat"><span>Refunderet i alt</span><b>${kr(D.payments.reduce((a,p)=>a+(Number(p.refunded_amount)||0),0)/100)}</b><small class="hint" style="margin:0">${D.payments.filter(p=>Number(p.refunded_amount)>0).length} refusion(er)</small></div>${Object.entries(by).slice(0,1).map(([k,v])=>`<div class="card stat"><span>${esc(k)}</span><b>${kr(v)}</b></div>`).join('')}</div>
@@ -1005,10 +1007,10 @@ betalinger(){
 },
 rapporter(){
   const [y,m]=ui.rep.split('-').map(Number),from=iso(new Date(y,m-1,1)),to=iso(new Date(y,m,0));
-  const live=D.orders.filter(o=>o.status!=='annulleret'&&o.pickup_date>=from&&o.pickup_date<=to);
+  const live=D.orders.filter(o=>o.status!=='annulleret'&&!o.split_of&&o.pickup_date>=from&&o.pickup_date<=to);
   const sum=a=>a.reduce((x,o)=>x+amt(o),0);
   const days=[];for(let d=new Date(y,m-1,1);d<=new Date(y,m,0);d.setDate(d.getDate()+1)){const k=iso(d);const l=live.filter(o=>o.pickup_date===k);if(l.length)days.push([k,l.length,sum(l),sum(l.filter(o=>o.paid))])}
-  const months=[];for(let i=11;i>=0;i--){const d=new Date(y,m-1-i,1),k=iso(d).slice(0,7);const l=D.orders.filter(o=>o.status!=='annulleret'&&(o.pickup_date||'').startsWith(k));months.push([k,sum(l),l.length])}
+  const months=[];for(let i=11;i>=0;i--){const d=new Date(y,m-1-i,1),k=iso(d).slice(0,7);const l=D.orders.filter(o=>o.status!=='annulleret'&&!o.split_of&&(o.pickup_date||'').startsWith(k));months.push([k,sum(l),l.length])}
   const mx=Math.max(1,...months.map(x=>x[1]));
   const st={};D.staff.forEach(s=>st[s.user_id]={name:s.name,role:s.role,p:0,d:0});
   D.orders.forEach(o=>{if(o.picked_up_by&&st[o.picked_up_by]&&(o.picked_up_at||'').slice(0,7)===ui.rep)st[o.picked_up_by].p++;if(o.delivered_by&&st[o.delivered_by]&&(o.delivered_at||'').slice(0,7)===ui.rep)st[o.delivered_by].d++});
@@ -1074,7 +1076,7 @@ marketing(){
   const SRC={facebook:'Facebook',instagram:'Instagram',google:'Google',bing:'Bing',qr:'QR / folder',flyer:'Folder',newsletter:'Nyhedsbrev',tiktok:'TikTok',x:'X / Twitter',linkedin:'LinkedIn',direct:'Direkte / ukendt'};
   const HEARD={facebook:'Facebook',instagram:'Instagram',google:'Google',friend:'Ven eller familie',flyer:'Folder / plakat / QR',other:'Andet','':'Ikke svaret'};
   const nm=s=>SRC[s]||s;
-  const m=ui.mk,live=D.orders.filter(o=>o.status!=='annulleret'),inM=live.filter(o=>(o.created_at||'').slice(0,7)===m);
+  const m=ui.mk,live=D.orders.filter(o=>o.status!=='annulleret'&&!o.split_of),inM=live.filter(o=>(o.created_at||'').slice(0,7)===m);
   const ph=o=>String(o.phone||'').replace(/\D/g,'');
   const first=new Map();[...live].sort((x,y)=>x.created_at<y.created_at?-1:1).forEach(o=>{if(!first.has(ph(o)))first.set(ph(o),o.id)});
   const group=(key)=>{const g=new Map();for(const o of inM){const k=key(o);const r=g.get(k)||{n:0,sum:0,nw:0};r.n++;r.sum+=amt(o);if(first.get(ph(o))===o.id)r.nw++;g.set(k,r)}return [...g].sort((x,y)=>y[1].n-x[1].n)};

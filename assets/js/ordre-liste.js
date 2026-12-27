@@ -7,12 +7,12 @@ const day=v=>new Intl.DateTimeFormat('sv-SE',{timeZone:DK}).format(new Date(v));
 const tm=v=>new Date(v).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit',timeZone:DK});
 const sd=d=>new Date(d+'T12:00:00').toLocaleDateString('da-DK',{day:'numeric',month:'short'});
 const add=(d,n)=>day(new Date(d+'T12:00:00Z').getTime()+n*DAY);
-const PL={renseri:'Fredensborg',skov:'Skovlunde'},WHY={not_ready:'ikke klar endnu',stain:'pletten sidder der endnu',lost:'væk',other:'andet'};
+const PL={renseri:'Fredensborg',skov:'Skovlunde',farum:'Farum'},WHY={not_ready:'ikke klar endnu',stain:'pletten sidder der endnu',lost:'væk',other:'andet'};
 const RANK={hentet:1,'i rens':2,klar:2,leveret:4};
 const clock=v=>(String(v||'').match(/\d{1,2}[.:]\d{2}/)||[''])[0].replace(':','.').padStart(5,'0');
 const key=o=>o.d+' '+o.h+' '+(o.c||'');
 const newest=(a,b)=>key(a)<key(b)?1:-1;
-const EQ=['Hentet','Til Eqbal','Fra Eqbal','Leveret'],SK=['Hentet','Syes','Syet','Leveret'];
+const EQ=['Hentet','Til Eqbal','Fra Eqbal','Leveret'],TP=['Hentet','Til Farum','Fra Farum','Leveret'],SK=['Hentet','Syes','Syet','Leveret'];
 const when=v=>sd(day(v))+' kl. '+tm(v);
 const reach=(n,at)=>{at.forEach((v,i)=>{if(v)n=Math.max(n,i+1)});return n};
 /* Alle ordretyper laves om til samme slags kort: d/h = dag og klokkeslæt, n = trin nået (0–4), at = tiderne, w = [farve, tekst] */
@@ -20,16 +20,17 @@ const G=()=>{const m=new Map();C.D.garments.forEach(g=>{const l=m.get(g.order_id
 function fromOrder(o,X){
   const g=X.m.get(o.id)||[],all=g.length,got=g.filter(x=>['out_for_delivery','delivered'].includes(x.status)).length,off=o.status==='annulleret';
   const at=[o.picked_up_at,o.renseri_ticket_at||o.cleaning_at,o.fetched_at,o.delivered_at],n=reach(RANK[o.status]||0,at),d=o.picked_up_at?day(o.picked_up_at):String(o.pickup_date||day(o.created_at)).slice(0,10);
+  const tp=!!o.split_of||o.renseri_place==='farum'||(Array.isArray(o.items)&&o.items.length>0&&o.items.every(i=>/m²/.test(i.name||''))),main=o.split_of&&C.D.orders.concat(C.D.test||[]).find(x=>x.id===o.split_of); /* tæpper vaskes i Farum, ikke hos Eqbal */
   const late=n===2&&o.renseri_due&&o.renseri_due<C.today();let w,bad=false;
   if(off){const m=o.payment_status==='refunded'?' · pengene er refunderet':o.payment_status==='partially_refunded'?' · delvist refunderet':o.paid?' · betalt, IKKE refunderet':'';
     w=['r','Annulleret'+(o.cancelled_at?' '+when(o.cancelled_at):'')+(n?' · tøjet var hentet':' · før afhentning')+m]}
   else if(n===0)w=['',d<C.today()?'Ikke hentet endnu – dagen er passeret':'Ikke hentet endnu'];
-  else if(n===1)w=['y','I bilen – ikke givet til Eqbal'];
-  else if(n===2){const t='Hos Eqbal'+(o.renseri_place?' i '+PL[o.renseri_place]:'')+(o.renseri_ticket?' · seddel '+o.renseri_ticket:'');bad=!!(o.renseri_miss||late||(got&&got<all));
+  else if(n===1)w=['y',tp?'I bilen – ikke afleveret i Farum':'I bilen – ikke givet til Eqbal'];
+  else if(n===2){const t=(tp?'Hos tæpperenseriet':'Hos Eqbal')+(o.renseri_place?' i '+PL[o.renseri_place]:'')+(o.renseri_ticket?' · seddel '+o.renseri_ticket:'');bad=!!(o.renseri_miss||late||(got&&got<all));
     w=o.renseri_miss?['r',t+' · '+(WHY[o.renseri_miss]||'mangler')]:got&&got<all?['r',t+' · '+(all-got)+' af '+all+' stk. mangler']:late?['r',t+' · ventet tilbage '+sd(o.renseri_due)]:['y',t+' · ikke fået tilbage']}
   else if(n===3)w=['y','I bilen, rent'+(o.delivery_date?' · leveres '+sd(o.delivery_date):' · levering ikke planlagt')];
   else w=['g','Leveret'+(o.delivery_note?' · '+o.delivery_note:'')];
-  return {id:String(o.id),no:o.id,t:'o',d,h:o.picked_up_at?tm(o.picked_up_at):clock(o.pickup_slot),c:o.created_at,name:o.name,code:o.tracking_code||'#'+o.id,slot:o.pickup_slot,pcs:all,ph:g.flatMap(x=>X.p.get(x.id)||[]).map(x=>'garment-intake|'+x),T:EQ,n,at,w,off,bad,part:n===2&&got?`${got} af ${all}`:'',test:o.is_test};
+  return {id:String(o.id),no:o.id,t:'o',d,h:o.picked_up_at?tm(o.picked_up_at):clock(o.pickup_slot),c:o.created_at,name:o.name,code:o.tracking_code||'#'+o.id,split:!!o.split_of,tag:o.split_of?'Tæppe'+(main?' fra '+main.tracking_code:''):'',slot:o.pickup_slot,pcs:all,ph:g.flatMap(x=>X.p.get(x.id)||[]).map(x=>'garment-intake|'+x),T:tp?TP:EQ,n,at,w,off,bad,part:n===2&&got?`${got} af ${all}`:'',test:o.is_test};
 }
 /* Ekspres og hotel: samme dag frem og tilbage. «Til/Fra Eqbal» = chaufførens «Færdig her» i Skovlunde (way_visits) */
 function fromX(x){
@@ -74,7 +75,7 @@ function card(o){
     <p class="ol-w ${o.w[0]}">${e(o.w[1])}</p>
     ${o.off&&!o.n?'':track(o)}${more&&o.t!=='o'?info(o):''}</article>`}
 const label=d=>{const t=C.today(),x=d===t?'I dag':d===add(t,-1)?'I går':d===add(t,1)?'I morgen':'',f=new Date(d+'T12:00:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});return [x||f[0].toUpperCase()+f.slice(1),x?f:'']};
-function sum(L,past){const c=L.filter(o=>o.off).length,m=past?L.filter(o=>!o.off&&o.n<4).length:0,n=L.length;
+function sum(L,past){const c=L.filter(o=>o.off).length,m=past?L.filter(o=>!o.off&&o.n<4).length:0,n=L.filter(o=>!o.split).length;
   return `${n} ordre${n===1?'':'r'}${m?` · <u>${m} ikke færdig${m===1?'':'e'}</u>`:''}${c?` · ${c} annulleret`:''}`}
 function sect(k,h,L,def,past,extra){const op=S.days[k]??def;
   return `<section class="ol-d"><button type="button" class="ol-b" data-ol="day" data-k="${k}" data-def="${def?1:0}" aria-expanded="${op}"><span><b>${e(h[0])}</b>${h[1]?`<small>${e(h[1])}</small>`:''}</span><span class="ol-m">${sum(L,past)}</span></button>${op?(L.length?(extra||(x=>x.map(card).join('')))(L):'<p class="ol-0">Ingen ordrer i dag.</p>'):''}</section>`}
