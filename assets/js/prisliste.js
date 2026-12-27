@@ -102,6 +102,7 @@ return{
  line:function(){line()},
  show:function(v){if(box){box.hidden=!v;draw()}},draw:draw,
  note:function(t){return on()&&HAS()?(t?t+'\n':'')+'TILBUD REP: kunden vil gerne have en pris på reparation af tæppet':t},
+ kr:P, /* Privé viser de samme priser */
  clear:function(){try{sessionStorage.removeItem(K)}catch(e){}draw()}};
 /* bestil: en lille linje i kurven, så kunden ser, at ønsket er med */
 function line(){var ul=document.getElementById('lines');if(!ul||document.getElementById('plist'))return;var x=ul.querySelector('.repli'),w=on()&&HAS();if(!w){if(x)x.remove();return}if(!x){x=document.createElement('li');x.className='repli';x.textContent=X[9];ul.appendChild(x)}}

@@ -20,6 +20,7 @@
       var top = TOP.filter(function (c) { return by[c] }), sec = function (t, d, l) { return l.length ? '<p class="pt"><b>' + t + '</b>' + d + '</p><div class="f">' + l.map(function (c) { return row(by[c]) }).join('') + '</div>' : '' };
       /* Farshid 26. dec kl. 18.23: kunden skal kunne se, hvad der er vask, og hvad der er rens. Hun sorterer kun ét: i vaskeposen eller ej. Lyst/mørkt sorterer vi selv. */
       var h = sec('Vask', 'Én pris for alt i vaskeposen. Vi vasker, stryger og lægger sammen – også T-shirts og sengetøj. Kun undertøj, strømper og håndklæder stryger vi ikke.', top.filter(function (c) { return KG[c] })) + sec('Rens', 'Resten af tasken – renset og presset', top.filter(function (c) { return !KG[c] })) + sec('Tæppe', 'Vi måler det og tager billeder, når vi henter det', ['rug', 'rug-hand'].filter(function (c) { return by[c] }));
+      if (by['rug-hand'] && window.JDRep) h += '<p class="pt"><b>Reparation af tæpper</b>Du får den præcise pris, før vi går i gang</p><div class="f"><div class="r"><span>Frynser og kanter på håndknyttet tæppe</span><b>' + JDPris.rep()[0] + '</b></div><div class="r"><span>Huller</span><b>' + JDPris.rep()[1] + '</b></div></div>';
       if (!all) h += '<button class="o" type="button" data-pa>Se alle priser</button>';
       else h += '<div class="pc">' + JDPL.cats().filter(function (k) { return k.key !== 'popular' }).map(function (k) {
         var x = l.filter(function (s) { return s.code !== 'wash-fold' && !/^rug/.test(s.code) && JDPL.cat({ code: s.code, cat: s.category }) === k.key }); if (!x.length) return '';
@@ -31,4 +32,6 @@
     load();
   };
   if (document.getElementById('prl')) window.JDPris(document.getElementById('prl'));
+  /* Tæppereparation (Farshid 27. dec): samme priser som på resten af sitet – JDRep i prisliste.js */
+  JDPris.rep = function () { var k = JDRep.kr, f = function (v) { return String(v).replace(/\B(?=(\d{3})+$)/g, '.') }; return [f(k[0]) + '–' + f(k[1]) + ' kr. pr. m', 'fra ' + f(k[2]) + ' kr.'] };
 })();
