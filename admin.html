@@ -247,6 +247,7 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 <script src="config.js?v=cd66ca26"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
+<script src="assets/js/hjaelp.js?v=6eccabed"></script>
 <script src="assets/js/taeppe.js?v=e121cd65"></script>
 <script src="assets/js/rep-admin.js?v=cbe3afa4"></script>
 <script src="assets/js/prive-admin.js?v=d84d9400"></script>
@@ -519,7 +520,7 @@ function render(msg=''){
   const keep=[...$('main').querySelectorAll('form[data-form]')].filter(f=>f.dataset.form!==justSent).map(f=>({k:f.dataset.form,v:[...f.elements].filter(x=>x.name).map(x=>[x.name,x.type==='checkbox'?x.checked:x.value,x.defaultValue,x.defaultChecked])})),act=document.activeElement,focusName=act&&act.closest&&act.closest('#main form[data-form]')&&act.name?[act.closest('form').dataset.form,act.name]:null;
   const rgF=act&&act.matches?(act.matches('#main [data-rl]')?'[data-rl]':act.matches('#main [data-rb]')?'[data-rb]':null):null;
   $('nav').innerHTML=navHtml();
-  $('main').innerHTML=(msg?`<p class="msg" style="margin-bottom:10px">${esc(msg)}</p>`:'')+(V[sec]||(isAdmin()?V.dashboard:V.ordrer))();
+  $('main').innerHTML=(msg?`<p class="msg" style="margin-bottom:10px">${esc(msg)}</p>`:'')+(sec==='ordrer'&&(ui.open||ui.q)?'':JDHelp.html(sec,!isAdmin()))+(V[sec]||(isAdmin()?V.dashboard:V.ordrer))();
   for(const {k,v} of keep){const f=$('main').querySelector(`form[data-form="${k}"]`);if(!f)continue;for(const [n,val,dv,dc] of v){const x=f.elements[n];if(!x||x.length)continue;if(x.type==='checkbox'){if(val!==dc)x.checked=val}else if(val!==dv)x.value=val}}
   justSent=null;
   if(sec==='sikkerhed'&&$('mfaPanel'))JDMFA.panel(db,$('mfaPanel'));
@@ -987,7 +988,7 @@ rute(){
   const t0=today(),hol=[];for(const y of [+t0.slice(0,4),+t0.slice(0,4)+1])for(const [d,n] of JDDays.holidays(y))if(d>=t0&&hol.length<14)hol.push([d,n]);
   const fmtD=d=>new Date(d+'T12:00:00').toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   const upc=D.closed.filter(c=>c.day>=t0);
-  const closedHtml=`<div class="card" style="margin-bottom:12px"><h2>Lukkedage</h2><p class="hint">Kunderne kan ikke bestille på lukkedage. Weekender og helligdage er altid lukket. Her kan du lukke ekstra dage – fx ferie eller sygdom.</p>
+  const closedHtml=`<div class="card" style="margin-bottom:12px"><h2>Lukkedage</h2><p class="hint">Kunderne kan ikke bestille på lukkedage. Søndage og helligdage er altid lukket. Her kan du lukke ekstra dage – fx ferie eller sygdom.</p>
     ${isAdmin()?`<form class="form one" data-form="closed" style="margin-top:10px"><label>Dato<input name="day" type="date" min="${t0}" required></label><label>Note (kun synlig her)<input name="note" maxlength="200" placeholder="Fx sommerferie"></label><button class="btn" type="submit">Luk dagen</button></form>`:''}
     ${upc.length?`<table class="stackt" style="margin-top:12px"><tbody>${upc.map(c=>`<tr><td>${esc(fmtD(c.day))}</td><td>${esc(c.note||'')}</td><td class="n">${isAdmin()?`<button class="btn line sm" type="button" data-act="delClosed" data-day="${esc(c.day)}">Åbn igen</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="hint" style="margin-top:10px">Ingen ekstra lukkedage.</p>'}
     <details style="margin-top:10px"><summary>Kommende helligdage (altid lukket)</summary><ul style="margin:8px 0 0;padding-left:18px">${hol.map(([d,n])=>`<li>${esc(fmtD(d))} – ${esc(n)}</li>`).join('')}</ul></details></div>`;

@@ -180,6 +180,7 @@ tfoot th{color:var(--ink)}
   <main id="main">
     <div class="tabs rtabs" role="group" aria-label="Regnskab" id="tabs"></div>
     <div class="monthbar" id="monthbar"><button class="btn line sm" type="button" data-act="mon" data-v="-1" aria-label="Forrige måned">‹</button><b id="mlabel"></b><button class="btn line sm" type="button" data-act="mon" data-v="1" aria-label="Næste måned">›</button></div>
+    <div id="hj"></div>
     <div id="view" aria-live="polite"></div>
   </main>
 </div>
@@ -194,6 +195,7 @@ tfoot th{color:var(--ink)}
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <script src="assets/js/mfa.js?v=b3129732"></script>
 <script src="assets/js/zip.js?v=aeda9aac"></script>
+<script src="assets/js/hjaelp.js?v=6eccabed"></script>
 <script src="assets/js/route.js?v=7969a092"></script>
 <script>
 (()=>{
@@ -265,6 +267,7 @@ async function load(){
 function render(){
   $('tabs').innerHTML=tabsFor().map(([k,n])=>`<button type="button" data-act="tab" data-v="${k}" aria-pressed="${k===ui.tab||(k==='mere'&&isAdmin()&&SUB.some(x=>x[0]===ui.tab))}">${n}</button>`).join('');
   $('monthbar').hidden=NOMONTH.includes(ui.tab)||((ui.tab==='bilag'||ui.tab==='km')&&!ui.open);$('mlabel').textContent=mName(ui.month);
+  $('hj').innerHTML=isAdmin()&&['bilag','overblik','mere'].includes(ui.tab)&&!ui.open?JDHelp.html('regnskab'):'';
   const v=$('view');
   if(ui.tab==='sikkerhed'){v.innerHTML='<div class="card" id="mfaPanel"></div>';JDMFA.panel(db,$('mfaPanel'));return}
   v.innerHTML=({mere,guide:()=>JDGuide.html(),overblik,moms,salg,bilag:bilagView,faste,timer,km,backup}[ui.tab])();
