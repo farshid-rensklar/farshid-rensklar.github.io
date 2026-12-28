@@ -6,7 +6,7 @@
 - Service: dry cleaning, laundry (wash & fold), duvets/bedding, rugs and carpets, leather and fur, wedding and party dresses, express dry cleaning, hotel-guest express
 - Area: all of North Zealand, e.g. Helsingør, Espergærde, Snekkersten, Hornbæk, Gilleleje, Humlebæk, Fredensborg, Hillerød, Hørsholm, Rungsted, Allerød, Birkerød, Farum, Lyngby, Gentofte, Frederikssund, Frederiksværk, Helsinge, Slangerup, Stenløse
 - Hours (pickup/delivery): Monday–Friday 10:00–18:00, Saturday 10:00–16:00, Sunday closed
-- Turnaround: normally 3–4 working days; express = picked up in the morning, delivered clean the same evening (order online before 21:00 the evening before)
+- Turnaround: normally 3–4 working days; express = picked up in the morning, delivered clean within 24 hours (order online before 21:00 the evening before)
 - Delivery: free pickup and delivery on orders from 500 kr; otherwise 129 kr
 - Opening offer: free pickup and delivery from 300 kr for pickups on 4-9 January 2027 (pickup day counts; not express or Wash & fold)
 - Payment: online when ordering – MobilePay, card, Apple Pay or Google Pay. Orders containing Wash & fold or rugs are paid at pickup, after weighing or measuring at the door
@@ -33,7 +33,7 @@ JustDry er et renseri i Helsingør, der henter og bringer i hele Nordsjælland. 
 ## Pages
 - [Home / order dry cleaning](https://justdry.dk/): service overview, prices, FAQ (Danish)
 - [Order](https://justdry.dk/bestil.html): online order with prices
-- [Express dry cleaning](https://justdry.dk/ekspres.html): order by 21:00, collected next morning and returned clean the same evening (no same-day ordering)
+- [Express dry cleaning](https://justdry.dk/ekspres.html): order by 21:00, collected next morning and returned clean within 24 hours (no same-day ordering)
 - [Hotel guests](https://justdry.dk/hotel.html): express for hotel guests, collected from and returned to the reception
 - [Renseri i Helsingør](https://justdry.dk/renseri-helsingor.html)
 - [Renseri i Snekkersten](https://justdry.dk/renseri-snekkersten.html)
