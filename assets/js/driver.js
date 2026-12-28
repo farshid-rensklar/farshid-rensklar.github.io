@@ -176,10 +176,10 @@ const skStop=(x,type)=>type==='pickup'?x.pickup_date===today()&&x.status==='bekr
 const skAddr=x=>{const a=String(x.address||'');return x.postcode&&!a.includes(x.postcode)?`${a}, ${x.postcode} ${x.town||''}`.trim():a};
 const skNav=x=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='+(x.lat&&x.lng?x.lat+','+x.lng:encodeURIComponent(skAddr(x)));
 const skInfo=x=>`${(x.items||[]).length?`<ul style="margin:6px 0;padding-inline-start:20px">${xpItems(x)}</ul>`:''}${x.note?`<p class="note" style="color:inherit;background:rgba(127,127,127,.14)">${esc(x.note)}</p>`:''}${x.paid==null?'':`<p><b>${esc(x.paid?T('sk_paid'):T('sk_unpaid')+(x.total>0?' · '+x.total+' kr.':''))}</b></p>`}`;
-const xpOf=id=>xps.find(x=>x.id===id),xpTo=x=>x.day===today()&&!x.missed;
+const xpOf=id=>xps.find(x=>x.id===id),xpTo=x=>(x.day===today()||x.dday===today())&&!x.missed,xpGive=()=>xps.filter(x=>!x.missed&&x.day===today()&&x.picked_up_at).length,xpGet=()=>xps.filter(x=>!x.missed&&x.dday===today()&&x.picked_up_at&&!x.delivered_at).length;
 function xpLocal(id,a,at){const x=xpOf(id);if(!x)return;if(a==='on_way')x.on_way_at=at;if(a==='picked_up')x.picked_up_at=at;if(a==='delivered')x.delivered_at=at;if(a==='missed')x.missed=true}
-/* næste ekspres-stop: afhentning, indtil tøjet er hentet; levering, når det er hentet */
-const xpStop=(x,type)=>xpTo(x)&&(type==='pickup'?!x.picked_up_at:!!x.picked_up_at&&!x.delivered_at);
+/* ekspres hentes på x.day og leveres næste åbne dag, x.dday (28. dec 2026) */
+const xpStop=(x,type)=>!x.missed&&(type==='pickup'?x.day===today()&&!x.picked_up_at:x.dday===today()&&!!x.picked_up_at&&!x.delivered_at);
 let odo={},odoB={},BIL=[],pendG=[],upChain=Promise.resolve();
 let pockets={};
 const CATS=()=>T('cat');
@@ -242,7 +242,7 @@ function drawNext(){const el=$('next'),n=todays()[0];
   if(n.xp){arriveWatch(null);xpNext(el,n);return}
   if(n.sk||n.way){arriveWatch(null);const x=n.sk||n.way,tot=plan?plan.stops.length:0,
     nav='https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination='+(x.lat&&x.lng?x.lat+','+x.lng:encodeURIComponent(n.sk?skAddr(x):x.address||''));
-    if(n.way){el.innerHTML=`<span class="k">${esc(T('plan_k',{l:x.letter||'',n:tot}))}</span><h2>${esc(T(x.type==='renseri'?'way_renseri':x.type==='skov'?(x.key==='skov2'?'way_skov2':'way_skov1'):'way_stjerne'))}</h2><p>${esc(x.address||'')}</p>${x.type==='skov'?`<p><b>${esc(T('xp_n',{n:xps.filter(q=>xpTo(q)&&q.picked_up_at&&!q.delivered_at).length}))}</b>${x.key==='skov2'?` · <bdi dir="ltr">${esc(hmPlan(x.eta))}</bdi>`:''}</p>`:''}
+    if(n.way){el.innerHTML=`<span class="k">${esc(T('plan_k',{l:x.letter||'',n:tot}))}</span><h2>${esc(T(x.type==='renseri'?'way_renseri':x.type==='skov'?'way_skov1':'way_stjerne'))}</h2><p>${esc(x.address||'')}</p>${x.type==='skov'?`<p><b>${esc(T('xp_n',{a:xpGive(),b:xpGet()}))}</b> · <bdi dir="ltr">${esc(hmPlan(x.eta))}</bdi></p>`:''}
       ${x.type==='renseri'||x.type==='skov'?`<button type="button" class="go2" style="background:#1E7A52;color:#fff;margin-bottom:8px" data-rhub="${x.type}" data-gps="1">${esc(T('rh_open'))}</button>`:''}<button type="button" class="go2" data-n="wayDone" data-k="${esc(x.key)}" data-ty="${esc(x.type)}">${esc(T('way_done'))}</button><div class="sm"><a href="${esc(nav)}" target="_blank" rel="noopener">${esc(T('n_nav'))}</a></div>`;return}
     const pk=x.type==='pickup';el.innerHTML=`<span class="k">${esc(T(pk?'sk_pick':'sk_del'))} · <bdi dir="ltr">${esc(x.window||'')}</bdi></span>
       <h2>${esc(x.name||'')}${x.code?' · '+esc(x.code):''}</h2><p>${esc(skAddr(x))}</p>${skInfo(x)}
@@ -310,7 +310,7 @@ $('next').addEventListener('change',async e=>{const c=e.target.closest('.xpcam')
   try{const g=await toJpg(await toCanvas(f,1600),.82),path=id+'/hent-'+crypto.randomUUID()+'.jpg',up=await db.storage.from('express').upload(path,g,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
     xpPhSet(id,[...xpPh(id),path]);toast('✓');drawNext()}catch(err){toast(isNet(err)?T('q_nonet'):T('save_err')+' '+(err.message||''),true)}});
 /* listen: ekspres øverst */
-function xpList(d,isP){const L=xps.filter(x=>x.day===d&&!x.missed);if(!L.length)return '';
+function xpList(d,isP){const L=xps.filter(x=>(isP?x.day:x.dday)===d&&!x.missed);if(!L.length)return '';
   return `<p class="zone">⚡ ${esc(T('xp_h'))}</p>`+L.map(x=>{const at=isP?x.picked_up_at:x.delivered_at;return `<article class="stop ${at?'done':''}"><span class="t">⚡ ${esc(T(isP?'xp_am':'xp_pm'))}</span> · <bdi dir="ltr">#E${Number(x.id)}</bdi>${xpWho(x)}<ul style="margin:6px 0;padding-inline-start:20px">${xpItems(x)}</ul>
     <div class="acts"><a href="tel:${esc(xpTel(x))}">${esc(T('ring'))}</a><a href="${esc(xpNav(x))}" target="_blank" rel="noopener">${esc(T('map'))}</a>${at?`<p style="grid-column:1/-1;text-align:center;color:var(--soft)">✓ ${esc(T(isP?'picked':'delivered'))} ${esc(tm(at))}</p>`:''}</div></article>`}).join('')}
 
@@ -366,8 +366,8 @@ function needOf(o){const s=fsGet();return Math.max(1,s.cnt[o.id]!=null?+s.cnt[o.
 const picked=o=>!['ny','bekræftet'].includes(o.status);
 function daySteps(){const s=fsGet(),L=todays().map(x=>x.o).filter(Boolean),pick=L.filter(o=>['ny','bekræftet'].includes(o.status));
   const labN=pick.reduce((a,o)=>a+Math.max(1,expected(o).length)+1,0),bags=pick.filter(o=>o.want_bag).length;
-  const dels=L.filter(o=>o.status==='klar').length,xd=xps.filter(x=>x.day===today()&&!x.missed),kp=sks.filter(x=>skStop(x,'pickup')),kd=sks.filter(x=>skStop(x,'delivery'));
-  const S=[{k:'day:odo',t:'odo',kind:'start',done:odo.start!=null},{k:'day:sum',t:'sum',p:pick.length+xd.filter(x=>!x.picked_up_at).length+kp.length,d:dels+xd.length+kd.length,towns:[...new Set([...L.map(townOf),...[...kp,...kd].map(x=>x.town||''),...xd.map(x=>x.hotel||(String(x.address||'').match(/\d{4}\s+(.+)$/)||[])[1]||'')].filter(Boolean))]},
+  const dels=L.filter(o=>o.status==='klar').length,xd=xps.filter(x=>xpStop(x,'pickup')||xpStop(x,'delivery')),kp=sks.filter(x=>skStop(x,'pickup')),kd=sks.filter(x=>skStop(x,'delivery'));
+  const S=[{k:'day:odo',t:'odo',kind:'start',done:odo.start!=null},{k:'day:sum',t:'sum',p:pick.length+xd.filter(x=>!x.picked_up_at).length+kp.length,d:dels+xd.filter(x=>x.picked_up_at).length+kd.length,towns:[...new Set([...L.map(townOf),...[...kp,...kd].map(x=>x.town||''),...xd.map(x=>x.hotel||(String(x.address||'').match(/\d{4}\s+(.+)$/)||[])[1]||'')].filter(Boolean))]},
     {k:'day:charge',t:'charge'},{k:'day:phone',t:'phone'},{k:'day:tags',t:'tags',n:pick.reduce((a,o)=>a+Math.max(1,expected(o).length),0)}];
   if(pick.length)S.push({k:'day:bags',t:'bags',n:pick.length+2});
   return S.map(x=>({...x,done:x.done!=null?x.done:!!s.sw[x.k]}))}
@@ -781,7 +781,7 @@ async function work(){const {data,error}=await db.rpc('time_status');if(error){$
   if(wst.open&&!wst.paused)ping()}
 function drawWork(){const w=$('work');if(!wst){w.hidden=true;return}w.hidden=false;const data=wst,k=data.km;
   $('gps').hidden=!(data.open&&!data.paused);$('gps').textContent=T('gps');
-  const left=todays().length,doneToday=orders.some(o=>(o.picked_up_by===me.user_id&&iso(new Date(o.picked_up_at||0))===today())||(o.delivered_by===me.user_id&&iso(new Date(o.delivered_at||0))===today()))||xps.some(x=>x.day===today()&&x.delivered_at);
+  const left=todays().length,doneToday=orders.some(o=>(o.picked_up_by===me.user_id&&iso(new Date(o.picked_up_at||0))===today())||(o.delivered_by===me.user_id&&iso(new Date(o.delivered_at||0))===today()))||xps.some(x=>x.delivered_at&&iso(new Date(x.delivered_at))===today());
   w.innerHTML=`<div class="st"><b>⏱ ${esc(T(data.open?(data.paused?'w_paused':'w_on'):'w_title'))}</b><span>${data.open?esc(T('w_started',{t:tm(data.started_at)}))+' · ':''}${esc(T('w_today',{h:hmin(data.today_min||0)}))}</span></div>
   ${data.open&&!data.paused&&!left&&doneToday?`<p class="done-all">${esc(T('all_done'))}</p>`:''}
   <div class="wb">${!data.open?`<button type="button" class="go" data-w="start">${esc(T('start'))}</button>`:data.paused?`<button type="button" class="go" data-w="resume">${esc(T('resume'))}</button>${isReady()?'':`<button type="button" class="stop2" data-w="stop" style="grid-column:1/-1">${esc(T('stop'))}</button>`}`:(isReady()?`<button type="button" data-w="pause" style="grid-column:1/-1">${esc(T('pause'))}</button>`:`<button type="button" data-w="pause">${esc(T('pause'))}</button><button type="button" class="stop2" data-w="stop">${esc(T('stop'))}</button>`)}</div>`}

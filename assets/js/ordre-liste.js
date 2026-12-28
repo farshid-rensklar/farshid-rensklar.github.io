@@ -32,17 +32,17 @@ function fromOrder(o,X){
   else w=['g','Leveret'+(o.delivery_note?' · '+o.delivery_note:'')];
   return {id:String(o.id),no:o.id,t:'o',d,h:o.picked_up_at?tm(o.picked_up_at):clock(o.pickup_slot),c:o.created_at,name:o.name,code:o.tracking_code||'#'+o.id,split:!!o.split_of,tag:o.split_of?'Tæppe'+(main?' fra '+main.tracking_code:''):'',slot:o.pickup_slot,pcs:all,ph:g.flatMap(x=>X.p.get(x.id)||[]).map(x=>'garment-intake|'+x),T:tp?TP:EQ,n,at,w,off,bad,part:n===2&&got?`${got} af ${all}`:'',test:o.is_test};
 }
-/* Ekspres og hotel: samme dag frem og tilbage. «Til/Fra Eqbal» = chaufførens «Færdig her» i Skovlunde (way_visits) */
+/* Ekspres og hotel: hentes én dag, leveres næste åbne dag (deliver_date). «Til/Fra Eqbal» = chaufførens «Færdig her» i Skovlunde (way_visits) de to dage */
 function fromX(x){
-  const v=k=>{const r=(C.D.way||[]).find(y=>y.day===x.for_date&&y.key===k);return r&&x.picked_up_at&&new Date(r.at)>=new Date(x.picked_up_at)?r.at:null};
-  const back=Number(x.refunded_amount)||0,full=back>0&&back>=(Number(x.amount_paid)||0),off=x.status==='annulleret'||full,at=[x.picked_up_at,v('skov1'),v('skov2'),x.delivered_at],n=reach(0,at),d=x.picked_up_at?day(x.picked_up_at):x.for_date||day(x.created_at);let w,bad=false;
+  const d2=x.deliver_date||x.for_date,v=dy=>{const r=(C.D.way||[]).find(y=>y.day===dy&&y.key==='skov1');return r&&x.picked_up_at&&new Date(r.at)>=new Date(x.picked_up_at)?r.at:null};
+  const back=Number(x.refunded_amount)||0,full=back>0&&back>=(Number(x.amount_paid)||0),off=x.status==='annulleret'||full,at=[x.picked_up_at,v(x.for_date),d2>x.for_date?v(d2):null,x.delivered_at],n=reach(0,at),d=x.picked_up_at?day(x.picked_up_at):x.for_date||day(x.created_at);let w,bad=false;
   if(off)w=['r','Annulleret'+(n?' · tøjet var hentet':' · før afhentning')+(full?' · pengene er refunderet':back?' · delvist refunderet':x.paid?' · betalt, IKKE refunderet':'')];
   else if(x.missed_at&&!n)w=['r','Tøjet var der ikke '+when(x.missed_at)+' – ring til kunden'];
-  else if(n===0)w=['',d<C.today()?'Ikke hentet endnu – dagen er passeret':'Ikke hentet endnu · leveres samme dag'];
-  else if(n<4){bad=d<C.today();w=[bad?'r':'y',['','I bilen – ikke givet til Eqbal','Hos Eqbal i Skovlunde · ikke fået tilbage','I bilen, rent · leveres samme dag'][n]+(bad?' · skulle være leveret '+sd(d):'')]}
+  else if(n===0)w=['',d<C.today()?'Ikke hentet endnu – dagen er passeret':'Ikke hentet endnu · leveres '+sd(d2)];
+  else if(n<4){bad=d2<C.today();w=[bad?'r':'y',['','I bilen – ikke givet til Eqbal','Hos Eqbal i Skovlunde · ikke fået tilbage','I bilen, rent'][n]+(bad?' · skulle være leveret ':' · leveres ')+sd(d2)]}
   else w=['g','Leveret'];
   const it=Array.isArray(x.items)?x.items:[];
-  return {id:'x'+x.id,t:'x',d,h:x.picked_up_at?tm(x.picked_up_at):'09.00',c:x.created_at,name:[x.first_name,x.last_name].filter(Boolean).join(' '),code:'#E'+x.id,tag:x.hotel?'🏨 Hotel':'⚡ Ekspres',slot:'kl. 9–10',pcs:it.reduce((a,i)=>a+(Number(i.q)||0),0),ph:(x.pickup_photos||[]).concat(x.delivery_photo||[]).map(p=>'express|'+p),T:EQ,n,at,w,off,bad,
+  return {id:'x'+x.id,t:'x',d,h:x.picked_up_at?tm(x.picked_up_at):'09.00',c:x.created_at,name:[x.first_name,x.last_name].filter(Boolean).join(' '),code:'#E'+x.id,tag:x.hotel?'🏨 Hotel':'⚡ Ekspres',slot:'formiddag',pcs:it.reduce((a,i)=>a+(Number(i.q)||0),0),ph:(x.pickup_photos||[]).concat(x.delivery_photo||[]).map(p=>'express|'+p),T:EQ,n,at,w,off,bad,
     phone:x.phone,place:x.hotel?x.hotel+(x.room?' · vær. '+x.room:''):x.address,items:it.map(i=>i.q+' × '+i.n),total:x.total,paid:x.paid};
 }
 /* Skrædder: kun online-ordrer, som Farshid har aftalt pris på og bekræftet (24. dec kl. 21.34) – aldrig ubesvarede forespørgsler, aldrig fars butik */

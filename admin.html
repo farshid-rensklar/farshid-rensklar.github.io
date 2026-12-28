@@ -247,7 +247,7 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 <script src="config.js?v=cd66ca26"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')/* reserve-CDN hvis jsDelivr er nede */</script>
-<script src="assets/js/hjaelp.js?v=6eccabed"></script>
+<script src="assets/js/hjaelp.js?v=af375310"></script>
 <script src="assets/js/taeppe.js?v=e121cd65"></script>
 <script src="assets/js/rep-admin.js?v=cbe3afa4"></script>
 <script src="assets/js/prive-admin.js?v=d84d9400"></script>
@@ -266,7 +266,7 @@ button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;align-cont
 <script src="assets/js/plet-admin.js?v=16bc932f"></script>
 <script src="assets/js/review-ask.js?v=d2a4e16f"></script>
 <script src="assets/js/renseri-admin.js?v=90ead11f"></script>
-<script src="assets/js/ordre-liste.js?v=2ada06e9"></script>
+<script src="assets/js/ordre-liste.js?v=271a40a6"></script>
 <script src="assets/js/partners-admin.js?v=76b3394"></script>
 <script src="assets/js/min-loen.js?v=13d0e32a"></script>
 <script>
@@ -547,7 +547,7 @@ function todayHtml(){
   const rx=D.rx&&D.rx.day===t&&D.rx.plan,eta=rx&&(rx.stops||[]).map(x=>x.eta).find(x=>x!=null),startH=eta!=null&&eta!==false?eta/60:9;
   /* Nødstop flytter alle dagens stop: almindelige, ekspres/hotel og skrædder (samme regel som emergency_move_day) */
   const left=D.orders.filter(o=>(o.pickup_date===t&&['ny','bekræftet'].includes(o.status))||(o.delivery_date===t&&o.status==='klar')).length
-    +(D.xp||[]).filter(x=>x.kind==='order'&&x.for_date===t&&x.status!=='annulleret'&&!x.missed_at&&!x.delivered_at&&!(x.refunded_amount>0&&x.refunded_amount>=(x.amount_paid||0))).length
+    +(D.xp||[]).filter(x=>x.kind==='order'&&(x.picked_up_at?x.deliver_date:x.for_date)===t&&x.status!=='annulleret'&&!x.missed_at&&!x.delivered_at&&!(x.refunded_amount>0&&x.refunded_amount>=(x.amount_paid||0))).length
     +(D.sk||[]).filter(o=>(o.pickup_date===t&&o.status==='bekraeftet')||(o.delivery_date===t&&o.status==='klar')).length;
   return `<div class="card" id="iDag" style="margin-bottom:12px"><h2>I dag – chauffører</h2><div class="scroll"><table class="stackt"><thead><tr><th>Chauffør</th><th>Startet</th><th>Sidst aktiv</th><th>Slut</th><th>Stop</th><th></th></tr></thead><tbody>${L.map(d=>{
     const st=d.open?(d.paused?'<span class="pill">Pause</span>':'<span class="pill ok">På arbejde</span>'):d.ended?'<span class="pill off">Fri</span>':'';
@@ -565,14 +565,14 @@ async function routeLoad(){const day=ui.routeDay;if(D.rx&&D.rx.day===day)return;
   const [p,x,k,h,st]=await Promise.all([db.rpc('driver_plan',{p_day:day}),isAdmin()?db.rpc('driver_express'):no,isAdmin()?db.rpc('driver_sk'):no,isAdmin()?db.from('koerebog_steder').select('value,postcode,lat,lng').eq('kind','hjem').maybeSingle():no,isAdmin()?db.from('route_plans').select('start_at,start_match,start_lat,start_lng').eq('day',day).maybeSingle():no]).catch(()=>[{error:1},{error:1},{error:1},{},{}]);
   if(D.rx!==X)return;Object.assign(X,{loading:false,plan:p.data&&p.data.ok?p.data:null,xp:x.data||[],sk:k.data||[],home:h.data&&h.data.value?h.data:null,st:(st.data&&st.data.start_at&&st.data)||null,err:!!(p.error||x.error||k.error)});
   if(sec==='rute')render()}
-/* Alle stop på dagen i rigtig rækkefølge: den sendte plan, ellers ekspres-afhentning → korteste rute → ekspres-levering */
+/* Alle stop på dagen i rigtig rækkefølge: den sendte plan, ellers ekspres-afhentning → gårsdagens ekspres leveres → korteste rute */
 function routeStops(day,type){
   const X=D.rx&&D.rx.day===day?D.rx:{xp:[],sk:[]},L=[],pc=a=>(/\b(\d{4})\b(?!.*\b\d{4}\b)/.exec(a||'')||[])[1]||'';
   const add=(k,pick,o,v)=>L.push({k,pick,o,id:o.id,key:k+(pick?'p':'d')+o.id,lat:o.lat,lng:o.lng,phone:o.phone,...v});
   D.orders.forEach(o=>{if(o.status==='annulleret')return;const v={name:o.name,postcode:o.postcode,addr:(o.address||'')+(o.postcode?', '+o.postcode+' '+townOf(o):''),status:o.status,driver:o.driver_id||''};
     if(!o.split_of&&o.pickup_date===day&&['ny','bekræftet','hentet'].includes(o.status))add('jd',true,o,{...v,slot:o.pickup_slot,done:o.status==='hentet'});
     if(o.delivery_date===day&&['klar','leveret'].includes(o.status))add('jd',false,o,{...v,slot:o.delivery_slot,done:o.status==='leveret'})});
-  (X.xp||[]).filter(o=>o.day===day).forEach(o=>{const v={name:o.hotel?o.hotel+(o.room?' · vær. '+o.room:''):o.name,postcode:pc(o.address),addr:o.address||'',driver:''};add('xp',true,o,{...v,done:!!o.picked_up_at});add('xp',false,o,{...v,done:!!o.delivered_at})});
+  (X.xp||[]).forEach(o=>{const v={name:o.hotel?o.hotel+(o.room?' · vær. '+o.room:''):o.name,postcode:pc(o.address),addr:o.address||'',driver:''};if(o.day===day)add('xp',true,o,{...v,done:!!o.picked_up_at});if(o.dday===day)add('xp',false,o,{...v,done:!!o.delivered_at})});
   (X.sk||[]).forEach(o=>{const v={name:o.name,postcode:o.postcode,addr:(o.address||'')+(o.postcode?', '+o.postcode+' '+(o.town||''):''),driver:''};
     if(o.pickup_date===day)add('sk',true,o,{...v,slot:o.pickup_slot,done:!!o.picked_up_at||o.status!=='bekraeftet'});if(o.delivery_date===day)add('sk',false,o,{...v,slot:o.delivery_slot,done:['leveret','udleveret'].includes(o.status)})});
   let out;
@@ -582,7 +582,7 @@ function routeStops(day,type){
       else if(s.k==='way')out.push({k:'way',key:'way'+(s.key||s.type)+out.length,name:s.name||'Renseriet',addr:s.address||'',postcode:s.postcode,lat:s.lat,lng:s.lng,driver:''});
       else if(s.k!=='jd'&&!isAdmin())out.push({k:s.k,pick,key:s.k+s.type+s.id,id:s.id,name:s.hotel||String(s.name||'').split(' ')[0],addr:(s.address||'')+(s.postcode?', '+s.postcode+' '+(s.town||''):''),postcode:s.postcode,lat:s.lat,lng:s.lng,slot:s.window,done:!!s.done,driver:''})}
     out.push(...L.filter(x=>!used.has(x.key)).map(x=>({...x,extra:true})))}
-  else{const st=ui.routeBase,g=l=>JDRoute.shortest(l,st);out=[...g(L.filter(x=>x.k==='xp'&&x.pick)),...g(L.filter(x=>x.k!=='xp')),...g(L.filter(x=>x.k==='xp'&&!x.pick))]}
+  else{const st=ui.routeBase,g=l=>JDRoute.shortest(l,st);out=[...g(L.filter(x=>x.k==='xp'&&x.pick)),...g(L.filter(x=>x.k==='xp'&&!x.pick)),...g(L.filter(x=>x.k!=='xp'))]}
   return type==='all'?out:out.filter(x=>x.k!=='way'&&x.pick===(type==='pickup'))}
 /* Kortene på Ruter: tegn, og slå manglende adresser op én gang (gemmes på ordren) */
 let geoBusy=false;
@@ -715,7 +715,7 @@ function escHtml(o){if(!isOffice())return '';const es=D.esc.filter(x=>x.order_id
   const done=dn?`<p class="hint" style="margin:6px 0">✓ Chefen har ringet ${esc(dt(dn.closed_at))}: ${dn.result_pct?dn.result_pct+' % kompensation ('+esc(dn.result_code)+')':'uden kompensation'}</p>`:'';
   return done+`<details class="note escd"><summary>📞 Send til chefen</summary><label>Hvad er sket – og hvad vil kunden?<textarea data-f="esc_note" maxlength="1000" placeholder="Fx jakken er krøllet, kunden vil ikke tage imod 15 %"></textarea></label><label>Bedste tid at ringe (valgfri)<input data-f="esc_time" maxlength="100" placeholder="Fx efter kl. 16"></label><button class="btn sm" type="button" data-act="escalate">Send til chefen</button><p class="hint" style="margin:6px 0 0">Chefen får straks en mail og ringer selv til kunden. Sig til kunden: «Det kan jeg ikke selv bestemme – vores chef ringer til dig.»</p></details>`}
 function xpCard(){if(!isAdmin())return'';const L=(D.xp||[]).filter(x=>x.status==='ny');if(!L.length)return'';
-  return `<div class="card" id="xpCard" style="margin-bottom:12px;border:2px solid #C9A45A"><h2 style="margin:0 0 8px">⚡ Ekspres (${L.length})</h2>`+L.map(x=>`<div class="trow xrow"><span class="tt"><b>${esc(x.first_name)} ${esc(x.last_name)}</b> · <a style="white-space:nowrap" href="tel:${x.phone[0]==='+'?esc(x.phone):'+45'+esc(x.phone)}">${esc(x.phone[0]==='+'?x.phone:x.phone.replace(/(\d{2})(?=\d)/g,'$1 '))}</a>${x.kind==='callback'?'<br><b style="color:#B03A48">📞 Vil have ekspres I DAG – ring op</b>':(x.for_date?`<br><b>📅 ${esc(new Date(x.for_date+'T12:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'}))}</b> · hent kl. 9–10, lever om aftenen`:'')}${x.hotel?`<br>🏨 <b>${esc(x.hotel)}</b>${x.room?' · vær. '+esc(x.room):''}`:''}${x.address?'<br>📍 '+esc(x.address):''}<br><span class="hint">${esc(dt(x.created_at))}${x.src?' · '+esc(x.src):''}</span>${x.fee?`<br><b style="color:#B8860B">⚡ I dag-tillæg ${esc(x.fee)} kr.</b>`:''}${x.missed_at?'<br><b style="color:#B3261E">⚠️ Tøjet var der ikke – ring til kunden</b>':x.delivered_at?`<br><b style="color:#1FA35B">✓ Leveret ${esc(dt(x.delivered_at))}</b>`:x.picked_up_at?`<br><b style="color:#1F6F8B">✓ Hentet ${esc(dt(x.picked_up_at))}</b>`:''}${(x.pickup_photos||[]).map((p,i)=>` <button class="btn line sm" type="button" data-act="xpPhoto" data-p="${esc(p)}">📷 ${i+1}</button>`).join('')}${x.items&&x.items.length?`<br><span style="font-size:14px">${x.items.map(i=>esc(i.q+'× '+i.n)).join(', ')}${x.total?` · <b>${esc(x.total)} kr.</b>${x.paid?` · <b style="color:#1FA35B">✓ Betalt (${x.payment_method==='mobilepay'?'MobilePay':'kort'})</b>`:''}`:''}</span>`:''}</span><a class="btn sm" href="tel:${x.phone[0]==='+'?esc(x.phone):'+45'+esc(x.phone)}">📞 Ring</a><button class="btn line sm" type="button" data-act="xpDone" data-id="${Number(x.id)}">✓ Ringet</button></div>`).join('')+`</div>`}
+  return `<div class="card" id="xpCard" style="margin-bottom:12px;border:2px solid #C9A45A"><h2 style="margin:0 0 8px">⚡ Ekspres (${L.length})</h2>`+L.map(x=>`<div class="trow xrow"><span class="tt"><b>${esc(x.first_name)} ${esc(x.last_name)}</b> · <a style="white-space:nowrap" href="tel:${x.phone[0]==='+'?esc(x.phone):'+45'+esc(x.phone)}">${esc(x.phone[0]==='+'?x.phone:x.phone.replace(/(\d{2})(?=\d)/g,'$1 '))}</a>${x.kind==='callback'?'<br><b style="color:#B03A48">📞 Vil have ekspres I DAG – ring op</b>':(x.for_date?`<br><b>📅 ${esc(new Date(x.for_date+'T12:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'}))}</b> · hent om formiddagen${x.deliver_date?', lever '+esc(new Date(x.deliver_date+'T12:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'})):''}`:'')}${x.hotel?`<br>🏨 <b>${esc(x.hotel)}</b>${x.room?' · vær. '+esc(x.room):''}`:''}${x.address?'<br>📍 '+esc(x.address):''}<br><span class="hint">${esc(dt(x.created_at))}${x.src?' · '+esc(x.src):''}</span>${x.fee?`<br><b style="color:#B8860B">⚡ I dag-tillæg ${esc(x.fee)} kr.</b>`:''}${x.missed_at?'<br><b style="color:#B3261E">⚠️ Tøjet var der ikke – ring til kunden</b>':x.delivered_at?`<br><b style="color:#1FA35B">✓ Leveret ${esc(dt(x.delivered_at))}</b>`:x.picked_up_at?`<br><b style="color:#1F6F8B">✓ Hentet ${esc(dt(x.picked_up_at))}</b>`:''}${(x.pickup_photos||[]).map((p,i)=>` <button class="btn line sm" type="button" data-act="xpPhoto" data-p="${esc(p)}">📷 ${i+1}</button>`).join('')}${x.items&&x.items.length?`<br><span style="font-size:14px">${x.items.map(i=>esc(i.q+'× '+i.n)).join(', ')}${x.total?` · <b>${esc(x.total)} kr.</b>${x.paid?` · <b style="color:#1FA35B">✓ Betalt (${x.payment_method==='mobilepay'?'MobilePay':'kort'})</b>`:''}`:''}</span>`:''}</span><a class="btn sm" href="tel:${x.phone[0]==='+'?esc(x.phone):'+45'+esc(x.phone)}">📞 Ring</a><button class="btn line sm" type="button" data-act="xpDone" data-id="${Number(x.id)}">✓ Ringet</button></div>`).join('')+`</div>`}
 /* Indstillinger, der før lå på Dashboard (flyttet 24. dec 2026, Farshid: Dashboard = kun dagens arbejde) */
 function driftCards(){if(!isAdmin())return'';const XS=D.xpSet||{};
   return JDPlan.css+`<div class="dash" id="drift" style="margin-bottom:18px">${soonCard()}<div class="card" id="xpSetCard" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><b>⚡ Ekspres til i morgen: bestilles til kl. ${esc(XS.express_evening_cutoff||'21')}</b><span class="hint" style="margin:0">Samme dag: lukket</span><button class="btn line sm" type="button" data-act="xpSet" style="margin-left:auto">Ret</button></div>${JDPlan.tools()}</div>`}
