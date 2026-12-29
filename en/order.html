@@ -645,8 +645,8 @@ const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice
 const today=new Date(),max=new Date();max.setDate(max.getDate()+60);
 {const _fo=firstOpen,OF='2027-01-04';firstOpen=function(t){let d=_fo(t);if(d<OF){d=OF;for(let i=0;i<60&&JDDays.isClosed(d);i++)d=JDDays.addDays(d,1)}return d}} /* 19. dec: åbner 4. jan – tidligste dag */
 $('dato').min=firstOpen(true);$('dato').max=iso(max);
-function firstOpen(today){const n=JDDays.now(); /* v12.52: i dag til kl. 14 (hvis dagen kan nås), ellers i morgen; efter kl. 17 i overmorgen */
-  if(today&&n.hour<14&&!JDDays.isClosed(n.iso))return n.iso;let d=JDDays.addDays(n.iso,n.hour>=17?2:1);for(let i=0;i<60&&JDDays.isClosed(d);i++)d=JDDays.addDays(d,1);return d}
+function firstOpen(today){const n=JDDays.now(); /* v12.52: i dag til kl. 14 (hvis dagen kan nås), ellers i morgen; efter kl. 21 i overmorgen (Farshid 29. dec; samme regel som first_pickup_day) */
+  if(today&&n.hour<14&&!JDDays.isClosed(n.iso))return n.iso;let d=JDDays.addDays(n.iso,n.hour>=21?2:1);for(let i=0;i<60&&JDDays.isClosed(d);i++)d=JDDays.addDays(d,1);return d}
 $('dato').value=firstOpen();
 /* Ledige pladser pr. tidsrum: regnes ud fra ruten (køretid mellem postnumre + tid ved døren) for kundens postnummer */
 /* Tak-kortet: tre korte linjer + sporingsnummer (Farshid 24. dec 2026). «Betalt» står kun, når betalingen er gennemført – aldrig ved Vask & fold, som betales ved døren. */
