@@ -6,6 +6,7 @@ name: Robot-test og udgivelse
 on:
   schedule:
     - cron: '41 2 * * *'     # hver nat kl. 03.41 dansk tid
+    - cron: '17 6 * * *'     # reserve kl. 07.17 – GitHub sprang natten over 26.–29. dec
   push:
     branches: [main]
   workflow_dispatch: {}
