@@ -319,7 +319,7 @@ body.soon-wait .page,body.soon-wait #mbar{visibility:hidden}
         <label class="field" for="post">Postcode<input id="post" inputmode="numeric" maxlength="4" autocomplete="postal-code" pattern="[0-9]{4}" required><span class="hint good" id="post-ok" aria-live="polite"></span><span class="msg" id="post-m"></span></label>
       </div>
       <p class="hint" id="postLine" hidden>Postcode: <b id="postLineV"></b> <button type="button" class="linkbtn" id="postEdit">Change</button></p>
-      <label class="field" for="email" id="emailRow" hidden>Email (optional)<input id="email" type="email" autocomplete="email" maxlength="200" aria-describedby="email-h"><span class="hint" id="email-h">Only if you want the confirmation by email. You always get a link by text message.</span><span class="msg" id="email-m"></span><span class="hint fix" id="email-fix" hidden></span></label>
+      <label class="field" for="email" id="emailRow">Email (optional)<input id="email" type="email" autocomplete="email" maxlength="200" aria-describedby="email-h"><span class="hint" id="email-h">Only if you want the confirmation by email. You always get a link by text message.</span><span class="msg" id="email-m"></span><span class="hint fix" id="email-fix" hidden></span></label>
       <input id="kode" type="hidden"><!-- rabatkode kommer kun via link (?kode=…) eller kundens egen konto -->
       <p id="codeMsg" aria-live="polite"></p>
       <label class="chk2" for="wantbag" id="wantbagRow" hidden><input id="wantbag" type="checkbox"> <span><b>Free JustDry bag</b> – the driver brings one.</span></label>
@@ -993,7 +993,6 @@ $('copy').addEventListener('click',async()=>{const c=$('copy');try{await navigat
 </script>
 
 <script>/* sidst set på justdry.dk – bruges til logo-intro (kun ved nyt besøg) */try{localStorage.setItem('jd_seen',Date.now())}catch(e){}</script>
-<script>{const w=document.getElementById('wantbag'),r=document.getElementById('emailRow');if(w&&r){const f=()=>{r.hidden=!w.checked};w.addEventListener('change',f);f()}}</script>
 <script src="/assets/visit.js?v=3" defer></script>
 <script src="/assets/js/consent.js?v=b09e8431" defer></script><script src="/assets/js/funnel.js?v=09bb8d4e" defer></script>
 <!-- 19. dec (Farshid «fitil»): bestil = som ekspres – tøjliste straks, dag, adresse/navn/mobil, betal. Ingen hero, intet «Kommer vi til dig?», ingen trin-numre. -->
