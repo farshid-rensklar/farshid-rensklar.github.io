@@ -1,6 +1,7 @@
 /* Admin → «Betaling» + chaufførens QR-side b.html (31. dec 2026, Farshid «بزن»).
    Skrædderi/JustDry → beløb → «Vis QR» her, eller «Send link»: Farshids egen SMS-app åbner med et link til chaufføren, som viser QR'en.
-   «Kort»: kunden holder kort/telefon mod Farshids telefon i Stripe-appen (Tap to Pay); beløbet tastes dér, og vi finder betalingen i Stripe.
+   «Kort»: vores egen app «JustDry Kort» åbner med beløbet, og kunden holder kort/telefon mod Farshids telefon (Tap to Pay).
+   Er appen ikke installeret på telefonen, bruges Stripe-appen: beløbet tastes dér, og vi finder betalingen i Stripe.
    Kunden scanner og vælger selv MobilePay eller kort. Grøn kommer KUN, når stripe-webhook har sat betalingen til betalt. */
 (function(){
 var NM={stjerne:'Stjerne Skrædderi',justdry:'JustDry'},SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',
@@ -25,6 +26,9 @@ var wd=function(){return Math.max(1.3,S.kr.length*.61+.1).toFixed(2)+'em'};
 var okA=function(){var a=amt();return S.biz&&a>=3&&a<=50000};
 var hint=function(){var a=amt();return !S.kr?'':a<3?'Mindst 3 kr.':a>50000?'Højst 50.000 kr.':!S.biz?'Vælg Skrædderi eller JustDry':''};
 var APP=/Android/i.test(navigator.userAgent)?'intent://dashboard.stripe.com/payments#Intent;scheme=https;package=com.stripe.android.dashboard;end':'https://dashboard.stripe.com/payments';
+// Appen åbner admin.html?kortapp=1 efter installationen → så ved siden, at den findes på DENNE telefon
+var EGEN=false;try{if(/[?&]kortapp=1/.test(location.search)){localStorage.setItem('jd_kortapp','1');history.replaceState(null,'',location.pathname+location.hash)}EGEN=/Android/i.test(navigator.userAgent)&&localStorage.getItem('jd_kortapp')==='1'}catch(x){}
+var kortUrl=function(t){return 'intent://kort?'+t+'#Intent;scheme=justdry;package=dk.justdry.kort;end'};
 var tel=function(){var p=S.ph.replace(/[^\d+]/g,'').replace(/^00/,'+');return /^\d{8}$/.test(p)?'+45'+p:/^\+\d{8,15}$/.test(p)?p:''};
 var sms=function(r){return 'sms:'+r.phone+'?&body='+encodeURIComponent('Betaling: '+kr(r.amount)+' – '+NM[r.biz]+'\n'+U(r.token)+'\nÅbn linket, og vis koden til kunden.')};
 function list(){var r=(S.rows||[]).filter(function(x){return x.status!=='cancelled'}).slice(0,12);if(!r.length)return '';
@@ -34,7 +38,7 @@ function list(){var r=(S.rows||[]).filter(function(x){return x.status!=='cancell
 function view(){var er=S.err?'<p class="err" role="alert">'+e(S.err)+'</p>':'';
  if(S.v==='ok')return green(S.cur.biz,S.cur.amount,S.cur.method,'<button type="button" class="ln" data-bt="ny">Ny betaling</button>');
  if(S.v==='qr')return '<div><div class="nm">'+e(NM[S.cur.biz])+'</div><div class="kr">'+kr(S.cur.amount)+'</div></div>'+qr(S.cur.token)+wait+er+'<div class="two"><button type="button" class="ln" data-bt="ny">Tilbage</button><button type="button" class="ln" data-bt="luk" data-id="'+S.cur.id+'">Annullér</button></div>';
- if(S.v==='kort')return '<div><div class="nm">'+e(NM[S.cur.biz])+'</div><div class="kr">'+kr(S.cur.amount)+'</div></div><a class="go lk" href="'+e(APP)+'">Åbn Stripe</a><ol class="tr"><li><b>+</b> → Create payment → <b>Tap to Pay</b></li><li>Tast <strong>'+S.cur.amount+'</strong></li><li>Hold kort eller telefon bag på din telefon</li></ol>'+wait+er+'<div class="two"><button type="button" class="ln" data-bt="ny">Tilbage</button><button type="button" class="ln" data-bt="luk" data-id="'+S.cur.id+'">Annullér</button></div>';
+ if(S.v==='kort')return '<div><div class="nm">'+e(NM[S.cur.biz])+'</div><div class="kr">'+kr(S.cur.amount)+'</div></div>'+(EGEN?'<a class="go lk" href="'+e(kortUrl(S.cur.token))+'">Åbn kortlæser</a>'+wait+er+'<div class="two"><button type="button" class="ln" data-bt="ny">Tilbage</button><button type="button" class="ln" data-bt="luk" data-id="'+S.cur.id+'">Annullér</button></div>':'<a class="go lk" href="'+e(APP)+'">Åbn Stripe</a><ol class="tr"><li><b>+</b> → Create payment → <b>Tap to Pay</b></li><li>Tast <strong>'+S.cur.amount+'</strong></li><li>Hold kort eller telefon bag på din telefon</li></ol>'+wait+er+'<div class="two"><button type="button" class="ln" data-bt="ny">Tilbage</button><button type="button" class="ln" data-bt="luk" data-id="'+S.cur.id+'">Annullér</button></div>');
  if(S.v==='sendt')return '<div><div class="nm">'+e(NM[S.cur.biz])+'</div><div class="kr">'+kr(S.cur.amount)+'</div></div>'+wait+er+'<a class="ln" href="'+e(sms(S.cur))+'">Åbn SMS igen</a><div class="two"><button type="button" class="ln" data-bt="ny">Tilbage</button><button type="button" class="ln" data-bt="luk" data-id="'+S.cur.id+'">Annullér</button></div>';
  if(S.v==='tel')return '<div><div class="nm">'+e(NM[S.biz])+'</div><div class="kr">'+kr(amt()*100)+'</div></div><label style="display:grid;gap:6px">Chaufførens mobil<input class="ph" id="btPh" type="tel" inputmode="tel" autocomplete="off" value="'+e(S.ph)+'"></label>'+er+'<button type="button" class="go" data-bt="send"'+(tel()&&!S.busy?'':' disabled')+'>Åbn SMS</button><button type="button" class="ln" data-bt="ny">Tilbage</button>';
  return '<div class="two">'+['stjerne','justdry'].map(function(b){return '<button type="button" class="ch" data-bt="biz" data-b="'+b+'" aria-pressed="'+(S.biz===b)+'">'+IC[b]+(b==='stjerne'?'Skrædderi':'JustDry')+'</button>'}).join('')+'</div>'
@@ -53,7 +57,7 @@ async function click(b){var a=b.dataset.bt;snd();
  if(a==='biz'){S.biz=b.dataset.b;S.err='';draw();if(!S.kr){var k=document.getElementById('btKr');if(k)k.focus()}return}
  if(a==='ny'){if(S.v==='ok'){S.biz='';S.kr=''}S.v='ny';S.cur=null;S.err='';draw();load().then(draw);tick();return}
  if(a==='tel'){if(!okA())return;S.v='tel';S.err='';draw();var p=document.getElementById('btPh');if(p&&!S.ph)p.focus();return}
- if(a==='qr'||a==='kort'){if(!okA())return;var r=await make(a);if(!r)return;S.cur=r;S.v=a;draw();tick();return}
+ if(a==='qr'||a==='kort'){if(!okA())return;var r=await make(a);if(!r)return;S.cur=r;S.v=a;draw();tick();if(a==='kort'&&EGEN)location.href=kortUrl(r.token);return}
  if(a==='send'){if(!tel())return;try{localStorage.setItem('jd_bt_ph',S.ph)}catch(x){}var q=await make('link');if(!q)return;S.cur=q;S.v='sendt';draw();tick();location.href=sms(q);return}
  if(a==='vis'){var v=(S.rows||[]).find(function(x){return x.id===+b.dataset.id});if(v){S.cur=v;S.v=v.way==='kort'?'kort':'qr';S.err='';draw();tick();scrollTo(0,0)}return}
  if(a==='luk'){if(!confirm('Annullér betalingen? Linket virker ikke mere.'))return;b.disabled=true;var x=null;try{x=await C.db.functions.invoke('betaling',{body:{a:'luk',id:+b.dataset.id}})}catch(z){}
