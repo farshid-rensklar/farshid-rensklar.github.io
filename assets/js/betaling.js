@@ -48,11 +48,17 @@ function draw(){if(box&&box.isConnected)box.innerHTML=view()}
 async function load(){var r=await C.db.from('direkte_betalinger').select('id,created_at,token,biz,amount,way,phone,status,method').order('id',{ascending:false}).limit(30);if(r.error){if(!S.rows)S.err='Kunne ikke hente betalingerne.';return false}S.rows=r.data||[];return true}
 async function make(way){if(S.busy)return null;S.busy=true;S.err='';draw();var r;try{r=await C.db.rpc('betaling_ny',{p_biz:S.biz,p_kr:amt(),p_way:way,p_phone:way==='link'?tel():null})}catch(x){r={error:x}}S.busy=false;
  if(r.error||!r.data){S.err='Det lykkedes ikke. Prøv igen.';draw();return null}return {id:r.data.id,token:r.data.token,amount:r.data.amount,biz:r.data.biz,phone:way==='link'?tel():null,status:'open'}}
-function tick(){clearTimeout(tm);if(!box||!box.isConnected)return;tm=setTimeout(async function(){
- if(document.visibilityState==='visible'&&navigator.onLine){var before=JSON.stringify(S.rows),ok=false;if(S.v==='kort'&&S.cur)try{await C.db.functions.invoke('betaling',{body:{a:'kort',id:S.cur.id}})}catch(x){}try{ok=await load()}catch(x){}
-  if(ok&&S.cur&&(S.v==='qr'||S.v==='sendt'||S.v==='kort')){var c=S.rows.find(function(x){return x.id===S.cur.id});if(c&&c.status==='paid'){S.cur=c;S.v='ok';S.kr='';ding();draw()}}
-  else if(ok&&S.v==='ny'&&JSON.stringify(S.rows)!==before){var a=document.activeElement;if(!(a&&a.id==='btKr'))draw()}}
- tick()},S.v==='qr'||S.v==='sendt'?2000:S.v==='kort'?3000:8000)}
+var igang=false;
+async function look(){if(igang||document.visibilityState!=='visible'||!navigator.onLine)return;igang=true;
+ try{var before=JSON.stringify(S.rows),ok=false,hit=function(){return S.cur&&S.rows&&S.rows.find(function(x){return x.id===S.cur.id&&x.status==='paid'})};
+  try{ok=await load()}catch(x){}
+  // Appen har allerede skrevet «betalt» → grøn med det samme. Ellers leder serveren i Stripe
+  if(S.v==='kort'&&S.cur&&!hit()){try{await C.db.functions.invoke('betaling',{body:{a:'kort',id:S.cur.id}})}catch(x){}try{ok=await load()}catch(x){}}
+  if(ok&&S.cur&&(S.v==='qr'||S.v==='sendt'||S.v==='kort')){var c=hit();if(c){S.cur=c;S.v='ok';S.kr='';ding();draw()}}
+  else if(ok&&S.v==='ny'&&JSON.stringify(S.rows)!==before){var a=document.activeElement;if(!(a&&a.id==='btKr'))draw()}
+ }finally{igang=false}}
+function tick(){clearTimeout(tm);if(!box||!box.isConnected)return;tm=setTimeout(async function(){await look();tick()},S.v==='qr'||S.v==='sendt'?2000:S.v==='kort'?3000:8000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&box&&box.isConnected&&(S.v==='kort'||S.v==='qr'||S.v==='sendt'))look().then(tick)});
 async function click(b){var a=b.dataset.bt;snd();
  if(a==='biz'){S.biz=b.dataset.b;S.err='';draw();if(!S.kr){var k=document.getElementById('btKr');if(k)k.focus()}return}
  if(a==='ny'){if(S.v==='ok'){S.biz='';S.kr=''}S.v='ny';S.cur=null;S.err='';draw();load().then(draw);tick();return}
