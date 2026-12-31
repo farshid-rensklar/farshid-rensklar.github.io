@@ -3,6 +3,15 @@
 .bt.side{max-width:none}
 .bt button,.bt a.ln{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bt .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bt .tre{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bt .tre .go{font-size:17px;padding:0 4px;white-space:nowrap}
+.bt .hi{margin:0;text-align:center;font-weight:600;color:var(--s)}
+.bt .hi:empty{display:none}
+.bt .lk{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.bt .tr{margin:0;padding:0;list-style:none;counter-reset:t;display:grid;gap:12px;font-size:17px}
+.bt .tr li{counter-increment:t;display:block;position:relative;padding-left:42px;min-height:30px;line-height:30px}
+.bt .tr li:before{content:counter(t);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--n);color:#fff;font-weight:700;font-size:15px;text-align:center}
+.bt .tr strong{font-size:26px;letter-spacing:.02em}
 .bt .ch{height:104px;border-radius:16px;border:2px solid var(--l);background:var(--c);color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:17px}
 .bt .ch svg{width:32px;height:32px}
 .bt .ch[aria-pressed=true]{border-color:var(--g);background:var(--n);color:#fff}
