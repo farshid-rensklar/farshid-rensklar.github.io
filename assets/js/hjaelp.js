@@ -3,6 +3,32 @@
    Ændres en regel i systemet, så ret teksten her samme dag. T[side] = [dansk linje, [danske punkter], persisk linje, [persiske punkter]]. */
 (function(){
 var T={
+betaling:['Tag imod betaling for et beløb, du selv skriver.',[
+ '#Når du selv står hos kunden',
+ 'Vælg Skrædderi eller JustDry, skriv beløbet, og tryk «Vis QR».',
+ 'Kunden scanner koden og vælger selv MobilePay eller kort.',
+ 'Skærmen bliver grøn, når der er betalt.',
+ '#Når chaufføren står hos kunden',
+ 'Tryk «Send link», og skriv chaufførens mobilnummer. Din egen SMS-app åbner med teksten klar.',
+ 'Chaufføren åbner linket og viser koden til kunden. Hans skærm bliver også grøn.',
+ '#Godt at vide',
+ 'Giv først varen fra dig, når skærmen er grøn.',
+ 'Et link virker i 30 dage. «Annullér» lukker det med det samme.',
+ 'JustDry-betalinger kommer selv med i Regnskab. Skrædderi-betalinger gør ikke.',
+ 'Skal pengene tilbage, sker det i Stripe.'],
+ 'هر مبلغی که خودت بنویسی، از مشتری می‌گیری.',[
+ '#وقتی خودت پیش مشتری هستی',
+ '{Skrædderi} یا {JustDry} رو انتخاب کن، مبلغ رو بنویس و {Vis QR} رو بزن.',
+ 'مشتری کد رو اسکن می‌کنه و خودش {MobilePay} یا کارت رو انتخاب می‌کنه.',
+ 'وقتی پول داد، صفحه سبز می‌شه.',
+ '#وقتی راننده پیش مشتریه',
+ '{Send link} رو بزن و شماره‌ی راننده رو بنویس. برنامه‌ی پیامک خودت با متن آماده باز می‌شه.',
+ 'راننده لینک رو باز می‌کنه و کد رو به مشتری نشون می‌ده. صفحه‌ی اون هم سبز می‌شه.',
+ '#خوبه بدونی',
+ 'تا صفحه سبز نشده، جنس رو تحویل نده.',
+ 'لینک ۳۰ روز کار می‌کنه. {Annullér} همون لحظه می‌بندتش.',
+ 'پول‌های {JustDry} خودشون میان تو {Regnskab}. پول‌های {Skrædderi} نه.',
+ 'اگه پول باید برگرده، از {Stripe} انجام می‌شه.']],
 dashboard:['Her står kun det, du skal gøre i dag.',[
  '#Hvad er det til?',
  'Du åbner siden om morgenen og ser med det samme, hvad der venter.',
