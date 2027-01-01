@@ -27,7 +27,7 @@
 .kt-s i{width:28px;height:28px;border-radius:50%;border:2px solid var(--l);display:grid;place-items:center;font:700 18px/1 Inter,sans-serif;color:#fff}.kt-s .on i{background:var(--d);border-color:var(--d)}.kt-s .x i{background:#8A949D;border-color:#8A949D}.kt-s svg{width:15px;height:15px}
 .kt-s b{display:block;font-weight:600;line-height:1.3;padding-top:3px}.kt-s li:not(.on) b{color:var(--s)}.kt-s small{color:var(--s);font-size:14.5px}
 .kt-sum{border:1px solid var(--l);border-radius:16px;overflow:hidden}
-.kt-t{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px;min-height:54px}button.kt-t{cursor:pointer}.kt-t b{font-weight:700}.kt-t span{color:var(--g);font-weight:600;white-space:nowrap}
+.kt-t{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px;min-height:54px}button.kt-t{cursor:pointer}.kt-t b{font-weight:700;flex:1 1 0;min-width:0}.kt-t span{flex:none;color:var(--g);font-weight:600;white-space:nowrap}
 .kt-sum>*+*{border-top:1px solid var(--l)}
 .kt-i{display:flex;align-items:center;gap:13px;padding:12px 15px;min-height:56px}.kt-i>div{flex:1;min-width:0}.kt-i b{display:block;font-weight:600}.kt-i small{color:var(--s);font-size:14.5px}.kt em{font-style:normal;font-weight:600;white-space:nowrap}
 .kt-x{display:flex;justify-content:space-between;gap:12px;padding:12px 15px;color:var(--s)}.kt-x em{color:var(--i)}
