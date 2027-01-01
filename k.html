@@ -40,21 +40,21 @@ button{font:inherit;font-weight:700;font-size:17px;min-height:56px;width:100%;bo
 (function(){
 var F={stjerne:{n:'Stjerne Skrædderi',v:'Skrædderarbejde',h:'<b>Stjerne</b><span>Skrædderi · Helsingør</span>',t:'53 26 95 40',w:'stjerneskraedderi.dk'},
 justdry:{n:'JustDry',v:'Tøjrens',h:'<svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="56" fill="#0C2A45" stroke="#C9A45A" stroke-width="5"/><path d="M56 39a8 8 0 1 1 8 8v8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M64 55 34 78h60z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><b>JustDry</b>',t:'53 25 67 70',w:'justdry.dk'}};
-var el=document.getElementById('k'),t=(/^\?([\w-]{16})(\.k)?$/.exec(location.search)||[])[1];
+var el=document.getElementById('k'),q=/^\?([\w-]{16})(\.[kr])?$/.exec(location.search)||[],t=q[1],RE=q[2]==='.r'; // .r = kreditnota (penge tilbage), hentes fra Edge Function «retur»
 var e=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
 var nf=function(o,d){return new Intl.NumberFormat('da-DK',{minimumFractionDigits:d,maximumFractionDigits:2}).format(o/100)+' kr.'};
 var row=function(a,b,c){return '<div'+(c?' class="'+c+'"':'')+'><dt>'+a+'</dt><dd>'+b+'</dd></div>'};
 var msg=function(x,b){el.innerHTML='<div class="msg"><span>'+x+'</span>'+(b?'<button type="button" id="g">Prøv igen</button>':'')+'</div>';if(b)document.getElementById('g').onclick=go};
 function show(d){var f=F[d.biz],o=d.amount,r=d.refunded||0,net=o-r,x=new Date(d.at),z=function(a){a.timeZone='Europe/Copenhagen';return a},
   dt=x.toLocaleDateString('da-DK',z({day:'numeric',month:'long',year:'numeric'}))+' kl. '+x.toLocaleTimeString('da-DK',z({hour:'2-digit',minute:'2-digit'})).replace(':','.');
- document.body.className=d.biz;document.title='Kvittering '+d.no+' – '+f.n;
+ document.body.className=d.biz;document.title=(d.kredit?'Kreditnota ':'Kvittering ')+d.no+' – '+f.n;
  el.innerHTML='<section class="pg"><header class="hd" role="img" aria-label="'+f.n+'">'+f.h+'</header><div class="in"><h1 class="big">'+nf(net,net%100?2:0)+'</h1>'
- +'<div class="bd'+(r?' re':'')+'">'+(r?(net>0?'Delvist refunderet':'Refunderet'):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Betalt')+'</div><dl>'
- +row('Kvittering nr.',e(d.no))+row('Dato',dt)+row(f.v,nf(o,2))+(r?row('Refunderet','−'+nf(r,2)):'')+row('Heraf moms 25 %',nf(Math.round(net/5),2))+row('Betalt med',d.method==='mobilepay'?'MobilePay':'Kort')+row('I alt',nf(net,2),'t')
+ +'<div class="bd'+(r&&!d.kredit?' re':'')+'">'+(d.kredit?'Betalt tilbage til dig':r?(net>0?'Delvist refunderet':'Refunderet'):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Betalt')+'</div><dl>'
+ +(d.kredit?row('Kreditnota nr.',e(d.no))+(d.til?row(d.biz==='stjerne'?'Til kvittering nr.':'Til faktura nr.',e(d.til)):'')+row('Dato',dt)+row('Beløb uden moms',nf(net-Math.round(net/5),2)):row('Kvittering nr.',e(d.no))+row('Dato',dt)+row(f.v,nf(o,2)))+(r?row('Refunderet','−'+nf(r,2)):'')+row(d.kredit?'Moms 25 %':'Heraf moms 25 %',nf(Math.round(net/5),2))+row(d.kredit?'Betalt tilbage til':'Betalt med',d.method==='mobilepay'?'MobilePay':'Kort')+row(d.kredit?'I alt betalt tilbage':'I alt',nf(net,2),'t')
  +'</dl></div><footer class="ft">'+f.n+' · CVR 46637771<br>Stjernegade 16F, 3000 Helsingør<br>Tlf. <a href="tel:+45'+f.t.replace(/ /g,'')+'">'+f.t+'</a> · <a href="https://'+f.w+'">'+f.w+'</a></footer></section><button type="button" id="p">Gem som PDF</button>';
  document.getElementById('p').onclick=function(){window.print()}}
 async function go(){if(!t)return msg('Linket er ikke rigtigt.');msg('Henter kvitteringen …');var r,d;
- try{r=await fetch('https://kcbhtmhgbdbjtfhyfogb.supabase.co/functions/v1/betaling',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_vXGCextcplNLrGtkz6p0Mw_KZU9eye0'},body:JSON.stringify({t:t,a:'kvit'})});d=await r.json()}catch(x){}
+ try{r=await fetch('https://kcbhtmhgbdbjtfhyfogb.supabase.co/functions/v1/'+(RE?'retur':'betaling'),{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_vXGCextcplNLrGtkz6p0Mw_KZU9eye0'},body:JSON.stringify(RE?{t:t}:{t:t,a:'kvit'})});d=await r.json()}catch(x){}
  if(d&&F[d.biz])return show(d);if(r&&(r.status===404||r.status===400))return msg('Kvitteringen findes ikke.');msg('Der er ingen forbindelse lige nu.',1)}
 go()})();
 </script>

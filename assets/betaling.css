@@ -51,3 +51,10 @@
 .bt .li .ac .ln{min-height:44px;flex:1;font-size:15px;border-radius:12px}
 @media(prefers-color-scheme:dark){.bt .li em.y{color:#7FD38A}.bt .err{color:#FF8A80}.bt.side .err{color:#B3261E}}
 @media(prefers-reduced-motion:reduce){.bt .wt i{animation:none}}
+/* Admin → «Retur» (1. jan 2027) */
+.bt .rt-l{display:grid;gap:6px}
+.bt .rt-n{font-size:17px;font-weight:400;height:56px}
+.bt .rt-c{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;width:100%;box-sizing:border-box;text-align:left;color:inherit;padding:14px 16px;border:1px solid var(--l);border-radius:16px;background:var(--c)}
+.bt .rt-c b{font-size:18px}.bt .rt-c em{font-style:normal;font-weight:600;font-size:14px;text-align:right}.bt .rt-c small{grid-column:1/-1;color:var(--s);font-size:14px}
+.bt .rt-c .rt-r{font-weight:600}
+.bt button.rt-c:active{border-color:var(--g)}

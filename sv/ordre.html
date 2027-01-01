@@ -415,12 +415,14 @@ async function load(note){
   const items=Array.isArray(o.items)?o.items:[];
   const amount=o.final_amount??o.total;
   const paid=['paid','partially_refunded','refunded'].includes(o.payment_status);
+  /* 1. jan 2027: penge tilbage fra Admin → «Retur» – beløb, dato og kreditnota (aldrig hvorfor) */
+  const refL=o=>{const R=Array.isArray(o.refunds)?o.refunds:[];return R.length?R.map(r=>`<p class="alert">${esc(fill(T.refunded,{amount:new Intl.NumberFormat(LOCALE,{minimumFractionDigits:r.a%100?2:0,maximumFractionDigits:2}).format(r.a/100)+' kr.'}))} · ${esc(new Date(r.at).toLocaleDateString(LOCALE,{day:'numeric',month:'long',timeZone:'Europe/Copenhagen'}))}${r.k?` · <a href="/k?${encodeURIComponent(r.k)}.r" target="_blank" rel="noopener">${esc(T.receipt)}</a>`:''}</p>`).join(''):o.refunded?`<p class="alert">${esc(fill(T.refunded,{amount:money(o.refunded/100)}))}</p>`:''};
   const CXW="Chauffören väger tvätten vid dörren och visar dig vikten. Du betalar efteråt – ingen betalning nu.";
   let pay='',payDoc='';/* betalt → badge + faktura ligger i prisboksen; ellers egen boks med betalingsknap (Farshid 24. dec) */
   if(paid){
     pay=`<span class="badge">✓ ${esc(T.paid)}${o.payment_method?' · '+esc(T.method[o.payment_method]||o.payment_method):''}</span>`+
       (q.get('paid')?`<p class="alert">${esc(T.paid_thanks)}</p>`:'')+
-      (o.refunded?`<p class="alert">${esc(fill(T.refunded,{amount:money(o.refunded/100)}))}</p>`:'')+
+      refL(o)+
       (cfg.paymentsEnabled?'<div id="dueBox"></div>':'');
     payDoc=o.invoice?`<a class="btn line" href="/faktura.html?t=${encodeURIComponent(token)}" target="_blank" rel="noopener">🧾 Visa faktura</a>`:o.receipt_url&&/^https:\/\//.test(o.receipt_url)?`<a class="btn line" href="${esc(o.receipt_url)}" target="_blank" rel="noopener">${esc(T.receipt)}</a>`:'';
   }else if(!cancelled){

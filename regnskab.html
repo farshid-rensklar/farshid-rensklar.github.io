@@ -195,7 +195,7 @@ tfoot th{color:var(--ink)}
 <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <script src="assets/js/mfa.js?v=b3129732"></script>
 <script src="assets/js/zip.js?v=aeda9aac"></script>
-<script src="assets/js/hjaelp.js?v=f98f56ad"></script>
+<script src="assets/js/hjaelp.js?v=4da69e71"></script>
 <script src="assets/js/route.js?v=7969a092"></script>
 <script>
 (()=>{
@@ -305,7 +305,7 @@ function moms(){
   <div class="monthbar"><button class="btn line sm" type="button" data-act="mper" data-v="-1" aria-label="Forrige periode">‹</button><b>${P.label}</b><button class="btn line sm" type="button" data-act="mper" data-v="1" aria-label="Næste periode">›</button></div>
   ${M.noAmt?`<p class="warnbox">⚠ ${M.noAmt} bilag i perioden har intet beløb endnu – købsmomsen er derfor for lav. <button class="btn line sm" type="button" data-act="tab" data-v="bilag">Bilag</button></p>`:''}
   ${open.length?`<p class="hint">Ikke lukket af revisor: ${open.map(mName).join(', ')}.</p>`:''}
-  <div class="card"><div class="mrow"><span>Salg inkl. moms (${D.msales.length} fakturaer)</span><b>${kr(M.oms)}</b></div>
+  <div class="card"><div class="mrow"><span>Salg inkl. moms (${D.msales.filter(x=>!x.kredit).length} fakturaer${D.msales.some(x=>x.kredit)?' − '+D.msales.filter(x=>x.kredit).length+' kreditnotaer':''})</span><b>${kr(M.oms)}</b></div>
     <div class="mrow"><span><b>Salgsmoms</b>${M.euMoms?' (inkl. moms af køb i udlandet)':''}</span><b>${kr(M.smoms+M.euMoms)}</b></div>
     <div class="mrow"><span><b>Købsmoms</b>${M.euMoms?' (inkl. moms af køb i udlandet)':''}</span><b>${kr(M.kmoms+M.euMoms)}</b></div>
     ${M.euAmt?`<div class="mrow"><span>Moms af ydelseskøb i udlandet</span><b>${kr(M.euMoms)}</b></div><div class="mrow"><span>Rubrik A – ydelser (køb i udlandet, uden moms)</span><b>${kr(M.euAmt)}</b></div>`:''}
@@ -343,9 +343,9 @@ function overblik(){
 
 function salg(){
   const s=D.sales,tot=k=>s.reduce((a,x)=>a+num(x[k]),0);
-  return `<div class="head"><div><h1>Salg</h1><p>${mName(ui.month)} · ${s.length} ordrer · ingen kundeoplysninger</p></div><button class="btn line" type="button" data-act="csv" data-v="salg">⬇ Download CSV</button></div>
+  return `<div class="head"><div><h1>Salg</h1><p>${mName(ui.month)} · ${s.filter(x=>!x.kredit).length} ordrer · ingen kundeoplysninger</p></div><button class="btn line" type="button" data-act="csv" data-v="salg">⬇ Download CSV</button></div>
   ${s.length?'':'<p class="empty">Ingen salg i denne måned.</p>'}${s.length?`<div class="card scroll"><table class="stackt"><thead><tr><th>Ordre</th><th>Faktura</th><th>Fakturadato</th><th>Leveret</th><th class="n">Beløb</th><th class="n">Heraf moms</th><th class="n">Rabat</th><th class="n">Levering</th><th>Betaling</th></tr></thead><tbody>
-  ${s.map(x=>`<tr><td data-l="Ordre">#${x.id}</td><td data-l="Faktura">${x.invoice?'nr. '+x.invoice:'–'}</td><td data-l="Fakturadato">${dkd(x.date)}</td><td data-l="Leveret">${x.delivered?dkd(x.delivered):'–'}</td><td data-l="Beløb" class="n">${kr(x.amount)}</td><td data-l="Moms" class="n">${kr(x.vat)}</td><td data-l="Rabat" class="n">${kr(x.discount)}</td><td data-l="Levering" class="n">${kr(x.fee)}</td><td data-l="Betaling">${x.paid?'<span class="pill ok">Betalt</span>':'<span class="pill off">Ikke betalt</span>'} ${esc(x.method||'')}</td></tr>`).join('')||'<tr><td colspan="9">Ingen salg i denne måned.</td></tr>'}
+  ${s.map(x=>`<tr><td data-l="Ordre">#${x.id}</td><td data-l="Faktura">${x.kredit?'Kreditnota '+esc(x.invoice)+(x.til?' til '+esc(x.til):''):x.invoice?'nr. '+x.invoice:'–'}</td><td data-l="Fakturadato">${dkd(x.date)}</td><td data-l="Leveret">${x.delivered?dkd(x.delivered):'–'}</td><td data-l="Beløb" class="n">${kr(x.amount)}</td><td data-l="Moms" class="n">${kr(x.vat)}</td><td data-l="Rabat" class="n">${kr(x.discount)}</td><td data-l="Levering" class="n">${kr(x.fee)}</td><td data-l="Betaling">${x.kredit?'<span class="pill off">Betalt tilbage</span>':x.paid?'<span class="pill ok">Betalt</span>':'<span class="pill off">Ikke betalt</span>'} ${esc(x.method||'')}</td></tr>`).join('')||'<tr><td colspan="9">Ingen salg i denne måned.</td></tr>'}
   </tbody><tfoot><tr><th>I alt</th><th></th><th></th><th></th><th class="n" data-l="Beløb">${kr(tot('amount'))}</th><th class="n" data-l="Heraf moms">${kr(tot('vat'))}</th><th class="n" data-l="Rabat">${kr(tot('discount'))}</th><th class="n" data-l="Levering">${kr(tot('fee'))}</th><th></th></tr></tfoot></table></div>`:''}`;
 }
 
@@ -391,7 +391,7 @@ function repSettings(){if(!isAdmin())return '';const em=D.bset.revisor_email||''
 function repCard(m){const R=D.rep;if(!R||String(R.month).slice(0,7)!==m)return '';const S=R.sales||{};
   const sent=(D.brep||[]).find(x=>String(x.month).slice(0,7)===m);
   return `<details class="card" style="margin-bottom:12px" ${ui.repOpen?'open':''}><summary><b>📊 Månedsrapport</b> · køb ${kr(R.purchase)} · moms at betale ${kr(R.pay_vat)}</summary>
-    <div style="margin-top:8px"><div class="mrow"><span>Salg: ${S.orders||0} ordrer · ${S.customers||0} kunder</span><b>${kr(S.amount)}</b></div><div class="mrow"><span>Salgsmoms</span><b>${kr(S.vat)}</b></div>
+    <div style="margin-top:8px"><div class="mrow"><span>Salg: ${S.orders||0} ordrer · ${S.customers||0} kunder</span><b>${kr(S.amount)}</b></div>${num(S.credit)?`<div class="mrow"><span><small>Heraf betalt tilbage (kreditnotaer)</small></span><b><small>−${kr(S.credit)}</small></b></div>`:''}<div class="mrow"><span>Salgsmoms</span><b>${kr(S.vat)}</b></div>
     ${(R.by_type||[]).map(t=>`<div class="mrow"><span>${esc(CAT[t.category]||t.category)} <small>(${t.count})</small></span><b>${kr(t.amount)} <small>moms ${kr(t.vat)}</small></b></div>`).join('')}
     <div class="mrow"><span><b>Køb i alt</b></span><b>${kr(R.purchase)}</b></div><div class="mrow"><span><b>Købsmoms</b></span><b>${kr(R.purchase_vat)}</b></div><div class="mrow tot"><span><b>Moms at betale (skøn)</b></span><b>${kr(R.pay_vat)}</b></div>
     <p class="hint">${sent?`📧 Sendt til revisor ${new Date(sent.sent_at).toLocaleDateString('da-DK',{day:'numeric',month:'long'})}`:`Sendes automatisk til revisor den 1. ${mName(mAdd(m,1)).toLowerCase()} kl. ca. 00.20, og måneden lukkes.`}</p></div></details>`}
@@ -555,7 +555,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='mper'){const P=mPeriod();ui.mstart=mAdd(P.from,P.len*+v);await load();return}
   if(a==='mtype'){ui.mtype=v;ui.mstart=null;if(isAdmin())await db.from('settings').upsert({key:'moms_periode',value:v});await load();return}
   if(a==='bogf'){const P=mPeriod(),M=momsCalc(P),code=b=>b.category==='udland'?'EU-ydelse (omvendt betalingspligt)':b.amount==null?'MANGLER BELØB':num(b.vat)?'Købsmoms 25 %':'Ingen moms';
-    const rows=[...D.msales.map(x=>({d:x.date,nr:x.invoice?'F'+x.invoice:'#'+x.id,t:'Salg, ordre #'+x.id,ty:'Salg',bel:num(x.amount),mo:num(x.vat),k:'Salgsmoms 25 %',f:''})),
+    const rows=[...D.msales.map(x=>({d:x.date,nr:x.kredit?x.invoice:x.invoice?'F'+x.invoice:'#'+x.id,t:x.kredit?'Kreditnota til faktura '+(x.til||'')+', ordre #'+x.id:'Salg, ordre #'+x.id,ty:x.kredit?'Kreditnota':'Salg',bel:num(x.amount),mo:num(x.vat),k:'Salgsmoms 25 %',f:''})),
       ...M.rows.map(x=>({d:x.bilag_date,nr:'B'+x.id,t:x.supplier||CAT[x.category]||'Bilag',ty:CAT[x.category]||x.category,bel:x.amount==null?null:-num(x.amount),mo:x.vat==null?null:-num(x.vat),k:code(x),f:x.file_name||''}))].sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0);
     const csv=csvOf(rows,[['Dato',x=>x.d],['Bilag nr.',x=>x.nr],['Tekst',x=>x.t],['Type',x=>x.ty],['Beløb inkl. moms',x=>cnum(x.bel)],['Moms',x=>cnum(x.mo)],['Momskode',x=>x.k],['Fil',x=>x.f]]);
     dl(`justdry-bogfoering-${P.from}_${P.to}.csv`,new Blob([csv],{type:'text/csv;charset=utf-8'}));return}

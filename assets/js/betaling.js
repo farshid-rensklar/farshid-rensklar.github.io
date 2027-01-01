@@ -19,7 +19,7 @@ var wait='<div class="wt"><i></i>Venter på betaling …</div>';
 var green=function(biz,amt,m,btn){return '<div class="ok" role="status"><div class="ck">'+IC.ck+'</div><div class="kr">'+kr(amt)+'</div><b>Betalt</b><span>'+e(NM[biz])+(how(m)?' · '+how(m):'')+'</span>'+(btn||'')+'</div>'};
 
 /* ---------- Admin ---------- */
-var C=null,S={v:'ny',biz:'',kr:'',ph:'',kp:'',ks:false,fra:'',busy:false,err:'',cur:null,rows:null},box=null,tm=0;
+var C=null,S={v:'ny',sk:null,ref:'',biz:'',kr:'',ph:'',kp:'',ks:false,fra:'',busy:false,err:'',cur:null,rows:null},box=null,tm=0;
 try{S.ph=localStorage.getItem('jd_bt_ph')||''}catch(x){}
 var amt=function(){var s=S.kr.replace(/\s/g,'');if(/,/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^\d+(\.\d{1,2})?$/.test(s)?+s:0};
 var wd=function(){return Math.max(1.3,S.kr.length*.61+.1).toFixed(2)+'em'};
@@ -45,11 +45,14 @@ function view(){var er=S.err?'<p class="err" role="alert">'+e(S.err)+'</p>':'';
  if(S.v==='sendt')return '<div><div class="nm">'+e(NM[S.cur.biz])+'</div><div class="kr">'+kr(S.cur.amount)+'</div></div>'+wait+er+'<a class="ln" href="'+e(sms(S.cur))+'">Åbn SMS igen</a><div class="two"><button type="button" class="ln" data-bt="ny">Tilbage</button><button type="button" class="ln" data-bt="luk" data-id="'+S.cur.id+'">Annullér</button></div>';
  if(S.v==='tel')return '<div><div class="nm">'+e(NM[S.biz])+'</div><div class="kr">'+kr(amt()*100)+'</div></div><label style="display:grid;gap:6px">Chaufførens mobil<input class="ph" id="btPh" type="tel" inputmode="tel" autocomplete="off" value="'+e(S.ph)+'"></label>'+er+'<button type="button" class="go" data-bt="send"'+(tel()&&!S.busy?'':' disabled')+'>Åbn SMS</button><button type="button" class="ln" data-bt="ny">Tilbage</button>';
  return '<div class="two">'+['stjerne','justdry'].map(function(b){return '<button type="button" class="ch" data-bt="biz" data-b="'+b+'" aria-pressed="'+(S.biz===b)+'">'+IC[b]+(b==='stjerne'?'Skrædderi':'JustDry')+'</button>'}).join('')+'</div>'
- +'<label class="am"><input id="btKr" inputmode="decimal" autocomplete="off" aria-label="Beløb i kroner" placeholder="0" maxlength="9" style="width:'+wd()+'" value="'+e(S.kr)+'"><span>kr.</span></label><p class="hi" id="btHi" role="status">'+hint()+'</p>'+er
+ +'<label class="am"><input id="btKr" inputmode="decimal" autocomplete="off" aria-label="Beløb i kroner" placeholder="0" maxlength="9" style="width:'+wd()+'" value="'+e(S.kr)+'"><span>kr.</span></label><p class="hi" id="btHi" role="status">'+hint()+'</p>'+skSel()+er
  +'<div class="tre"><button type="button" class="go" data-bt="qr"'+(okA()&&!S.busy?'':' disabled')+'>Vis QR</button><button type="button" class="go" data-bt="kort"'+(okA()&&!S.busy?'':' disabled')+'>Kort</button><button type="button" class="go n" data-bt="tel"'+(okA()&&!S.busy?'':' disabled')+'>Send link</button></div>'+list()}
 function draw(){if(box&&box.isConnected)box.innerHTML=view()}
 async function load(){var r=await C.db.from('direkte_betalinger').select('id,created_at,token,biz,amount,way,phone,status,method').order('id',{ascending:false}).limit(30);if(r.error){if(!S.rows)S.err='Kunne ikke hente betalingerne.';return false}S.rows=r.data||[];return true}
-async function make(way){if(S.busy)return null;S.busy=true;S.err='';draw();var r;try{r=await C.db.rpc('betaling_ny',{p_biz:S.biz,p_kr:amt(),p_way:way,p_phone:way==='link'?tel():null})}catch(x){r={error:x}}S.busy=false;
+// Skrædderordrer, der ikke er betalt: vælges ordren, bliver den selv sat til betalt, og «Retur» finder betalingen på SK-nummeret (1. jan 2027)
+async function loadSk(){var r=await C.db.from('sk_orders').select('id,code,name,total,status,paid,source').eq('source','online').eq('paid',false).order('id',{ascending:false}).limit(40);if(!r.error)S.sk=(r.data||[]).filter(function(x){return x.code&&x.source==='online'&&!x.paid&&['bekraeftet','hentet','i_arbejde','klar','leveret'].indexOf(x.status)>=0})}
+var skSel=function(){return S.biz==='stjerne'&&S.sk&&S.sk.length?'<label style="display:grid;gap:6px">Ordre (valgfri)<select class="ph" id="btRef" style="font-size:17px;font-weight:400"><option value="">Ingen</option>'+S.sk.map(function(x){return '<option value="'+e(x.code)+'"'+(S.ref===x.code?' selected':'')+'>'+e(x.code+' · '+(x.name||'')+(x.total?' · '+kr(x.total*100):''))+'</option>'}).join('')+'</select></label>':''};
+async function make(way){if(S.busy)return null;S.busy=true;S.err='';draw();var r;try{r=await C.db.rpc('betaling_ny',{p_biz:S.biz,p_kr:amt(),p_way:way,p_phone:way==='link'?tel():null,p_ref:S.biz==='stjerne'&&S.ref?S.ref:null})}catch(x){r={error:x}}S.busy=false;
  if(r.error||!r.data){S.err='Det lykkedes ikke. Prøv igen.';draw();return null}return {id:r.data.id,token:r.data.token,amount:r.data.amount,biz:r.data.biz,phone:way==='link'?tel():null,status:'open'}}
 var igang=false;
 var igen=false;
@@ -64,8 +67,8 @@ async function look(){if(igang){igen=true;return}if(document.visibilityState!=='
 function tick(){clearTimeout(tm);if(!box||!box.isConnected)return;tm=setTimeout(async function(){await look();tick()},S.v==='qr'||S.v==='sendt'?2000:S.v==='kort'?3000:8000)}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&box&&box.isConnected&&(S.v==='kort'||S.v==='qr'||S.v==='sendt'))look().then(tick)});
 async function click(b){var a=b.dataset.bt;snd();
- if(a==='biz'){S.biz=b.dataset.b;S.err='';draw();if(!S.kr){var k=document.getElementById('btKr');if(k)k.focus()}return}
- if(a==='ny'){if(S.v==='ok'||(S.v==='kvit'&&S.fra==='ok')){S.biz='';S.kr=''}S.v='ny';S.cur=null;S.err='';draw();load().then(draw);tick();return}
+ if(a==='biz'){S.biz=b.dataset.b;S.ref='';S.err='';draw();if(S.biz==='stjerne'&&!S.sk)loadSk().then(function(){var s=document.getElementById('btKr');if(S.v!=='ny')return;var f=document.activeElement===s;draw();if(f){s=document.getElementById('btKr');s.focus()}});if(!S.kr){var k=document.getElementById('btKr');if(k)k.focus()}return}
+ if(a==='ny'){if(S.v==='ok'||(S.v==='kvit'&&S.fra==='ok')){S.biz='';S.kr='';S.ref='';S.sk=null}S.v='ny';S.cur=null;S.err='';draw();load().then(draw);tick();return}
  if(a==='kvit'){var w=b.dataset.id?(S.rows||[]).find(function(x){return x.id===+b.dataset.id}):S.cur;if(!w)return;S.fra=S.v;S.cur=w;S.v='kvit';S.kp='';S.ks=false;S.err='';draw();scrollTo(0,0);var i=document.getElementById('btKp');if(i)i.focus();return}
  if(a==='kbag'){S.v=S.fra==='ok'?'ok':'ny';if(S.v==='ny')S.cur=null;draw();tick();return}
  if(a==='ksend'){if(!tel(S.kp))return;S.ks=true;draw();location.href=ksms(S.cur);return}
@@ -78,6 +81,8 @@ async function click(b){var a=b.dataset.bt;snd();
   if(x.data.state==='cancelled'){S.v='ny';S.cur=null;S.err='';await load();draw();tick()}else{S.err='Kunden har lige betalt.';draw();tick()}}}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-bt]');if(b&&C&&box&&box.contains(b)){ev.preventDefault();ev.stopPropagation();if(!b.disabled)click(b)}});
 document.addEventListener('input',function(ev){if(!box||!box.contains(ev.target))return;if(ev.target.id==='btKr'){S.kr=ev.target.value;ev.target.style.width=wd();document.getElementById('btHi').textContent=hint();box.querySelectorAll('[data-bt=qr],[data-bt=kort],[data-bt=tel]').forEach(function(b){b.disabled=!okA()})}if(ev.target.id==='btKp'){S.kp=ev.target.value;box.querySelector('[data-bt=ksend]').disabled=!tel(S.kp)}if(ev.target.id==='btPh'){S.ph=ev.target.value;box.querySelector('[data-bt=send]').disabled=!tel()}});
+
+document.addEventListener('change',function(ev){if(!box||ev.target.id!=='btRef'||!box.contains(ev.target))return;S.ref=ev.target.value;var x=(S.sk||[]).find(function(y){return y.code===S.ref});if(x&&x.total)S.kr=String(x.total);draw()});
 
 /* ---------- b.html ---------- */
 async function side(el){var m=/^\?([\w-]{16})(\.[pkad])?$/.exec(location.search),t=m&&m[1],k=m&&m[2]&&m[2]!=='.d'?m[2]:'',J=window.JUSTDRY,seen=false,n=0;
@@ -100,5 +105,5 @@ async function side(el){var m=/^\?([\w-]{16})(\.[pkad])?$/.exec(location.search)
 var adg='';
 var app={klar:function(){return !!(C&&box&&box.isConnected)},svar:function(){return adg},groen:function(){return S.v==='ok'},nu:function(){look().then(tick);return true},
  hent:function(){adg='';if(!C)return false;C.db.functions.invoke('betaling',{body:{a:'adgang'}}).then(function(r){adg=JSON.stringify(r&&!r.error&&r.data&&r.data.secrets?r.data:{error:1})},function(){adg='{"error":1}'});return true}};
-window.JDBetal={app:app,init:function(c){C=c},html:function(){return '<link rel="stylesheet" href="assets/betaling.css?v=41dfb7a9"><div class="bt" id="btBox">'+view()+'</div>'},attach:function(){box=document.getElementById('btBox');if(!box)return;if(!S.rows)load().then(draw);tick()},side:side};
+window.JDBetal={app:app,init:function(c){C=c},html:function(){return '<link rel="stylesheet" href="assets/betaling.css?v=71c001ef"><div class="bt" id="btBox">'+view()+'</div>'},attach:function(){box=document.getElementById('btBox');if(!box)return;if(!S.rows)load().then(draw);tick()},side:side};
 })();
