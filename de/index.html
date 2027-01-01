@@ -130,24 +130,13 @@ document.documentElement.classList.add('js');
 .pop{width:100%;max-width:560px;border-collapse:collapse;margin-top:26px}.pop td{padding:12px 0;border-bottom:1px solid var(--line)}.pop td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .allp{margin-top:22px}.allp summary{cursor:pointer;font-weight:600;color:var(--tealInk);min-height:44px;display:flex;align-items:center}
 /* Sådan virker det: tre faner (Afhentning → Rens → Levering) */
-.stabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:clamp(22px,4vw,36px)}
-.stab{display:grid;justify-items:center;gap:10px;padding:16px 8px 14px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--soft);font:600 15px Inter,sans-serif;cursor:pointer;position:relative;transition:border-color .2s,color .2s,background .2s}
-.stab svg{width:34px;height:34px;color:var(--tealInk)}
-.stab .no{font:600 11px Inter,sans-serif;letter-spacing:.16em;color:#C9A45A}
-.stab[aria-selected=true]{border-color:#C9A45A;color:var(--ink);background:color-mix(in srgb,#C9A45A 7%,transparent)}
-.stab:focus-visible{outline:2px solid #C9A45A;outline-offset:2px}
-.spanel{margin-top:12px;border:1px solid var(--line);border-radius:4px;padding:clamp(18px,3vw,30px);min-height:0}
-.spanel h3{font-size:26px}
-.spanel p{color:var(--soft);margin-top:10px;max-width:62ch}
-.spanel ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
-.spanel li{display:flex;gap:12px;align-items:flex-start}
-.spanel li::before{content:"";flex:none;width:18px;height:10px;margin-top:6px;border-left:2px solid #C9A45A;border-bottom:2px solid #C9A45A;transform:rotate(-45deg)}
-.spanel[hidden]{display:none}
-.stab .stbar{position:absolute;left:10px;right:10px;bottom:5px;height:3px;border-radius:2px;background:rgba(201,164,90,.22);overflow:hidden;pointer-events:none}
-.stab .stbar::after{content:"";position:absolute;inset:0;background:#C9A45A;transform-origin:left;transform:scaleX(0);animation:sfill 10s linear forwards}
-.stabs.paused .stbar::after{animation-play-state:paused}
+.trin{list-style:none;padding:0;margin:clamp(18px,3vw,28px) 0 0}
+.trin li{display:flex;align-items:center;gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.trin li:first-child{border-top:0}
+.trin svg{flex:none;width:36px;height:36px;color:#C9A45A}
+.trin b{display:block;font:600 21px/1.2 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
+.trin span{display:block;margin-top:3px;font-size:15.5px;line-height:1.45;color:var(--soft)}
 @keyframes sfill{to{transform:scaleX(1)}}
-@media(prefers-reduced-motion:no-preference){.spanel:not([hidden]){animation:sIn .3s ease-out}@keyframes sIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 /* JustDry-garantien */
 .gbox{text-align:center;max-width:640px;margin:0 auto;padding:clamp(30px,5vw,48px) clamp(18px,4vw,40px);border:1px solid rgba(201,164,90,.45);border-radius:4px;background:radial-gradient(120% 120% at 50% 0%,rgba(201,164,90,.08),transparent 60%)}
 .gbox .stars{color:#C9A45A;font-size:26px;letter-spacing:.18em}
@@ -403,19 +392,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
   <div class="wrap">
     <h2>Drei Schritte. Kein Warten an der Theke.</h2>
     
-    <div class="stabs" role="tablist" aria-label="So funktioniert es">
-      <button class="stab" type="button" role="tab" id="stab1" aria-controls="spanel1" aria-selected="true" tabindex="0"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="4"/><path d="M6 16h28M14 4v8M26 4v8"/></svg><span class="no">01</span>Abholung</button><button class="stab" type="button" role="tab" id="stab2" aria-controls="spanel2" aria-selected="false" tabindex="-1"><svg viewBox="0 0 72 56" aria-hidden="true"><use href="#hanger"/></svg><span class="no">02</span>Reinigung &amp; Bügeln</button><button class="stab" type="button" role="tab" id="stab3" aria-controls="spanel3" aria-selected="false" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 26V12h20v14M24 16h7l5 6v4h-12"/><circle cx="11" cy="28" r="3.5"/><circle cx="29" cy="28" r="3.5"/></svg><span class="no">03</span>Lieferung</button>
-    </div>
-    <div class="spanel" role="tabpanel" id="spanel1" aria-labelledby="stab1" >
-      <h3>Abholung</h3><p>Wählen Sie einen Tag – Ihre Bestellung wird sofort bestätigt. Am Vortag erhalten Sie die Uhrzeit per SMS.</p>
-      <ul><li>Nicht zu Hause? Kein Problem – wir holen und liefern an Ihrer Tür. Den genauen Platz wählen Sie über den Link in der SMS.</li><li>Über Ihren Link sehen Sie ein Foto von jedem Stück.</li></ul>
-    </div><div class="spanel" role="tabpanel" id="spanel2" aria-labelledby="stab2" hidden>
-      <h3>Reinigung &amp; Bügeln</h3><p>Jedes Stück wird bei der Abholung fotografiert und erfasst – so wissen wir genau, was wir bekommen haben. Danach wird es von erfahrenen Fachleuten geprüft, gereinigt und gebügelt.</p>
-      <ul><li>Verfolgen Sie Ihre Bestellung über Ihren eigenen Link.</li><li>Besondere Erfahrung mit Pelz und Leder.</li></ul>
-    </div><div class="spanel" role="tabpanel" id="spanel3" aria-labelledby="stab3" hidden>
-      <h3>Lieferung</h3><p>Sauber, gebügelt und auf dem Bügel – an Ihre Tür geliefert – die Uhrzeit erhalten Sie am Vortag per SMS.</p>
-      <ul><li>Sie bezahlen sicher bei der Buchung.</li><li>Bereit für den Kleiderschrank.</li></ul>
-    </div>
+    <ol class="trin"><li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="4"/><path d="M6 16h28M14 4v8M26 4v8"/></svg><div><b>Wir holen ab</b><span>Wählen Sie einen Tag. Die Uhrzeit erhalten Sie am Vortag per SMS.</span></div></li><li><svg viewBox="0 0 72 56" aria-hidden="true"><use href="#hanger"/></svg><div><b>Wir reinigen und bügeln</b><span>Über Ihren Link sehen Sie ein Foto von jedem Stück.</span></div></li><li><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 26V12h20v14M24 16h7l5 6v4h-12"/><circle cx="11" cy="28" r="3.5"/><circle cx="29" cy="28" r="3.5"/></svg><div><b>Wir liefern</b><span>Sauber, gebügelt und auf dem Bügel – an Ihre Tür.</span></div></li></ol>
   </div>
 </section>
 
@@ -637,49 +614,6 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 }
 </script>
 
-<script>
-{ /* Faner i "Sådan virker det" (tastatur: pile, Home, End) */
-  const tabs=[...document.querySelectorAll('.stab')];
-  const sel=(t,focus)=>{tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});if(focus)t.focus()};
-  tabs.forEach((t,i)=>{t.addEventListener('click',()=>sel(t));t.addEventListener('keydown',e=>{const k=e.key;let j=null;
-    if(k==='ArrowRight')j=(i+1)%tabs.length;else if(k==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;else if(k==='Home')j=0;else if(k==='End')j=tabs.length-1;
-    if(j!==null){e.preventDefault();sel(tabs[j],true)}})});
-  /* Skifter selv til næste trin efter 10 sek. (en guldstreg fyldes op, så kunden ser det komme). Starter først, når trinene er på skærmen,
-     tager én runde og stopper på trin 3. Rører kunden noget i afsnittet, stopper det for altid. */
-  const box=document.querySelector('.stabs'),sec=document.getElementById('saadan');
-  if(box&&tabs.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    let auto=true,bar=null;box.classList.add('paused');
-    const put=t=>{bar&&bar.remove();bar=null;if(!auto||t===tabs[tabs.length-1])return;bar=document.createElement('i');bar.className='stbar';bar.setAttribute('aria-hidden','true');t.append(bar);
-      bar.addEventListener('animationend',()=>{if(!auto)return;const n=tabs[tabs.indexOf(t)+1];sel(n);put(n)})};
-    const stop=()=>{if(!auto)return;auto=false;bar&&bar.remove();bar=null;box.classList.remove('paused')};
-    /* et tryk i afsnittet stopper (fingeren flytter sig under 10 px) */
-    {let d=null;sec.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY}},{capture:true});
-      sec.addEventListener('pointermove',e=>{if(d&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)d=null},{capture:true});
-      sec.addEventListener('pointercancel',()=>{d=null},{capture:true});
-      sec.addEventListener('pointerup',e=>{if(d&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<=10)stop();d=null},{capture:true});
-      sec.addEventListener('keydown',stop,{capture:true})}
-    /* Farshid 2. dec: mens kunden scroller, skifter trinene ikke – guldstregen starter forfra og kører først videre,
-       når siden har stået stille (10 sek. uden bevægelse → næste trin). Kun et tryk stopper det for altid. */
-    {let lastT=0;const moved=()=>{if(!auto||!bar)return;const now=Date.now();if(now-lastT<150)return;lastT=now;
-        const cur=tabs.find(t=>t.getAttribute('aria-selected')==='true')||tabs[0];put(cur)};
-      addEventListener('touchmove',moved,{passive:true});addEventListener('wheel',moved,{passive:true})}
-    /* alle trin får samme højde, så siden under ikke hopper, når de skifter */
-    const ps=tabs.map(t=>document.getElementById(t.getAttribute('aria-controls')));
-    const even=()=>{ps.forEach(p=>p.style.minHeight='');let h=0;ps.forEach(p=>{const was=p.hidden;p.hidden=false;h=Math.max(h,p.offsetHeight);p.hidden=was});ps.forEach(p=>p.style.minHeight=h+'px')};
-    even();addEventListener('resize',even);
-    put(tabs[0]);
-    /* kører kun, når hele kassen (trinene + al teksten) kan ses over den faste bjælke i bunden; ellers holder stregen pause */
-    const sc=document.getElementById('scta');
-    const check=()=>{const p=ps.find(x=>!x.hidden)||ps[0],top=box.getBoundingClientRect().top,bot=p.getBoundingClientRect().bottom;
-      let lim=innerHeight;if(sc&&sc.classList.contains('on'))lim=Math.min(lim,sc.getBoundingClientRect().top);
-      const hdr=document.querySelector('.site-h');const hb=hdr?Math.max(0,hdr.getBoundingClientRect().bottom):0;
-      box.classList.toggle('paused',!(top>=hb-2&&bot<=lim+2))};
-    let raf=0;const q=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(auto)check()})};
-    addEventListener('scroll',q,{passive:true});addEventListener('resize',q);if(sc)new MutationObserver(q).observe(sc,{attributes:true,attributeFilter:['class']});
-    check();
-  }
-}
-</script>
 <script src="../config.js?v=cd66ca26"></script>
 <script src="/assets/vendor/supabase-2.45.4.js" defer onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';document.head.appendChild(s)"></script>
 <script>
