@@ -19,7 +19,7 @@ var wait='<div class="wt"><i></i>Venter på betaling …</div>';
 var green=function(biz,amt,m,btn){return '<div class="ok" role="status"><div class="ck">'+IC.ck+'</div><div class="kr">'+kr(amt)+'</div><b>Betalt</b><span>'+e(NM[biz])+(how(m)?' · '+how(m):'')+'</span>'+(btn||'')+'</div>'};
 
 /* ---------- Admin ---------- */
-var C=null,S={v:'ny',biz:'',kr:'',ph:'',busy:false,err:'',cur:null,rows:null},box=null,tm=0;
+var C=null,S={v:'ny',biz:'',kr:'',ph:'',kp:'',ks:false,fra:'',busy:false,err:'',cur:null,rows:null},box=null,tm=0;
 try{S.ph=localStorage.getItem('jd_bt_ph')||''}catch(x){}
 var amt=function(){var s=S.kr.replace(/\s/g,'');if(/,/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^\d+(\.\d{1,2})?$/.test(s)?+s:0};
 var wd=function(){return Math.max(1.3,S.kr.length*.61+.1).toFixed(2)+'em'};
@@ -29,14 +29,17 @@ var APP=/Android/i.test(navigator.userAgent)?'intent://dashboard.stripe.com/paym
 // Appen åbner admin.html?kortapp=1 efter installationen → så ved siden, at den findes på DENNE telefon
 var EGEN=false;try{if(/[?&]kortapp=1/.test(location.search)){localStorage.setItem('jd_kortapp','1');history.replaceState(null,'',location.pathname+location.hash)}EGEN=/Android/i.test(navigator.userAgent)&&localStorage.getItem('jd_kortapp')==='1'}catch(x){}
 var kortUrl=function(t){return 'intent://kort?'+t+'#Intent;scheme=justdry;package=dk.justdry.kort;end'};
-var tel=function(){var p=S.ph.replace(/[^\d+]/g,'').replace(/^00/,'+');return /^\d{8}$/.test(p)?'+45'+p:/^\+\d{8,15}$/.test(p)?p:''};
-var sms=function(r){return 'sms:'+r.phone+'?&body='+encodeURIComponent('Betaling: '+kr(r.amount)+' – '+NM[r.biz]+'\n'+U(r.token)+'\nÅbn linket, og vis koden til kunden.')};
+var tel=function(q){var p=(q==null?S.ph:q).replace(/[^\d+]/g,'').replace(/^00/,'+');return /^\d{8}$/.test(p)?'+45'+p:/^\+\d{8,15}$/.test(p)?p:''};
+var sms=function(r){return 'sms:'+r.phone+'?&body='+encodeURIComponent('Betaling: '+kr(r.amount)+' – '+NM[r.biz]+'\n'+U(r.token,'.d')+'\nÅbn linket, og vis koden til kunden.')};
+// Kvittering til kunden: Farshids egen SMS-app åbner med teksten (1. jan 2027). «.k» og «.d» sidst i linket, fordi en kode, der slutter på «-», ellers klippes af i SMS'en. Kundens nummer gemmes ikke.
+var ksms=function(r){return 'sms:'+tel(S.kp)+'?&body='+encodeURIComponent('Hej. Tak for i dag. Her er din kvittering på '+kr(r.amount)+':\nhttps://'+(r.biz==='stjerne'?'stjerneskraedderi.dk':'justdry.dk')+'/k?'+r.token+'.k\n\nVenlig hilsen\n'+NM[r.biz])};
 function list(){var r=(S.rows||[]).filter(function(x){return x.status!=='cancelled'}).slice(0,12);if(!r.length)return '';
  return '<div class="li">'+r.map(function(x){var y=paid(x.status),d=new Date(x.created_at),t=d.toLocaleDateString('da-DK',{day:'numeric',month:'short',timeZone:'Europe/Copenhagen'})+' '+d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Copenhagen'});
   return '<div><b>'+kr(x.amount)+' · '+e(NM[x.biz])+'</b><em class="'+(x.status==='paid'?'y':'')+'">'+(x.status==='paid'?'✓ Betalt':x.status==='refunded'?'Refunderet':x.status==='partially_refunded'?'Delvist refunderet':'Ikke betalt')+'</em><small>'+e(t)+(how(x.method)?' · '+how(x.method):'')+'</small>'
-  +(y?'':'<div class="ac"><button type="button" class="ln" data-bt="vis" data-id="'+x.id+'">'+(x.way==='kort'?'Åbn':'Vis QR')+'</button>'+(x.phone?'<a class="ln" href="'+e(sms(x))+'">Send igen</a>':'')+'<button type="button" class="ln" data-bt="luk" data-id="'+x.id+'">Annullér</button></div>')+'</div>'}).join('')+'</div>'}
+  +(y?'<div class="ac"><button type="button" class="ln" data-bt="kvit" data-id="'+x.id+'">Send kvittering</button></div>':'<div class="ac"><button type="button" class="ln" data-bt="vis" data-id="'+x.id+'">'+(x.way==='kort'?'Åbn':'Vis QR')+'</button>'+(x.phone?'<a class="ln" href="'+e(sms(x))+'">Send igen</a>':'')+'<button type="button" class="ln" data-bt="luk" data-id="'+x.id+'">Annullér</button></div>')+'</div>'}).join('')+'</div>'}
 function view(){var er=S.err?'<p class="err" role="alert">'+e(S.err)+'</p>':'';
- if(S.v==='ok')return green(S.cur.biz,S.cur.amount,S.cur.method,'<button type="button" class="ln" data-bt="ny">Ny betaling</button>');
+ if(S.v==='ok')return green(S.cur.biz,S.cur.amount,S.cur.method,'<button type="button" class="ln w" data-bt="kvit">Send kvittering</button><button type="button" class="ln" data-bt="ny">Ny betaling</button>');
+ if(S.v==='kvit')return '<div><div class="nm">Kvittering · '+e(NM[S.cur.biz])+'</div><div class="kr">'+kr(S.cur.amount)+'</div></div><label style="display:grid;gap:6px">Kundens mobilnummer<input class="ph" id="btKp" type="tel" inputmode="tel" autocomplete="off" maxlength="20" value="'+e(S.kp)+'"></label><button type="button" class="go" data-bt="ksend"'+(tel(S.kp)?'':' disabled')+'>'+(S.ks?'Åbn SMS igen':'Åbn SMS')+'</button><button type="button" class="ln" data-bt="'+(S.ks?'ny':'kbag')+'">'+(S.ks?'Færdig':'Tilbage')+'</button>';
  if(S.v==='qr')return '<div><div class="nm">'+e(NM[S.cur.biz])+'</div><div class="kr">'+kr(S.cur.amount)+'</div></div>'+qr(S.cur.token)+wait+er+'<div class="two"><button type="button" class="ln" data-bt="ny">Tilbage</button><button type="button" class="ln" data-bt="luk" data-id="'+S.cur.id+'">Annullér</button></div>';
  if(S.v==='kort')return '<div><div class="nm">'+e(NM[S.cur.biz])+'</div><div class="kr">'+kr(S.cur.amount)+'</div></div>'+(EGEN?'<a class="go lk" href="'+e(kortUrl(S.cur.token))+'">Åbn kortlæser</a>'+wait+er+'<div class="two"><button type="button" class="ln" data-bt="ny">Tilbage</button><button type="button" class="ln" data-bt="luk" data-id="'+S.cur.id+'">Annullér</button></div>':'<a class="go lk" href="'+e(APP)+'">Åbn Stripe</a><ol class="tr"><li><b>+</b> → Create payment → <b>Tap to Pay</b></li><li>Tast <strong>'+S.cur.amount+'</strong></li><li>Hold kort eller telefon bag på din telefon</li></ol>'+wait+er+'<div class="two"><button type="button" class="ln" data-bt="ny">Tilbage</button><button type="button" class="ln" data-bt="luk" data-id="'+S.cur.id+'">Annullér</button></div>');
  if(S.v==='sendt')return '<div><div class="nm">'+e(NM[S.cur.biz])+'</div><div class="kr">'+kr(S.cur.amount)+'</div></div>'+wait+er+'<a class="ln" href="'+e(sms(S.cur))+'">Åbn SMS igen</a><div class="two"><button type="button" class="ln" data-bt="ny">Tilbage</button><button type="button" class="ln" data-bt="luk" data-id="'+S.cur.id+'">Annullér</button></div>';
@@ -62,7 +65,10 @@ function tick(){clearTimeout(tm);if(!box||!box.isConnected)return;tm=setTimeout(
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&box&&box.isConnected&&(S.v==='kort'||S.v==='qr'||S.v==='sendt'))look().then(tick)});
 async function click(b){var a=b.dataset.bt;snd();
  if(a==='biz'){S.biz=b.dataset.b;S.err='';draw();if(!S.kr){var k=document.getElementById('btKr');if(k)k.focus()}return}
- if(a==='ny'){if(S.v==='ok'){S.biz='';S.kr=''}S.v='ny';S.cur=null;S.err='';draw();load().then(draw);tick();return}
+ if(a==='ny'){if(S.v==='ok'||(S.v==='kvit'&&S.fra==='ok')){S.biz='';S.kr=''}S.v='ny';S.cur=null;S.err='';draw();load().then(draw);tick();return}
+ if(a==='kvit'){var w=b.dataset.id?(S.rows||[]).find(function(x){return x.id===+b.dataset.id}):S.cur;if(!w)return;S.fra=S.v;S.cur=w;S.v='kvit';S.kp='';S.ks=false;S.err='';draw();scrollTo(0,0);var i=document.getElementById('btKp');if(i)i.focus();return}
+ if(a==='kbag'){S.v=S.fra==='ok'?'ok':'ny';if(S.v==='ny')S.cur=null;draw();tick();return}
+ if(a==='ksend'){if(!tel(S.kp))return;S.ks=true;draw();location.href=ksms(S.cur);return}
  if(a==='tel'){if(!okA())return;S.v='tel';S.err='';draw();var p=document.getElementById('btPh');if(p&&!S.ph)p.focus();return}
  if(a==='qr'||a==='kort'){if(!okA())return;var r=await make(a);if(!r)return;S.cur=r;S.v=a;draw();tick();if(a==='kort'&&EGEN)location.href=kortUrl(r.token);return}
  if(a==='send'){if(!tel())return;try{localStorage.setItem('jd_bt_ph',S.ph)}catch(x){}var q=await make('link');if(!q)return;S.cur=q;S.v='sendt';draw();tick();location.href=sms(q);return}
@@ -71,10 +77,10 @@ async function click(b){var a=b.dataset.bt;snd();
   if(!x||x.error||!x.data){S.err='Kunne ikke annulleres. Prøv igen.';draw();return}
   if(x.data.state==='cancelled'){S.v='ny';S.cur=null;S.err='';await load();draw();tick()}else{S.err='Kunden har lige betalt.';draw();tick()}}}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-bt]');if(b&&C&&box&&box.contains(b)){ev.preventDefault();ev.stopPropagation();if(!b.disabled)click(b)}});
-document.addEventListener('input',function(ev){if(!box||!box.contains(ev.target))return;if(ev.target.id==='btKr'){S.kr=ev.target.value;ev.target.style.width=wd();document.getElementById('btHi').textContent=hint();box.querySelectorAll('[data-bt=qr],[data-bt=kort],[data-bt=tel]').forEach(function(b){b.disabled=!okA()})}if(ev.target.id==='btPh'){S.ph=ev.target.value;box.querySelector('[data-bt=send]').disabled=!tel()}});
+document.addEventListener('input',function(ev){if(!box||!box.contains(ev.target))return;if(ev.target.id==='btKr'){S.kr=ev.target.value;ev.target.style.width=wd();document.getElementById('btHi').textContent=hint();box.querySelectorAll('[data-bt=qr],[data-bt=kort],[data-bt=tel]').forEach(function(b){b.disabled=!okA()})}if(ev.target.id==='btKp'){S.kp=ev.target.value;box.querySelector('[data-bt=ksend]').disabled=!tel(S.kp)}if(ev.target.id==='btPh'){S.ph=ev.target.value;box.querySelector('[data-bt=send]').disabled=!tel()}});
 
 /* ---------- b.html ---------- */
-async function side(el){var m=/^\?([\w-]{16})(\.[pka])?$/.exec(location.search),t=m&&m[1],k=m&&m[2]||'',J=window.JUSTDRY,seen=false,n=0;
+async function side(el){var m=/^\?([\w-]{16})(\.[pkad])?$/.exec(location.search),t=m&&m[1],k=m&&m[2]&&m[2]!=='.d'?m[2]:'',J=window.JUSTDRY,seen=false,n=0;
  var api=async function(a){var r=await fetch(J.supabaseUrl+'/functions/v1/betaling',{method:'POST',headers:{'Content-Type':'application/json',apikey:J.supabaseAnonKey},body:JSON.stringify({t:t,a:a})});var j=await r.json().catch(function(){return {}});j._s=r.status;return j};
  var msg=function(x,b){el.innerHTML='<div class="in"><div class="kr" style="font-size:26px;line-height:1.3;letter-spacing:0">'+e(x)+'</div>'+(b||'')+'</div>'};
  var dead=function(){msg('Linket virker ikke længere.')};if(!t)return dead();
@@ -94,5 +100,5 @@ async function side(el){var m=/^\?([\w-]{16})(\.[pka])?$/.exec(location.search),
 var adg='';
 var app={klar:function(){return !!(C&&box&&box.isConnected)},svar:function(){return adg},groen:function(){return S.v==='ok'},nu:function(){look().then(tick);return true},
  hent:function(){adg='';if(!C)return false;C.db.functions.invoke('betaling',{body:{a:'adgang'}}).then(function(r){adg=JSON.stringify(r&&!r.error&&r.data&&r.data.secrets?r.data:{error:1})},function(){adg='{"error":1}'});return true}};
-window.JDBetal={app:app,init:function(c){C=c},html:function(){return '<link rel="stylesheet" href="assets/betaling.css?v=9762d49c"><div class="bt" id="btBox">'+view()+'</div>'},attach:function(){box=document.getElementById('btBox');if(!box)return;if(!S.rows)load().then(draw);tick()},side:side};
+window.JDBetal={app:app,init:function(c){C=c},html:function(){return '<link rel="stylesheet" href="assets/betaling.css?v=41dfb7a9"><div class="bt" id="btBox">'+view()+'</div>'},attach:function(){box=document.getElementById('btBox');if(!box)return;if(!S.rows)load().then(draw);tick()},side:side};
 })();

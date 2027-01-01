@@ -36,7 +36,9 @@
 .bt .ok .ck{width:130px;height:130px;border-radius:50%;background:#fff;color:#1E7F48;display:grid;place-items:center}
 .bt .ok .ck svg{width:82px;height:82px}
 .bt .ok b{font-size:24px}
-.bt .ok .ln{border-color:#fff;width:100%;margin-top:18px}
+.bt .ok .ln{border-color:#fff;width:100%}
+.bt .ok>.ln:first-of-type{margin-top:18px}
+.bt .ok .ln.w{background:#fff;color:#1E7F48;font-weight:700;font-size:19px;min-height:58px}
 .bt.side .in{flex:1;width:100%;max-width:430px;margin:0 auto;padding:26px 18px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:18px}
 .bt.side .ok{flex:1;border-radius:0}
 .bt .li{border:1px solid var(--l);border-radius:16px;background:var(--c);overflow:hidden}

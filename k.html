@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<title>Kvittering</title>
+<!-- 1. jan 2027 (Farshid): kundens kvittering fra Admin → «Betaling». SAMME fil på justdry.dk/k og stjerneskraedderi.dk/k (Simply public_html/k.html, kopi: stjerne/k.html).
+     Ret ops/kvittering/k.src.html, og kør python3 ops/kvittering/byg.py. Alt hentes fra Edge Function «betaling» (a:"kvit"). Nøglen herunder er den offentlige. -->
+<style>
+@font-face{font-family:CG;font-style:italic;font-weight:600;src:url(data:font/woff2;base64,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) format("woff2")}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{--ink:#1E1A16;--bg:#F6F2EA;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body.justdry{--ink:#071D32;--bg:#F3F0EA}
+main{max-width:460px;margin:0 auto;padding:22px 16px 32px;display:grid;gap:16px}
+.pg{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 16px rgba(30,26,22,.09)}
+.hd{padding:26px 18px 22px;text-align:center;border-bottom:1px solid #E4DCCF}
+.hd b{display:block;font:italic 600 44px/1 CG,Georgia,serif}
+.hd span{display:block;margin-top:9px;color:#6B6258;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.justdry .hd{background:#071D32;color:#fff;border:0;display:flex;align-items:center;justify-content:center;gap:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.justdry .hd svg{width:54px;height:54px}.justdry .hd b{font-size:42px}
+.in{padding:22px 20px 20px}
+.big{margin:0;text-align:center;font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.bd{display:flex;width:max-content;margin:12px auto 20px;gap:6px;align-items:center;background:#E3F1EA;color:#16603F;border-radius:99px;padding:6px 15px;font-weight:700}
+.bd svg{width:18px;height:18px}.bd.re{background:#FFF3DA;color:#7A5410}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid #EEE9DD}
+dt{color:#5F6670}dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+dl .t{border-top:2px solid var(--ink);font-size:18px}dl .t *{font-weight:700;color:var(--ink)}
+.ft{text-align:center;font-size:14px;line-height:1.65;color:#6B6258;border-top:1px solid #EEE9DD;padding:15px 12px 17px}.ft a{color:inherit}
+button{font:inherit;font-weight:700;font-size:17px;min-height:56px;width:100%;border:0;border-radius:14px;background:#C9A45A;color:#071D32;cursor:pointer}
+.msg{min-height:70vh;display:grid;place-content:center;gap:18px;text-align:center;font-size:20px;font-weight:600}
+@media print{body{background:#fff}main{padding:0;max-width:440px}.pg{box-shadow:none;border:1px solid #DDD5C6}button{display:none}}
+</style>
+</head>
+<body>
+<main id="k" aria-live="polite"><div class="msg">Henter kvitteringen …</div></main>
+<script>
+(function(){
+var F={stjerne:{n:'Stjerne Skrædderi',v:'Skrædderarbejde',h:'<b>Stjerne</b><span>Skrædderi · Helsingør</span>',t:'53 26 95 40',w:'stjerneskraedderi.dk'},
+justdry:{n:'JustDry',v:'Tøjrens',h:'<svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="56" fill="#0C2A45" stroke="#C9A45A" stroke-width="5"/><path d="M56 39a8 8 0 1 1 8 8v8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M64 55 34 78h60z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><b>JustDry</b>',t:'53 25 67 70',w:'justdry.dk'}};
+var el=document.getElementById('k'),t=(/^\?([\w-]{16})(\.k)?$/.exec(location.search)||[])[1];
+var e=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+var nf=function(o,d){return new Intl.NumberFormat('da-DK',{minimumFractionDigits:d,maximumFractionDigits:2}).format(o/100)+' kr.'};
+var row=function(a,b,c){return '<div'+(c?' class="'+c+'"':'')+'><dt>'+a+'</dt><dd>'+b+'</dd></div>'};
+var msg=function(x,b){el.innerHTML='<div class="msg"><span>'+x+'</span>'+(b?'<button type="button" id="g">Prøv igen</button>':'')+'</div>';if(b)document.getElementById('g').onclick=go};
+function show(d){var f=F[d.biz],o=d.amount,r=d.refunded||0,net=o-r,x=new Date(d.at),z=function(a){a.timeZone='Europe/Copenhagen';return a},
+  dt=x.toLocaleDateString('da-DK',z({day:'numeric',month:'long',year:'numeric'}))+' kl. '+x.toLocaleTimeString('da-DK',z({hour:'2-digit',minute:'2-digit'})).replace(':','.');
+ document.body.className=d.biz;document.title='Kvittering '+d.no+' – '+f.n;
+ el.innerHTML='<section class="pg"><header class="hd" role="img" aria-label="'+f.n+'">'+f.h+'</header><div class="in"><h1 class="big">'+nf(net,net%100?2:0)+'</h1>'
+ +'<div class="bd'+(r?' re':'')+'">'+(r?(net>0?'Delvist refunderet':'Refunderet'):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Betalt')+'</div><dl>'
+ +row('Kvittering nr.',e(d.no))+row('Dato',dt)+row(f.v,nf(o,2))+(r?row('Refunderet','−'+nf(r,2)):'')+row('Heraf moms 25 %',nf(Math.round(net/5),2))+row('Betalt med',d.method==='mobilepay'?'MobilePay':'Kort')+row('I alt',nf(net,2),'t')
+ +'</dl></div><footer class="ft">'+f.n+' · CVR 46637771<br>Stjernegade 16F, 3000 Helsingør<br>Tlf. <a href="tel:+45'+f.t.replace(/ /g,'')+'">'+f.t+'</a> · <a href="https://'+f.w+'">'+f.w+'</a></footer></section><button type="button" id="p">Gem som PDF</button>';
+ document.getElementById('p').onclick=function(){window.print()}}
+async function go(){if(!t)return msg('Linket er ikke rigtigt.');msg('Henter kvitteringen …');var r,d;
+ try{r=await fetch('https://kcbhtmhgbdbjtfhyfogb.supabase.co/functions/v1/betaling',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_vXGCextcplNLrGtkz6p0Mw_KZU9eye0'},body:JSON.stringify({t:t,a:'kvit'})});d=await r.json()}catch(x){}
+ if(d&&F[d.biz])return show(d);if(r&&(r.status===404||r.status===400))return msg('Kvitteringen findes ikke.');msg('Der er ingen forbindelse lige nu.',1)}
+go()})();
+</script>
+</body>
+</html>
