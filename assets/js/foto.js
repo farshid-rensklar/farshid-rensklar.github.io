@@ -38,6 +38,7 @@
     try { history.pushState({ lbx: 1 }, ''); pushed = true; window.addEventListener('popstate', gone) } catch (_) {}
     document.documentElement.classList.add('lbx-on'); document.body.appendChild(d); show(k); x.focus({ preventScroll: true });
   }
+  window.JDFoto = open; /* Min konto (konto.js) åbner fotos med samme visning */
   function start(im) {
     var box = im.closest(BOX), A = [].slice.call(box.querySelectorAll('img'));
     open(A.map(function (i) { return { src: i.src, cap: cap(i) } }), A.indexOf(im), im.closest('a') || im);
