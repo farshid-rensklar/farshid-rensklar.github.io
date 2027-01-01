@@ -51,6 +51,15 @@
   }, px = PXT[L], PPX = !!(window.JUSTDRY && window.JUSTDRY.paymentsEnabled);
   if (PPX) t.send = px.pay;
   var LOC = { da: 'da-DK', en: 'en-GB', de: 'de-DE', sv: 'sv-SE' }[L];
+  /* Hvor kom kunden fra? Hotellets QR-kort (h=) går forud; ellers sidens kildesporing, der har ryddet jd_src fra adressen (window.JD_ATTR) */
+  function kilde() {
+    try {
+      var u = new URL(location.href).searchParams, h = HOTEL && u.get('h'), A = window.JD_ATTR;
+      if (h) return 'hotel~' + h;
+      if (A && A.source) return [A.source, A.medium, A.campaign].join('~').replace(/~+$/, '');
+      return u.get('jd_src') || u.get('utm_source') || (HOTEL ? 'hotel~direkte' : '');
+    } catch (e) { return '' }
+  }
   function f(s, o) { return s.replace(/\{(\w)\}/g, function (_, k) { return o[k] }) }
   function fmt(n) { return L === 'da' || L === 'sv' ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + t.kr : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + t.kr }
   function esc(s) { return String(s).replace(/[<>&"]/g, '') }
@@ -341,7 +350,7 @@
         shake(); return false;
       }
       B.disabled = true;
-      var src0 = ''; try { var u0 = new URL(location.href); src0 = u0.searchParams.get('jd_src') || (HOTEL ? 'hotel~' + (u0.searchParams.get('h') || 'direkte') : '') } catch (e) { }
+      var src0 = kilde();
       try { await fetch(SB + '/rest/v1/rpc/express_callback', { method: 'POST', headers: HDR, body: JSON.stringify({ p_phone: ph, p_hotel: hn, p_room: hn ? room : null, p_address: hn ? null : addr, p_lang: L, p_src: src0 || null, p_first: fn || null, p_lat: hn || !GEO ? null : GEO.lat, p_lng: hn || !GEO ? null : GEO.lng }) }) } catch (e) { }
       B.disabled = false; E.style.color = '#E9CC88'; E.textContent = t.calling;
       location.href = 'tel:' + TELH; return;
@@ -356,7 +365,7 @@
     if (!ph) { H.textContent = t.ePhone; H.classList.add('red'); return bad(P, t.ePhone) }
     if (AC && !AC.checked) return bad(AC, ACC[3]);
     B.disabled = true; var bt = B.textContent; B.textContent = t.sending;
-    var src = ''; try { var u = new URL(location.href); src = u.searchParams.get('jd_src') || u.searchParams.get('utm_source') || (HOTEL ? 'hotel~' + (u.searchParams.get('h') || 'direkte') : '') } catch (e) { }
+    var src = kilde();
     var items = []; for (var n in C) items.push({ n: n, q: C[n].q, p: C[n].p });
     var body0 = { p_first: fn, p_last: '', p_phone: LINK ? null : ph, p_src: src || null, p_kind: 'order', p_items: items, p_total: s.t + FEE,
       p_hotel: hn, p_room: hn ? room : null, p_address: hn ? null : addr, p_link: LINK, p_lang: L, p_for: LINK ? null : sel };

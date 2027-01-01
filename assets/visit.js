@@ -28,6 +28,9 @@
     var at = window.JD_ATTR || null; // sidens egen kildesporing (utm/gclid/fbclid/jd_src) – læses før adressen ryddes
     if (at && at.ref && !ref) ref = String(at.ref);
     var src = ((at && at.source) || qs.get("utm_source") || "").toLowerCase().slice(0, 60);
+    // Hotellets QR-kort: hotel.html?h=<hotel> → «hotel~<hotel>», så scanninger kan tælles pr. hotel
+    var hs = (qs.get("h") || "").toLowerCase();
+    if (/\/hotel(\.html)?$/.test(path) && /^[a-z0-9-]{2,40}$/.test(hs)) src = "hotel~" + hs;
     if (!src) {
       if (/google\./.test(ref)) src = "google";
       else if (/facebook\.|fb\.|messenger\./.test(ref)) src = "facebook";
