@@ -36,3 +36,11 @@
 .kt-n{margin:0;color:var(--s);font-weight:600}
 .kt-r{background:var(--rf);border:1px solid var(--rl);border-radius:16px;padding:13px 15px}.kt-r>div{display:flex;justify-content:space-between;gap:12px;color:var(--g);font-size:17px}.kt-r small{display:block;color:var(--s);font-size:14.5px;margin-top:2px}.kt-r a{display:inline-block;padding:7px 0 0;color:var(--g);font-weight:600}
 @media(prefers-reduced-motion:reduce){.kt .kc{transition:none}}
+/* Fast pille nederst som på de andre sider – delt i to */
+.kt-go{position:fixed;z-index:120;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:grid;overflow:hidden;border-radius:999px;background:linear-gradient(135deg,rgba(18,52,84,.94),rgba(7,29,50,.94));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:2px solid rgba(233,204,136,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 18px rgba(233,204,136,.35),0 14px 34px -10px rgba(0,0,0,.7)}.kt-go.to{grid-template-columns:1fr 1fr}
+.kt-go a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:8px 10px;font:600 18px/1.2 "Cormorant Garamond",Georgia,serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;text-decoration:none;color:#F3EAD7}.kt-go.to a:first-child{background:#C9A45A;color:#071D32}.kt-go i{font:400 17px/1 system-ui,sans-serif;letter-spacing:0}.kt-go a:active{filter:brightness(.92)}.kt-go a:focus-visible{outline:3px solid #fff;outline-offset:-6px;border-radius:999px}
+.kt.sk .kt-go{background:rgba(20,17,14,.95)}.kt.sk .kt-go a{letter-spacing:.1em}
+.kt-go::after{content:"";position:absolute;top:0;left:-60%;width:28%;height:100%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-20deg);animation:ktShine 4s ease-in-out 1.5s infinite}@keyframes ktShine{0%,62%{left:-60%}100%{left:130%}}
+html.kt-on body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}html.kt-on .jdc-b{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+@media(prefers-reduced-motion:reduce){.kt-go::after{animation:none;display:none}}
+@media print{.kt-go{display:none}}
