@@ -42,6 +42,7 @@
 document.documentElement.classList.add('js');
 /* Keep the visitor's chosen language: if they picked another language earlier and arrive here from outside the site, send them to the same page in that language. */
 (function(){try{var p=localStorage.getItem('jd_lang'),a={"da": "../bestil.html", "de": "bestellen.html", "en": "../en/order.html", "sv": "../sv/bestall.html"};var same=document.referrer&&new URL(document.referrer).origin===location.origin;if(p&&p!=='de'&&a[p]&&!same&&!/[?&]lang=/.test(location.search))location.replace(a[p]+location.search+location.hash)}catch(e){}})();
+try{var hm=/^#h=([0-9a-f]{48})$/.exec(location.hash);if(hm){window.JD_HOP=hm[1];history.replaceState(history.state,'',location.pathname+location.search)}}catch(e){} /* logget ind på Stjernes Min konto: engangskode, så kunden også er logget ind her */
 </script>
 
 <style>
@@ -680,9 +681,10 @@ try{const c=JSON.parse(localStorage.getItem('jd_contact')||'null');if(c){CONTACT
 function bagUi(){$('wantbagRow').hidden=true;$('bagHave').hidden=true} /* v12.88: gratis pose fjernet (Farshid 18. dec) */
 bagUi();
 /* v12.43: logget ind med mobil (Min konto) → tomme felter udfyldes fra seneste bestilling */
-try{const ps=localStorage.getItem('jd_ps');if(db&&ps&&/^[0-9a-f]{48}$/.test(ps))db.rpc('my_orders_phone',{p_session:ps}).then(r=>{const l=r&&r.data&&r.data.last;if(!l)return;
+const kontoFyld=()=>{try{const ps=localStorage.getItem('jd_ps');if(db&&ps&&/^[0-9a-f]{48}$/.test(ps))db.rpc('my_orders_phone',{p_session:ps}).then(r=>{if(!r||!r.data)return;const l=r.data.last||{};
   const m={navn:l.name,tlf:r.data.phone?String(r.data.phone).replace(/^\+45/,''):'',email:l.email,adr:l.address,post:l.postcode};
-  Object.entries(m).forEach(([id,v])=>{if(v&&$(id)&&!$(id).value){$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))}})}).catch(()=>{})}catch(_){}
+  Object.entries(m).forEach(([id,v])=>{if(v&&$(id)&&!$(id).value){$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))}})}).catch(()=>{})}catch(_){}};
+if(window.JD_HOP&&db)db.rpc('session_hop_use',{p_code:window.JD_HOP}).then(r=>{if(r&&r.data&&/^[0-9a-f]{48}$/.test(r.data.session)){try{localStorage.setItem('jd_ps',r.data.session)}catch(_){}document.documentElement.classList.add('jd-in')}}).catch(()=>{}).then(kontoFyld);else kontoFyld();
 if(db&&db.auth)db.auth.getSession().then(async r=>{if(!r||!r.data||!r.data.session)return;const a=await db.rpc('my_account');const pr=a&&a.data&&a.data.profile;if(!pr)return;
   HAS_BAG=!!pr.has_bag;try{const c=JSON.parse(localStorage.getItem('jd_account')||'{}');c.has_bag=HAS_BAG;localStorage.setItem('jd_account',JSON.stringify(c))}catch(_){}
   bagUi();drawItems();
