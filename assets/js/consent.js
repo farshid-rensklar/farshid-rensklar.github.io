@@ -88,7 +88,7 @@
     d.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("button[data-v]"); if (!b) return;
       var v = b.getAttribute("data-v"); save(v); d.remove(); document.documentElement.classList.remove("ck-on");
-      if (v === "all") { load(); wait.splice(0).forEach(buy); }
+      if (v === "all") { load(); wait.splice(0).forEach(buy); try { window.dispatchEvent(new Event("jd-samtykke")); } catch (x) {} }
       else if (loaded) location.reload(); // trak samtykket tilbage → genindlæs uden Google-script
     });
     document.body.appendChild(d);

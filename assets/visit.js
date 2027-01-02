@@ -1,4 +1,4 @@
-// JustDry – enkel besøgstæller (ingen cookies, ingen persondata).
+// JustDry – enkel besøgstæller (ingen cookies).
 // Gemmer kun: side, kilde (utm_source eller henviser), henviserens domæne og enhedstype i tabellen jd_visits.
 (function () {
   try {
@@ -19,14 +19,25 @@
     } catch (e) {}
     if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) return;
     var path = location.pathname || "/";
-    // Annonceklik (kun til overvågning af annoncen, aldrig til at spærre nogen). Helt adskilt fra besøgstal, bestilling og betaling:
-    // sendes uden at vente, fejl ignoreres. Kun en kode af klik-id'et sendes; databasen laver den om med dagens nøgle, så samme klik tælles én gang.
+    // Annonceklik (kun til overvågning af annoncen, aldrig til at spærre nogen). KUN efter «Accepter alle» (cookiebekendtgørelsen § 3):
+    // uden ja læses og sendes klik-id'et ikke. Ja givet før 2. jan 2027 kl. 9 gælder ikke, fordi teksten om klikket kom dér.
+    // Helt adskilt fra besøgstal, bestilling og betaling: sendes uden at vente, fejl ignoreres. Kun en kode af klik-id'et sendes;
+    // databasen laver den om med dagens nøgle (slettes dagen efter), så samme klik tælles én gang. Slettes efter 30 dage.
     try {
-      var kq = new URLSearchParams(location.search), kid = window.JD_GCLID || kq.get("gclid") || kq.get("gbraid") || kq.get("wbraid");
-      if (kid && window.crypto && crypto.subtle) crypto.subtle.digest("SHA-256", new TextEncoder().encode(kid)).then(function (b) {
-        var h = Array.from(new Uint8Array(b)).slice(0, 8).map(function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
-        return fetch(cfg.supabaseUrl + "/rest/v1/rpc/ads_klik_ind", { method: "POST", keepalive: true, headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify({ p_k: h }) });
-      }).catch(function () {});
+      var sendt = false, klik = function () {
+        try {
+          var ja = JSON.parse(localStorage.getItem("jd_consent") || "null");
+          if (sendt || !ja || ja.v !== "all" || !(ja.t >= 1798876800000) || Date.now() - ja.t > 365 * 864e5) return;
+          var kq = new URLSearchParams(location.search), kid = window.JD_GCLID || kq.get("gclid") || kq.get("gbraid") || kq.get("wbraid");
+          if (!kid || !window.crypto || !crypto.subtle) return;
+          sendt = true;
+          crypto.subtle.digest("SHA-256", new TextEncoder().encode(kid)).then(function (b) {
+            var h = Array.from(new Uint8Array(b)).slice(0, 8).map(function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+            return fetch(cfg.supabaseUrl + "/rest/v1/rpc/ads_klik_ind", { method: "POST", keepalive: true, headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify({ p_k: h }) });
+          }).catch(function () {});
+        } catch (e) {}
+      };
+      klik(); window.addEventListener("jd-samtykke", klik); // trykker kunden ja senere på samme side
     } catch (e) {}
     var key = "jd_v_" + path;
     try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) {}
@@ -40,8 +51,6 @@
     // Hotellets QR-kort: hotel.html?h=<hotel> → «hotel~<hotel>», så scanninger kan tælles pr. hotel
     var hs = (qs.get("h") || "").toLowerCase();
     if (/\/hotel(\.html)?$/.test(path) && /^[a-z0-9-]{2,40}$/.test(hs)) src = "hotel~" + hs;
-    // Selve trykket på vores Google-annonce (klik-id i adressen) → kan tælles for sig; videre sider i samme besøg er stadig «google»
-    if (src === "google" && (window.JD_GCLID || qs.get("gclid") || qs.get("gbraid") || qs.get("wbraid"))) src = "google~annonce";
     if (!src) {
       if (/google\./.test(ref)) src = "google";
       else if (/facebook\.|fb\.|messenger\./.test(ref)) src = "facebook";
