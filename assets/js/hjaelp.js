@@ -436,7 +436,7 @@ hoteller:['Hoteller med vores QR-kort, og hvad gæsterne bestiller.',[
  '#Når du vil vise det til andre',
  'Tryk «Vis til andre» nederst. Så skjules gæster, tøj og beløb.',
  '#Godt at vide',
- 'Scanninger tælles pr. person pr. dag. Scanninger før 2. januar 2027 kan ikke ses pr. sted.',
+ 'Scanninger tælles pr. person pr. dag, og kun når gæsten siger ja til cookies. Det rigtige tal er derfor højere. Bestillinger tælles altid. Scanninger før 2. januar 2027 kan ikke ses pr. sted.',
  'Menuen viser et tal, når der er kommet nye bestillinger.'],
  'هتل‌هایی که کارت QR ما رو دارن و سفارش‌های مهمون‌هاشون.',[
  '#به چه درد می‌خوره؟',
@@ -451,7 +451,7 @@ hoteller:['Hoteller med vores QR-kort, og hvad gæsterne bestiller.',[
  '#وقتی می‌خوای به بقیه نشون بدی',
  'پایین صفحه {Vis til andre} رو بزن. مهمون‌ها، لباس‌ها و مبلغ‌ها پنهان می‌شن.',
  '#خوبه بدونی',
- 'هر نفر در هر روز یه اسکن حساب می‌شه. اسکن‌های قبل از ۲ ژانویه ۲۰۲۷ جدا جدا معلوم نیست.',
+ 'هر نفر در هر روز یه اسکن حساب می‌شه، فقط وقتی کوکی رو قبول کنه. پس عدد واقعی بیشتره. سفارش‌ها همیشه شمرده می‌شن. اسکن‌های قبل از ۲ ژانویه ۲۰۲۷ جدا جدا معلوم نیست.',
  'وقتی سفارش جدید بیاد، کنار منو عدد می‌بینی.']],
 boliger:['Airbnb og ferieboliger med vores QR-kort.',[
  '#Hvad er det til?',
@@ -466,7 +466,7 @@ boliger:['Airbnb og ferieboliger med vores QR-kort.',[
  '#Når du vil vise det til andre',
  'Tryk «Vis til andre» nederst. Så skjules gæster, tøj og beløb.',
  '#Godt at vide',
- 'Scanninger tælles pr. person pr. dag. Scanninger før 2. januar 2027 kan ikke ses pr. sted.',
+ 'Scanninger tælles pr. person pr. dag, og kun når gæsten siger ja til cookies. Det rigtige tal er derfor højere. Bestillinger tælles altid. Scanninger før 2. januar 2027 kan ikke ses pr. sted.',
  'Menuen viser et tal, når der er kommet nye bestillinger.'],
  'خونه‌های Airbnb و اجاره‌ای که کارت QR ما رو دارن.',[
  '#به چه درد می‌خوره؟',
@@ -481,7 +481,7 @@ boliger:['Airbnb og ferieboliger med vores QR-kort.',[
  '#وقتی می‌خوای به بقیه نشون بدی',
  'پایین صفحه {Vis til andre} رو بزن. مهمون‌ها، لباس‌ها و مبلغ‌ها پنهان می‌شن.',
  '#خوبه بدونی',
- 'هر نفر در هر روز یه اسکن حساب می‌شه. اسکن‌های قبل از ۲ ژانویه ۲۰۲۷ جدا جدا معلوم نیست.',
+ 'هر نفر در هر روز یه اسکن حساب می‌شه، فقط وقتی کوکی رو قبول کنه. پس عدد واقعی بیشتره. سفارش‌ها همیشه شمرده می‌شن. اسکن‌های قبل از ۲ ژانویه ۲۰۲۷ جدا جدا معلوم نیست.',
  'وقتی سفارش جدید بیاد، کنار منو عدد می‌بینی.']],
 prive:['Alt fra Privé-kunder ligger kun her.',[
  '#Hvad er det til?',

@@ -1,4 +1,5 @@
-// JustDry – enkel besøgstæller (ingen cookies).
+// JustDry – enkel besøgstæller. Tæller KUN efter «Accepter alle» (Farshid 2. jan 2027; cookiebekendtgørelsen § 3). Uden ja sendes intet.
+// Ja givet før 2. jan 2027 kl. 9.30 gælder ikke (teksten kom dér). window.jdJa() bruges også af funnel.js.
 // Gemmer kun: side, kilde (utm_source eller henviser), henviserens domæne og enhedstype i tabellen jd_visits.
 (function () {
   try {
@@ -18,16 +19,18 @@
       if (localStorage.getItem("jd_me")) return;
     } catch (e) {}
     if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) return;
+    var ja = window.jdJa = function () {
+      try { var c = JSON.parse(localStorage.getItem("jd_consent") || "null"); return !!c && c.v === "all" && c.t >= 1798878600000 && Date.now() - c.t < 365 * 864e5; } catch (e) { return false; }
+    };
     var path = location.pathname || "/";
     // Annonceklik (kun til overvågning af annoncen, aldrig til at spærre nogen). KUN efter «Accepter alle» (cookiebekendtgørelsen § 3):
-    // uden ja læses og sendes klik-id'et ikke. Ja givet før 2. jan 2027 kl. 9 gælder ikke, fordi teksten om klikket kom dér.
+    // uden ja læses og sendes klik-id'et ikke. (jdJa ovenfor).
     // Helt adskilt fra besøgstal, bestilling og betaling: sendes uden at vente, fejl ignoreres. Kun en kode af klik-id'et sendes;
     // databasen laver den om med dagens nøgle (slettes dagen efter), så samme klik tælles én gang. Slettes efter 30 dage.
     try {
       var sendt = false, klik = function () {
         try {
-          var ja = JSON.parse(localStorage.getItem("jd_consent") || "null");
-          if (sendt || !ja || ja.v !== "all" || !(ja.t >= 1798876800000) || Date.now() - ja.t > 365 * 864e5) return;
+          if (sendt || !ja()) return;
           var kq = new URLSearchParams(location.search), kid = window.JD_GCLID || kq.get("gclid") || kq.get("gbraid") || kq.get("wbraid");
           if (!kid || !window.crypto || !crypto.subtle) return;
           sendt = true;
@@ -39,6 +42,8 @@
       };
       klik(); window.addEventListener("jd-samtykke", klik); // trykker kunden ja senere på samme side
     } catch (e) {}
+    var besoeg = function () {
+      if (!ja()) return;
     var key = "jd_v_" + path;
     try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) {}
     var qs = new URLSearchParams(location.search);
@@ -73,5 +78,7 @@
       },
       body: JSON.stringify({ path: path.slice(0, 200), source: src, referrer_host: ref.slice(0, 120) || null, device: device })
     }).catch(function () {});
+    };
+    besoeg(); window.addEventListener("jd-samtykke", function () { try { besoeg(); } catch (e) {} });
   } catch (e) {}
 })();

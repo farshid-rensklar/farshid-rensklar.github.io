@@ -1,5 +1,5 @@
 // JustDry – måling af hvor kunderne stopper i bestillingen (v12.90).
-// Ingen cookies, ingen persondata: kun et hændelsesnavn (fx «f:adr», «fejl:tlf») pr. side i jd_visits,
+// Sendes KUN efter «Accepter alle» (window.jdJa fra visit.js; Farshid 2. jan 2027). Kun et hændelsesnavn (fx «f:adr», «fejl:tlf») pr. side i jd_visits,
 // højst én gang pr. hændelse pr. fane. Ejerens egne enheder (jd_me) og robotter tælles ikke.
 (function () {
   try {
@@ -11,6 +11,7 @@
     var device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "mobile" : "desktop";
     function ev(name) {
       try {
+        if (!window.jdJa || !window.jdJa()) return;
         var k = "jd_ev_" + path + "_" + name;
         try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) {}
         fetch(cfg.supabaseUrl + "/rest/v1/jd_visits", {
