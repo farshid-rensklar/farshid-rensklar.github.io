@@ -439,6 +439,7 @@
       fetch(SB + '/rest/v1/rpc/xprepay_status', { method: 'POST', headers: HDR, body: JSON.stringify({ p_id: id, p_key: key }) }).then(function (r) { return r.json() }).then(function (j) {
         if (j && j.status === 'placed') {
           try { sessionStorage.removeItem('jd_xcart') } catch (e) { }
+          if (j.ads) (window.jdKoeb = window.jdKoeb || []).push(j.ads); /* Google Ads: kun betalte, rigtige køb (serveren bestemmer) */
           try { var g = JSON.parse(localStorage.getItem('jd_xgeo') || 'null'); localStorage.removeItem('jd_xgeo'); if (g && g.ph) fetch(SB + '/rest/v1/rpc/express_geo', { method: 'POST', headers: HDR, body: JSON.stringify({ p_phone: g.ph, p_lat: g.lat, p_lng: g.lng, p_lang: g.L }) }) } catch (e) { }
           var nm = esc(String(j.first || '').split(' ')[0]); if (nm === 'Gæst') nm = '';
           var iso = j['for'] || '', dd = j.today ? t.today.toLowerCase() : (D.addDays(now.iso, 1) === iso ? t.tom.toLowerCase() : (iso ? dlabel(iso).a + ' ' + dlabel(iso).b : ''));

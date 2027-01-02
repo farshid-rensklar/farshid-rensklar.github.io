@@ -39,14 +39,28 @@
     document.head.appendChild(s);
     queue.splice(0).forEach(function (a) { gtag.apply(null, a); });
   }
-  // Kaldes af siden, når en bestilling er gennemført (funnel.js «bestilt»). Kun hvis kunden har sagt ja.
-  window.jdConv = function (value, id) {
-    if (get() !== "all") return;
-    var p = { send_to: CONV, currency: "DKK" };
-    if (value > 0) p.value = Math.round(value); else p.value = 1;
-    if (id) p.transaction_id = String(id);
+  // Kaldes af bestil-siderne og xp.js, når SERVEREN har bekræftet et betalt køb (prepay_status/xprepay_status → ads {kr, tx}).
+  // kr = det betalte beløb i DKK, tx = fast, anonymt id for købet. Mangler ét af dem, sendes intet (aldrig et gættet beløb).
+  // Samme tx sendes højst én gang fra denne browser; Google fjerner selv dubletter med samme transaction_id.
+  // Vores egne telefoner (jd_me), robotter og testordrer (serveren giver ads = null) tæller aldrig med.
+  var SENT = "jd_koeb_sendt", wait = [];
+  function sent() { try { var a = JSON.parse(localStorage.getItem(SENT) || "[]"); return Array.isArray(a) ? a : [] } catch (e) { return [] } }
+  function buy(o) {
+    if (!o || !(Number(o.kr) > 0) || !o.tx) return;
+    try { if (localStorage.getItem("jd_me")) return; } catch (e) {}
+    if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) return;
+    var v = get();
+    if (v === null) { wait.push(o); return; } // intet valg endnu → sendes kun, hvis kunden trykker «Accepter alle» på denne side
+    if (v !== "all") return;
+    var tx = String(o.tx), a = sent();
+    if (a.indexOf(tx) >= 0) return;
+    a.unshift(tx); try { localStorage.setItem(SENT, JSON.stringify(a.slice(0, 20))); } catch (e) {}
+    var p = { send_to: CONV, value: Number(o.kr), currency: "DKK", transaction_id: tx };
     if (!loaded) { queue.push(["event", "conversion", p]); load(); } else gtag("event", "conversion", p);
-  };
+  }
+  // siden kan være færdig før dette script: den lægger købet i window.jdKoeb
+  (window.jdKoeb || []).forEach(buy);
+  window.jdKoeb = { push: buy };
 
   var css = "#jdck{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:100000;width:min(440px,calc(100% - 20px));background:#fff;border:1px solid #C9A45A;border-radius:14px;padding:16px 16px 12px;box-shadow:0 8px 28px rgba(7,29,50,.28);font:400 14px/1.5 Inter,system-ui,sans-serif;color:#2b2b2b}" +
     "#jdck h2{margin:0 0 6px;font:600 16px/1.3 Inter,system-ui,sans-serif;color:#071D32;display:flex;align-items:center;gap:8px}" +
@@ -74,7 +88,7 @@
     d.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("button[data-v]"); if (!b) return;
       var v = b.getAttribute("data-v"); save(v); d.remove(); document.documentElement.classList.remove("ck-on");
-      if (v === "all") load();
+      if (v === "all") { load(); wait.splice(0).forEach(buy); }
       else if (loaded) location.reload(); // trak samtykket tilbage → genindlæs uden Google-script
     });
     document.body.appendChild(d);
