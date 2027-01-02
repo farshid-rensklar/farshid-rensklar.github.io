@@ -19,6 +19,15 @@
     } catch (e) {}
     if (/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) return;
     var path = location.pathname || "/";
+    // Annonceklik (kun til overvågning af annoncen, aldrig til at spærre nogen). Helt adskilt fra besøgstal, bestilling og betaling:
+    // sendes uden at vente, fejl ignoreres. Kun en kode af klik-id'et sendes; databasen laver den om med dagens nøgle, så samme klik tælles én gang.
+    try {
+      var kq = new URLSearchParams(location.search), kid = window.JD_GCLID || kq.get("gclid") || kq.get("gbraid") || kq.get("wbraid");
+      if (kid && window.crypto && crypto.subtle) crypto.subtle.digest("SHA-256", new TextEncoder().encode(kid)).then(function (b) {
+        var h = Array.from(new Uint8Array(b)).slice(0, 8).map(function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+        return fetch(cfg.supabaseUrl + "/rest/v1/rpc/ads_klik_ind", { method: "POST", keepalive: true, headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, "Content-Type": "application/json" }, body: JSON.stringify({ p_k: h }) });
+      }).catch(function () {});
+    } catch (e) {}
     var key = "jd_v_" + path;
     try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) {}
     var qs = new URLSearchParams(location.search);
