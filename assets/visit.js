@@ -31,6 +31,8 @@
     // Hotellets QR-kort: hotel.html?h=<hotel> → «hotel~<hotel>», så scanninger kan tælles pr. hotel
     var hs = (qs.get("h") || "").toLowerCase();
     if (/\/hotel(\.html)?$/.test(path) && /^[a-z0-9-]{2,40}$/.test(hs)) src = "hotel~" + hs;
+    // Selve trykket på vores Google-annonce (klik-id i adressen) → kan tælles for sig; videre sider i samme besøg er stadig «google»
+    if (src === "google" && (window.JD_GCLID || qs.get("gclid") || qs.get("gbraid") || qs.get("wbraid"))) src = "google~annonce";
     if (!src) {
       if (/google\./.test(ref)) src = "google";
       else if (/facebook\.|fb\.|messenger\./.test(ref)) src = "facebook";

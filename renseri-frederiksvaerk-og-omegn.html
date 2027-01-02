@@ -230,7 +230,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
     const jd=q.get('jd_src');
     if(jd){const [s,m,c,r]=jd.split('~');a={source:ok(s),medium:ok(m),campaign:(c||'').slice(0,80),ref:(r||'').slice(0,120)}}
     else if(q.get('utm_source'))a={source:ok(q.get('utm_source')),medium:ok(q.get('utm_medium')),campaign:(q.get('utm_campaign')||'').slice(0,80)};
-    else if(q.get('gclid'))a={source:'google',medium:'cpc'};
+    else if(q.get('gclid')||q.get('gbraid')||q.get('wbraid'))a={source:'google',medium:'cpc'};
     else if(q.get('fbclid'))a={source:'facebook',medium:'social'};
     if(document.referrer&&!jd){try{const h=new URL(document.referrer).hostname.replace(/^www\./,'');if(h&&h!==location.hostname){
       const m=[[/(^|\.)google\./,'google','organic'],[/(^|\.)bing\.com$/,'bing','organic'],[/duckduckgo\.com$/,'duckduckgo','organic'],[/(^|\.)facebook\.com$|^fb\.me$/,'facebook','social'],[/(^|\.)instagram\.com$/,'instagram','social'],[/^(t\.co|x\.com|twitter\.com)$/,'x','social'],[/linkedin\.com$/,'linkedin','social'],[/tiktok\.com$/,'tiktok','social']].find(([r])=>r.test(h));
@@ -307,7 +307,7 @@ document.getElementById('cartX').onclick=function(){b.hidden=true;try{sessionSto
 </script>
 
 <script>/* sidst set på justdry.dk – bruges til logo-intro (kun ved nyt besøg) */try{localStorage.setItem('jd_seen',Date.now())}catch(e){}</script>
-<script src="/assets/visit.js?v=3" defer></script>
+<script src="/assets/visit.js?v=334aebd2" defer></script>
 <script src="/assets/js/consent.js?v=b6c9df9e" defer></script>
 <script src="assets/js/prisliste.js?v=ea66eb98"></script>
 </body>
